@@ -47,9 +47,6 @@ extension NoteExtension on Note {
       localOnly: localOnly,
       reactionAcceptance: reactionAcceptance,
       deliveryTargets: deliveryTargets,
-      scheduledDelete: deleteAt != null
-          ? NotesScheduledDelete(deleteAt: deleteAt)
-          : null,
     );
   }
 }
