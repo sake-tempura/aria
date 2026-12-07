@@ -13,10 +13,13 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/antenna_settings.dart';
 import '../../provider/api/endpoint_parameters_provider.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/lists_notifier_provider.dart';
+import '../../provider/api/misskey_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../widget/antenna_source_widget.dart';
 import '../widget/mention_widget.dart';
+import '../widget/note_widget.dart';
 import 'radio_dialog.dart';
 import 'user_select_dialog.dart';
 
@@ -37,6 +40,33 @@ class const AntennaSettingsDialog({
     final excludeKeywordsController = useTextEditingController(
       text: this.settings?.excludeKeywords?.map((e) => e.join(' ')).join('\n'),
     );
+    final mustExcludeKeywordsController = useTextEditingController(
+      text: this.settings?.mustExcludeKeywords
+          ?.map((e) => e.join(' '))
+          .join('\n'),
+    );
+    List<List<String>> parseKeywords(String text) {
+      return LineSplitter.split(text.trim())
+          .where((line) => line.trim().isNotEmpty)
+          .map(
+            (line) => line
+                .split(' ')
+                .map((keyword) => keyword.trim())
+                .where((keyword) => keyword.isNotEmpty)
+                .toList(),
+          )
+          .where((group) => group.isNotEmpty)
+          .toList();
+    }
+
+    AntennaSettings currentSettings() {
+      return settings.value.copyWith(
+        keywords: parseKeywords(keywordsController.text),
+        excludeKeywords: parseKeywords(excludeKeywordsController.text),
+        mustExcludeKeywords: parseKeywords(mustExcludeKeywordsController.text),
+      );
+    }
+
     final lists = ref.watch(listsNotifierProvider(account)).value;
     final list = lists?.firstWhereOrNull(
       (list) => list.id == settings.value.userListId,
@@ -87,6 +117,54 @@ class const AntennaSettingsDialog({
               }
             },
           ),
+          if ((params?.any((param) => param.name == 'keywordMode') ?? false) ||
+              settings.value.keywordMode != null)
+            ListTile(
+              title: Text(t.aria.antennaKeywordMode),
+              subtitle: Text(
+                settings.value.keywordMode == AntennaKeywordMode.regex
+                    ? t.aria.antennaKeywordModeRegex
+                    : t.aria.antennaKeywordModeLiteral,
+              ),
+              trailing: const Icon(Icons.navigate_next),
+              onTap: () async {
+                final result = await showRadioDialog(
+                  context,
+                  title: Text(t.aria.antennaKeywordMode),
+                  values: AntennaKeywordMode.values,
+                  initialValue:
+                      settings.value.keywordMode ?? AntennaKeywordMode.literal,
+                  titleBuilder: (context, value) => Text(
+                    value == AntennaKeywordMode.regex
+                        ? t.aria.antennaKeywordModeRegex
+                        : t.aria.antennaKeywordModeLiteral,
+                  ),
+                );
+                if (result != null) {
+                  settings.value = settings.value.copyWith(keywordMode: result);
+                }
+              },
+            ),
+          if ((params?.any((param) => param.name == 'expression') ?? false) ||
+              settings.value.expression != null)
+            SwitchListTile(
+              title: Text(t.aria.antennaScoreMode),
+              subtitle: Text(t.aria.antennaScoreModeDescription),
+              value: settings.value.expression == 'SCORE',
+              onChanged: (value) => settings.value = settings.value.copyWith(
+                expression: value ? 'SCORE' : null,
+              ),
+            ),
+          if ((params?.any((param) => param.name == 'onlyFollowers') ??
+                  false) ||
+              settings.value.onlyFollowers != null)
+            SwitchListTile(
+              title: Text(t.aria.antennaOnlyFollowers),
+              value: settings.value.onlyFollowers ?? false,
+              onChanged: (value) => settings.value = settings.value.copyWith(
+                onlyFollowers: value,
+              ),
+            ),
           if (settings.value.src == AntennaSource.list)
             ListTile(
               title: Text(t.misskey.userList),
@@ -223,6 +301,27 @@ class const AntennaSettingsDialog({
               ),
             ),
           ),
+          if ((params?.any((param) => param.name == 'mustExcludeKeywords') ??
+                  false) ||
+              settings.value.mustExcludeKeywords != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Shortcuts(
+                shortcuts: disablingTextShortcuts,
+                child: TextField(
+                  controller: mustExcludeKeywordsController,
+                  decoration: InputDecoration(
+                    labelText: t.aria.antennaMustExcludeKeywords,
+                    helperText: t.misskey.antennaKeywordsDescription,
+                    enabledBorder: theme.inputDecorationTheme.border,
+                    alignLabelWithHint: true,
+                  ),
+                  minLines: 3,
+                  maxLines: 10,
+                  onTapOutside: (_) => primaryFocus?.unfocus(),
+                ),
+              ),
+            ),
           SwitchListTile(
             title: Text(t.misskey.localOnly),
             value: settings.value.localOnly ?? false,
@@ -256,6 +355,66 @@ class const AntennaSettingsDialog({
         ],
       ),
       actions: [
+        if (ref
+                .watch(endpointsNotifierProvider(account.host))
+                .value
+                ?.contains('antennas/test') ??
+            false)
+          ElevatedButton(
+            onPressed: () async {
+              final current = currentSettings();
+              final notes = await futureWithDialog(
+                context,
+                ref
+                    .read(misskeyProvider(account))
+                    .antennas
+                    .test(
+                      AntennasTestRequest(
+                        src: current.src ?? AntennaSource.all,
+                        userListId: current.userListId,
+                        keywords: current.keywords ?? [],
+                        excludeKeywords: current.excludeKeywords ?? [],
+                        mustExcludeKeywords: current.mustExcludeKeywords,
+                        expression: current.expression,
+                        keywordMode: current.keywordMode,
+                        users: current.users ?? [],
+                        caseSensitive: current.caseSensitive ?? false,
+                        localOnly: current.localOnly,
+                        excludeBots: current.excludeBots,
+                        withReplies: current.withReplies ?? false,
+                        withFile: current.withFile ?? false,
+                        excludeNotesInSensitiveChannel:
+                            current.excludeNotesInSensitiveChannel,
+                        onlyFollowers: current.onlyFollowers,
+                        limit: 20,
+                      ),
+                    )
+                    .then((notes) => notes.toList()),
+              );
+              if (!context.mounted || notes == null) return;
+              await showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(t.aria.testAntenna),
+                  content: SizedBox(
+                    width: 600.0,
+                    height: 500.0,
+                    child: notes.isEmpty
+                        ? Center(child: Text(t.misskey.noNotes))
+                        : ListView.builder(
+                            itemCount: notes.length,
+                            itemBuilder: (context, index) => NoteWidget(
+                              account: account,
+                              noteId: notes[index].id,
+                              note: notes[index],
+                            ),
+                          ),
+                  ),
+                ),
+              );
+            },
+            child: Text(t.aria.testAntenna),
+          ),
         ElevatedButton(
           onPressed: () => context.pop(
             settings.value.copyWith(
@@ -269,6 +428,15 @@ class const AntennaSettingsDialog({
                   .toList(),
               excludeKeywords:
                   LineSplitter.split(excludeKeywordsController.text.trim())
+                      .map(
+                        (line) => line
+                            .split(' ')
+                            .map((keyword) => keyword.trim())
+                            .toList(),
+                      )
+                      .toList(),
+              mustExcludeKeywords:
+                  LineSplitter.split(mustExcludeKeywordsController.text.trim())
                       .map(
                         (line) => line
                             .split(' ')

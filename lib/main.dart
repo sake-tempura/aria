@@ -354,6 +354,12 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.noteGrouped ||
               NotificationType.pollVote ||
               NotificationType.groupInvited ||
+              NotificationType.followRequestRejected ||
+              NotificationType.unfollow ||
+              NotificationType.blocked ||
+              NotificationType.unblocked ||
+              NotificationType.loginFailed ||
+              NotificationType.llmModerationQueue ||
               null => AndroidNotificationChannel(
                 '$account/other',
                 t.misskey.other,
@@ -444,6 +450,12 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.noteGrouped ||
               NotificationType.pollVote ||
               NotificationType.groupInvited ||
+              NotificationType.followRequestRejected ||
+              NotificationType.unfollow ||
+              NotificationType.blocked ||
+              NotificationType.unblocked ||
+              NotificationType.loginFailed ||
+              NotificationType.llmModerationQueue ||
               null => null,
             },
             ReadAllNotificationsPushNotification() => null,
@@ -659,6 +671,12 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.noteGrouped ||
               NotificationType.pollVote ||
               NotificationType.groupInvited ||
+              NotificationType.followRequestRejected ||
+              NotificationType.unfollow ||
+              NotificationType.blocked ||
+              NotificationType.unblocked ||
+              NotificationType.loginFailed ||
+              NotificationType.llmModerationQueue ||
               null => null,
             },
             ReadAllNotificationsPushNotification() => null,

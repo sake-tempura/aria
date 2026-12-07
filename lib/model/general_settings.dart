@@ -112,6 +112,7 @@ class const GeneralSettings({
   final bool dataSaverMedia = false,
   final bool dataSaverAvatar = false,
   final bool dataSaverUrlPreview = false,
+  final String clientMediaProxyUrl = '',
   final bool disableDataSaverWhenOnWifi = false,
   final bool reduceAnimation = false,
   final bool disableShowingAnimatedImages = false,

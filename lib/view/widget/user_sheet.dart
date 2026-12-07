@@ -7,21 +7,29 @@ import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 import '../../extension/user_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/tempura/llm_settings.dart';
 import '../../provider/accounts_notifier_provider.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/api/tempura_mutes_notifier_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
+import '../../provider/llm/llm_service_provider.dart';
+import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
+import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/copy_text.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
+import '../../util/llm.dart';
 import '../../util/open_as_guest.dart';
 import '../dialog/antenna_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/list_dialog.dart';
 import '../dialog/mute_dialog.dart';
+import '../dialog/tempura_user_mute_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import 'account_preview.dart';
 import 'user_preview.dart';
@@ -55,6 +63,13 @@ class const UserSheet({
     final user = ref.watch(userNotifierProvider(account, userId: userId)).value;
     final i = ref.watch(iNotifierProvider(account)).value;
     final meta = ref.watch(metaNotifierProvider(account.host)).value;
+    final endpoints = ref.watch(endpointsNotifierProvider(account.host)).value;
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final canUseLlm =
+        user != null &&
+        (llmSettings.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
     final remoteUrl = user?.uri ?? user?.url;
     final switchCandidateAccounts = ref
         .watch(accountsNotifierProvider)
@@ -348,6 +363,125 @@ class const UserSheet({
                               MuteDialog(account: account, userId: userId),
                         ),
                       ),
+                    if (canUseLlm)
+                      ListTile(
+                        leading: const Icon(Icons.smart_toy),
+                        title: Text(t.aria.llmProfileSummary),
+                        onTap: () async {
+                          final profileText = [
+                            'Name: ${user.nameOrUsername}',
+                            'Acct: ${user.acct}',
+                            if (user case UserDetailedNotMe(:final description?)
+                                when description.isNotEmpty)
+                              'Description: $description',
+                            if (user case MeDetailed(:final description?)
+                                when description.isNotEmpty)
+                              'Description: $description',
+                            if (user case UserDetailedNotMe(
+                              :final followersCount,
+                              :final followingCount,
+                              :final notesCount,
+                            ))
+                              'Counts: $followersCount followers, $followingCount following, $notesCount notes',
+                            if (user case MeDetailed(
+                              :final followersCount,
+                              :final followingCount,
+                              :final notesCount,
+                            ))
+                              'Counts: $followersCount followers, $followingCount following, $notesCount notes',
+                          ].join('\n');
+                          final result = await futureWithDialog(
+                            context,
+                            ref
+                                .read(tempuraLlmServiceProvider(account))
+                                .generate(
+                                  text: profileText,
+                                  prompt: 'Summarize this Misskey profile accurately and neutrally in the same language as the profile. Do not infer sensitive attributes.',
+                                  purpose: 'profile-summary',
+                                ),
+                          );
+                          if (!context.mounted || result == null) return;
+                          await showLlmTextResult(
+                            context: context,
+                            title: t.aria.llmProfileSummary,
+                            result: result,
+                          );
+                        },
+                      ),
+                    if (endpoints?.contains('reaction-stats') ?? false)
+                      ListTile(
+                        leading: const Icon(Icons.bar_chart),
+                        title: Text(t.aria.reactionStats),
+                        onTap: () {
+                          context.pop();
+                          context.push('/$account/reaction-stats');
+                        },
+                      ),
+                    if (endpoints?.contains('quote-mute/create') ?? false)
+                      if (user case UserDetailedNotMeWithRelations(
+                        isQuoteMuted: true,
+                      ))
+                        ListTile(
+                          leading: const Icon(Icons.format_quote),
+                          title: Text(t.aria.quoteUnmute),
+                          onTap: () => futureWithDialog(
+                            context,
+                            ref
+                                .read(
+                                  quoteMutesNotifierProvider(account).notifier,
+                                )
+                                .deleteByUserId(userId)
+                                .then((_) => ()),
+                          ),
+                        )
+                      else
+                        ListTile(
+                          leading: const Icon(Icons.format_quote),
+                          title: Text(t.aria.quoteMute),
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (context) => TempuraUserMuteDialog(
+                              account: account,
+                              userId: userId,
+                              type: TempuraUserMuteType.quote,
+                            ),
+                          ),
+                        ),
+                    if (endpoints?.contains(
+                          'avatar-decoration-muting/create',
+                        ) ??
+                        false)
+                      if (user case UserDetailedNotMeWithRelations(
+                        isAvatarDecorationMuted: true,
+                      ))
+                        ListTile(
+                          leading: const Icon(Icons.hide_image),
+                          title: Text(t.aria.avatarDecorationUnmute),
+                          onTap: () => futureWithDialog(
+                            context,
+                            ref
+                                .read(
+                                  avatarDecorationMutingsNotifierProvider(
+                                    account,
+                                  ).notifier,
+                                )
+                                .deleteByUserId(userId)
+                                .then((_) => ()),
+                          ),
+                        )
+                      else
+                        ListTile(
+                          leading: const Icon(Icons.hide_image),
+                          title: Text(t.aria.avatarDecorationMute),
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (context) => TempuraUserMuteDialog(
+                              account: account,
+                              userId: userId,
+                              type: TempuraUserMuteType.avatarDecoration,
+                            ),
+                          ),
+                        ),
                     if (user.isRenoteMuted)
                       ListTile(
                         leading: const Icon(Icons.repeat_rounded),

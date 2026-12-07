@@ -23,6 +23,7 @@ class const NoteVisibilitySheet({
             title: NoteVisibilityWidget(visibility: visibility),
             subtitle: Text(switch (visibility) {
               NoteVisibility.public => t.misskey.visibility_.publicDescription,
+              NoteVisibility.publicNonLtl => t.aria.publicNonLtlDescription,
               NoteVisibility.home => t.misskey.visibility_.homeDescription,
               NoteVisibility.followers =>
                 t.misskey.visibility_.followersDescription,

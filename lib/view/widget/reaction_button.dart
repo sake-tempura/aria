@@ -55,7 +55,12 @@ class const ReactionButton({
         !account.isGuest &&
         (!isCustomEmoji ||
             data != null && checkReactionPermissions(i, note, data));
-    final isMyReaction = emoji == note.myReaction;
+    final myReactions = [
+      ...?note.myReactions,
+      if (note.myReactions == null && note.myReaction != null) note.myReaction!,
+    ];
+    final hasMyReaction = myReactions.isNotEmpty;
+    final isMyReaction = myReactions.contains(emoji);
     // In v12, `note.emojis` contains emoji urls for both text and reactions.
     final emojis = {...note.emojis, ...note.reactionEmojis};
     final scale = this.scale ?? reactionsDisplayScale;
@@ -69,7 +74,7 @@ class const ReactionButton({
       onPressed: canReact
           ? () async {
               if (note.id.isEmpty) return;
-              if (note.myReaction == null) {
+              if (!hasMyReaction) {
                 final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 if (ref
                         .read(generalSettingsNotifierProvider)
@@ -109,7 +114,36 @@ class const ReactionButton({
                   context,
                   ref
                       .read(notesNotifierProvider(account).notifier)
-                      .unreact(note.id),
+                      .unreact(note.id, reaction: emoji),
+                  overlay: false,
+                );
+              } else if (note.myReactions != null) {
+                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
+                if (ref
+                        .read(generalSettingsNotifierProvider)
+                        .confirmBeforeReact ||
+                    (isCustomEmoji && host != null)) {
+                  final confirmed = await confirmReaction(
+                    context,
+                    account: account,
+                    emoji: localEmoji,
+                    note: note,
+                  );
+                  if (!confirmed) return;
+                }
+                if (!context.mounted) return;
+                ref
+                    .read(
+                      misskeySfxNotifierProvider(OperationType.reaction)
+                          .notifier,
+                    )
+                    .play()
+                    .ignore();
+                await futureWithDialog(
+                  context,
+                  ref
+                      .read(notesNotifierProvider(account).notifier)
+                      .react(note.id, localEmoji),
                   overlay: false,
                 );
               } else {

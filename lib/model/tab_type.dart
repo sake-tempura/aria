@@ -13,4 +13,5 @@ enum TabType {
   user,
   notifications,
   custom,
+  customTimeline,
 }

@@ -55,7 +55,7 @@ final class DriveFilesNotifierProvider
 }
 
 String _$driveFilesNotifierHash() =>
-    r'5dfd74cfea713496f44b081eabef97dd7428c15f';
+    r'66720f64087e48a47c4b03e731860b9f4093aecf';
 
 final class DriveFilesNotifierFamily extends $Family
     with

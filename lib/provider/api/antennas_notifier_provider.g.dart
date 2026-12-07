@@ -50,7 +50,7 @@ final class AntennasNotifierProvider
   }
 }
 
-String _$antennasNotifierHash() => r'd40f97f887c35336aa724e5123dd318896d06107';
+String _$antennasNotifierHash() => r'7b2ea1c50fa60e9cb1d2c2f1e51637af68a60670';
 
 final class AntennasNotifierFamily extends $Family
     with

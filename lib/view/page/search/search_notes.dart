@@ -9,11 +9,14 @@ import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
 import '../../../model/id.dart';
 import '../../../provider/api/channel_notifier_provider.dart';
+import '../../../provider/api/endpoint_parameters_provider.dart';
 import '../../../provider/api/search_notes_notifier_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
 import '../../../provider/id_gen_method_provider.dart';
 import '../../../util/pick_date_time.dart';
 import '../../../util/punycode.dart';
+import '../../dialog/radio_dialog.dart';
+import '../../dialog/text_field_dialog.dart';
 import '../../dialog/user_select_dialog.dart';
 import '../../widget/note_widget.dart';
 import '../../widget/paginated_list_view.dart';
@@ -29,6 +32,47 @@ class const SearchNotes({
   final String? userId,
   final String? channelId,
 }) extends HookConsumerWidget {
+  String _withWithoutLabel(NotesSearchWithWithoutFilter? value) {
+    return switch (value ?? NotesSearchWithWithoutFilter.all) {
+      NotesSearchWithWithoutFilter.all => t.aria.filterAll,
+      NotesSearchWithWithoutFilter.with_ => t.aria.filterWith,
+      NotesSearchWithWithoutFilter.without => t.aria.filterWithout,
+    };
+  }
+
+  String _visibilityLabel(NotesSearchVisibility? value) {
+    return switch (value ?? NotesSearchVisibility.all) {
+      NotesSearchVisibility.all => t.aria.filterAll,
+      NotesSearchVisibility.public => t.misskey.visibility_.public,
+      NotesSearchVisibility.home => t.misskey.visibility_.home,
+      NotesSearchVisibility.followers => t.misskey.visibility_.followers,
+      NotesSearchVisibility.specified => t.misskey.visibility_.specified,
+    };
+  }
+
+  Widget _withWithoutTile(
+    BuildContext context, {
+    required String title,
+    required NotesSearchWithWithoutFilter? value,
+    required void Function(NotesSearchWithWithoutFilter value) onChanged,
+  }) {
+    return ListTile(
+      title: Text(title),
+      subtitle: Text(_withWithoutLabel(value)),
+      trailing: const Icon(Icons.navigate_next),
+      onTap: () async {
+        final result = await showRadioDialog(
+          context,
+          title: Text(title),
+          values: NotesSearchWithWithoutFilter.values,
+          initialValue: value ?? NotesSearchWithWithoutFilter.all,
+          titleBuilder: (context, value) => Text(_withWithoutLabel(value)),
+        );
+        if (result != null) onChanged(result);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userId = useState(this.userId);
@@ -42,6 +86,14 @@ class const SearchNotes({
     final localOnly = useState(this.channelId != null);
     final sinceDate = useState<DateTime?>(null);
     final untilDate = useState<DateTime?>(null);
+    final visibility = useState<NotesSearchVisibility?>(null);
+    final hasFiles = useState<NotesSearchWithWithoutFilter?>(null);
+    final hasCw = useState<NotesSearchWithWithoutFilter?>(null);
+    final hasReply = useState<NotesSearchWithWithoutFilter?>(null);
+    final hasPoll = useState<NotesSearchWithWithoutFilter?>(null);
+    final searchOperator = useState<NotesSearchOperator?>(null);
+    final excludeWords = useState<List<String>?>(null);
+    final advancedSyntax = useState(false);
     final method = ref.watch(idGenMethodProvider(account)).value;
     final sinceId = method != null && sinceDate.value != null
         ? Id(method: method, date: sinceDate.value!).toString()
@@ -59,6 +111,14 @@ class const SearchNotes({
               localOnly: localOnly.value,
               sinceId: sinceId,
               untilId: untilId,
+              visibility: visibility.value,
+              hasFiles: hasFiles.value,
+              hasCw: hasCw.value,
+              hasReply: hasReply.value,
+              hasPoll: hasPoll.value,
+              searchOperator: searchOperator.value,
+              excludeWords: excludeWords.value,
+              advancedSyntax: advancedSyntax.value ? true : null,
             ),
           )
         : null;
@@ -236,6 +296,105 @@ class const SearchNotes({
                       }
                     },
                   ),
+                  if (ref
+                          .watch(
+                            endpointParametersProvider(account, 'notes/search'),
+                          )
+                          .value
+                          ?.any((param) => param.name == 'advancedSyntax') ??
+                      false) ...[
+                    const Divider(height: 1.0),
+                    SwitchListTile(
+                      title: Text(t.aria.advancedSearchSyntax),
+                      value: advancedSyntax.value,
+                      onChanged: (value) => advancedSyntax.value = value,
+                    ),
+                    ListTile(
+                      title: Text(t.aria.searchVisibility),
+                      subtitle: Text(_visibilityLabel(visibility.value)),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () async {
+                        final result = await showRadioDialog(
+                          context,
+                          title: Text(t.aria.searchVisibility),
+                          values: NotesSearchVisibility.values,
+                          initialValue:
+                              visibility.value ?? NotesSearchVisibility.all,
+                          titleBuilder: (context, value) =>
+                              Text(_visibilityLabel(value)),
+                        );
+                        if (result != null) visibility.value = result;
+                      },
+                    ),
+                    ListTile(
+                      title: Text(t.aria.searchOperator),
+                      subtitle: Text(
+                        (searchOperator.value ?? NotesSearchOperator.and).name
+                            .toUpperCase(),
+                      ),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () async {
+                        final result = await showRadioDialog(
+                          context,
+                          title: Text(t.aria.searchOperator),
+                          values: NotesSearchOperator.values,
+                          initialValue:
+                              searchOperator.value ?? NotesSearchOperator.and,
+                          titleBuilder: (context, value) =>
+                              Text(value.name.toUpperCase()),
+                        );
+                        if (result != null) searchOperator.value = result;
+                      },
+                    ),
+                    ListTile(
+                      title: Text(t.aria.excludeWords),
+                      subtitle: Text(
+                        excludeWords.value?.isNotEmpty ?? false
+                            ? excludeWords.value!.join(', ')
+                            : t.misskey.notSet,
+                      ),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () async {
+                        final result = await showTextFieldDialog(
+                          context,
+                          title: Text(t.aria.excludeWords),
+                          initialText: excludeWords.value?.join(' ') ?? '',
+                        );
+                        if (result != null) {
+                          final words = result
+                              .split(RegExp(r'\s+'))
+                              .map((word) => word.trim())
+                              .where((word) => word.isNotEmpty)
+                              .toList();
+                          excludeWords.value = words.isEmpty ? null : words;
+                        }
+                      },
+                    ),
+                    _withWithoutTile(
+                      context,
+                      title: t.aria.searchHasFiles,
+                      value: hasFiles.value,
+                      onChanged: (value) => hasFiles.value = value,
+                    ),
+                    _withWithoutTile(
+                      context,
+                      title: t.aria.searchHasCw,
+                      value: hasCw.value,
+                      onChanged: (value) => hasCw.value = value,
+                    ),
+                    _withWithoutTile(
+                      context,
+                      title: t.aria.searchHasReply,
+                      value: hasReply.value,
+                      onChanged: (value) => hasReply.value = value,
+                    ),
+                    _withWithoutTile(
+                      context,
+                      title: t.aria.searchHasPoll,
+                      value: hasPoll.value,
+                      onChanged: (value) => hasPoll.value = value,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -254,6 +413,14 @@ class const SearchNotes({
           localOnly: localOnly.value,
           sinceId: sinceId,
           untilId: untilId,
+          visibility: visibility.value,
+          hasFiles: hasFiles.value,
+          hasCw: hasCw.value,
+          hasReply: hasReply.value,
+          hasPoll: hasPoll.value,
+          searchOperator: searchOperator.value,
+          excludeWords: excludeWords.value,
+          advancedSyntax: advancedSyntax.value ? true : null,
         ).future,
       ),
       loadMore: (skipError) => ref
@@ -266,6 +433,14 @@ class const SearchNotes({
               localOnly: localOnly.value,
               sinceId: sinceId,
               untilId: untilId,
+              visibility: visibility.value,
+              hasFiles: hasFiles.value,
+              hasCw: hasCw.value,
+              hasReply: hasReply.value,
+              hasPoll: hasPoll.value,
+              searchOperator: searchOperator.value,
+              excludeWords: excludeWords.value,
+              advancedSyntax: advancedSyntax.value ? true : null,
             ).notifier,
           )
           .loadMore(skipError: skipError),

@@ -5,6 +5,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../provider/api/endpoint_parameters_provider.dart';
 import '../../provider/api/follow_requests_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
@@ -77,6 +78,46 @@ class const FollowRequestActionButton({
           if (!confirmed) return;
           if (!context.mounted) return;
         }
+        var noSendActivity = false;
+        final supportsNoSendActivity =
+            !accept &&
+            (ref
+                    .read(
+                      endpointParametersProvider(
+                        account,
+                        'following/requests/reject',
+                      ),
+                    )
+                    .value
+                    ?.any((param) => param.name == 'noSendActivity') ??
+                false);
+        if (supportsNoSendActivity) {
+          final result = await showDialog<bool>(
+            context: context,
+            builder: (context) => StatefulBuilder(
+              builder: (context, setState) => AlertDialog(
+                title: Text(t.misskey.reject),
+                content: CheckboxListTile(
+                  value: noSendActivity,
+                  title: Text(t.aria.rejectFollowRequestNoSendActivity),
+                  onChanged: (value) =>
+                      setState(() => noSendActivity = value ?? false),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => context.pop(false),
+                    child: Text(t.misskey.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => context.pop(true),
+                    child: Text(t.misskey.reject),
+                  ),
+                ],
+              ),
+            ),
+          );
+          if (!context.mounted || result != true) return;
+        }
         final result = await (accept
             ? futureWithDialog(
                 context,
@@ -89,7 +130,7 @@ class const FollowRequestActionButton({
                 context,
                 ref
                     .read(followRequestsNotifierProvider(account).notifier)
-                    .reject(user.id)
+                    .reject(user.id, noSendActivity: noSendActivity)
                     .then((_) => ()),
               ));
         if (result != null) {

@@ -10,6 +10,7 @@ import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
 import '../../constant/max_content_width.dart';
 import '../../extension/note_extension.dart';
+import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
@@ -67,8 +68,10 @@ class const NoteFooter({
     final isMyNote =
         appearNote.user.username == account.username &&
         appearNote.user.host == null;
-    final canRenote = switch (appearNote.visibility) {
-      NoteVisibility.public || NoteVisibility.home => true,
+    final canRenote = switch (appearNote.effectiveVisibility) {
+      NoteVisibility.public ||
+      NoteVisibility.publicNonLtl ||
+      NoteVisibility.home => true,
       NoteVisibility.followers => isMyNote,
       _ => false,
     };
@@ -142,7 +145,8 @@ class const NoteFooter({
                       note: appearNote,
                       listViewKey: listViewKey,
                     ),
-                  if (appearNote.myReaction == null)
+                  if (appearNote.myReaction == null ||
+                      appearNote.myReactions != null)
                     _AddReactionButton(
                       account: account,
                       note: appearNote,

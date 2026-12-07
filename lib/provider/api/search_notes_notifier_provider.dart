@@ -21,6 +21,14 @@ class SearchNotesNotifier extends _$SearchNotesNotifier {
     bool? localOnly,
     String? sinceId,
     String? untilId,
+    NotesSearchVisibility? visibility,
+    NotesSearchWithWithoutFilter? hasFiles,
+    NotesSearchWithWithoutFilter? hasCw,
+    NotesSearchWithWithoutFilter? hasReply,
+    NotesSearchWithWithoutFilter? hasPoll,
+    NotesSearchOperator? searchOperator,
+    List<String>? excludeWords,
+    bool? advancedSyntax,
   }) async* {
     final link = ref.keepAlive();
     Timer? timer;
@@ -52,6 +60,14 @@ class SearchNotesNotifier extends _$SearchNotesNotifier {
             host: (localOnly ?? false) ? '.' : null,
             sinceId: sinceId,
             untilId: untilId,
+            visibility: visibility,
+            hasFiles: hasFiles,
+            hasCw: hasCw,
+            hasReply: hasReply,
+            hasPoll: hasPoll,
+            searchOperator: searchOperator,
+            excludeWords: excludeWords,
+            advancedSyntax: advancedSyntax,
           ),
         );
     ref.read(notesNotifierProvider(account).notifier).addAll(notes);

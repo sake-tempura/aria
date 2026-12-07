@@ -28,6 +28,7 @@ import '../view/page/chat/chat_page.dart';
 import '../view/page/chat/chat_room_page.dart';
 import '../view/page/clip_page.dart';
 import '../view/page/clips_page.dart';
+import '../view/page/contact_form_page.dart';
 import '../view/page/crop_image_page.dart';
 import '../view/page/drive_file_page.dart';
 import '../view/page/drive_page.dart';
@@ -44,6 +45,7 @@ import '../view/page/list/lists_page.dart';
 import '../view/page/login_page.dart';
 import '../view/page/misskey_games_page.dart';
 import '../view/page/note_page.dart';
+import '../view/page/note_quotes_page.dart';
 import '../view/page/notes_after_renotes_page.dart';
 import '../view/page/notifications_page.dart';
 import '../view/page/page/page_edit_page.dart';
@@ -55,6 +57,7 @@ import '../view/page/play/plays_page.dart';
 import '../view/page/post_page.dart';
 import '../view/page/qr_page.dart';
 import '../view/page/qr_read_page.dart';
+import '../view/page/reaction_stats_page.dart';
 import '../view/page/role_page.dart';
 import '../view/page/scheduled_notes_page.dart';
 import '../view/page/scratchpad_page.dart';
@@ -68,9 +71,12 @@ import '../view/page/settings/blocked_users_page.dart';
 import '../view/page/settings/drive_settings_page.dart';
 import '../view/page/settings/emoji_picker_page.dart';
 import '../view/page/settings/follow_approval_page.dart';
+import '../view/page/settings/follow_history_page.dart';
 import '../view/page/settings/import_export_page.dart';
 import '../view/page/settings/languages_page.dart';
+import '../view/page/settings/llm_settings_page.dart';
 import '../view/page/settings/lockdown_page.dart';
+import '../view/page/settings/make_private_many_page.dart';
 import '../view/page/settings/mute_block_page.dart';
 import '../view/page/settings/muted_users_page.dart';
 import '../view/page/settings/note_display_page.dart';
@@ -83,6 +89,7 @@ import '../view/page/settings/settings_page.dart';
 import '../view/page/settings/sounds_page.dart';
 import '../view/page/settings/tab_settings_page.dart';
 import '../view/page/settings/tabs_page.dart';
+import '../view/page/settings/tempura_mutes_page.dart';
 import '../view/page/settings/theme_manage_page.dart';
 import '../view/page/settings/theme_page.dart';
 import '../view/page/settings/timeline_buttons_page.dart';
@@ -194,6 +201,14 @@ GoRouter router(Ref ref) {
                     ),
                   ),
                   GoRoute(
+                    path: 'llm',
+                    builder: (_, state) => LlmSettingsPage(
+                      account: Account.fromString(
+                        state.pathParameters['acct']!,
+                      ),
+                    ),
+                  ),
+                  GoRoute(
                     path: 'mute-block',
                     builder: (_, state) => MuteBlockPage(
                       account: Account.fromString(
@@ -212,6 +227,14 @@ GoRouter router(Ref ref) {
                       GoRoute(
                         path: 'muted',
                         builder: (_, state) => MutedUsersPage(
+                          account: Account.fromString(
+                            state.pathParameters['acct']!,
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'tempura-mutes',
+                        builder: (_, state) => TempuraMutesPage(
                           account: Account.fromString(
                             state.pathParameters['acct']!,
                           ),
@@ -243,6 +266,22 @@ GoRouter router(Ref ref) {
                       ),
                     ),
                     routes: [
+                      GoRoute(
+                        path: 'make-private-many',
+                        builder: (_, state) => MakePrivateManyPage(
+                          account: Account.fromString(
+                            state.pathParameters['acct']!,
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'follow-history',
+                        builder: (_, state) => FollowHistoryPage(
+                          account: Account.fromString(
+                            state.pathParameters['acct']!,
+                          ),
+                        ),
+                      ),
                       GoRoute(
                         path: 'follow-approval',
                         builder: (_, state) => FollowApprovalPage(
@@ -442,6 +481,12 @@ GoRouter router(Ref ref) {
             ],
           ),
           GoRoute(
+            path: 'contact-form',
+            builder: (_, state) => ContactFormPage(
+              account: Account.fromString(state.pathParameters['acct']!),
+            ),
+          ),
+          GoRoute(
             path: 'drive',
             builder: (_, state) => DrivePage(
               account: Account.fromString(state.pathParameters['acct']!),
@@ -570,6 +615,13 @@ GoRouter router(Ref ref) {
                 ),
               ),
               GoRoute(
+                path: 'quotes',
+                builder: (_, state) => NoteQuotesPage(
+                  account: Account.fromString(state.pathParameters['acct']!),
+                  noteId: state.pathParameters['noteId']!,
+                ),
+              ),
+              GoRoute(
                 path: 'edit',
                 builder: (_, state) => PostPage(
                   account: Account.fromString(state.pathParameters['acct']!),
@@ -651,6 +703,12 @@ GoRouter router(Ref ref) {
           GoRoute(
             path: 'post',
             builder: (_, state) => PostPage(
+              account: Account.fromString(state.pathParameters['acct']!),
+            ),
+          ),
+          GoRoute(
+            path: 'reaction-stats',
+            builder: (_, state) => ReactionStatsPage(
               account: Account.fromString(state.pathParameters['acct']!),
             ),
           ),

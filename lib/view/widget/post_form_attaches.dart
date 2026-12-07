@@ -470,8 +470,14 @@ class const _PostFormAttach({
             SizedBox.expand(
               child: PostFileThumbnail(file: file, fit: BoxFit.contain),
             ),
-            if (file case LocalPostFile(uploading: true))
-              const CircularProgressIndicator()
+            if (file case LocalPostFile(uploading: true, :final uploadProgress))
+              if (uploadProgress != null)
+                SizedBox(
+                  width: 96.0,
+                  child: LinearProgressIndicator(value: uploadProgress),
+                )
+              else
+                const CircularProgressIndicator()
             else if (file case LocalPostFile(uploading: false))
               IconButton.filled(
                 color: Theme.of(context).colorScheme.onPrimary,

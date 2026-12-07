@@ -25,6 +25,14 @@ final class SearchNotesNotifierProvider
       bool? localOnly,
       String? sinceId,
       String? untilId,
+      NotesSearchVisibility? visibility,
+      NotesSearchWithWithoutFilter? hasFiles,
+      NotesSearchWithWithoutFilter? hasCw,
+      NotesSearchWithWithoutFilter? hasReply,
+      NotesSearchWithWithoutFilter? hasPoll,
+      NotesSearchOperator? searchOperator,
+      List<String>? excludeWords,
+      bool? advancedSyntax,
     })
     super.argument,
   }) : super(
@@ -61,7 +69,7 @@ final class SearchNotesNotifierProvider
 }
 
 String _$searchNotesNotifierHash() =>
-    r'f0814a3b239da44937b72c47f81048086eeee4cc';
+    r'7d692011d590fb3dca827224a3bfde766f2aa3e8';
 
 final class SearchNotesNotifierFamily extends $Family
     with
@@ -78,6 +86,14 @@ final class SearchNotesNotifierFamily extends $Family
             bool? localOnly,
             String? sinceId,
             String? untilId,
+            NotesSearchVisibility? visibility,
+            NotesSearchWithWithoutFilter? hasFiles,
+            NotesSearchWithWithoutFilter? hasCw,
+            NotesSearchWithWithoutFilter? hasReply,
+            NotesSearchWithWithoutFilter? hasPoll,
+            NotesSearchOperator? searchOperator,
+            List<String>? excludeWords,
+            bool? advancedSyntax,
           })
         > {
   SearchNotesNotifierFamily._()
@@ -97,6 +113,14 @@ final class SearchNotesNotifierFamily extends $Family
     bool? localOnly,
     String? sinceId,
     String? untilId,
+    NotesSearchVisibility? visibility,
+    NotesSearchWithWithoutFilter? hasFiles,
+    NotesSearchWithWithoutFilter? hasCw,
+    NotesSearchWithWithoutFilter? hasReply,
+    NotesSearchWithWithoutFilter? hasPoll,
+    NotesSearchOperator? searchOperator,
+    List<String>? excludeWords,
+    bool? advancedSyntax,
   }) => SearchNotesNotifierProvider._(
     argument: (
       account,
@@ -106,6 +130,14 @@ final class SearchNotesNotifierFamily extends $Family
       localOnly: localOnly,
       sinceId: sinceId,
       untilId: untilId,
+      visibility: visibility,
+      hasFiles: hasFiles,
+      hasCw: hasCw,
+      hasReply: hasReply,
+      hasPoll: hasPoll,
+      searchOperator: searchOperator,
+      excludeWords: excludeWords,
+      advancedSyntax: advancedSyntax,
     ),
     from: this,
   );
@@ -126,6 +158,14 @@ abstract class _$SearchNotesNotifier
             bool? localOnly,
             String? sinceId,
             String? untilId,
+            NotesSearchVisibility? visibility,
+            NotesSearchWithWithoutFilter? hasFiles,
+            NotesSearchWithWithoutFilter? hasCw,
+            NotesSearchWithWithoutFilter? hasReply,
+            NotesSearchWithWithoutFilter? hasPoll,
+            NotesSearchOperator? searchOperator,
+            List<String>? excludeWords,
+            bool? advancedSyntax,
           });
   Account get account => _$args.$1;
   String get query => _$args.$2;
@@ -134,6 +174,14 @@ abstract class _$SearchNotesNotifier
   bool? get localOnly => _$args.localOnly;
   String? get sinceId => _$args.sinceId;
   String? get untilId => _$args.untilId;
+  NotesSearchVisibility? get visibility => _$args.visibility;
+  NotesSearchWithWithoutFilter? get hasFiles => _$args.hasFiles;
+  NotesSearchWithWithoutFilter? get hasCw => _$args.hasCw;
+  NotesSearchWithWithoutFilter? get hasReply => _$args.hasReply;
+  NotesSearchWithWithoutFilter? get hasPoll => _$args.hasPoll;
+  NotesSearchOperator? get searchOperator => _$args.searchOperator;
+  List<String>? get excludeWords => _$args.excludeWords;
+  bool? get advancedSyntax => _$args.advancedSyntax;
 
   Stream<PaginationState<Note>> build(
     Account account,
@@ -143,6 +191,14 @@ abstract class _$SearchNotesNotifier
     bool? localOnly,
     String? sinceId,
     String? untilId,
+    NotesSearchVisibility? visibility,
+    NotesSearchWithWithoutFilter? hasFiles,
+    NotesSearchWithWithoutFilter? hasCw,
+    NotesSearchWithWithoutFilter? hasReply,
+    NotesSearchWithWithoutFilter? hasPoll,
+    NotesSearchOperator? searchOperator,
+    List<String>? excludeWords,
+    bool? advancedSyntax,
   });
   @$mustCallSuper
   @override
@@ -171,6 +227,14 @@ abstract class _$SearchNotesNotifier
         localOnly: _$args.localOnly,
         sinceId: _$args.sinceId,
         untilId: _$args.untilId,
+        visibility: _$args.visibility,
+        hasFiles: _$args.hasFiles,
+        hasCw: _$args.hasCw,
+        hasReply: _$args.hasReply,
+        hasPoll: _$args.hasPoll,
+        searchOperator: _$args.searchOperator,
+        excludeWords: _$args.excludeWords,
+        advancedSyntax: _$args.advancedSyntax,
       ),
     );
   }

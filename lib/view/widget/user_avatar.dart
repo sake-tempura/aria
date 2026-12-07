@@ -5,6 +5,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../extension/text_style_extension.dart';
 import '../../model/account.dart';
+import '../../provider/api/tempura_mutes_notifier_provider.dart';
 import '../../provider/data_saver_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/static_image_url_provider.dart';
@@ -53,7 +54,14 @@ class const UserAvatar({
           )
         : user.avatarUrl;
     final blurHash = user.avatarBlurhash;
-    final decorationsGrouped = forceShowDecoration || showAvatarDecorations
+    final isDecorationMuted =
+        ref
+            .watch(avatarDecorationMutedUserIdsProvider(account))
+            .value
+            ?.contains(user.id) ??
+        false;
+    final decorationsGrouped =
+        (forceShowDecoration || showAvatarDecorations) && !isDecorationMuted
         ? (this.decorations ?? user.avatarDecorations).groupListsBy(
             (decoration) => decoration.showBelow ?? false,
           )

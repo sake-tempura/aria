@@ -8,6 +8,7 @@ import '../../model/id.dart';
 import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/custom_timeline_filter.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -38,6 +39,10 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
   }
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
+
+  NotesCustomTimelineRequest get _customTimelineRequest =>
+      tabSettings.customTimeline ??
+      const NotesCustomTimelineRequest(useHome: true);
 
   Future<Iterable<Note>> _fetchNotesFromCustomTimeline({
     String? untilId,
@@ -202,6 +207,28 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
+      TabType.customTimeline =>
+        _misskey.notes
+            .customTimeline(
+              _customTimelineRequest.copyWith(
+                sinceId: null,
+                untilId: untilId,
+                sinceDate: sinceDate,
+                untilDate: untilDate,
+                limit: limit,
+                allowPartial: true,
+              ),
+            )
+            .then(
+              (notes) => notes.where(
+                (note) => matchesCustomTimelineRequest(
+                  note,
+                  _customTimelineRequest,
+                  excludeSensitive:
+                      tabSettings.customTimelineExcludeSensitive ?? false,
+                ),
+              ),
+            ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         untilId: untilId,
         sinceDate: sinceDate,

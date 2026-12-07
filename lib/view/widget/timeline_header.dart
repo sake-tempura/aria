@@ -81,6 +81,7 @@ class const TimelineHeader({
                     TabType.user => t.misskey.user,
                     TabType.notifications => t.misskey.notifications,
                     TabType.custom => t.aria.custom,
+                    TabType.customTimeline => t.aria.customTimeline,
                   },
             ),
             if (oneLine) ...[

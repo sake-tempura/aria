@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:misskey_dart/misskey_dart.dart';
 
+import 'note_visibility_extension.dart';
+
 extension on NoteDraftPoll {
   NotePoll toNotePoll() => NotePoll(
     multiple: multiple,
@@ -52,7 +54,8 @@ extension NoteDraftExtension on NoteDraft {
       !(renote?.localOnly ?? false);
 
   bool get canChangeVisibility =>
-      channelId == null && reply?.visibility != NoteVisibility.specified;
+      channelId == null &&
+      reply?.effectiveVisibility != NoteVisibility.specified;
 
   bool get canChangeChannel =>
       (renote?.channel?.allowRenoteToExternal ?? true) &&
@@ -94,6 +97,8 @@ extension NoteDraftExtension on NoteDraft {
     channelId: channelId,
     channel: channel,
     reactionAcceptance: reactionAcceptance,
+    deliveryTargets: deliveryTargets,
+    deleteAt: scheduledDelete?.deleteAt,
     poll: poll?.toNotePoll(),
   );
 
@@ -118,6 +123,8 @@ extension NoteDraftExtension on NoteDraft {
     renoteId: renoteId,
     channelId: channelId,
     poll: poll?.toNotesCreatePollRequest(),
+    scheduledDelete: scheduledDelete,
+    deliveryTargets: deliveryTargets,
     scheduledAt: scheduledAt,
   );
 

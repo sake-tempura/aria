@@ -110,6 +110,7 @@ GeneralSettings _$GeneralSettingsFromJson(
   dataSaverMedia: json['dataSaverMedia'] as bool? ?? false,
   dataSaverAvatar: json['dataSaverAvatar'] as bool? ?? false,
   dataSaverUrlPreview: json['dataSaverUrlPreview'] as bool? ?? false,
+  clientMediaProxyUrl: json['clientMediaProxyUrl'] as String? ?? '',
   disableDataSaverWhenOnWifi:
       json['disableDataSaverWhenOnWifi'] as bool? ?? false,
   reduceAnimation: json['reduceAnimation'] as bool? ?? false,
@@ -273,6 +274,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'dataSaverMedia': instance.dataSaverMedia,
   'dataSaverAvatar': instance.dataSaverAvatar,
   'dataSaverUrlPreview': instance.dataSaverUrlPreview,
+  'clientMediaProxyUrl': instance.clientMediaProxyUrl,
   'disableDataSaverWhenOnWifi': instance.disableDataSaverWhenOnWifi,
   'reduceAnimation': instance.reduceAnimation,
   'disableShowingAnimatedImages': instance.disableShowingAnimatedImages,

@@ -72,9 +72,12 @@ class FollowRequestsNotifier extends _$FollowRequestsNotifier {
     }
   }
 
-  Future<void> reject(String userId) async {
+  Future<void> reject(String userId, {bool noSendActivity = false}) async {
     await _misskey.following.requests.reject(
-      FollowingRequestsRejectRequest(userId: userId),
+      FollowingRequestsRejectRequest(
+        userId: userId,
+        noSendActivity: noSendActivity ? true : null,
+      ),
     );
     final value = state.value;
     if (value != null) {

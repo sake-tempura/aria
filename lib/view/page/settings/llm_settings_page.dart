@@ -1,0 +1,381 @@
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../constant/max_content_width.dart';
+import '../../../i18n/strings.g.dart';
+import '../../../model/account.dart';
+import '../../../model/tempura/llm_settings.dart';
+import '../../../provider/llm/llm_service_provider.dart';
+import '../../../provider/llm/llm_settings_notifier_provider.dart';
+import '../../../provider/tempura_capabilities_provider.dart';
+import '../../../util/future_with_dialog.dart';
+import '../../dialog/confirmation_dialog.dart';
+import '../../dialog/text_field_dialog.dart';
+import '../../widget/account_settings_scaffold.dart';
+
+class const LlmSettingsPage({super.key, required final Account account})
+    extends ConsumerWidget {
+  Future<void> _editApiKey(
+    BuildContext context,
+    WidgetRef ref,
+    String baseUrl,
+  ) async {
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.aria.llmApiKey),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(hintText: t.aria.llmApiKey),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => context.pop(),
+            child: Text(t.misskey.cancel),
+          ),
+          TextButton(
+            onPressed: () => context.pop(controller.text.trim()),
+            child: Text(t.misskey.save),
+          ),
+        ],
+      ),
+    );
+    if (result != null) {
+      await ref
+          .read(tempuraLlmApiKeyNotifierProvider(account, baseUrl).notifier)
+          .setKey(result.isEmpty ? null : result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final apiKey = ref
+        .watch(tempuraLlmApiKeyNotifierProvider(account, settings.baseUrl))
+        .value;
+    void update(TempuraLlmSettings next) {
+      ref
+          .read(tempuraLlmSettingsNotifierProvider(account).notifier)
+          .update(next);
+    }
+
+    return AccountSettingsScaffold(
+      account: account,
+      appBar: AppBar(title: Text(t.aria.llmSettings)),
+      body: ListTileTheme(
+        data: ListTileThemeData(
+          tileColor: Theme.of(context).colorScheme.surface,
+        ),
+        child: ListView(
+          children: [
+            const SizedBox(height: 8.0),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: Column(
+                  children: [
+                    RadioGroup<TempuraLlmMode>(
+                      groupValue: settings.mode,
+                      onChanged: (value) {
+                        if (value != null) {
+                          update(settings.copyWith(mode: value));
+                        }
+                      },
+                      child: Column(
+                        children: [
+                          RadioListTile<TempuraLlmMode>(
+                            value: TempuraLlmMode.server,
+                            enabled: capabilities?.serverLlm ?? false,
+                            title: Text(t.aria.llmServerMode),
+                            subtitle: Text(
+                              (capabilities?.serverLlm ?? false)
+                                  ? t.aria.llmServerModeDescription
+                                  : t.aria.llmServerModeUnavailable,
+                            ),
+                          ),
+                          RadioListTile<TempuraLlmMode>(
+                            value: TempuraLlmMode.direct,
+                            title: Text(t.aria.llmDirectMode),
+                            subtitle: Text(t.aria.llmDirectModeDescription),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (settings.mode == TempuraLlmMode.direct) ...[
+                      ListTile(
+                        leading: const Icon(Icons.link),
+                        title: Text(t.aria.llmBaseUrl),
+                        subtitle: Text(
+                          settings.baseUrl.isEmpty
+                              ? t.misskey.notSet
+                              : settings.baseUrl,
+                        ),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmBaseUrl),
+                            initialText: settings.baseUrl,
+                          );
+                          if (result != null) {
+                            update(settings.copyWith(baseUrl: result.trim()));
+                          }
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.key),
+                        title: Text(t.aria.llmApiKey),
+                        subtitle: Text(
+                          apiKey == null || apiKey.isEmpty
+                              ? t.misskey.notSet
+                              : '••••••••',
+                        ),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () =>
+                            _editApiKey(context, ref, settings.baseUrl),
+                      ),
+                    ],
+                    ListTile(
+                      leading: const Icon(Icons.smart_toy),
+                      title: Text(t.aria.llmModel),
+                      subtitle: Text(
+                        settings.model.isEmpty
+                            ? t.misskey.notSet
+                            : settings.model,
+                      ),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () async {
+                        final result = await showTextFieldDialog(
+                          context,
+                          title: Text(t.aria.llmModel),
+                          initialText: settings.model,
+                        );
+                        if (result != null) {
+                          update(settings.copyWith(model: result.trim()));
+                        }
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.list),
+                      title: Text(t.aria.fetchLlmModels),
+                      onTap: () async {
+                        final models = await futureWithDialog(
+                          context,
+                          ref.read(tempuraLlmServiceProvider(account)).models(),
+                        );
+                        if (!context.mounted || models == null) return;
+                        await showDialog<void>(
+                          context: context,
+                          builder: (context) => SimpleDialog(
+                            title: Text(t.aria.llmModel),
+                            children: [
+                              for (final model in models)
+                                SimpleDialogOption(
+                                  onPressed: () {
+                                    final supportsImageInput =
+                                        llmModelSupportsImageInput(model);
+                                    update(
+                                      settings.copyWith(
+                                        model: model.id,
+                                        assumeImageInputCapable:
+                                            supportsImageInput ??
+                                            settings.assumeImageInputCapable,
+                                      ),
+                                    );
+                                    context.pop();
+                                  },
+                                  child: Text(model.id),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    if (settings.mode == TempuraLlmMode.direct) ...[
+                      ListTile(
+                        leading: const Icon(Icons.thermostat),
+                        title: Text(t.aria.llmTemperature),
+                        subtitle: Text(
+                          settings.temperature?.toString() ?? t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmTemperature),
+                            initialText: settings.temperature?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              temperature: double.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.output),
+                        title: Text(t.aria.llmMaxOutputTokens),
+                        subtitle: Text(
+                          settings.maxOutputTokens?.toString() ??
+                              t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmMaxOutputTokens),
+                            initialText:
+                                settings.maxOutputTokens?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              maxOutputTokens: int.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.percent),
+                        title: Text(t.aria.llmTopP),
+                        subtitle: Text(
+                          settings.topP?.toString() ?? t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmTopP),
+                            initialText: settings.topP?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              topP: double.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.repeat),
+                        title: Text(t.aria.llmPresencePenalty),
+                        subtitle: Text(
+                          settings.presencePenalty?.toString() ??
+                              t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmPresencePenalty),
+                            initialText:
+                                settings.presencePenalty?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              presencePenalty: double.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.repeat_one),
+                        title: Text(t.aria.llmFrequencyPenalty),
+                        subtitle: Text(
+                          settings.frequencyPenalty?.toString() ??
+                              t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmFrequencyPenalty),
+                            initialText:
+                                settings.frequencyPenalty?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              frequencyPenalty: double.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.tune),
+                        title: Text(t.aria.llmAdditionalParameters),
+                        subtitle: Text(
+                          settings.additionalParametersJson.isEmpty
+                              ? t.misskey.notSet
+                              : settings.additionalParametersJson,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmAdditionalParameters),
+                            initialText: settings.additionalParametersJson,
+                            minLines: 3,
+                            maxLines: null,
+                          );
+                          if (result != null) {
+                            update(
+                              settings.copyWith(
+                                additionalParametersJson: result.trim(),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                    SwitchListTile(
+                      secondary: const Icon(Icons.image),
+                      title: Text(t.aria.assumeImageInputCapable),
+                      value: settings.assumeImageInputCapable,
+                      onChanged: (value) => update(
+                        settings.copyWith(assumeImageInputCapable: value),
+                      ),
+                    ),
+                    ListTile(
+                      leading: Icon(
+                        settings.privacyAcknowledgedAt != null
+                            ? Icons.privacy_tip
+                            : Icons.warning,
+                      ),
+                      title: Text(t.aria.llmPrivacy),
+                      subtitle: Text(
+                        settings.privacyAcknowledgedAt != null
+                            ? t.aria.llmPrivacyAcknowledged
+                            : t.aria.llmPrivacyDescription,
+                      ),
+                      onTap: () async {
+                        final confirmed = await confirm(
+                          context,
+                          title: Text(t.aria.llmPrivacy),
+                          message: t.aria.llmPrivacyDescription,
+                        );
+                        if (confirmed) {
+                          update(
+                            settings.copyWith(
+                              privacyAcknowledgedAt: DateTime.now(),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

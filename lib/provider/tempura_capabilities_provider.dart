@@ -1,0 +1,80 @@
+import 'package:misskey_dart/misskey_dart.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../model/account.dart';
+import '../model/tempura_capabilities.dart';
+import 'api/endpoints_notifier_provider.dart';
+import 'api/i_notifier_provider.dart';
+import 'api/meta_notifier_provider.dart';
+import 'api/misskey_provider.dart';
+
+part 'tempura_capabilities_provider.g.dart';
+
+@riverpod
+FutureOr<TempuraCapabilities> tempuraCapabilities(
+  Ref ref,
+  Account account,
+) async {
+  List<String> endpoints;
+  try {
+    endpoints = await ref.watch(endpointsNotifierProvider(account.host).future);
+  } catch (_) {
+    return TempuraCapabilities.unsupported;
+  }
+
+  final meta = await ref.watch(metaNotifierProvider(account.host).future);
+  final i = account.isGuest
+      ? null
+      : await ref.watch(iNotifierProvider(account).future);
+  bool hasEndpoint(String endpoint) => endpoints.contains(endpoint);
+
+  var supportsDeliveryTargets = false;
+  var supportsScheduledDelete = false;
+  if (hasEndpoint('notes/create')) {
+    try {
+      final endpoint = await ref
+          .read(misskeyProvider(account))
+          .endpoint(const EndpointRequest(endpoint: 'notes/create'));
+      final params = endpoint.params.map((param) => param.name).toSet();
+      supportsDeliveryTargets =
+          params.contains('deliveryTargets') &&
+          hasEndpoint('i/followers-servers');
+      supportsScheduledDelete = params.contains('scheduledDelete');
+    } catch (_) {}
+  }
+
+  final llmEndpoint = hasEndpoint('notes/llm-gen');
+  final canUseLlmPolicy = i?.policies?.canUseGeminiLLMAPI ?? false;
+  final serverOpenAIEnabled = meta.serverOpenAIEnabled ?? false;
+  final destinationId = meta.serverOpenAIDestinationId;
+
+  return TempuraCapabilities(
+    customTimeline: hasEndpoint('notes/custom-timeline'),
+    llmEndpoint: llmEndpoint,
+    serverLlm:
+        llmEndpoint &&
+        canUseLlmPolicy &&
+        serverOpenAIEnabled &&
+        destinationId != null,
+    relayedUserLlm: llmEndpoint && canUseLlmPolicy,
+    directUserLlm: true,
+    publicNonLtlNote: i?.policies?.canPublicNonLtlNote ?? false,
+    makePrivate: hasEndpoint('notes/make-private'),
+    quoteMute: hasEndpoint('quote-mute/create'),
+    avatarDecorationMuting: hasEndpoint('avatar-decoration-muting/create'),
+    followHistory: hasEndpoint('following/history'),
+    followRequestHistory: hasEndpoint('following/requests/history'),
+    relays: hasEndpoint('relays/list'),
+    multipartUpload: hasEndpoint('drive/files/create-multipart-upload'),
+    quotes: hasEndpoint('notes/quotes'),
+    deliveryTargets: supportsDeliveryTargets,
+    scheduledDelete: supportsScheduledDelete,
+    reactionStats: hasEndpoint('reaction-stats'),
+    contactForm:
+        hasEndpoint('contact-form/submit') && (meta.enableContactForm ?? false),
+    inviteCheck: hasEndpoint('invite/check'),
+    avatarDecorationSearch: hasEndpoint('search-avatar-decorations'),
+    antennaExtensions: hasEndpoint('antennas/match-info'),
+    serverOpenAIDestinationId: destinationId,
+  );
+}

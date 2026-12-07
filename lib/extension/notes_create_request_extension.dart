@@ -19,6 +19,8 @@ extension NotesCreateRequestExtension on NotesCreateRequest {
     renoteId: renoteId,
     channelId: channelId,
     reactionAcceptance: reactionAcceptance,
+    scheduledDelete: scheduledDelete,
+    deliveryTargets: deliveryTargets,
     poll: switch (poll) {
       NotesCreatePollRequest(
         :final expiresAt,

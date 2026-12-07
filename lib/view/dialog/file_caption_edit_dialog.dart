@@ -1,5 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
@@ -7,6 +8,11 @@ import '../../constant/shortcuts.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/post_file.dart';
+import '../../model/tempura/llm_settings.dart';
+import '../../provider/llm/llm_service_provider.dart';
+import '../../provider/llm/llm_settings_notifier_provider.dart';
+import '../../provider/tempura_capabilities_provider.dart';
+import '../../util/future_with_dialog.dart';
 import '../widget/post_file_thumbnail.dart';
 import 'audio_dialog.dart';
 import 'image_dialog.dart';
@@ -17,10 +23,17 @@ class const FileCaptionEditDialog({
   super.key,
   required final Account account,
   required final PostFile file,
-}) extends HookWidget {
+}) extends HookConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final controller = useTextEditingController(text: file.comment);
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final canGenerateAltText =
+        file is DrivePostFile &&
+        (file.type?.startsWith('image/') ?? false) &&
+        (llmSettings.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
     final aspectRatio = switch (file) {
       DrivePostFile(
         file: DriveFile(
@@ -135,6 +148,28 @@ class const FileCaptionEditDialog({
         ],
       ),
       actions: [
+        if (canGenerateAltText)
+          ElevatedButton.icon(
+            onPressed: () async {
+              final driveFile = (file as DrivePostFile).file;
+              final result = await futureWithDialog(
+                context,
+                ref
+                    .read(tempuraLlmServiceProvider(account))
+                    .generate(
+                      text: 'Generate concise alt text for this image. Describe visible content objectively and do not identify people.',
+                      prompt: 'Return only alt text suitable for a Misskey image caption, without a leading "ALT" label.',
+                      purpose: 'other',
+                      fileUris: [driveFile.url],
+                    ),
+              );
+              if (result != null && result.trim().isNotEmpty) {
+                controller.text = result.trim();
+              }
+            },
+            icon: const Icon(Icons.smart_toy),
+            label: Text(t.aria.generateAltText),
+          ),
         ElevatedButton(
           onPressed: () => context.pop(controller.text),
           child: Text(t.misskey.ok),

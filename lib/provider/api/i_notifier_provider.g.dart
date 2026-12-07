@@ -127,7 +127,7 @@ final class INotifierProvider
   }
 }
 
-String _$iNotifierHash() => r'ade6092db92dd65dd63ed244bbd0aad89696d320';
+String _$iNotifierHash() => r'8ea5c76b008660e07c04863254a12e5e046f270a';
 
 @JsonPersist()
 final class INotifierFamily extends $Family

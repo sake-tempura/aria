@@ -1,0 +1,13 @@
+import 'package:misskey_dart/misskey_dart.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../model/account.dart';
+import 'misskey_provider.dart';
+
+part 'relays_provider.g.dart';
+
+@riverpod
+FutureOr<List<RelaysListResponse>> relays(Ref ref, Account account) async {
+  final response = await ref.read(misskeyProvider(account)).relays.list();
+  return response.toList();
+}

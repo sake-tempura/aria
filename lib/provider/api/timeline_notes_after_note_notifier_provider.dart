@@ -33,6 +33,10 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
 
+  NotesCustomTimelineRequest get _customTimelineRequest =>
+      tabSettings.customTimeline ??
+      const NotesCustomTimelineRequest(useHome: true);
+
   Duration _duration = const Duration(minutes: 1);
 
   Future<Iterable<Note>> _fetchNotesFromCustomTimeline({
@@ -187,6 +191,16 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
+      TabType.customTimeline => _misskey.notes.customTimeline(
+        _customTimelineRequest.copyWith(
+          sinceId: sinceId,
+          untilId: null,
+          sinceDate: sinceDate,
+          untilDate: untilDate,
+          limit: limit,
+          allowPartial: true,
+        ),
+      ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         sinceId: sinceId,
         sinceDate: sinceDate,
@@ -205,7 +219,8 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         case TabType.hashtag ||
             TabType.mention ||
             TabType.direct ||
-            TabType.custom) {
+            TabType.custom ||
+            TabType.customTimeline) {
       return await _fetchNotes(sinceId: sinceId);
     }
     final id = Id.tryParse(sinceId);

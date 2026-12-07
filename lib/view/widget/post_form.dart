@@ -19,24 +19,31 @@ import '../../extension/me_detailed_extension.dart';
 import '../../extension/mfm_mention_extension.dart';
 import '../../extension/note_channel_info_extension.dart';
 import '../../extension/note_draft_extension.dart';
+import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_editing_controller_extension.dart';
 import '../../extension/user_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/post_file.dart';
+import '../../model/tempura/llm_settings.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/accounts_notifier_provider.dart';
 import '../../provider/api/attaches_notifier_provider.dart';
 import '../../provider/api/children_notes_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
+import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
+import '../../provider/llm/llm_service_provider.dart';
+import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/parsed_mfm_provider.dart';
 import '../../provider/post_notifier_provider.dart';
+import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/extract_mentions.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/llm.dart';
 import '../../util/pick_date_time.dart';
 import '../../util/punycode.dart';
 import '../dialog/confirmation_dialog.dart';
@@ -55,7 +62,9 @@ import 'note_summary.dart';
 import 'note_visibility_icon.dart';
 import 'note_visibility_sheet.dart';
 import 'poll_editor.dart';
+import 'post_delivery_targets_sheet.dart';
 import 'post_form_attaches.dart';
+import 'post_scheduled_delete_sheet.dart';
 import 'reaction_acceptance_icon.dart';
 import 'reaction_acceptance_widget.dart';
 import 'time_widget.dart';
@@ -261,6 +270,12 @@ class const PostForm({
         !account.value.isGuest &&
         (draft.copyWith(fileIds: null).canPost || attaches.isNotEmpty);
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
+    final maxNoteTextLength =
+        ref
+            .watch(metaNotifierProvider(account.value.host))
+            .value
+            ?.maxNoteTextLength ??
+        3000;
     final (showCharacterCount, enableSpellCheck) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (settings.showCharacterCount, settings.enableSpellCheck),
@@ -921,8 +936,9 @@ class const PostForm({
                 minLines: 1,
                 maxLines: maxLines,
                 maxLength:
-                    showCharacterCount || (draft.text?.length ?? 0) > 2900
-                    ? 3000
+                    showCharacterCount ||
+                        (draft.text?.length ?? 0) > maxNoteTextLength - 100
+                    ? maxNoteTextLength
                     : null,
                 maxLengthEnforcement: MaxLengthEnforcement.none,
                 contextMenuBuilder: (context, editableTextState) =>
@@ -1080,6 +1096,13 @@ class const _PostFormHeader({
       attachesNotifierProvider(account, noteId: noteId),
     );
     final i = ref.watch(iNotifierProvider(account)).value;
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final canUseLlm =
+        !account.isGuest &&
+        noteId == null &&
+        (llmSettings.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
     final canChangeLocalOnly = noteId == null && draft.canChangeLocalOnly;
     final canChangeVisibility = noteId == null && draft.canChangeVisibility;
     final canPost =
@@ -1122,10 +1145,14 @@ class const _PostFormHeader({
                         (visibility != NoteVisibility.public ||
                             i == null ||
                             !i.isSilenced) &&
+                        (visibility != NoteVisibility.publicNonLtl ||
+                            (i?.policies?.canPublicNonLtlNote ?? false)) &&
                         visibility.priority >=
                             NoteVisibility.min(
-                              draft.reply?.visibility ?? NoteVisibility.public,
-                              draft.renote?.visibility ?? NoteVisibility.public,
+                              draft.reply?.effectiveVisibility ??
+                                  NoteVisibility.public,
+                              draft.renote?.effectiveVisibility ??
+                                  NoteVisibility.public,
                             ).priority,
                   );
                   final result = await showModalBottomSheet<NoteVisibility>(
@@ -1204,6 +1231,140 @@ class const _PostFormHeader({
                 title: Text(t.misskey.reactionAcceptance),
               ),
             ),
+            if (canUseLlm && (draft.text?.isNotEmpty ?? false)) ...[
+              PopupMenuItem(
+                onTap: () async {
+                  final confirmed = await confirmLlmUse(
+                    context: context,
+                    visibility: draft.visibility,
+                    localOnly: draft.localOnly ?? false,
+                  );
+                  if (!context.mounted || !confirmed) return;
+                  final result = await futureWithDialog(
+                    context,
+                    ref
+                        .read(tempuraLlmServiceProvider(account))
+                        .generate(
+                          text: draft.text!,
+                          prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
+                          purpose: 'text-transform',
+                        ),
+                  );
+                  if (!context.mounted || result == null || result.isEmpty) {
+                    return;
+                  }
+                  await showLlmTextResult(
+                    context: context,
+                    title: t.aria.llmImproveDraft,
+                    result: result,
+                    onApply: () => ref
+                        .read(postNotifierProvider(account).notifier)
+                        .setText(result),
+                  );
+                },
+                child: ListTile(
+                  leading: const Icon(Icons.auto_fix_high),
+                  title: Text(t.aria.llmImproveDraft),
+                ),
+              ),
+              PopupMenuItem(
+                onTap: () async {
+                  final confirmed = await confirmLlmUse(
+                    context: context,
+                    visibility: draft.visibility,
+                    localOnly: draft.localOnly ?? false,
+                  );
+                  if (!context.mounted || !confirmed) return;
+                  final result = await futureWithDialog(
+                    context,
+                    ref
+                        .read(tempuraLlmServiceProvider(account))
+                        .generate(
+                          text: [
+                            if (draft.cw case final cw?) 'CW: $cw',
+                            draft.text!,
+                          ].join('\n'),
+                          prompt: 'Review this Misskey post before publication. Report possible improvements, whether a content warning is needed, and missing alt text concerns. Do not rewrite unless useful.',
+                          purpose: 'post-review',
+                        ),
+                  );
+                  if (!context.mounted || result == null || result.isEmpty) {
+                    return;
+                  }
+                  await showLlmTextResult(
+                    context: context,
+                    title: t.aria.llmReviewDraft,
+                    result: result,
+                  );
+                },
+                child: ListTile(
+                  leading: const Icon(Icons.rate_review),
+                  title: Text(t.aria.llmReviewDraft),
+                ),
+              ),
+            ],
+            if (noteId == null && (capabilities?.deliveryTargets ?? false))
+              PopupMenuItem(
+                onTap: () async {
+                  final result =
+                      await showModalBottomSheet<NoteDeliveryTargets?>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (context) => PostDeliveryTargetsSheet(
+                          account: account,
+                          initialValue: draft.deliveryTargets,
+                        ),
+                      );
+                  if (result != null || draft.deliveryTargets != null) {
+                    ref
+                        .read(postNotifierProvider(account).notifier)
+                        .setDeliveryTargets(result);
+                  }
+                },
+                child: ListTile(
+                  leading: const Icon(Icons.dns),
+                  title: Text(t.aria.deliveryTargets),
+                  subtitle: switch (draft.deliveryTargets) {
+                    final targets? => Text(
+                      targets.mode == NoteDeliveryTargetMode.include
+                          ? '${t.aria.deliveryTargetInclude}: ${targets.hosts.join(', ')}'
+                          : '${t.aria.deliveryTargetExclude}: ${targets.hosts.join(', ')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    _ => null,
+                  },
+                ),
+              ),
+            if (noteId == null && (capabilities?.scheduledDelete ?? false))
+              PopupMenuItem(
+                onTap: () async {
+                  final result =
+                      await showModalBottomSheet<NotesScheduledDelete?>(
+                        context: context,
+                        builder: (context) => PostScheduledDeleteSheet(
+                          initialValue: draft.scheduledDelete,
+                        ),
+                      );
+                  if (result != null || draft.scheduledDelete != null) {
+                    ref
+                        .read(postNotifierProvider(account).notifier)
+                        .setScheduledDelete(result);
+                  }
+                },
+                child: ListTile(
+                  leading: const Icon(Icons.auto_delete),
+                  title: Text(t.aria.scheduledDelete),
+                  subtitle: switch (draft.scheduledDelete?.deleteAt) {
+                    final deleteAt? => Text(
+                      deleteAt.toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    _ => null,
+                  },
+                ),
+              ),
             PopupMenuItem(
               onTap: () {
                 final text = draft.text;

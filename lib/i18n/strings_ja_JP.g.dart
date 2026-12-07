@@ -61,15 +61,33 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		const TextSpan(text: 'のローカライゼーションファイルを基にしています。\n両プロジェクトのコントリビューターの皆様に感謝いたします。'),
 	]);
 	@override String get addTab => 'タブを追加';
+	@override String get advancedSearchSyntax => '高度な検索構文';
 	@override String get alwaysExpandCw => 'CWを常に展開する';
 	@override String get alwaysExpandLongNote => '長いノートを常に展開する';
 	@override String get alwaysExpandMediaInSubNote => 'サブノート中のメディアを常に展開する';
 	@override String get alwaysShowAllReactions => '全てのリアクションを常に表示する';
 	@override String get alwaysShowTabHeader => 'タブの情報を常に表示する';
+	@override String get antennaKeywordMode => 'キーワードモード';
+	@override String get antennaKeywordModeLiteral => '通常一致';
+	@override String get antennaKeywordModeRegex => '正規表現 (RE2)';
+	@override String get antennaMatchInfo => 'アンテナ一致情報';
+	@override String get antennaMustExcludeKeywords => '必須除外キーワード';
+	@override String get antennaOnlyFollowers => 'フォロワーのみ';
+	@override String get antennaScoreMode => '高度なスコアリング';
+	@override String get antennaScoreModeDescription => '一致したアンテナノートをサーバー側でスコアリングします';
+	@override String get assumeImageInputCapable => '画像入力対応モデルとして扱う';
 	@override String get authenticate => '認証';
 	@override String get authenticated => '認証してきた';
+	@override String get autoFollowBack => '自動でフォローバック';
+	@override String get autoFollowOnMove => 'アカウント移行時に自動でフォロー';
+	@override String get autoFollowOnMoveDescription => 'フォロー中のアカウントが移行したとき移行先を自動でフォローします';
+	@override String get autoRejectFollowRequest => 'フォローリクエストを自動で拒否';
+	@override String get avatarDecorationMute => 'アバター装飾をミュート';
+	@override String get avatarDecorationMutes => 'アバター装飾ミュート';
+	@override String get avatarDecorationUnmute => 'アバター装飾ミュートを解除';
 	@override String get avatarSize => 'アイコンのサイズ';
 	@override String get background => '背景';
+	@override String get blockedYou => 'ブロックしました';
 	@override String get buttonTypes => 'ボタンのタイプ';
 	@override String get cache => 'キャッシュ';
 	@override String get calculating => '計算中';
@@ -77,16 +95,29 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		name,
 		const TextSpan(text: 'へのフォロー申請をキャンセルしますか？'),
 	]);
+	@override String get category => 'カテゴリ';
+	@override String get channelFilter => 'チャンネルフィルター';
+	@override String get checkInviteCode => '招待コードを確認';
+	@override String get clearFollowHistory => 'フォロー履歴を削除';
+	@override String get clearFollowHistoryConfirm => '表示可能なフォロー/フォローリクエスト履歴をすべて削除しますか？この操作は取り消せません。';
 	@override String get clientInfo => 'クライアント情報';
+	@override String get clientMediaProxy => 'クライアント側メディアプロキシ';
+	@override String get clientMediaProxyDescription => 'プロキシ済みメディアURLをmedia proxy互換URLへ書き換えます。リモートメディアURLがこのサービスへ送信されます。';
 	@override String get confirmBeforeFollow => 'フォローする前に確認する';
 	@override String get confirmBeforePost => '投稿する前に確認する';
 	@override String get confirmBeforePostingMediaWithoutComment => 'キャプションなしでメディアを投稿する前に確認する';
 	@override String get confirmBeforeReact => 'リアクションする前に確認する';
 	@override String get confirmBeforeRenote => 'リノートする前に確認する';
+	@override String get contactForm => 'お問い合わせ';
+	@override String get contactFormCaptchaUnsupported => 'このサーバーではCAPTCHAが必要です。このクライアントではまだ送信できません。';
+	@override String get contactFormContentHelp => '20文字以上で入力してください。';
+	@override String get content => '内容';
 	@override String get copied => 'クリップボードにコピーしました';
 	@override String get copyName => '名前をコピー';
 	@override String get crop => 'クロップ';
 	@override String get custom => 'カスタム';
+	@override String get customTimeline => 'カスタムタイムライン';
+	@override String get cwFilter => 'CWフィルター';
 	@override String get defaultReaction => 'デフォルトのリアクション';
 	@override String deleteAccountTabsConfirm({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		one: 'このアカウントのタブが${n}個あります。削除しますか？',
@@ -97,6 +128,11 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		other: '${n}個のファイルを削除しますか？',
 	);
 	@override String get deleteTabConfirm => 'このタブを削除しますか？';
+	@override String get deleteWithFiles => '添付ファイルも削除';
+	@override String get deleteWithFilesConfirm => 'このノートと添付ファイルを削除しますか？この操作は取り消せません。';
+	@override String get deliveryTargetExclude => '選択したサーバーを除外';
+	@override String get deliveryTargetInclude => '選択したサーバーにのみ配送';
+	@override String get deliveryTargets => '配送先制御';
 	@override String get device => 'デバイス';
 	@override String get disableDataSaverWhenOnWifi => 'Wi-Fi接続中はデータセーバーを無効にする';
 	@override String get disableStreamingTimeline => 'タイムラインのリアルタイム更新を無効にする';
@@ -106,6 +142,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get doubleTapToShow => 'ダブルタップして表示';
 	@override String get draw => '手描き';
 	@override String get editImage => '画像を編集';
+	@override String get email => 'メールアドレス';
 	@override String get emojiPickerAutofocus => '絵文字ピッカーでキーボードを自動で開く';
 	@override String get emojiPickerScale => '絵文字ピッカーのサイズ';
 	@override String get emojiPickerUseDialog => '絵文字ピッカーをダイアログにする';
@@ -115,20 +152,55 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get enablePredictiveBack => '予測型「戻る」アニメーションを有効にする';
 	@override String get enableSpellCheck => 'スペルチェックを有効にする';
 	@override String get endpoint => 'エンドポイント';
+	@override String get excludeKeywords => '除外キーワード';
+	@override String get excludeSensitiveFiles => 'センシティブファイル付きノートを除外';
+	@override String get excludeWords => '除外ワード';
 	@override String get exitPlayConfirm => 'Playを終了しますか？';
 	@override String get expandNote => 'ノートを展開する';
 	@override String get expandUser => 'ユーザーを展開する';
 	@override String get extraMentionsWarning => '返信元のノートには含まれていないメンションがあります';
+	@override String get fetchLlmModels => '利用可能なモデルを取得';
+	@override String get fileFilter => 'ファイルフィルター';
 	@override String get fileNotFound => 'ファイルが見つかりません';
+	@override String get filterAll => 'すべて';
+	@override String get filterExclude => '除外';
+	@override String get filterFollowHistory => 'フォロー履歴を絞り込む';
+	@override String get filterFollowRequestHistory => 'フォローリクエスト履歴を絞り込む';
+	@override String get filterInclude => '含める';
+	@override String get filterOnly => 'のみ';
+	@override String get filterWith => 'あり';
+	@override String get filterWithout => 'なし';
 	@override String get findServer => 'Misskeyサーバーを見つける';
 	@override TextSpan followConfirm({required InlineSpan name}) => TextSpan(children: [
 		name,
 		const TextSpan(text: 'をフォローしますか？'),
 	]);
+	@override String get followHistory => 'フォロー履歴';
+	@override String get followHistoryBlocked => 'ブロックしました';
+	@override String get followHistoryFollow => 'フォローしました';
+	@override String get followHistoryUnblocked => 'ブロックを解除しました';
+	@override String get followHistoryUnfollow => 'フォロー解除しました';
+	@override String get followHistoryWasBlocked => 'ブロックされました';
+	@override String get followHistoryWasFollow => 'フォローされました';
+	@override String get followHistoryWasUnblocked => 'ブロックを解除されました';
+	@override String get followHistoryWasUnfollow => 'フォロー解除されました';
+	@override String get followRequestHistory => 'フォローリクエスト履歴';
+	@override String get followRequestHistoryApproved => '承認しました';
+	@override String get followRequestHistoryReceived => '受信しました';
+	@override String get followRequestHistoryRejected => '拒否しました';
+	@override String get followRequestHistorySent => '送信しました';
+	@override String get followRequestHistoryWasApproved => '承認されました';
+	@override String get followRequestHistoryWasRejected => '拒否されました';
 	@override String get font => 'フォント';
 	@override String get fromDevice => '端末から';
+	@override String get generateAltText => '代替テキストを生成';
 	@override String get guest => 'ゲスト';
+	@override String get hideActivity => 'アクティビティを隠す';
+	@override String get hideHomeNotes => 'ホーム投稿を概要に表示しない';
+	@override String get hideLocalOnlyNotes => 'ローカル限定投稿を概要に表示しない';
+	@override String get hideNoteFromOverview => 'ノートを概要に表示しない';
 	@override String get hidePostFormAfterPost => '投稿後に投稿フォームを隠す';
+	@override String get hidePublicNotes => 'パブリック投稿を概要に表示しない';
 	@override TextSpan i18nInfo({required InlineSpan link}) => TextSpan(children: [
 		const TextSpan(text: 'Ariaは有志によって様々な言語に翻訳されています。'),
 		link,
@@ -143,21 +215,65 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	]);
 	@override String get importCompleted => 'インポートが完了しました';
 	@override String get importConfirm => '設定をインポートしますか？現在の設定は上書きされます。';
+	@override String get includeKeywords => '包含キーワード';
 	@override String get invalidEndpoint => '無効なエンドポイント';
 	@override String get invalidEndpointDescription => 'レスポンスに含まれるエンドポイントが正しくありません。実行したコードがアプリ内に表示されているものと一致しているか確認してください。';
 	@override String get invalidListFormat => 'リストの形式が正しくありません';
+	@override String get invalidScheduledDeleteDate => '現在から1年以内の日時を選択してください';
+	@override String get inviteCode => '招待コード';
+	@override String get inviteInvalid => 'この招待コードは無効です。';
+	@override String get inviteSkipsApproval => '承認がスキップされます。';
+	@override String get inviteSkipsEmail => 'メール認証がスキップされます。';
+	@override String get inviteValid => 'この招待コードは有効です。';
 	@override String jumpTo({required Object x}) => '${x}にジャンプ';
 	@override String get keepOpen => '開いたままにする';
 	@override String get keepTimelinePosition => 'タイムラインの位置を保持する';
 	@override String get lineHeight => '行間';
+	@override String get llmAdditionalParameters => '追加パラメータ (JSON)';
+	@override String get llmApiKey => 'APIキー';
+	@override String get llmBaseUrl => 'ベースURL';
+	@override String get llmDirectMode => 'OpenAI互換APIへ直接接続';
+	@override String get llmDirectModeDescription => '設定したAPIへこの端末から直接接続します';
+	@override String get llmFrequencyPenalty => 'Frequency penalty';
+	@override String get llmImproveDraft => 'LLMで下書きを改善';
+	@override String get llmMaxOutputTokens => '最大出力トークン数';
+	@override String get llmModel => 'モデル';
+	@override String get llmModerationQueueNotification => 'LLMモデレーションキューに新しい項目があります';
+	@override String get llmNotificationDigest => '通知をLLMで要約';
+	@override String get llmPresencePenalty => 'Presence penalty';
+	@override String get llmPrivacy => 'LLMのプライバシー';
+	@override String get llmPrivacyAcknowledged => 'プライバシー警告を確認済み';
+	@override String get llmPrivacyDescription => '本文と選択した画像URLが設定されたLLMサービスへ送信されます。非公開またはローカル限定の内容は使用前に明示確認が必要です。';
+	@override String get llmPrivateContentConfirm => 'この内容は非公開またはローカル限定です。設定されたLLMサービスへ送信しますか？';
+	@override String get llmProfileSummary => 'プロフィールをLLMで要約';
+	@override String get llmReviewDraft => 'LLMで投稿前レビュー';
+	@override String get llmServerMode => 'サーバー提供LLM';
+	@override String get llmServerModeDescription => 'このMisskeyサーバーに設定されたLLMサービスを使います';
+	@override String get llmServerModeUnavailable => 'このサーバーまたはロールでは利用できません';
+	@override String get llmSettings => 'LLM';
+	@override String get llmSummarize => 'LLMで要約';
+	@override String get llmSummary => 'LLM要約';
+	@override String get llmTemperature => 'Temperature';
+	@override String get llmTopP => 'Top-p';
 	@override String get loadFromDrive => 'ドライブから読み込み';
+	@override String get localOnlyFilter => 'ローカル限定フィルター';
 	@override String get loginWithAccessToken => 'アクセストークンでログイン';
+	@override String get makePrivate => '非公開にする';
+	@override String get makePrivateConfirm => 'このノートを非公開にしますか？この操作は取り消せません。';
+	@override String get makePrivateMany => 'ノートを一括非公開化';
+	@override String makePrivateManyCount({required Object count}) => 'この期間には ${count} 件のノートがあります。';
+	@override String get makePrivateManyExecute => '非公開化を実行';
+	@override String get makePrivateManyWarning => 'この操作は取り消せません。非公開・ローカルのみのノートの連合上の見え方が変わる可能性があります。';
 	@override String get margin => '余白';
+	@override String get matchedExcludeKeywords => '一致した除外キーワード';
+	@override String get matchedKeywords => '一致したキーワード';
 	@override String get media => 'メディア';
 	@override String get mediaSaveLocation => 'メディアの保存先';
 	@override String get mentionToRemoteWarning => 'リモートユーザーへのメンションが含まれています';
 	@override String get mergeReactionsByName => '同じ名前のリアクションをまとめて表示する';
 	@override String get missingFileCommentWarning => 'このファイルにはキャプションがありません。追加しますか？';
+	@override String get misskey => 'Misskey';
+	@override String get misskeyUser => 'Misskeyユーザー';
 	@override String get moved => '移動しました';
 	@override String get muted => 'ミュート中';
 	@override String get mutedEmojis => 'ミュートした絵文字';
@@ -169,15 +285,24 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get newNotes => '新しいノート';
 	@override String get newNotificationReceived => '新しい通知があります';
 	@override String get newNotifications => '新しい通知';
+	@override String get newestTargetNotes => '新しい対象ノート';
 	@override String get noAccounts => 'アカウントがありません';
 	@override String get noTabs => 'タブがありません';
 	@override String get noThemes => 'テーマがありません';
+	@override String get nobody => '誰からも受け取らない';
 	@override String get noteDoubleTapAction => 'ノートをダブルタップしたときの動作';
 	@override String get noteFooterSize => 'アクションボタンのサイズ';
 	@override String get noteLongPressAction => 'ノートを長押ししたときの動作';
 	@override String get noteScheduled => 'ノートが予約されました';
 	@override String get noteTapAction => 'ノートをタップしたときの動作';
 	@override String get notesAfterRenotes => 'リノート直後のノート';
+	@override String get notificationBlocked => 'ブロックされました';
+	@override String get notificationFollowRequestRejected => 'フォローリクエストが拒否されました';
+	@override String get notificationLlmModerationQueue => 'LLMモデレーションキュー';
+	@override String get notificationLoginFailed => 'ログイン失敗';
+	@override String get notificationUnblocked => 'ブロックが解除されました';
+	@override String get notificationUnfollow => 'フォロー解除されました';
+	@override String get oldestTargetNotes => '古い対象ノート';
 	@override TextSpan onlineUsersCount({required InlineSpan n}) => TextSpan(children: [
 		n,
 		const TextSpan(text: '人がオンライン'),
@@ -197,6 +322,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		const TextSpan(text: 'を開き、以下のコードを入力して実行してください。'),
 	]);
 	@override String get openSensitiveMediaOnDoubleTap => 'ダブルタップしてセンシティブなメディアを開く';
+	@override String get outboxFilter => 'Outboxフィルター';
+	@override String get outboxFilterDescription => 'ActivityPub outboxへ含める公開範囲を選択します';
 	@override String get owner => 'オーナー';
 	@override String get parameters => 'パラメータ';
 	@override String get paste => '貼り付け';
@@ -215,22 +342,56 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get playVideo => '動画を再生';
 	@override String get pleaseCopyResponse => '以下のレスポンスをコピーしてください';
 	@override String pleaseLoginAs({required Object user}) => '${user}でログインしてください';
+	@override String get pollFilter => '投票フィルター';
 	@override String get postConfirm => 'このノートを投稿しますか？';
+	@override String get previewTargetNotes => '対象ノートをプレビュー';
+	@override String get profileCountsControl => 'プロフィールカウントの上書き';
+	@override String get profileCountsControlDescription => 'フォロワー/フォロー/ノート数を手動で上書きします';
+	@override String get publicNonLtl => 'セミパブリック';
+	@override String get publicNonLtlDescription => '全てのユーザーに公開（ローカルタイムラインには表示されません）';
+	@override String get quoteFilter => '引用フィルター';
+	@override String get quoteMute => '引用をミュート';
+	@override String get quoteMutes => '引用ミュート';
+	@override String get quoteUnmute => '引用ミュートを解除';
 	@override String get reactionConfirm => 'リアクションしますか？';
+	@override String get reactionStats => 'リアクション統計';
+	@override String get reactionStatsTotal => '総リアクション数';
+	@override String get reactionStatsUnique => 'リアクション種類数';
+	@override String get receiveSpecifiedNotesFrom => 'ダイレクト投稿を受け取る範囲';
 	@override String get recentlyUsedEmojis => '最近使用した絵文字';
 	@override TextSpan rejectFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
 		name,
 		const TextSpan(text: 'からのフォロー申請を拒否しますか？'),
 	]);
+	@override String get rejectFollowRequestNoSendActivity => '連合へRejectアクティビティを送らずに拒否する';
+	@override String get relays => 'リレー';
+	@override String get remoteUserLastFetchedAt => '最終取得日時';
+	@override String get remoteUserUpdatedAt => 'リモート側更新日時';
+	@override String get removeFromAntenna => 'アンテナから除外';
 	@override String get renoteConfirm => 'このノートをリノートしますか？';
+	@override String get renoteFilter => 'リノートフィルター';
 	@override String get renoteToChannel => 'チャンネルにリノート';
 	@override TextSpan renotedBy({required InlineSpan user}) => TextSpan(children: [
 		user,
 		const TextSpan(text: 'がリノート'),
 	]);
+	@override String get replyFilter => '返信フィルター';
 	@override String get reset => 'リセット';
 	@override String get rotate => '回転';
 	@override String get saveToDrive => 'ドライブに保存';
+	@override String get scheduledDelete => 'ノートの自動削除/非公開化';
+	@override String get scheduledDeleteDelete => 'ノートを削除';
+	@override String get scheduledDeleteDeleteDescription => '選択した日時にノートと添付ファイルを削除します';
+	@override String get scheduledDeletePrivate => 'ノートを非公開化';
+	@override String get scheduledDeletePrivateDescription => '選択した日時に公開範囲をダイレクトへ変更します';
+	@override String get searchAvatarDecorations => 'アバター装飾を検索';
+	@override String get searchAvatarDecorationsHint => 'ローカル/リモートのアバター装飾を検索できます。';
+	@override String get searchHasCw => 'CW';
+	@override String get searchHasFiles => 'ファイル';
+	@override String get searchHasPoll => '投票';
+	@override String get searchHasReply => '返信';
+	@override String get searchOperator => '検索演算子';
+	@override String get searchVisibility => '公開範囲';
 	@override String get selectIcon => 'アイコンを選択';
 	@override TextSpan selfRenotedBy({required InlineSpan user}) => TextSpan(children: [
 		user,
@@ -280,6 +441,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get springStiffness => 'ばねの強さ';
 	@override String get stackTrace => 'スタックトレース';
 	@override String get streamingChannel => 'ストリーミングチャンネル';
+	@override String get subject => '件名';
 	@override String get swapCw => '注釈と本文を入れ替える';
 	@override String get swipeSensitivity => 'スワイプの感度';
 	@override String get tabName => 'タブの名前';
@@ -287,14 +449,19 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get tabType => 'タブの種類';
 	@override String get tabs => 'タブ';
 	@override String get tapToShow => 'タップして表示';
+	@override String get tempuraMutes => '引用/装飾ミュート';
+	@override String get testAntenna => 'アンテナを試す';
 	@override String get timeMachine => 'タイムマシン';
 	@override String get timelinesPageButtons => 'タイムラインページのボタン';
 	@override String get trigger => 'トリガー';
+	@override String typeCountToConfirm({required Object count}) => '確認のため ${count} と入力';
+	@override String get unblockedYou => 'ブロックを解除しました';
 	@override String get unfavorited => 'お気に入りを解除しました';
 	@override TextSpan unfollowConfirm({required InlineSpan name}) => TextSpan(children: [
 		name,
 		const TextSpan(text: 'のフォローを解除しますか？'),
 	]);
+	@override String get unfollowedYou => 'フォローを解除しました';
 	@override String get untilDate => 'この日まで';
 	@override String get uploaded => 'アップロードしました';
 	@override String get useThisEmoji => 'この絵文字を使う';
@@ -312,8 +479,14 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		name,
 		const TextSpan(text: 'のセンシティブなファイルを含む投稿'),
 	]);
+	@override String get usersToShow => '表示するユーザー';
 	@override String get vibration => 'バイブレーション';
+	@override String get visibilityFilter => '公開範囲フィルター';
 	@override String get webBrowser => 'ウェブブラウザ';
+	@override String get webFeedFilter => 'Webフィードを無効化';
+	@override String get youWereBlocked => 'ブロックされました';
+	@override String get youWereUnblocked => 'ブロックが解除されました';
+	@override String get yourFollowRequestWasRejected => 'フォローリクエストが拒否されました';
 }
 
 // Path: misskey

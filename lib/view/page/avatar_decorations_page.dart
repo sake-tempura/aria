@@ -7,10 +7,12 @@ import '../../constant/max_content_width.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/avatar_decorations_provider.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../dialog/avatar_decoration_dialog.dart';
+import '../dialog/avatar_decoration_search_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../widget/error_message.dart';
 import '../widget/image_widget.dart';
@@ -30,7 +32,25 @@ class const AvatarDecorationsPage({super.key, required final Account account})
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.misskey.avatarDecorations)),
+      appBar: AppBar(
+        title: Text(t.misskey.avatarDecorations),
+        actions: [
+          if (ref
+                  .watch(endpointsNotifierProvider(account.host))
+                  .value
+                  ?.contains('search-avatar-decorations') ??
+              false)
+            IconButton(
+              tooltip: t.misskey.search,
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) =>
+                    AvatarDecorationSearchDialog(account: account),
+              ),
+              icon: const Icon(Icons.search),
+            ),
+        ],
+      ),
       body: switch (avatarDecorations) {
         AsyncValue(value: final avatarDecorations?) => CustomScrollView(
           slivers: [

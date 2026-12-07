@@ -8,6 +8,7 @@ import '../../model/streaming/incoming_message.dart';
 import '../../model/streaming/main_event.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/custom_timeline_filter.dart';
 import '../notes_notifier_provider.dart';
 import 'incoming_message_provider.dart';
 import 'main_stream_provider.dart';
@@ -71,6 +72,78 @@ FutureOr<String> _timelineStreamConnection(
         TabType.user ||
         TabType.notifications:
       break;
+    case TabType.customTimeline:
+      final webSocketChannel = (await ref.watch(
+        webSocketChannelProvider(tabSettings.account).future,
+      )).$1;
+      final request =
+          tabSettings.customTimeline ??
+          const NotesCustomTimelineRequest(useHome: true);
+      final connectionIds = <String>[];
+      void connect(String channel, String suffix, Map<String, dynamic> params) {
+        final connectionId = '$id:$suffix';
+        connectionIds.add(connectionId);
+        webSocketChannel.sink.add(
+          jsonEncode({
+            'type': 'connect',
+            'body': {'channel': channel, 'id': connectionId, 'params': params},
+          }),
+        );
+      }
+
+      final renoteFilter = request.renoteFilter ?? CustomTimelineFilter.all;
+      final replyFilter =
+          request.replyFilter ?? CustomTimelineReplyFilter.include;
+      final fileFilter = request.fileFilter ?? CustomTimelineFilter.all;
+      final params = <String, dynamic>{
+        'withRenotes': renoteFilter != CustomTimelineFilter.exclude,
+        if (fileFilter == CustomTimelineFilter.only) 'withFiles': true,
+      };
+      final withReplies = replyFilter != CustomTimelineReplyFilter.exclude;
+      final useSocial = request.useSocial;
+      if (request.useHome && !useSocial) {
+        connect('homeTimeline', 'home', {
+          ...params,
+          'withReplies': withReplies,
+        });
+      }
+      if (request.useLocal && !useSocial) {
+        connect('localTimeline', 'local', {
+          ...params,
+          'withReplies': withReplies,
+        });
+      }
+      if (useSocial) {
+        connect('hybridTimeline', 'social', {
+          ...params,
+          'withReplies': withReplies,
+        });
+      }
+      if (request.useGlobal) {
+        connect('globalTimeline', 'global', params);
+      }
+      for (final listId in request.listIds) {
+        connect('userList', 'list:$listId', {
+          ...params,
+          'listId': listId,
+          'withReplies': withReplies,
+        });
+      }
+      for (final relayId in request.relayIds) {
+        connect('relayTimeline', 'relay:$relayId', {'relayId': relayId});
+      }
+      ref.onDispose(() {
+        if (webSocketChannel.closeCode == null) {
+          for (final connectionId in connectionIds) {
+            webSocketChannel.sink.add(
+              jsonEncode({
+                'type': 'disconnect',
+                'body': {'id': connectionId},
+              }),
+            );
+          }
+        }
+      });
     case TabType.custom:
       if (tabSettings case TabSettings(:final streamingChannel?)) {
         final webSocketChannel = (await ref.watch(
@@ -120,20 +193,39 @@ Stream<Note> timelineStream(Ref ref, TabSettings tabSettings) async* {
         TabType.antenna ||
         TabType.hashtag ||
         TabType.channel ||
+        TabType.customTimeline ||
         TabType.custom:
       final id = await ref.watch(
         _timelineStreamConnectionProvider(tabSettings).future,
       );
+      final seenNoteIds = <String>{};
       ref.listen(incomingMessageProvider(tabSettings.account), (prev, next) {
         if (next case AsyncData(value: final message)) {
           if (prev?.value != message) {
+            final messageId = message.body['id'];
+            final isTargetConnection =
+                tabSettings.tabType == TabType.customTimeline
+                ? messageId is String && messageId.startsWith('$id:')
+                : messageId == id;
             if (message.type == IncomingMessageType.channel &&
-                message.body['id'] == id) {
+                isTargetConnection) {
               if (message.body case {
                 'type': 'note',
                 'body': final Map<String, dynamic> body,
               }) {
                 final note = Note.fromJson(body);
+                if (!seenNoteIds.add(note.id)) return;
+                final request = tabSettings.customTimeline;
+                if (tabSettings.tabType == TabType.customTimeline &&
+                    request != null &&
+                    !matchesCustomTimelineRequest(
+                      note,
+                      request,
+                      excludeSensitive:
+                          tabSettings.customTimelineExcludeSensitive ?? false,
+                    )) {
+                  return;
+                }
                 ref
                     .read(notesNotifierProvider(tabSettings.account).notifier)
                     .add(note);

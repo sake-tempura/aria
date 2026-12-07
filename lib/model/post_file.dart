@@ -20,6 +20,7 @@ class const LocalPostFile({
   @override final String? comment,
   @override final String? type,
   final bool uploading = false,
+  final double? uploadProgress,
 }) with _$LocalPostFile implements PostFile {
   factory fromFile(
     File file, {

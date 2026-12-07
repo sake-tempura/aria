@@ -12,6 +12,7 @@ import '../extension/me_detailed_extension.dart';
 import '../extension/mfm_mention_extension.dart';
 import '../extension/note_draft_extension.dart';
 import '../extension/note_extension.dart';
+import '../extension/note_visibility_extension.dart';
 import '../extension/notes_create_request_extension.dart';
 import '../extension/user_extension.dart';
 import '../model/account.dart';
@@ -172,16 +173,14 @@ class PostNotifier extends _$PostNotifier {
             ((state.localOnly ?? false) || (draft.localOnly ?? false)));
     final reply = switch (state.reply) {
       final reply?
-          when (reply.visibility ?? NoteVisibility.public).priority <=
-                  visibility.priority &&
+          when reply.effectiveVisibility.priority <= visibility.priority &&
               (reply.user.host == null || !localOnly) =>
         reply,
       _ => null,
     };
     final renote = switch (state.renote) {
       final renote?
-          when (renote.visibility ?? NoteVisibility.public).priority <=
-                  visibility.priority &&
+          when renote.effectiveVisibility.priority <= visibility.priority &&
               (renote.user.host == null || !localOnly) &&
               ((renote.channel?.allowRenoteToExternal ?? true) ||
                   draft.channelId == renote.channelId) =>
@@ -217,6 +216,8 @@ class PostNotifier extends _$PostNotifier {
       channelId: draft.channelId,
       channel: draft.channel?.id == draft.channelId ? draft.channel : null,
       localOnly: localOnly,
+      scheduledDelete: state.scheduledDelete ?? draft.scheduledDelete,
+      deliveryTargets: state.deliveryTargets ?? draft.deliveryTargets,
     );
   }
 
@@ -582,6 +583,16 @@ class PostNotifier extends _$PostNotifier {
     _scheduleSave();
   }
 
+  void setScheduledDelete(NotesScheduledDelete? scheduledDelete) {
+    state = state.copyWith(scheduledDelete: scheduledDelete);
+    _scheduleSave();
+  }
+
+  void setDeliveryTargets(NoteDeliveryTargets? deliveryTargets) {
+    state = state.copyWith(deliveryTargets: deliveryTargets);
+    _scheduleSave();
+  }
+
   void setLocalOnly(bool localOnly) {
     state = state.copyWith(localOnly: localOnly);
     if (ref
@@ -631,7 +642,7 @@ class PostNotifier extends _$PostNotifier {
         ? NoteVisibility.public
         : NoteVisibility.min(
             draft?.visibility ?? NoteVisibility.public,
-            reply.visibility ?? NoteVisibility.public,
+            reply.effectiveVisibility,
           );
     final i = _i;
     final visibleUserIds = visibility == NoteVisibility.specified
@@ -735,7 +746,7 @@ class PostNotifier extends _$PostNotifier {
       final visibility = switch (state.renote) {
         final renote? => NoteVisibility.min(
           defaultDraft.visibility ?? NoteVisibility.public,
-          renote.visibility ?? NoteVisibility.public,
+          renote.effectiveVisibility,
         ),
         _ => defaultDraft.visibility,
       };
@@ -776,7 +787,7 @@ class PostNotifier extends _$PostNotifier {
 
     final visibility = NoteVisibility.min(
       draft?.visibility ?? NoteVisibility.public,
-      renote.visibility ?? NoteVisibility.public,
+      renote.effectiveVisibility,
     );
     final channelId =
         renote.channelId ??
@@ -815,7 +826,7 @@ class PostNotifier extends _$PostNotifier {
       final visibility = switch (state.renote) {
         final renote? => NoteVisibility.min(
           defaultDraft.visibility ?? NoteVisibility.public,
-          renote.visibility ?? NoteVisibility.public,
+          renote.effectiveVisibility,
         ),
         _ => defaultDraft.visibility,
       };
@@ -863,8 +874,8 @@ class PostNotifier extends _$PostNotifier {
     final visibility = NoteVisibility.min(
       defaultDraft.visibility ?? NoteVisibility.public,
       NoteVisibility.min(
-        state.reply?.visibility ?? NoteVisibility.public,
-        state.renote?.visibility ?? NoteVisibility.public,
+        state.reply?.effectiveVisibility ?? NoteVisibility.public,
+        state.renote?.effectiveVisibility ?? NoteVisibility.public,
       ),
     );
     final localOnly =

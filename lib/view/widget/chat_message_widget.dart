@@ -12,6 +12,7 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/general_settings.dart';
 import '../../model/sound_settings.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
@@ -21,6 +22,7 @@ import '../../provider/parsed_mfm_provider.dart';
 import '../../util/copy_text.dart';
 import '../../util/extract_url.dart';
 import '../../util/future_with_dialog.dart';
+import '../dialog/text_field_dialog.dart';
 import 'emoji_picker.dart';
 import 'emoji_widget.dart';
 import 'media_list.dart';
@@ -193,6 +195,12 @@ class const _ChatMessageSheet({
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(iNotifierProvider(account)).value;
     final isMyMessage = message.fromUserId == i?.id;
+    final canEdit =
+        ref
+            .watch(endpointsNotifierProvider(account.host))
+            .value
+            ?.contains('chat/messages/update') ??
+        false;
     final user = message.fromUser ?? (isMyMessage ? i : this.user);
     final theme = Theme.of(context);
 
@@ -267,6 +275,40 @@ class const _ChatMessageSheet({
             onTap: () {
               copyToClipboard(context, text);
               context.pop();
+            },
+          ),
+        if (isMyMessage && canEdit && message.text != null)
+          ListTile(
+            leading: const Icon(Icons.edit),
+            title: Text(t.misskey.edit),
+            onTap: () async {
+              final result = await showTextFieldDialog(
+                context,
+                title: Text(t.misskey.edit),
+                initialText: message.text,
+                maxLines: null,
+              );
+              if (!context.mounted || result == null) return;
+              final updated = await futureWithDialog(
+                context,
+                ref
+                    .read(misskeyProvider(account))
+                    .chat
+                    .messages
+                    .update(
+                      ChatMessagesUpdateRequest(
+                        messageId: message.id,
+                        text: result,
+                        fileId: message.fileId,
+                      ),
+                    )
+                    .then((_) => ()),
+              );
+              if (!context.mounted) return;
+              if (updated != null) {
+                updateMessage?.call();
+                context.pop();
+              }
             },
           ),
         if (isMyMessage)

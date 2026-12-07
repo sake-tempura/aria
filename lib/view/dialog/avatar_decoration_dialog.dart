@@ -101,7 +101,7 @@ class const AvatarDecorationDialog({
                 ),
                 child: KeyValueWidget(label: t.misskey.name, text: name),
               ),
-            if (data case GetAvatarDecorationsResponse(:final description))
+            if (data case GetAvatarDecorationsResponse(:final description?))
               if (description.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(
