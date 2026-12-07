@@ -61,5 +61,5 @@ String _apiKeyKey(Account account, String baseUrl) {
       .replaceAll('=', '');
   final accountKey = base64UrlEncode(utf8.encode(account.toString()))
       .replaceAll('=', '');
-  return 'tempura_llm_api_key_${accountKey}_${urlKey.length > 32 ? urlKey.substring(0, 32) : urlKey}';
+  return 'tempura_llm_api_key_${accountKey}_$urlKey';
 }
