@@ -13,6 +13,7 @@ import '../../provider/llm/llm_service_provider.dart';
 import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/llm.dart';
 import '../widget/post_file_thumbnail.dart';
 import 'audio_dialog.dart';
 import 'image_dialog.dart';
@@ -151,6 +152,11 @@ class const FileCaptionEditDialog({
         if (canGenerateAltText)
           ElevatedButton.icon(
             onPressed: () async {
+              final confirmed = await confirmLlmUse(
+                context: context,
+                visibility: NoteVisibility.specified,
+              );
+              if (!context.mounted || !confirmed) return;
               final driveFile = (file as DrivePostFile).file;
               final result = await futureWithDialog(
                 context,
