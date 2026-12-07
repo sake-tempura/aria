@@ -33,7 +33,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
               : await _fetchNotesEagerly(untilDate: DateTime.now(), limit: 30)
         : await _fetchNotes(untilId: untilId, limit: 30);
     yield _paginationState(response);
-    if (response.isNotEmpty && response.length < 10) {
+    if (tabSettings.tabType != TabType.customTimeline &&
+        response.isNotEmpty &&
+        response.length < 10) {
       await loadMore();
     }
   }
@@ -328,7 +330,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
         isLastLoaded: _paginationState(response).isLastLoaded,
       );
     });
-    if (shouldLoadMore) {
+    if (shouldLoadMore && tabSettings.tabType != TabType.customTimeline) {
       await loadMore();
     }
   }
