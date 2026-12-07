@@ -7,6 +7,7 @@ import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../id_gen_method_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -20,6 +21,9 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     String? sinceId,
   }) async* {
     _initialSinceId = sinceId;
+    _customTimelineCursorKey = null;
+    _customTimelineUntilCursor = null;
+    _customTimelineExhausted = false;
     if (sinceId != null) {
       final response = tabSettings.keepPosition
           ? await _fetchNotes(sinceId: sinceId)
@@ -85,14 +89,42 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     if (_customTimelineExhausted) return const [];
 
     final matches = <Note>[];
+    final scanEntireWindow = sinceDate != null;
+    var requestSinceId = sinceId;
+    String? initialUntilId;
+    var requestSinceDate = sinceDate;
+    var requestUntilDate = untilDate;
+    if (scanEntireWindow) {
+      final idGenMethod = await ref.read(
+        idGenMethodProvider(tabSettings.account).future,
+      );
+      requestSinceId = Id(method: idGenMethod, date: sinceDate).toString();
+      if (untilDate != null) {
+        final untilBoundaryTime = idGenMethod == IdGenMethod.objectid
+            ? DateTime.fromMillisecondsSinceEpoch(
+                (untilDate.millisecondsSinceEpoch ~/ 1000) * 1000 + 1000,
+              )
+            : untilDate.add(const Duration(milliseconds: 1));
+        initialUntilId = Id(
+          method: idGenMethod,
+          date: untilBoundaryTime,
+        ).toString();
+      }
+      requestSinceDate = null;
+      requestUntilDate = null;
+    }
     var cursor = _customTimelineUntilCursor;
-    for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
+    for (
+      var page = 0;
+      scanEntireWindow || page < _customTimelineMaxPagesPerFetch;
+      page++
+    ) {
       final rawNotes = await _misskey.notes.customTimeline(
         _customTimelineRequest.copyWith(
-          sinceId: sinceId,
-          untilId: cursor,
-          sinceDate: sinceDate,
-          untilDate: untilDate,
+          sinceId: requestSinceId,
+          untilId: cursor ?? initialUntilId,
+          sinceDate: requestSinceDate,
+          untilDate: requestUntilDate,
           limit: limit,
           allowPartial: true,
         ),
@@ -118,7 +150,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       }
       cursor = oldest.id;
       _customTimelineUntilCursor = cursor;
-      if (matches.isNotEmpty) break;
+      if (!scanEntireWindow && matches.isNotEmpty) break;
     }
     return matches;
   }
