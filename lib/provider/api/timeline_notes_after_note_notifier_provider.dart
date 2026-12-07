@@ -19,11 +19,12 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     TabSettings tabSettings, {
     String? sinceId,
   }) async* {
+    _initialSinceId = sinceId;
     if (sinceId != null) {
       final response = tabSettings.keepPosition
           ? await _fetchNotes(sinceId: sinceId)
           : await _fetchNotesEagerly(sinceId);
-      yield PaginationState.fromIterable(response);
+      yield _paginationState(response);
       if (response.isNotEmpty && response.length < 10) {
         await loadMore();
       }
@@ -31,6 +32,13 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       yield const PaginationState(items: [], isLastLoaded: true);
     }
   }
+
+  static const _customTimelineMaxPagesPerFetch = 5;
+
+  String? _initialSinceId;
+  String? _customTimelineCursorKey;
+  String? _customTimelineUntilCursor;
+  bool _customTimelineExhausted = false;
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
 
@@ -59,6 +67,70 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       ...?tabSettings.parameters,
     });
     return response.map((e) => Note.fromJson(e as Map<String, dynamic>));
+  }
+
+  Future<Iterable<Note>> _fetchTempuraCustomTimelineNotes({
+    String? sinceId,
+    DateTime? sinceDate,
+    DateTime? untilDate,
+    int? limit,
+  }) async {
+    final cursorKey =
+        '${sinceId ?? ''}/${sinceDate?.millisecondsSinceEpoch ?? ''}/${untilDate?.millisecondsSinceEpoch ?? ''}';
+    if (_customTimelineCursorKey != cursorKey) {
+      _customTimelineCursorKey = cursorKey;
+      _customTimelineUntilCursor = null;
+      _customTimelineExhausted = false;
+    }
+    if (_customTimelineExhausted) return const [];
+
+    final matches = <Note>[];
+    var cursor = _customTimelineUntilCursor;
+    for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
+      final rawNotes = await _misskey.notes.customTimeline(
+        _customTimelineRequest.copyWith(
+          sinceId: sinceId,
+          untilId: cursor,
+          sinceDate: sinceDate,
+          untilDate: untilDate,
+          limit: limit,
+          allowPartial: true,
+        ),
+      );
+      if (rawNotes.isEmpty) {
+        _customTimelineExhausted = true;
+        break;
+      }
+      matches.addAll(
+        rawNotes.where(
+          (note) => matchesCustomTimelineRequest(
+            note,
+            _customTimelineRequest,
+            excludeSensitive:
+                tabSettings.customTimelineExcludeSensitive ?? false,
+          ),
+        ),
+      );
+      final oldest = rawNotes.last;
+      if (oldest.id == cursor) {
+        _customTimelineExhausted = true;
+        break;
+      }
+      cursor = oldest.id;
+      _customTimelineUntilCursor = cursor;
+      if (matches.isNotEmpty) break;
+    }
+    return matches;
+  }
+
+  PaginationState<Note> _paginationState(Iterable<Note> notes) {
+    return PaginationState(
+      items: notes.toList(),
+      isLastLoaded:
+          notes.isEmpty &&
+          (tabSettings.tabType != TabType.customTimeline ||
+              _customTimelineExhausted),
+    );
   }
 
   Future<Iterable<Note>> _fetchNotes({
@@ -192,28 +264,12 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
-      TabType.customTimeline =>
-        _misskey.notes
-            .customTimeline(
-              _customTimelineRequest.copyWith(
-                sinceId: sinceId,
-                untilId: null,
-                sinceDate: sinceDate,
-                untilDate: untilDate,
-                limit: limit,
-                allowPartial: true,
-              ),
-            )
-            .then(
-              (notes) => notes.where(
-                (note) => matchesCustomTimelineRequest(
-                  note,
-                  _customTimelineRequest,
-                  excludeSensitive:
-                      tabSettings.customTimelineExcludeSensitive ?? false,
-                ),
-              ),
-            ),
+      TabType.customTimeline => _fetchTempuraCustomTimelineNotes(
+        sinceId: sinceId,
+        sinceDate: sinceDate,
+        untilDate: untilDate,
+        limit: limit,
+      ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         sinceId: sinceId,
         sinceDate: sinceDate,
@@ -232,8 +288,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         case TabType.hashtag ||
             TabType.mention ||
             TabType.direct ||
-            TabType.custom ||
-            TabType.customTimeline) {
+            TabType.custom) {
       return await _fetchNotes(sinceId: sinceId);
     }
     final id = Id.tryParse(sinceId);
@@ -248,14 +303,18 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         untilDate: untilDate,
         limit: 100,
       );
-      if (notes.length < 5) {
-        _duration *= 2;
-      } else if (notes.length > 80) {
-        _duration ~/= 2;
-      }
       if (notes.isNotEmpty) {
+        if (notes.length < 5) {
+          _duration *= 2;
+        } else if (notes.length > 80) {
+          _duration ~/= 2;
+        }
         return notes.where((note) => sinceId.compareTo(note.id) < 0);
+      } else if (tabSettings.tabType == TabType.customTimeline &&
+          !_customTimelineExhausted) {
+        continue;
       } else {
+        _duration *= 2;
         sinceDate = untilDate;
       }
     }
@@ -273,14 +332,15 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      if (value?.items.firstOrNull?.id ?? sinceId case final sinceId?) {
+      if (value?.items.firstOrNull?.id ?? sinceId ?? _initialSinceId
+          case final sinceId?) {
         final response = tabSettings.keepPosition
             ? await _fetchNotes(sinceId: sinceId)
             : await _fetchNotesEagerly(sinceId);
         shouldLoadMore = response.isNotEmpty && response.length < 5;
         return PaginationState(
           items: [...response, ...?value?.items],
-          isLastLoaded: response.isEmpty,
+          isLastLoaded: _paginationState(response).isLastLoaded,
         );
       } else {
         return value?.copyWith(isLastLoaded: true) ??
