@@ -6,6 +6,7 @@ import '../../model/id.dart';
 import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/custom_timeline_filter.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -191,16 +192,28 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
-      TabType.customTimeline => _misskey.notes.customTimeline(
-        _customTimelineRequest.copyWith(
-          sinceId: sinceId,
-          untilId: null,
-          sinceDate: sinceDate,
-          untilDate: untilDate,
-          limit: limit,
-          allowPartial: true,
-        ),
-      ),
+      TabType.customTimeline =>
+        _misskey.notes
+            .customTimeline(
+              _customTimelineRequest.copyWith(
+                sinceId: sinceId,
+                untilId: null,
+                sinceDate: sinceDate,
+                untilDate: untilDate,
+                limit: limit,
+                allowPartial: true,
+              ),
+            )
+            .then(
+              (notes) => notes.where(
+                (note) => matchesCustomTimelineRequest(
+                  note,
+                  _customTimelineRequest,
+                  excludeSensitive:
+                      tabSettings.customTimelineExcludeSensitive ?? false,
+                ),
+              ),
+            ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         sinceId: sinceId,
         sinceDate: sinceDate,
