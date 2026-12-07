@@ -67,6 +67,44 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     return response.map((e) => Note.fromJson(e as Map<String, dynamic>));
   }
 
+  Future<Iterable<Note>> _fetchTempuraCustomTimelineNotes({
+    String? untilId,
+    DateTime? sinceDate,
+    DateTime? untilDate,
+    int? limit,
+  }) async {
+    final matches = <Note>[];
+    var cursor = untilId;
+    while (true) {
+      final rawNotes = await _misskey.notes.customTimeline(
+        _customTimelineRequest.copyWith(
+          sinceId: null,
+          untilId: cursor,
+          sinceDate: sinceDate,
+          untilDate: untilDate,
+          limit: limit,
+          allowPartial: true,
+        ),
+      );
+      if (rawNotes.isEmpty) break;
+      matches.addAll(
+        rawNotes.where(
+          (note) => matchesCustomTimelineRequest(
+            note,
+            _customTimelineRequest,
+            excludeSensitive:
+                tabSettings.customTimelineExcludeSensitive ?? false,
+          ),
+        ),
+      );
+      if (matches.isNotEmpty) break;
+      final oldest = rawNotes.last;
+      if (oldest.id == cursor) break;
+      cursor = oldest.id;
+    }
+    return matches;
+  }
+
   Future<Iterable<Note>> _fetchNotes({
     String? untilId,
     DateTime? sinceDate,
@@ -207,28 +245,12 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
-      TabType.customTimeline =>
-        _misskey.notes
-            .customTimeline(
-              _customTimelineRequest.copyWith(
-                sinceId: null,
-                untilId: untilId,
-                sinceDate: sinceDate,
-                untilDate: untilDate,
-                limit: limit,
-                allowPartial: true,
-              ),
-            )
-            .then(
-              (notes) => notes.where(
-                (note) => matchesCustomTimelineRequest(
-                  note,
-                  _customTimelineRequest,
-                  excludeSensitive:
-                      tabSettings.customTimelineExcludeSensitive ?? false,
-                ),
-              ),
-            ),
+      TabType.customTimeline => _fetchTempuraCustomTimelineNotes(
+        untilId: untilId,
+        sinceDate: sinceDate,
+        untilDate: untilDate,
+        limit: limit,
+      ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         untilId: untilId,
         sinceDate: sinceDate,
