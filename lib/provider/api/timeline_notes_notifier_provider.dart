@@ -21,6 +21,8 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     TabSettings tabSettings, {
     String? untilId,
   }) async* {
+    _customTimelineCursor = null;
+    _customTimelineExhausted = false;
     final response = tabSettings.tabType == TabType.user
         ? untilId != null
               ? switch (Id.tryParse(untilId)?.date) {
