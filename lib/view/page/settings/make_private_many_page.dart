@@ -27,6 +27,8 @@ class const MakePrivateManyPage({super.key, required final Account account})
     Future<void> fetchPreview() async {
       preview.value = null;
       confirmationController.clear();
+      final requestSinceDate = sinceDate.value!;
+      final requestUntilDate = untilDate.value!;
       final result = await futureWithDialog(
         context,
         ref
@@ -34,12 +36,16 @@ class const MakePrivateManyPage({super.key, required final Account account})
             .notes
             .makePrivateManyPreview(
               NotesMakePrivateManyPreviewRequest(
-                sinceDate: sinceDate.value!,
-                untilDate: untilDate.value!,
+                sinceDate: requestSinceDate,
+                untilDate: requestUntilDate,
               ),
             ),
       );
-      if (result != null) preview.value = result;
+      if (result != null &&
+          sinceDate.value == requestSinceDate &&
+          untilDate.value == requestUntilDate) {
+        preview.value = result;
+      }
     }
 
     Widget notePreview(Note note) {
