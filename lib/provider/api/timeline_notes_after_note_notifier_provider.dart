@@ -328,9 +328,14 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         final response = tabSettings.keepPosition
             ? await _fetchNotes(sinceId: sinceId)
             : await _fetchNotesEagerly(sinceId);
+        final loadedNoteIds =
+            value?.items.map((note) => note.id).toSet() ?? const <String>{};
+        final newNotes = response
+            .where((note) => !loadedNoteIds.contains(note.id))
+            .toList();
         shouldLoadMore = response.isNotEmpty && response.length < 5;
         return PaginationState(
-          items: [...response, ...?value?.items],
+          items: [...newNotes, ...?value?.items],
           isLastLoaded: _paginationState(response).isLastLoaded,
         );
       } else {
@@ -372,6 +377,9 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   }
 
   void pause() {
+    if (tabSettings.tabType == TabType.customTimeline) {
+      _customTimelineExhausted = false;
+    }
     state = state.whenData((value) => value.copyWith(isLastLoaded: false));
   }
 }
