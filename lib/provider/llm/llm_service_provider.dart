@@ -79,6 +79,21 @@ class TempuraLlmService {
     return '$base$path';
   }
 
+  void _validateDirectBaseUrl(String baseUrl) {
+    final baseUri = Uri.tryParse(baseUrl.trim());
+    if (baseUri == null ||
+        !baseUri.isScheme('http') && !baseUri.isScheme('https') ||
+        baseUri.host.isEmpty) {
+      throw const TempuraLlmException('LLM base URL is invalid');
+    }
+    final host = baseUri.host.toLowerCase();
+    final isLoopback =
+        host == 'localhost' || host == '::1' || host.startsWith('127.');
+    if (!baseUri.isScheme('https') && !isLoopback) {
+      throw const TempuraLlmException('LLM base URL must use HTTPS');
+    }
+  }
+
   Future<String> generate({
     required String text,
     required String prompt,
@@ -107,12 +122,7 @@ class TempuraLlmService {
             );
         return _extractContent(response);
       case TempuraLlmMode.direct:
-        final baseUri = Uri.tryParse(settings.baseUrl.trim());
-        if (baseUri == null ||
-            !baseUri.isScheme('http') && !baseUri.isScheme('https') ||
-            baseUri.host.isEmpty) {
-          throw const TempuraLlmException('LLM base URL is invalid');
-        }
+        _validateDirectBaseUrl(settings.baseUrl);
         if (settings.model.trim().isEmpty) {
           throw const TempuraLlmException('LLM model is empty');
         }
@@ -186,6 +196,7 @@ class TempuraLlmService {
             .llmModels(const NotesLlmModelsRequest());
         return response.models;
       case TempuraLlmMode.direct:
+        _validateDirectBaseUrl(settings.baseUrl);
         final apiKey = await ref.read(
           tempuraLlmApiKeyNotifierProvider(account, settings.baseUrl).future,
         );
