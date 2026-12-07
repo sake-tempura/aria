@@ -27,9 +27,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
           ? await _fetchNotes(sinceId: sinceId)
           : await _fetchNotesEagerly(sinceId);
       yield _paginationState(response);
-      if (tabSettings.tabType != TabType.customTimeline &&
-          response.isNotEmpty &&
-          response.length < 10) {
+      if (response.isNotEmpty && response.length < 10) {
         await loadMore();
       }
     } else {
@@ -343,7 +341,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
             const PaginationState(isLastLoaded: true);
       }
     });
-    if (shouldLoadMore && tabSettings.tabType != TabType.customTimeline) {
+    if (shouldLoadMore) {
       await loadMore();
     }
   }
