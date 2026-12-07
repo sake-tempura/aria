@@ -578,8 +578,7 @@ class const NoteSheet({
                       message: t.aria.deleteWithFilesConfirm,
                     );
                     if (!context.mounted || !confirmed) return;
-                    context.pop();
-                    await futureWithDialog(
+                    final result = await futureWithDialog(
                       context,
                       ref
                           .read(notesNotifierProvider(account).notifier)
@@ -596,9 +595,11 @@ class const NoteSheet({
                                     ),
                               ),
                             );
+                            return true;
                           }),
                     );
-                    if (!context.mounted) return;
+                    if (!context.mounted || !(result ?? false)) return;
+                    context.pop();
                   },
                 ),
               ListTile(
