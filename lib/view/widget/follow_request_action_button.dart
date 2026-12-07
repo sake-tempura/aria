@@ -79,18 +79,21 @@ class const FollowRequestActionButton({
           if (!context.mounted) return;
         }
         var noSendActivity = false;
-        final supportsNoSendActivity =
-            !accept &&
-            (ref
-                    .read(
-                      endpointParametersProvider(
-                        account,
-                        'following/requests/reject',
-                      ),
-                    )
-                    .value
-                    ?.any((param) => param.name == 'noSendActivity') ??
-                false);
+        var supportsNoSendActivity = false;
+        if (!accept) {
+          try {
+            final parameters = await ref.read(
+              endpointParametersProvider(
+                account,
+                'following/requests/reject',
+              ).future,
+            );
+            supportsNoSendActivity = parameters.any(
+              (param) => param.name == 'noSendActivity',
+            );
+          } catch (_) {}
+        }
+        if (!context.mounted) return;
         if (supportsNoSendActivity) {
           final result = await showDialog<bool>(
             context: context,
