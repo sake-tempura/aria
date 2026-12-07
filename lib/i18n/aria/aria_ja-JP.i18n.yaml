@@ -53,6 +53,7 @@ contactFormCaptchaUnsupported: "このサーバーではCAPTCHAが必要です�
 contactFormContentHelp: "20文字以上で入力してください。"
 content: "内容"
 copied: "クリップボードにコピーしました"
+copySearchUrl: "検索URLをコピー"
 copyName: "名前をコピー"
 crop: "クロップ"
 custom: "カスタム"

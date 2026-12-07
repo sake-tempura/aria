@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../i18n/strings.g.dart';
 import '../model/account.dart';
+import '../model/search_notes_filter.dart';
 import '../model/tab_settings.dart';
 import '../provider/boot_state_provider.dart';
 import '../provider/message_opened_app_notifier_provider.dart';
@@ -749,6 +750,9 @@ GoRouter router(Ref ref) {
             path: 'search',
             builder: (_, state) => SearchPage(
               account: Account.fromString(state.pathParameters['acct']!),
+              initialFilter: SearchNotesFilter.fromQueryParameters(
+                state.uri.queryParameters,
+              ),
               userId: state.uri.queryParameters['userId'],
               channelId: state.uri.queryParameters['channelId'],
             ),

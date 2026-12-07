@@ -113,6 +113,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get contactFormContentHelp => '20文字以上で入力してください。';
 	@override String get content => '内容';
 	@override String get copied => 'クリップボードにコピーしました';
+	@override String get copySearchUrl => '検索URLをコピー';
 	@override String get copyName => '名前をコピー';
 	@override String get crop => 'クロップ';
 	@override String get custom => 'カスタム';

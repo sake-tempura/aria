@@ -53,6 +53,7 @@ contactFormCaptchaUnsupported: "This server requires CAPTCHA. Contact form submi
 contactFormContentHelp: "Please write at least 20 characters."
 content: "Content"
 copied: "Copied to clipboard"
+copySearchUrl: "Copy search URL"
 copyName: "Copy name"
 crop: "Crop"
 custom: "Custom"

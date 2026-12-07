@@ -228,6 +228,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Copied to clipboard'
 	String get copied => 'Copied to clipboard';
 
+	/// en-US: 'Copy search URL'
+	String get copySearchUrl => 'Copy search URL';
+
 	/// en-US: 'Copy name'
 	String get copyName => 'Copy name';
 

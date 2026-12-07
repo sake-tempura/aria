@@ -7,6 +7,7 @@ import '../../../constant/shortcuts.dart';
 import '../../../extension/string_extension.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../model/search_notes_filter.dart';
 import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/api/meta_notifier_provider.dart';
 import '../../../provider/searched_queries_notifier_provider.dart';
@@ -18,6 +19,7 @@ import 'search_users.dart';
 class const SearchPage({
   super.key,
   required final Account account,
+  final SearchNotesFilter? initialFilter,
   final String? userId,
   final String? channelId,
 }) extends HookConsumerWidget {
@@ -29,10 +31,11 @@ class const SearchPage({
         (i == null && (meta?.policies?.canSearchNotes ?? true)) ||
         (i != null && (i.policies?.canSearchNotes ?? true));
     final queries = ref.watch(searchedQueriesNotifierProvider(account));
-    final controller = useTextEditingController();
+    final initialQuery = initialFilter?.query ?? '';
+    final controller = useTextEditingController(text: initialQuery);
     final focusNode = useFocusNode();
-    final text = useState('');
-    final query = useState('');
+    final text = useState(initialQuery);
+    final query = useState(initialQuery);
     final options = useState(queries);
     final autoFocus = useState(true);
     final normarizedQueries = useMemoized(() => <String, String>{});
@@ -257,6 +260,7 @@ class const SearchPage({
               SearchNotes(
                 account: account,
                 query: query.value,
+                initialFilter: initialFilter,
                 userId: userId,
                 channelId: channelId,
               ),

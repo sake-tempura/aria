@@ -23,8 +23,11 @@ final class SearchNotesNotifierProvider
       String? userId,
       String? channelId,
       bool? localOnly,
+      String? host,
       String? sinceId,
       String? untilId,
+      DateTime? rangeStartAt,
+      DateTime? rangeEndAt,
       NotesSearchVisibility? visibility,
       NotesSearchWithWithoutFilter? hasFiles,
       NotesSearchWithWithoutFilter? hasCw,
@@ -69,7 +72,7 @@ final class SearchNotesNotifierProvider
 }
 
 String _$searchNotesNotifierHash() =>
-    r'7d692011d590fb3dca827224a3bfde766f2aa3e8';
+    r'a1cbeda5f0224bc5bc6d1ae302cb32e02e2a708c';
 
 final class SearchNotesNotifierFamily extends $Family
     with
@@ -84,8 +87,11 @@ final class SearchNotesNotifierFamily extends $Family
             String? userId,
             String? channelId,
             bool? localOnly,
+            String? host,
             String? sinceId,
             String? untilId,
+            DateTime? rangeStartAt,
+            DateTime? rangeEndAt,
             NotesSearchVisibility? visibility,
             NotesSearchWithWithoutFilter? hasFiles,
             NotesSearchWithWithoutFilter? hasCw,
@@ -111,8 +117,11 @@ final class SearchNotesNotifierFamily extends $Family
     String? userId,
     String? channelId,
     bool? localOnly,
+    String? host,
     String? sinceId,
     String? untilId,
+    DateTime? rangeStartAt,
+    DateTime? rangeEndAt,
     NotesSearchVisibility? visibility,
     NotesSearchWithWithoutFilter? hasFiles,
     NotesSearchWithWithoutFilter? hasCw,
@@ -128,8 +137,11 @@ final class SearchNotesNotifierFamily extends $Family
       userId: userId,
       channelId: channelId,
       localOnly: localOnly,
+      host: host,
       sinceId: sinceId,
       untilId: untilId,
+      rangeStartAt: rangeStartAt,
+      rangeEndAt: rangeEndAt,
       visibility: visibility,
       hasFiles: hasFiles,
       hasCw: hasCw,
@@ -156,8 +168,11 @@ abstract class _$SearchNotesNotifier
             String? userId,
             String? channelId,
             bool? localOnly,
+            String? host,
             String? sinceId,
             String? untilId,
+            DateTime? rangeStartAt,
+            DateTime? rangeEndAt,
             NotesSearchVisibility? visibility,
             NotesSearchWithWithoutFilter? hasFiles,
             NotesSearchWithWithoutFilter? hasCw,
@@ -172,8 +187,11 @@ abstract class _$SearchNotesNotifier
   String? get userId => _$args.userId;
   String? get channelId => _$args.channelId;
   bool? get localOnly => _$args.localOnly;
+  String? get host => _$args.host;
   String? get sinceId => _$args.sinceId;
   String? get untilId => _$args.untilId;
+  DateTime? get rangeStartAt => _$args.rangeStartAt;
+  DateTime? get rangeEndAt => _$args.rangeEndAt;
   NotesSearchVisibility? get visibility => _$args.visibility;
   NotesSearchWithWithoutFilter? get hasFiles => _$args.hasFiles;
   NotesSearchWithWithoutFilter? get hasCw => _$args.hasCw;
@@ -189,8 +207,11 @@ abstract class _$SearchNotesNotifier
     String? userId,
     String? channelId,
     bool? localOnly,
+    String? host,
     String? sinceId,
     String? untilId,
+    DateTime? rangeStartAt,
+    DateTime? rangeEndAt,
     NotesSearchVisibility? visibility,
     NotesSearchWithWithoutFilter? hasFiles,
     NotesSearchWithWithoutFilter? hasCw,
@@ -225,8 +246,11 @@ abstract class _$SearchNotesNotifier
         userId: _$args.userId,
         channelId: _$args.channelId,
         localOnly: _$args.localOnly,
+        host: _$args.host,
         sinceId: _$args.sinceId,
         untilId: _$args.untilId,
+        rangeStartAt: _$args.rangeStartAt,
+        rangeEndAt: _$args.rangeEndAt,
         visibility: _$args.visibility,
         hasFiles: _$args.hasFiles,
         hasCw: _$args.hasCw,

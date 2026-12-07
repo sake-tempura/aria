@@ -60,7 +60,7 @@ final class TempuraLlmSettingsNotifierProvider
 }
 
 String _$tempuraLlmSettingsNotifierHash() =>
-    r'45ce5701f34f6e7615954a14f16e1f0e5dc1bc8d';
+    r'2de8254487f8d27ff5bdf8dd2d5f891cdac4a5b7';
 
 final class TempuraLlmSettingsNotifierFamily extends $Family
     with

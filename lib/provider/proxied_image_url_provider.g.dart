@@ -75,7 +75,7 @@ final class ProxiedImageUrlProvider
   }
 }
 
-String _$proxiedImageUrlHash() => r'358937929c9698947f6836c5f519e351de30dbc1';
+String _$proxiedImageUrlHash() => r'004c933c3158a719c66aae6cc0be9ab6b6b3662f';
 
 final class ProxiedImageUrlFamily extends $Family
     with

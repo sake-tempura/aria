@@ -7,12 +7,13 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../../constant/max_content_width.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
-import '../../../model/id.dart';
+import '../../../model/search_notes_filter.dart';
 import '../../../provider/api/channel_notifier_provider.dart';
 import '../../../provider/api/endpoint_parameters_provider.dart';
 import '../../../provider/api/search_notes_notifier_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
-import '../../../provider/id_gen_method_provider.dart';
+import '../../../provider/server_url_notifier_provider.dart';
+import '../../../util/copy_text.dart';
 import '../../../util/pick_date_time.dart';
 import '../../../util/punycode.dart';
 import '../../dialog/radio_dialog.dart';
@@ -29,6 +30,7 @@ class const SearchNotes({
   super.key,
   required final Account account,
   required final String query,
+  final SearchNotesFilter? initialFilter,
   final String? userId,
   final String? channelId,
 }) extends HookConsumerWidget {
@@ -73,35 +75,86 @@ class const SearchNotes({
     );
   }
 
+  String? _normalizeHost(String input) {
+    var host = input.trim();
+    if (host.isEmpty) return null;
+    if (host.startsWith('http://') || host.startsWith('https://')) {
+      host = Uri.tryParse(host)?.host ?? host;
+    }
+    host = host.split('/').first.trim().toLowerCase();
+    return host.isEmpty ? null : toAscii(host);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userId = useState(this.userId);
+    final userId = useState(initialFilter?.userId ?? this.userId);
     final user = userId.value != null
         ? ref.watch(userNotifierProvider(account, userId: userId.value)).value
         : null;
-    final channelId = useState(this.channelId);
+    final channelId = useState(initialFilter?.channelId ?? this.channelId);
     final channel = channelId.value != null
         ? ref.watch(channelNotifierProvider(account, channelId.value!)).value
         : null;
-    final localOnly = useState(this.channelId != null);
-    final sinceDate = useState<DateTime?>(null);
-    final untilDate = useState<DateTime?>(null);
-    final visibility = useState<NotesSearchVisibility?>(null);
-    final hasFiles = useState<NotesSearchWithWithoutFilter?>(null);
-    final hasCw = useState<NotesSearchWithWithoutFilter?>(null);
-    final hasReply = useState<NotesSearchWithWithoutFilter?>(null);
-    final hasPoll = useState<NotesSearchWithWithoutFilter?>(null);
-    final searchOperator = useState<NotesSearchOperator?>(null);
-    final excludeWords = useState<List<String>?>(null);
-    final advancedSyntax = useState(false);
-    final method = ref.watch(idGenMethodProvider(account)).value;
-    final sinceId = method != null && sinceDate.value != null
-        ? Id(method: method, date: sinceDate.value!).toString()
-        : null;
-    final untilId = method != null && untilDate.value != null
-        ? Id(method: method, date: untilDate.value!).toString()
-        : null;
-    final notes = query.isNotEmpty
+    final localOnly = useState(
+      initialFilter?.localOnly ?? this.channelId != null,
+    );
+    final serverHost = useState<String?>(initialFilter?.serverHost);
+    final sinceDate = useState<DateTime?>(initialFilter?.rangeStartAt);
+    final untilDate = useState<DateTime?>(initialFilter?.rangeEndAt);
+    final visibility = useState<NotesSearchVisibility?>(
+      initialFilter?.visibility == NotesSearchVisibility.all
+          ? null
+          : initialFilter?.visibility,
+    );
+    final hasFiles = useState<NotesSearchWithWithoutFilter?>(
+      initialFilter?.hasFiles == NotesSearchWithWithoutFilter.all
+          ? null
+          : initialFilter?.hasFiles,
+    );
+    final hasCw = useState<NotesSearchWithWithoutFilter?>(
+      initialFilter?.hasCw == NotesSearchWithWithoutFilter.all
+          ? null
+          : initialFilter?.hasCw,
+    );
+    final hasReply = useState<NotesSearchWithWithoutFilter?>(
+      initialFilter?.hasReply == NotesSearchWithWithoutFilter.all
+          ? null
+          : initialFilter?.hasReply,
+    );
+    final hasPoll = useState<NotesSearchWithWithoutFilter?>(
+      initialFilter?.hasPoll == NotesSearchWithWithoutFilter.all
+          ? null
+          : initialFilter?.hasPoll,
+    );
+    final searchOperator = useState<NotesSearchOperator?>(
+      initialFilter?.searchOperator == NotesSearchOperator.and
+          ? null
+          : initialFilter?.searchOperator,
+    );
+    final excludeWords = useState<List<String>?>(
+      initialFilter?.excludeWords.isNotEmpty ?? false
+          ? initialFilter?.excludeWords
+          : null,
+    );
+    final advancedSyntax = useState(initialFilter?.advancedSyntax ?? false);
+    final hasValidFilters =
+        query.isNotEmpty ||
+        userId.value != null ||
+        channelId.value != null ||
+        sinceDate.value != null ||
+        untilDate.value != null ||
+        (visibility.value ?? NotesSearchVisibility.all) !=
+            NotesSearchVisibility.all ||
+        (hasFiles.value ?? NotesSearchWithWithoutFilter.all) !=
+            NotesSearchWithWithoutFilter.all ||
+        (hasCw.value ?? NotesSearchWithWithoutFilter.all) !=
+            NotesSearchWithWithoutFilter.all ||
+        (hasReply.value ?? NotesSearchWithWithoutFilter.all) !=
+            NotesSearchWithWithoutFilter.all ||
+        (hasPoll.value ?? NotesSearchWithWithoutFilter.all) !=
+            NotesSearchWithWithoutFilter.all ||
+        (excludeWords.value?.isNotEmpty ?? false);
+    final notes = hasValidFilters
         ? ref.watch(
             searchNotesNotifierProvider(
               account,
@@ -109,8 +162,13 @@ class const SearchNotes({
               userId: userId.value,
               channelId: channelId.value,
               localOnly: localOnly.value,
-              sinceId: sinceId,
-              untilId: untilId,
+              host:
+                  serverHost.value ??
+                  (userId.value != null && user != null
+                      ? user.host ?? '.'
+                      : null),
+              rangeStartAt: sinceDate.value,
+              rangeEndAt: untilDate.value,
               visibility: visibility.value,
               hasFiles: hasFiles.value,
               hasCw: hasCw.value,
@@ -131,6 +189,7 @@ class const SearchNotes({
     );
     final theme = Theme.of(context);
     final style = DefaultTextStyle.of(context).style;
+    final serverUrl = ref.watch(serverUrlNotifierProvider(account.host));
 
     return PaginatedListView(
       header: SliverList.list(
@@ -175,8 +234,34 @@ class const SearchNotes({
                     title: Text(t.misskey.localOnly),
                     value: localOnly.value,
                     onChanged: channelId.value == null
-                        ? (value) => localOnly.value = value
+                        ? (value) {
+                            localOnly.value = value;
+                            if (value) serverHost.value = null;
+                          }
                         : null,
+                  ),
+                  ListTile(
+                    title: Text(t.aria.server),
+                    subtitle: Text(serverHost.value ?? t.misskey.notSet),
+                    trailing: serverHost.value != null
+                        ? IconButton(
+                            onPressed: () => serverHost.value = null,
+                            icon: const Icon(Icons.close),
+                          )
+                        : const Icon(Icons.navigate_next),
+                    onTap: () async {
+                      final result = await showTextFieldDialog(
+                        context,
+                        title: Text(t.aria.server),
+                        initialText: serverHost.value ?? '',
+                      );
+                      if (result != null) {
+                        serverHost.value = _normalizeHost(result);
+                        if (serverHost.value != null) {
+                          localOnly.value = false;
+                        }
+                      }
+                    },
                   ),
                   ListTile(
                     title: Text(t.misskey.user),
@@ -395,6 +480,45 @@ class const SearchNotes({
                       onChanged: (value) => hasPoll.value = value,
                     ),
                   ],
+                  const Divider(height: 1.0),
+                  ListTile(
+                    leading: const Icon(Icons.link),
+                    title: Text(t.aria.copySearchUrl),
+                    onTap: () {
+                      final filter = SearchNotesFilter(
+                        query: query,
+                        userId: userId.value,
+                        userHost: user?.host,
+                        channelId: channelId.value,
+                        localOnly: localOnly.value,
+                        serverHost: serverHost.value,
+                        rangeStartAt: sinceDate.value,
+                        rangeEndAt: untilDate.value,
+                        visibility:
+                            visibility.value ?? NotesSearchVisibility.all,
+                        hasFiles:
+                            hasFiles.value ?? NotesSearchWithWithoutFilter.all,
+                        hasCw: hasCw.value ?? NotesSearchWithWithoutFilter.all,
+                        hasReply:
+                            hasReply.value ?? NotesSearchWithWithoutFilter.all,
+                        hasPoll:
+                            hasPoll.value ?? NotesSearchWithWithoutFilter.all,
+                        searchOperator:
+                            searchOperator.value ?? NotesSearchOperator.and,
+                        excludeWords: excludeWords.value ?? [],
+                        advancedSyntax: advancedSyntax.value,
+                      );
+                      copyToClipboard(
+                        context,
+                        serverUrl
+                            .replace(
+                              pathSegments: ['search'],
+                              queryParameters: filter.toQueryParameters(),
+                            )
+                            .toString(),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -411,8 +535,11 @@ class const SearchNotes({
           userId: userId.value,
           channelId: channelId.value,
           localOnly: localOnly.value,
-          sinceId: sinceId,
-          untilId: untilId,
+          host:
+              serverHost.value ??
+              (userId.value != null && user != null ? user.host ?? '.' : null),
+          rangeStartAt: sinceDate.value,
+          rangeEndAt: untilDate.value,
           visibility: visibility.value,
           hasFiles: hasFiles.value,
           hasCw: hasCw.value,
@@ -431,8 +558,13 @@ class const SearchNotes({
               userId: userId.value,
               channelId: channelId.value,
               localOnly: localOnly.value,
-              sinceId: sinceId,
-              untilId: untilId,
+              host:
+                  serverHost.value ??
+                  (userId.value != null && user != null
+                      ? user.host ?? '.'
+                      : null),
+              rangeStartAt: sinceDate.value,
+              rangeEndAt: untilDate.value,
               visibility: visibility.value,
               hasFiles: hasFiles.value,
               hasCw: hasCw.value,
