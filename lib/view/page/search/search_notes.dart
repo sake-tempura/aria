@@ -7,11 +7,13 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../../constant/max_content_width.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../model/id.dart';
 import '../../../model/search_notes_filter.dart';
 import '../../../provider/api/channel_notifier_provider.dart';
 import '../../../provider/api/endpoint_parameters_provider.dart';
 import '../../../provider/api/search_notes_notifier_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
+import '../../../provider/id_gen_method_provider.dart';
 import '../../../provider/server_url_notifier_provider.dart';
 import '../../../util/copy_text.dart';
 import '../../../util/pick_date_time.dart';
@@ -137,10 +139,26 @@ class const SearchNotes({
           : null,
     );
     final advancedSyntax = useState(initialFilter?.advancedSyntax ?? false);
+    final searchParameters = ref
+        .watch(endpointParametersProvider(account, 'notes/search'))
+        .value;
+    final supportsRangeSearch =
+        searchParameters?.any((param) => param.name == 'rangeStartAt') ?? false;
+    final idGenMethod = ref.watch(idGenMethodProvider(account)).value;
+    final legacySinceId =
+        !supportsRangeSearch && idGenMethod != null && sinceDate.value != null
+        ? Id(method: idGenMethod, date: sinceDate.value!).toString()
+        : null;
+    final legacyUntilId =
+        !supportsRangeSearch && idGenMethod != null && untilDate.value != null
+        ? Id(method: idGenMethod, date: untilDate.value!).toString()
+        : null;
     final hasValidFilters =
         query.isNotEmpty ||
         userId.value != null ||
         channelId.value != null ||
+        localOnly.value ||
+        serverHost.value != null ||
         sinceDate.value != null ||
         untilDate.value != null ||
         (visibility.value ?? NotesSearchVisibility.all) !=
@@ -167,8 +185,10 @@ class const SearchNotes({
                   (userId.value != null && user != null
                       ? user.host ?? '.'
                       : null),
-              rangeStartAt: sinceDate.value,
-              rangeEndAt: untilDate.value,
+              sinceId: legacySinceId,
+              untilId: legacyUntilId,
+              rangeStartAt: supportsRangeSearch ? sinceDate.value : null,
+              rangeEndAt: supportsRangeSearch ? untilDate.value : null,
               visibility: visibility.value,
               hasFiles: hasFiles.value,
               hasCw: hasCw.value,
@@ -538,8 +558,10 @@ class const SearchNotes({
           host:
               serverHost.value ??
               (userId.value != null && user != null ? user.host ?? '.' : null),
-          rangeStartAt: sinceDate.value,
-          rangeEndAt: untilDate.value,
+          sinceId: legacySinceId,
+          untilId: legacyUntilId,
+          rangeStartAt: supportsRangeSearch ? sinceDate.value : null,
+          rangeEndAt: supportsRangeSearch ? untilDate.value : null,
           visibility: visibility.value,
           hasFiles: hasFiles.value,
           hasCw: hasCw.value,
@@ -563,8 +585,10 @@ class const SearchNotes({
                   (userId.value != null && user != null
                       ? user.host ?? '.'
                       : null),
-              rangeStartAt: sinceDate.value,
-              rangeEndAt: untilDate.value,
+              sinceId: legacySinceId,
+              untilId: legacyUntilId,
+              rangeStartAt: supportsRangeSearch ? sinceDate.value : null,
+              rangeEndAt: supportsRangeSearch ? untilDate.value : null,
               visibility: visibility.value,
               hasFiles: hasFiles.value,
               hasCw: hasCw.value,
