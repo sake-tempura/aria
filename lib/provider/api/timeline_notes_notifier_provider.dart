@@ -32,11 +32,16 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
                 }
               : await _fetchNotesEagerly(untilDate: DateTime.now(), limit: 30)
         : await _fetchNotes(untilId: untilId, limit: 30);
-    yield PaginationState.fromIterable(response);
+    yield _paginationState(response);
     if (response.isNotEmpty && response.length < 10) {
       await loadMore();
     }
   }
+
+  static const _customTimelineMaxPagesPerFetch = 5;
+
+  String? _customTimelineCursor;
+  bool _customTimelineExhausted = false;
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
 
@@ -74,8 +79,8 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     int? limit,
   }) async {
     final matches = <Note>[];
-    var cursor = untilId;
-    while (true) {
+    var cursor = _customTimelineCursor ?? untilId;
+    for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
       final rawNotes = await _misskey.notes.customTimeline(
         _customTimelineRequest.copyWith(
           sinceId: null,
@@ -86,7 +91,10 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       );
-      if (rawNotes.isEmpty) break;
+      if (rawNotes.isEmpty) {
+        _customTimelineExhausted = true;
+        break;
+      }
       matches.addAll(
         rawNotes.where(
           (note) => matchesCustomTimelineRequest(
@@ -97,12 +105,26 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           ),
         ),
       );
-      if (matches.isNotEmpty) break;
       final oldest = rawNotes.last;
-      if (oldest.id == cursor) break;
+      if (oldest.id == cursor) {
+        _customTimelineExhausted = true;
+        break;
+      }
       cursor = oldest.id;
+      _customTimelineCursor = cursor;
+      if (matches.isNotEmpty) break;
     }
     return matches;
+  }
+
+  PaginationState<Note> _paginationState(Iterable<Note> notes) {
+    return PaginationState(
+      items: notes.toList(),
+      isLastLoaded:
+          notes.isEmpty &&
+          (tabSettings.tabType != TabType.customTimeline ||
+              _customTimelineExhausted),
+    );
   }
 
   Future<Iterable<Note>> _fetchNotes({
@@ -303,7 +325,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       shouldLoadMore = response.isNotEmpty && response.length < 5;
       return PaginationState(
         items: [...value.items, ...response],
-        isLastLoaded: response.isEmpty,
+        isLastLoaded: _paginationState(response).isLastLoaded,
       );
     });
     if (shouldLoadMore) {
