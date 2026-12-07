@@ -21,6 +21,7 @@ class const MakePrivateManyPage({super.key, required final Account account})
     final untilDate = useState<DateTime?>(null);
     final preview = useState<NotesMakePrivateManyPreviewResponse?>(null);
     final confirmationController = useTextEditingController();
+    final confirmationText = useValueListenable(confirmationController).text;
     final canPreview = sinceDate.value != null && untilDate.value != null;
 
     Future<void> fetchPreview() async {
@@ -141,8 +142,7 @@ class const MakePrivateManyPage({super.key, required final Account account})
                         backgroundColor: Theme.of(context).colorScheme.error,
                       ),
                       onPressed:
-                          count > 0 &&
-                              confirmationController.text.trim() == '$count'
+                          count > 0 && confirmationText.trim() == '$count'
                           ? () async {
                               final result = await futureWithDialog(
                                 context,
