@@ -7,7 +7,6 @@ import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
 import '../../util/custom_timeline_filter.dart';
-import '../id_gen_method_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -21,15 +20,16 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     String? sinceId,
   }) async* {
     _initialSinceId = sinceId;
-    _customTimelineCursorKey = null;
-    _customTimelineUntilCursor = null;
+    _customTimelineSinceCursor = null;
     _customTimelineExhausted = false;
     if (sinceId != null) {
       final response = tabSettings.keepPosition
           ? await _fetchNotes(sinceId: sinceId)
           : await _fetchNotesEagerly(sinceId);
       yield _paginationState(response);
-      if (response.isNotEmpty && response.length < 10) {
+      if (tabSettings.tabType != TabType.customTimeline &&
+          response.isNotEmpty &&
+          response.length < 10) {
         await loadMore();
       }
     } else {
@@ -40,8 +40,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   static const _customTimelineMaxPagesPerFetch = 5;
 
   String? _initialSinceId;
-  String? _customTimelineCursorKey;
-  String? _customTimelineUntilCursor;
+  String? _customTimelineSinceCursor;
   bool _customTimelineExhausted = false;
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
@@ -75,57 +74,18 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
 
   Future<Iterable<Note>> _fetchTempuraCustomTimelineNotes({
     String? sinceId,
-    DateTime? sinceDate,
-    DateTime? untilDate,
     int? limit,
   }) async {
-    final cursorKey =
-        '${sinceId ?? ''}/${sinceDate?.millisecondsSinceEpoch ?? ''}/${untilDate?.millisecondsSinceEpoch ?? ''}';
-    if (_customTimelineCursorKey != cursorKey) {
-      _customTimelineCursorKey = cursorKey;
-      _customTimelineUntilCursor = null;
-      _customTimelineExhausted = false;
-    }
     if (_customTimelineExhausted) return const [];
 
     final matches = <Note>[];
-    final scanEntireWindow = sinceDate != null;
-    var requestSinceId = sinceId;
-    String? initialUntilId;
-    var requestSinceDate = sinceDate;
-    var requestUntilDate = untilDate;
-    if (scanEntireWindow) {
-      final idGenMethod = await ref.read(
-        idGenMethodProvider(tabSettings.account).future,
-      );
-      requestSinceId = Id(method: idGenMethod, date: sinceDate).toString();
-      if (untilDate != null) {
-        final untilBoundaryTime = idGenMethod == IdGenMethod.objectid
-            ? DateTime.fromMillisecondsSinceEpoch(
-                (untilDate.millisecondsSinceEpoch ~/ 1000) * 1000 + 1000,
-              )
-            : untilDate.add(const Duration(milliseconds: 1));
-        initialUntilId = Id(
-          method: idGenMethod,
-          date: untilBoundaryTime,
-        ).toString();
-      }
-      requestSinceDate = null;
-      requestUntilDate = null;
-    }
-    var cursor = _customTimelineUntilCursor;
-    for (
-      var page = 0;
-      scanEntireWindow || page < _customTimelineMaxPagesPerFetch;
-      page++
-    ) {
+    var cursor = _customTimelineSinceCursor ?? sinceId;
+    for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
       final rawNotes = await _misskey.notes.customTimeline(
         _customTimelineRequest.copyWith(
-          sinceId: requestSinceId,
-          untilId: cursor ?? initialUntilId,
-          sinceDate: requestSinceDate,
-          untilDate: requestUntilDate,
-          limit: limit,
+          sinceId: cursor,
+          untilId: null,
+          limit: limit ?? 100,
           allowPartial: true,
         ),
       );
@@ -143,14 +103,14 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
           ),
         ),
       );
-      final oldest = rawNotes.last;
-      if (oldest.id == cursor) {
+      final newest = rawNotes.last;
+      if (newest.id == cursor) {
         _customTimelineExhausted = true;
         break;
       }
-      cursor = oldest.id;
-      _customTimelineUntilCursor = cursor;
-      if (!scanEntireWindow && matches.isNotEmpty) break;
+      cursor = newest.id;
+      _customTimelineSinceCursor = cursor;
+      if (matches.isNotEmpty) break;
     }
     return matches;
   }
@@ -298,8 +258,6 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       ),
       TabType.customTimeline => _fetchTempuraCustomTimelineNotes(
         sinceId: sinceId,
-        sinceDate: sinceDate,
-        untilDate: untilDate,
         limit: limit,
       ),
       TabType.custom => _fetchNotesFromCustomTimeline(
@@ -320,7 +278,8 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         case TabType.hashtag ||
             TabType.mention ||
             TabType.direct ||
-            TabType.custom) {
+            TabType.custom ||
+            TabType.customTimeline) {
       return await _fetchNotes(sinceId: sinceId);
     }
     final id = Id.tryParse(sinceId);
@@ -335,16 +294,16 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
         untilDate: untilDate,
         limit: 100,
       );
-      if (notes.isNotEmpty) {
+      final newerNotes = notes
+          .where((note) => sinceId.compareTo(note.id) < 0)
+          .toList();
+      if (newerNotes.isNotEmpty) {
         if (notes.length < 5) {
           _duration *= 2;
         } else if (notes.length > 80) {
           _duration ~/= 2;
         }
-        return notes.where((note) => sinceId.compareTo(note.id) < 0);
-      } else if (tabSettings.tabType == TabType.customTimeline &&
-          !_customTimelineExhausted) {
-        continue;
+        return newerNotes;
       } else {
         _duration *= 2;
         sinceDate = untilDate;
@@ -379,7 +338,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
             const PaginationState(isLastLoaded: true);
       }
     });
-    if (shouldLoadMore) {
+    if (shouldLoadMore && tabSettings.tabType != TabType.customTimeline) {
       await loadMore();
     }
   }
