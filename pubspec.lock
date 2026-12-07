@@ -1438,8 +1438,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "5a8008798b5e8187dfd2a8d00111fe865d773677"
-      resolved-ref: "5a8008798b5e8187dfd2a8d00111fe865d773677"
+      ref: "8630659343a6a6d7d29d2178758ef4fb504703ca"
+      resolved-ref: "8630659343a6a6d7d29d2178758ef4fb504703ca"
       url: "https://github.com/sake-tempura/misskey_dart"
     source: git
     version: "1.0.0"

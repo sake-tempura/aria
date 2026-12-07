@@ -67,6 +67,7 @@ class AntennasNotifier extends _$AntennasNotifier {
     List<List<String>>? excludeKeywords,
     List<List<String>>? mustExcludeKeywords,
     String? expression,
+    bool expressionIsExplicit = false,
     AntennaKeywordMode? keywordMode,
     bool? onlyFollowers,
     List<String>? users,
@@ -77,31 +78,42 @@ class AntennasNotifier extends _$AntennasNotifier {
     bool? excludeBots,
     bool? excludeNotesInSensitiveChannel,
   }) async {
-    await _misskey.antennas.update(
-      AntennasUpdateRequest(
-        antennaId: antenna.id,
-        name: name ?? antenna.name,
-        src: src ?? antenna.src ?? AntennaSource.all,
-        userListId: userListId ?? antenna.userListId,
-        keywords: keywords ?? antenna.keywords,
-        excludeKeywords: excludeKeywords ?? antenna.excludeKeywords,
-        mustExcludeKeywords: mustExcludeKeywords ?? antenna.mustExcludeKeywords,
-        expression: expression ?? antenna.expression,
-        keywordMode: keywordMode ?? antenna.keywordMode,
-        onlyFollowers: onlyFollowers ?? antenna.onlyFollowers,
-        users: users ?? antenna.users,
-        caseSensitive: caseSensitive ?? antenna.caseSensitive ?? false,
-        withReplies: withReplies ?? antenna.withReplies ?? false,
-        withFile: withFile ?? antenna.withFile ?? false,
-        notify: antenna.notify ?? false,
-        localOnly: localOnly ?? antenna.localOnly ?? false,
-        excludeBots: excludeBots ?? antenna.excludeBots ?? false,
-        excludeNotesInSensitiveChannel:
-            excludeNotesInSensitiveChannel ??
-            antenna.excludeNotesInSensitiveChannel ??
-            false,
-      ),
+    final effectiveExpression = expressionIsExplicit
+        ? expression
+        : expression ?? antenna.expression;
+    final request = AntennasUpdateRequest(
+      antennaId: antenna.id,
+      name: name ?? antenna.name,
+      src: src ?? antenna.src ?? AntennaSource.all,
+      userListId: userListId ?? antenna.userListId,
+      keywords: keywords ?? antenna.keywords,
+      excludeKeywords: excludeKeywords ?? antenna.excludeKeywords,
+      mustExcludeKeywords: mustExcludeKeywords ?? antenna.mustExcludeKeywords,
+      expression: effectiveExpression,
+      keywordMode: keywordMode ?? antenna.keywordMode,
+      onlyFollowers: onlyFollowers ?? antenna.onlyFollowers,
+      users: users ?? antenna.users,
+      caseSensitive: caseSensitive ?? antenna.caseSensitive ?? false,
+      withReplies: withReplies ?? antenna.withReplies ?? false,
+      withFile: withFile ?? antenna.withFile ?? false,
+      notify: antenna.notify ?? false,
+      localOnly: localOnly ?? antenna.localOnly ?? false,
+      excludeBots: excludeBots ?? antenna.excludeBots ?? false,
+      excludeNotesInSensitiveChannel:
+          excludeNotesInSensitiveChannel ??
+          antenna.excludeNotesInSensitiveChannel ??
+          false,
     );
+    if (expressionIsExplicit &&
+        expression == null &&
+        antenna.expression != null) {
+      await _misskey.apiService.post<void>('antennas/update', {
+        ...request.toJson(),
+        'expression': null,
+      });
+    } else {
+      await _misskey.antennas.update(request);
+    }
     state = AsyncValue.data([
       ...?state.value?.map(
         (e) => e.id == antenna.id
@@ -113,7 +125,7 @@ class AntennasNotifier extends _$AntennasNotifier {
                 excludeKeywords: excludeKeywords ?? antenna.excludeKeywords,
                 mustExcludeKeywords:
                     mustExcludeKeywords ?? antenna.mustExcludeKeywords,
-                expression: expression ?? antenna.expression,
+                expression: effectiveExpression,
                 keywordMode: keywordMode ?? antenna.keywordMode,
                 onlyFollowers: onlyFollowers ?? antenna.onlyFollowers,
                 users: users ?? antenna.users,

@@ -47,6 +47,7 @@ class const AntennaPage({
               excludeKeywords: result.excludeKeywords,
               mustExcludeKeywords: result.mustExcludeKeywords,
               expression: result.expression,
+              expressionIsExplicit: true,
               keywordMode: result.keywordMode,
               onlyFollowers: result.onlyFollowers,
               users: result.users,

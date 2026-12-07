@@ -8,6 +8,11 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/misskey_provider.dart';
 
+class const PostDeliveryTargetsSheetResult({
+  final NoteDeliveryTargets? targets,
+  final bool remove = false,
+});
+
 class const PostDeliveryTargetsSheet({
   super.key,
   required final Account account,
@@ -92,7 +97,9 @@ class const PostDeliveryTargetsSheet({
               children: [
                 if (initialValue != null)
                   TextButton(
-                    onPressed: () => context.pop<NoteDeliveryTargets?>(),
+                    onPressed: () => context.pop(
+                      const PostDeliveryTargetsSheetResult(remove: true),
+                    ),
                     child: Text(t.misskey.remove),
                   ),
                 TextButton(
@@ -101,9 +108,11 @@ class const PostDeliveryTargetsSheet({
                 ),
                 FilledButton(
                   onPressed: () => context.pop(
-                    NoteDeliveryTargets(
-                      mode: mode.value,
-                      hosts: selectedHosts.value.toList()..sort(),
+                    PostDeliveryTargetsSheetResult(
+                      targets: NoteDeliveryTargets(
+                        mode: mode.value,
+                        hosts: selectedHosts.value.toList()..sort(),
+                      ),
                     ),
                   ),
                   child: Text(t.misskey.save),

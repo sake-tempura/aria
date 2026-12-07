@@ -7,6 +7,10 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../i18n/strings.g.dart';
 
+class const PostScheduledDeleteSheetResult({
+  final NotesScheduledDelete? scheduledDelete,
+});
+
 class const PostScheduledDeleteSheet({
   super.key,
   required final NotesScheduledDelete? initialValue,
@@ -100,12 +104,14 @@ class const PostScheduledDeleteSheet({
                         (dateTime.value.isAfter(DateTime.now()) &&
                             !dateTime.value.isAfter(maxDate))
                     ? () => context.pop(
-                        enabled.value
-                            ? NotesScheduledDelete(
-                                deleteAt: dateTime.value,
-                                isScheduledForPrivate: isPrivate.value,
-                              )
-                            : null,
+                        PostScheduledDeleteSheetResult(
+                          scheduledDelete: enabled.value
+                              ? NotesScheduledDelete(
+                                  deleteAt: dateTime.value,
+                                  isScheduledForPrivate: isPrivate.value,
+                                )
+                              : null,
+                        ),
                       )
                     : null,
                 child: Text(t.misskey.save),

@@ -1307,7 +1307,9 @@ class const _PostFormHeader({
               PopupMenuItem(
                 onTap: () async {
                   final result =
-                      await showModalBottomSheet<NoteDeliveryTargets?>(
+                      await showModalBottomSheet<
+                        PostDeliveryTargetsSheetResult
+                      >(
                         context: context,
                         isScrollControlled: true,
                         builder: (context) => PostDeliveryTargetsSheet(
@@ -1315,10 +1317,12 @@ class const _PostFormHeader({
                           initialValue: draft.deliveryTargets,
                         ),
                       );
-                  if (result != null || draft.deliveryTargets != null) {
+                  if (result != null) {
                     ref
                         .read(postNotifierProvider(account).notifier)
-                        .setDeliveryTargets(result);
+                        .setDeliveryTargets(
+                          result.remove ? null : result.targets,
+                        );
                   }
                 },
                 child: ListTile(
@@ -1340,16 +1344,18 @@ class const _PostFormHeader({
               PopupMenuItem(
                 onTap: () async {
                   final result =
-                      await showModalBottomSheet<NotesScheduledDelete?>(
+                      await showModalBottomSheet<
+                        PostScheduledDeleteSheetResult
+                      >(
                         context: context,
                         builder: (context) => PostScheduledDeleteSheet(
                           initialValue: draft.scheduledDelete,
                         ),
                       );
-                  if (result != null || draft.scheduledDelete != null) {
+                  if (result != null) {
                     ref
                         .read(postNotifierProvider(account).notifier)
-                        .setScheduledDelete(result);
+                        .setScheduledDelete(result.scheduledDelete);
                   }
                 },
                 child: ListTile(

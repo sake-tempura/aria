@@ -129,13 +129,18 @@ class const NoteWidget({
           settings.noteLongPressAction,
           settings.avatarScale,
           settings.collapseRenotes,
-          switch (note.effectiveVisibility) {
-            NoteVisibility.public => settings.publicNoteBackgroundColor,
-            NoteVisibility.publicNonLtl => settings.publicNoteBackgroundColor,
-            NoteVisibility.home => settings.homeNoteBackgroundColor,
-            NoteVisibility.followers => settings.followersNoteBackgroundColor,
-            NoteVisibility.specified => settings.specifiedNoteBackgroundColor,
-          },
+          note.visibility == null
+              ? null
+              : switch (note.effectiveVisibility) {
+                  NoteVisibility.public => settings.publicNoteBackgroundColor,
+                  NoteVisibility.publicNonLtl =>
+                    settings.publicNoteBackgroundColor,
+                  NoteVisibility.home => settings.homeNoteBackgroundColor,
+                  NoteVisibility.followers =>
+                    settings.followersNoteBackgroundColor,
+                  NoteVisibility.specified =>
+                    settings.specifiedNoteBackgroundColor,
+                },
         ),
       ),
     );
@@ -657,6 +662,11 @@ class const _NoteMfm({
     return Mfm(
       account: account,
       leadingSpans: [
+        if (note.isHidden ?? false)
+          TextSpan(
+            text: '(${t.misskey.private}) ',
+            style: TextStyle(color: theme.colorScheme.outline),
+          ),
         if (note.replyId case final replyId?) ...[
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,

@@ -21,7 +21,9 @@ Uri? normalizeClientMediaProxyUrl(String input) {
       ? uri.host.substring(0, uri.host.length - 1)
       : uri.host;
   var path = uri.path.replaceAll(RegExp('/+'), '/');
-  if (path.length > 1 && path.endsWith('/')) {
+  if (path == '/') {
+    path = '';
+  } else if (path.length > 1 && path.endsWith('/')) {
     path = path.substring(0, path.length - 1);
   }
   return uri.replace(host: host, path: path);

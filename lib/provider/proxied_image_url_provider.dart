@@ -27,8 +27,14 @@ Uri? proxiedImageUrl(
   final mediaProxyUrl =
       (mediaProxy != null ? Uri.tryParse(mediaProxy) : null) ??
       serverUrl.replace(pathSegments: ['proxy']);
+  String clientMediaProxySetting = '';
+  try {
+    clientMediaProxySetting = ref
+        .watch(generalSettingsNotifierProvider)
+        .clientMediaProxyUrl;
+  } catch (_) {}
   final clientMediaProxyUrl = normalizeClientMediaProxyUrl(
-    ref.watch(generalSettingsNotifierProvider).clientMediaProxyUrl,
+    clientMediaProxySetting,
   );
   if (clientMediaProxyUrl != null &&
       !isServerProxyLoop(clientMediaProxyUrl, serverUrl)) {

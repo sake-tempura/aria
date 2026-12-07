@@ -15,6 +15,17 @@ void main() {
     expect(note.effectiveVisibility, NoteVisibility.publicNonLtl);
   });
 
+  test('semi-public visibility is narrower than public', () {
+    expect(
+      NoteVisibility.min(NoteVisibility.publicNonLtl, NoteVisibility.public),
+      NoteVisibility.publicNonLtl,
+    );
+    expect(
+      NoteVisibility.min(NoteVisibility.home, NoteVisibility.publicNonLtl),
+      NoteVisibility.home,
+    );
+  });
+
   test('custom timeline filters visibility and keywords', () {
     final note = dummyNote.copyWith(
       text: 'hello tempura',

@@ -13,10 +13,14 @@ part 'llm_settings_notifier_provider.g.dart';
 class TempuraLlmSettingsNotifier extends _$TempuraLlmSettingsNotifier {
   @override
   TempuraLlmSettings build(Account account) {
-    final value = ref.watch(sharedPreferencesProvider).getString(_key);
-    return value != null
-        ? TempuraLlmSettings.decode(value)
-        : const TempuraLlmSettings();
+    try {
+      final value = ref.watch(sharedPreferencesProvider).getString(_key);
+      return value != null
+          ? TempuraLlmSettings.decode(value)
+          : const TempuraLlmSettings();
+    } catch (_) {
+      return const TempuraLlmSettings();
+    }
   }
 
   String get _key => 'tempuraLlmSettings/$account';
