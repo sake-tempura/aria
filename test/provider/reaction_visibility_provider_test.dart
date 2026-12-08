@@ -16,7 +16,7 @@ void main() {
 
   ProviderContainer createContainer(
     Dio dio, {
-    List<String> endpoints = const ['notes/custom-timeline'],
+    List<String> endpoints = const ['notes/llm-gen'],
   }) {
     return ProviderContainer.test(
       overrides: [

@@ -37,7 +37,16 @@ Future<bool> reactionVisibility(
       endpointsNotifierProvider(account.host).future,
     );
     // notes/reactions filters muted/blocking users only on misskey-tempura.
-    if (!endpoints.contains('notes/custom-timeline')) return true;
+    // There is no direct capability for it, so use representative Tempura endpoints.
+    final isTempura = endpoints.any(
+      (endpoint) => {
+        'notes/custom-timeline',
+        'notes/llm-gen',
+        'notes/make-private',
+        'quote-mute/create',
+      }.contains(endpoint),
+    );
+    if (!isTempura) return true;
 
     final misskey = ref.watch(misskeyProvider(account));
     final types = [emoji, ?_legacyReactionTypes[emoji]];
