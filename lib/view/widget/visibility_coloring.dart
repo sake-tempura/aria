@@ -48,19 +48,19 @@ class const VisibilityColoringStack({
         (settings) => settings.useNoteVisibilityColoring,
       ),
     );
-    if (!enabled || !useNoteVisibilityColoring) return child;
     return Stack(
       children: [
         child,
-        PositionedDirectional(
-          end: 0.0,
-          top: 0.0,
-          bottom: 0.0,
-          child: VisibilityColoring(
-            visibility: visibility,
-            localOnly: localOnly,
+        if (enabled && useNoteVisibilityColoring)
+          PositionedDirectional(
+            end: 0.0,
+            top: 0.0,
+            bottom: 0.0,
+            child: VisibilityColoring(
+              visibility: visibility,
+              localOnly: localOnly,
+            ),
           ),
-        ),
       ],
     );
   }
