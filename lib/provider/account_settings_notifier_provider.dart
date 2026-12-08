@@ -177,4 +177,22 @@ class AccountSettingsNotifier extends _$AccountSettingsNotifier {
     state = state.copyWith(postFormHashtags: postFormHashtags);
     await _save();
   }
+
+  Future<void> setDefaultScheduledNoteDelete(
+    bool defaultScheduledNoteDelete,
+  ) async {
+    state = state.copyWith(
+      defaultScheduledNoteDelete: defaultScheduledNoteDelete,
+    );
+    await _save();
+  }
+
+  Future<void> setDefaultScheduledNoteDeleteTime(
+    int defaultScheduledNoteDeleteTime,
+  ) async {
+    state = state.copyWith(
+      defaultScheduledNoteDeleteTime: defaultScheduledNoteDeleteTime,
+    );
+    await _save();
+  }
 }

@@ -86,6 +86,37 @@ void main() {
     expect(result.shouldPrompt, isFalse);
   });
 
+  test('supports scheduled note delete defaults', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'defaultScheduledNoteDelete',
+          value: true,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'defaultScheduledNoteDeleteTime',
+          value: 0,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'defaultScheduledNoteDeleteTime',
+          value: 3600000,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.map((entry) => entry.key), [
+      'defaultScheduledNoteDelete',
+      'defaultScheduledNoteDeleteTime',
+    ]);
+    expect(result.entries.every((entry) => entry.differs), isTrue);
+  });
+
   test('includes public non-LTL only when allowed by policies', () {
     final container = createContainer(canPublicNonLtlNote: true);
     addTearDown(container.dispose);

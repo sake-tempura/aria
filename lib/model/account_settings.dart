@@ -48,6 +48,8 @@ class const AccountSettings({
   // PostForm
   final List<String> hashtags = const [],
   final List<String> postFormHashtags = const [],
+  final bool defaultScheduledNoteDelete = false,
+  final int defaultScheduledNoteDeleteTime = 86400000,
 }) with _$AccountSettings {
   factory fromJson(Map<String, Object?> json) =>
       _$AccountSettingsFromJson(json);

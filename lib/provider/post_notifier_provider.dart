@@ -29,6 +29,7 @@ import 'note_notifier_provider.dart';
 import 'notes_notifier_provider.dart';
 import 'parsed_mfm_provider.dart';
 import 'shared_preferences_provider.dart';
+import 'tempura_capabilities_provider.dart';
 import 'timeline_tab_settings_provider.dart';
 
 part 'post_notifier_provider.g.dart';
@@ -104,7 +105,9 @@ class PostNotifier extends _$PostNotifier {
     };
     final defaultDraft = _getDefaultDraft(tabSettings);
     Future(() async {
+      if (!ref.mounted) return;
       final draft = await _loadDraft(tabSettings);
+      if (!ref.mounted) return;
       if (draft != null && state == defaultDraft) {
         state = draft;
       }
@@ -157,6 +160,12 @@ class PostNotifier extends _$PostNotifier {
       channelId: channelId,
       localOnly: localOnly,
       reactionAcceptance: reactionAcceptance,
+      scheduledDelete: settings.defaultScheduledNoteDelete
+          ? NotesScheduledDelete(
+              deleteAfter: settings.defaultScheduledNoteDeleteTime,
+              isScheduledForPrivate: false,
+            )
+          : null,
     );
   }
 
@@ -262,7 +271,8 @@ class PostNotifier extends _$PostNotifier {
       channelId: draft.channelId,
       channel: draft.channel?.id == draft.channelId ? draft.channel : null,
       localOnly: localOnly,
-      scheduledDelete: state.scheduledDelete ?? draft.scheduledDelete,
+      // Do not attach another draft's expiration to text carried across tabs.
+      scheduledDelete: state.scheduledDelete,
       deliveryTargets: state.deliveryTargets ?? draft.deliveryTargets,
     );
   }
@@ -270,10 +280,12 @@ class PostNotifier extends _$PostNotifier {
   Future<NoteDraft?> _loadDraft(TabSettings? tabSettings) async {
     // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final repo = await ref.read(noteDraftRepositoryProvider.future);
+    if (!ref.mounted) return null;
     final draft = await repo.loadDraft(
       account: account,
       tabId: tabSettings?.id,
     );
+    if (!ref.mounted) return null;
     if (draft != null) {
       return draft;
     }
@@ -491,8 +503,21 @@ class PostNotifier extends _$PostNotifier {
     );
 
     await _deleteDraft(tabSettings, draft);
+    if (!ref.mounted) return;
 
     await ref.read(sharedPreferencesProvider).remove(_key);
+  }
+
+  Future<NoteDraft> _draftForCreate() async {
+    if (state.scheduledDelete == null) return state;
+    try {
+      // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
+      final capabilities = await ref.read(
+        tempuraCapabilitiesProvider(account).future,
+      );
+      if (capabilities.scheduledDelete) return state;
+    } catch (_) {}
+    return state.copyWith(scheduledDelete: null);
   }
 
   Future<Note> post() async {
@@ -542,14 +567,15 @@ class PostNotifier extends _$PostNotifier {
           return response.createdDraft.toNote();
         }
       }
+      final createDraft = await _draftForCreate();
       final response = await _misskey.notes.create(
-        state.toNotesCreateRequest(),
+        createDraft.toNotesCreateRequest(),
       );
       if (response != null) {
         ref.read(notesNotifierProvider(account).notifier).add(response);
       }
       unawaited(reset(keepHashtag: true));
-      return response ?? state.toNote();
+      return response ?? createDraft.toNote();
     }
   }
 

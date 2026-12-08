@@ -87,6 +87,10 @@ AccountSettings _$AccountSettingsFromJson(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  defaultScheduledNoteDelete:
+      json['defaultScheduledNoteDelete'] as bool? ?? false,
+  defaultScheduledNoteDeleteTime:
+      (json['defaultScheduledNoteDeleteTime'] as num?)?.toInt() ?? 86400000,
 );
 
 Map<String, dynamic> _$AccountSettingsToJson(AccountSettings instance) =>
@@ -121,6 +125,8 @@ Map<String, dynamic> _$AccountSettingsToJson(AccountSettings instance) =>
           ?instance.serverRecommendedPreferencesDismissedHash,
       'hashtags': instance.hashtags,
       'postFormHashtags': instance.postFormHashtags,
+      'defaultScheduledNoteDelete': instance.defaultScheduledNoteDelete,
+      'defaultScheduledNoteDeleteTime': instance.defaultScheduledNoteDeleteTime,
     };
 
 const _$NoteVisibilityEnumMap = {

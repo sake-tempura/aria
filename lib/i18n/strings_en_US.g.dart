@@ -971,6 +971,12 @@ class Translations$aria$en_US {
 	/// en-US: 'Automatic note expiration'
 	String get scheduledDelete => 'Automatic note expiration';
 
+	/// en-US: 'Enable automatic note expiration by default'
+	String get defaultScheduledNoteDelete => 'Enable automatic note expiration by default';
+
+	/// en-US: 'Default automatic expiration time'
+	String get defaultScheduledNoteDeleteTime => 'Default automatic expiration time';
+
 	/// en-US: 'Delete note'
 	String get scheduledDeleteDelete => 'Delete note';
 

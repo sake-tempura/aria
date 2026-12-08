@@ -386,6 +386,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get rotate => '回転';
 	@override String get saveToDrive => 'ドライブに保存';
 	@override String get scheduledDelete => 'ノートの自動削除/非公開化';
+	@override String get defaultScheduledNoteDelete => 'デフォルトでノートが自己消滅するように';
+	@override String get defaultScheduledNoteDeleteTime => 'ノートの自己消滅の初期値';
 	@override String get scheduledDeleteDelete => 'ノートを削除';
 	@override String get scheduledDeleteDeleteDescription => '選択した日時にノートと添付ファイルを削除します';
 	@override String get scheduledDeletePrivate => 'ノートを非公開化';

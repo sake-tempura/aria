@@ -40,12 +40,14 @@ const _booleanKeys = {
   'defaultNoteLocalOnly',
   'rememberNoteVisibility',
   'directRenote',
+  'defaultScheduledNoteDelete',
 };
 
 const _supportedKeys = {
   ..._booleanKeys,
   'instanceTicker',
   'defaultNoteVisibility',
+  'defaultScheduledNoteDeleteTime',
 };
 
 String _visibilityToWireValue(NoteVisibility visibility) {
@@ -83,6 +85,9 @@ Object? _currentWireValue(
     ),
     'defaultNoteLocalOnly' => accountSettings.defaultNoteLocalOnly,
     'rememberNoteVisibility' => accountSettings.rememberNoteVisibility,
+    'defaultScheduledNoteDelete' => accountSettings.defaultScheduledNoteDelete,
+    'defaultScheduledNoteDeleteTime' =>
+      accountSettings.defaultScheduledNoteDeleteTime,
     _ => null,
   };
 }
@@ -96,6 +101,8 @@ bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
     'defaultNoteVisibility' =>
       _visibilityFromWireValue(value) != null &&
           (value != 'public_non_ltl' || canPublicNonLtlNote),
+    'defaultScheduledNoteDeleteTime' =>
+      value is num && value >= 1 && value % 1 == 0,
     _ => false,
   };
 }
@@ -136,9 +143,10 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
   final entries = <ServerRecommendedPreference>[];
   final seen = <String>{};
   for (final item in meta.recommendedClientPreferences) {
-    if (!seen.add(item.key)) continue;
+    if (seen.contains(item.key)) continue;
     final value = item.value;
     if (!_isValidValue(item.key, value, canPublicNonLtlNote)) continue;
+    seen.add(item.key);
     entries.add(
       ServerRecommendedPreference(
         key: item.key,
@@ -189,6 +197,12 @@ Future<void> applyServerRecommendedPreferences({
         await accountSettings.setDefaultNoteLocalOnly(value as bool);
       case 'rememberNoteVisibility':
         await accountSettings.setRememberNoteVisibility(value as bool);
+      case 'defaultScheduledNoteDelete':
+        await accountSettings.setDefaultScheduledNoteDelete(value as bool);
+      case 'defaultScheduledNoteDeleteTime':
+        await accountSettings.setDefaultScheduledNoteDeleteTime(
+          (value as num).toInt(),
+        );
     }
   }
 }
