@@ -136,6 +136,9 @@ class const GeneralSettings({
   final bool dataSaverAvatar = false,
   final bool dataSaverUrlPreview = false,
   final String clientMediaProxyUrl = '',
+  final bool enableFxTwitterEmbed = true,
+  final String defaultFxTwitterEmbedProvider = 'fxtwitter.com',
+  final String? fxTwitterEmbedWarningConfirmedProvider,
   final bool disableDataSaverWhenOnWifi = false,
   final bool reduceAnimation = false,
   final bool disableShowingAnimatedImages = false,
@@ -179,6 +182,8 @@ class const GeneralSettings({
   final bool confirmBeforePostingMediaWithoutComment = false,
   final bool confirmWhenRevealingSensitiveMedia = false,
   final bool hidePostFormAfterPost = false,
+  final bool useTextAreaAutoSize = false,
+  final ChooseFileFrom chooseFileFrom = ChooseFileFrom.newDialog,
   final LaunchMode launchMode = LaunchMode.externalApplication,
   final String? mediaSaveLocation,
   final bool enablePredictiveBack = false,
@@ -216,6 +221,13 @@ enum MediaListWithOneImageAppearance { r16_9, r1_1, r2_3 }
 enum EmojiStyle { native, twemoji }
 
 enum NoteActionType { none, expand, menu, reaction }
+
+enum ChooseFileFrom {
+  @JsonValue('new')
+  newDialog,
+  @JsonValue('old')
+  oldDialog,
+}
 
 class const _ColorConverter() extends JsonConverter<Color, int> {
   @override

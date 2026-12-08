@@ -104,6 +104,11 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get clientInfo => 'クライアント情報';
 	@override String get clientMediaProxy => 'クライアント側メディアプロキシ';
 	@override String get clientMediaProxyDescription => 'プロキシ済みメディアURLをmedia proxy互換URLへ書き換えます。リモートメディアURLがこのサービスへ送信されます。';
+	@override String get chooseFileFrom => 'アップロードボタンの挙動';
+	@override String get chooseFileFromDescription => '添付ボタンでOSのファイル選択を直接開くか、ファイルソースメニューを表示するかを選択します。';
+	@override String get chooseFileFromNew => 'OSのファイル選択';
+	@override String get chooseFileFromOld => 'ファイルソースメニュー';
+	@override String get communityNote => 'コミュニティノート';
 	@override String get confirmBeforeFollow => 'フォローする前に確認する';
 	@override String get confirmBeforeLike => 'いいねする前に確認する';
 	@override String get confirmBeforePost => '投稿する前に確認する';
@@ -119,8 +124,13 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get copyName => '名前をコピー';
 	@override String get crop => 'クロップ';
 	@override String get custom => 'カスタム';
+	@override String get customFxTwitterEmbedProvider => 'カスタムFxTwitterプロバイダー';
 	@override String get customTimeline => 'カスタムタイムライン';
 	@override String get cwFilter => 'CWフィルター';
+	@override String get defaultFxTwitterEmbedProvider => 'X (Twitter)埋め込みプロバイダー';
+	@override String get defaultFxTwitterEmbedProviderCustom => 'カスタム';
+	@override String get defaultFxTwitterEmbedProviderDefault => 'FxTwitter';
+	@override String get defaultFxTwitterEmbedProviderDisabled => '無効';
 	@override String get defaultReaction => 'デフォルトのリアクション';
 	@override String deleteAccountTabsConfirm({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		one: 'このアカウントのタブが${n}個あります。削除しますか？',
@@ -141,6 +151,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get directRenoteDescription => '引用ボタンを表示しているとき、リノートメニューを省略して直接リノートします。引用は別ボタンから行えます。';
 	@override String get disableDataSaverWhenOnWifi => 'Wi-Fi接続中はデータセーバーを無効にする';
 	@override String get disableNoteNyaize => 'nyaizeを無効化する';
+	@override String get failedToLoadTweet => 'ツイートを読み込めませんでした';
+	@override String fxTwitterExternalRequestDescription({required Object provider}) => '埋め込みを読み込むため、ツイートの作者とIDが api.${provider} へ送信されます。メディアも外部の画像・動画サーバーから読み込まれます。続行しますか？';
+	@override String get fxTwitterExternalRequestTitle => '外部ツイート埋め込みを読み込みますか？';
+	@override String get invalidFxTwitterEmbedProvider => 'fxtwitter.com のような有効なドメイン名を入力してください。';
 	@override String get noteVisibilityColoring => 'ノートの公開範囲に応じた色分け';
 	@override String get noteVisibilityColoringDescription => 'ノートの公開範囲に応じて色付きの帯を表示します。';
 	@override String get showInstanceTickerSoftwareName => 'インスタンスのソフトウェア名を表示';
@@ -150,6 +164,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get discardChangesConfirm => '変更せずに戻りますか？';
 	@override String get displayOfThumbnail => 'サムネイルの表示';
 	@override String get doubleTapToShow => 'ダブルタップして表示';
+	@override String get textAreaAutoResize => 'テキストエリアの自動リサイズ';
+	@override String get textAreaAutoResizeDescription => '投稿テキストエリアの高さを画面の70%まで自動で調整します。';
 	@override String get driveSensitiveFilter => 'センシティブファイルの絞り込み';
 	@override String get draw => '手描き';
 	@override String get editImage => '画像を編集';

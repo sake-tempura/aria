@@ -77,7 +77,7 @@ final class ServerRecommendedPreferencesProvider
 }
 
 String _$serverRecommendedPreferencesHash() =>
-    r'70b3b42ac0a767e9fa5664a68960b495da61b13c';
+    r'a10dbe25c866dd7d15c32d0b7cb6dc22e73271e4';
 
 final class ServerRecommendedPreferencesFamily extends $Family
     with

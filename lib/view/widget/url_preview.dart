@@ -11,12 +11,15 @@ import '../../model/lookup.dart';
 import '../../provider/api/lookup_provider.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/data_saver_provider.dart';
+import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
 import '../../provider/summaly_provider.dart';
+import '../../util/fx_twitter.dart';
 import '../../util/navigate.dart';
 import 'bluesky_embed.dart';
 import 'error_message.dart';
+import 'fx_twitter_embed.dart';
 import 'image_widget.dart';
 import 'note_simple_widget.dart';
 import 'player_embed.dart';
@@ -28,6 +31,7 @@ class const UrlPreview({
   super.key,
   required final Account account,
   required final String link,
+  final bool detail = false,
 }) extends HookConsumerWidget {
   String? _normalizeActivityPub(Uri activityPub, Uri? url) {
     return switch (activityPub) {
@@ -40,24 +44,6 @@ class const UrlPreview({
       Uri(hasScheme: false) => url?.resolveUri(activityPub).toString(),
       _ => activityPub.toString(),
     };
-  }
-
-  String? _extractTweetId(Uri url) {
-    if (url.host
-        case 'twitter.com' ||
-            'mobile.twitter.com' ||
-            'x.com' ||
-            'mobile.x.com') {
-      final index = url.pathSegments.indexWhere(
-        (segment) => ['status', 'statuses'].contains(segment),
-      );
-      if (index < 0 || url.pathSegments.length - 1 <= index) {
-        return null;
-      }
-      final tweetId = url.pathSegments[index + 1];
-      return int.tryParse(tweetId)?.toString();
-    }
-    return null;
   }
 
   ({String atId, String rkey})? _extractAtId(Uri url) {
@@ -111,19 +97,62 @@ class const UrlPreview({
                           .select((meta) => meta.value?.federation),
                     ) !=
                     MetaFederation.none));
-    final tweetId = useMemoized(
+    final tweetInfo = useMemoized(
       () => switch (url) {
-        final url? => _extractTweetId(url),
+        final url? => extractFxTweetInfo(url),
         _ => null,
       },
       [url],
     );
+    final fxTwitterSettings = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => (
+          settings.enableFxTwitterEmbed,
+          settings.defaultFxTwitterEmbedProvider,
+        ),
+      ),
+    );
+    final normalizedFxTwitterProvider = fxTwitterSettings.$1
+        ? normalizeFxTwitterEmbedProvider(fxTwitterSettings.$2)
+        : null;
+    final confirmedFxTwitterProvider = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => settings.fxTwitterEmbedWarningConfirmedProvider,
+      ),
+    );
+    final supportsEmbedPlatform = switch (defaultTargetPlatform) {
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows => true,
+      TargetPlatform.linux => normalizedFxTwitterProvider != null,
+      _ => false,
+    };
     final atId = useMemoized(
       () => switch (url) {
         final url? => _extractAtId(url),
         _ => null,
       },
       [url],
+    );
+    final tweetExpansionUserControlled = useState(false);
+    useEffect(
+      () {
+        if (detail &&
+            !tweetExpansionUserControlled.value &&
+            tweetInfo != null &&
+            normalizedFxTwitterProvider != null &&
+            confirmedFxTwitterProvider == normalizedFxTwitterProvider) {
+          isPlayerOpen.value = true;
+        }
+        return null;
+      },
+      [
+        detail,
+        tweetInfo,
+        normalizedFxTwitterProvider,
+        confirmedFxTwitterProvider,
+      ],
     );
     final brightness = Theme.brightnessOf(context);
     final colors = ref.watch(misskeyColorsProvider(brightness));
@@ -223,27 +252,29 @@ class const UrlPreview({
               ),
             ],
           ),
-        if (defaultTargetPlatform
-            case TargetPlatform.android ||
-                TargetPlatform.iOS ||
-                TargetPlatform.macOS ||
-                TargetPlatform.windows
-            when summalyResult != null &&
-                (playerUrl != null ||
-                    canLookup ||
-                    tweetId != null ||
-                    atId != null)) ...[
+        if (supportsEmbedPlatform &&
+            ((summalyResult != null && (playerUrl != null || canLookup)) ||
+                tweetInfo != null ||
+                atId != null)) ...[
           if (isPlayerOpen.value)
-            if (playerUrl != null)
+            if (tweetInfo != null)
+              if (normalizedFxTwitterProvider != null)
+                FxTwitterEmbed(
+                  account: account,
+                  provider: normalizedFxTwitterProvider,
+                  screenName: tweetInfo.screenName,
+                  tweetId: tweetInfo.tweetId,
+                )
+              else
+                TwitterEmbed(
+                  tweetId: tweetInfo.tweetId,
+                  isDark: brightness == Brightness.dark,
+                  lang: t.$meta.locale.languageTag,
+                )
+            else if (playerUrl != null && summalyResult != null)
               PlayerEmbed(host: account.host, player: summalyResult.player)
             else if (activityPub != null)
               _LookupPreview(account: account, url: activityPub)
-            else if (tweetId != null)
-              TwitterEmbed(
-                tweetId: tweetId,
-                isDark: brightness == Brightness.dark,
-                lang: t.$meta.locale.languageTag,
-              )
             else if (atId != null)
               BlueskyEmbed(
                 atId: atId.atId,
@@ -266,10 +297,27 @@ class const UrlPreview({
               visualDensity: VisualDensity.standard,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            onPressed: () => isPlayerOpen.value = !isPlayerOpen.value,
+            onPressed: () async {
+              if (tweetInfo != null) {
+                tweetExpansionUserControlled.value = true;
+              }
+              if (!isPlayerOpen.value &&
+                  tweetInfo != null &&
+                  normalizedFxTwitterProvider != null) {
+                final confirmed = await confirmFxTwitterEmbedExternalRequest(
+                  context,
+                  ref,
+                  normalizedFxTwitterProvider,
+                );
+                if (!context.mounted || !confirmed) return;
+              }
+              isPlayerOpen.value = !isPlayerOpen.value;
+            },
             icon: Icon(
               isPlayerOpen.value
                   ? Icons.close
+                  : tweetInfo != null
+                  ? Icons.open_in_full
                   : playerUrl != null
                   ? Icons.play_arrow
                   : Icons.open_in_full,
@@ -280,6 +328,8 @@ class const UrlPreview({
                   ? playerUrl != null
                         ? t.misskey.disablePlayer
                         : t.misskey.close
+                  : tweetInfo != null
+                  ? t.misskey.expandTweet
                   : playerUrl != null
                   ? t.misskey.enablePlayer
                   : activityPub != null
@@ -298,6 +348,41 @@ class const UrlPreview({
       ],
     );
   }
+}
+
+Future<bool> confirmFxTwitterEmbedExternalRequest(
+  BuildContext context,
+  WidgetRef ref,
+  String provider,
+) async {
+  final settings = ref.read(generalSettingsNotifierProvider);
+  if (settings.fxTwitterEmbedWarningConfirmedProvider == provider) {
+    return true;
+  }
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(t.aria.fxTwitterExternalRequestTitle),
+      content: Text(
+        t.aria.fxTwitterExternalRequestDescription(provider: provider),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(t.misskey.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(t.misskey.continue_),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return false;
+  await ref
+      .read(generalSettingsNotifierProvider.notifier)
+      .setFxTwitterEmbedWarningConfirmedProvider(provider);
+  return true;
 }
 
 class const _LookupPreview({

@@ -9,7 +9,10 @@ import '../../../i18n/strings.g.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/notification_settings_repository_provider.dart';
 import '../../../util/future_with_dialog.dart';
+import '../../../util/fx_twitter.dart';
 import '../../../util/media_proxy.dart';
+import '../../dialog/message_dialog.dart';
+import '../../dialog/radio_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../widget/general_settings_scaffold.dart';
 
@@ -161,6 +164,81 @@ class const AppearancePage({super.key}) extends HookConsumerWidget {
                     await ref
                         .read(generalSettingsNotifierProvider.notifier)
                         .setClientMediaProxyUrl(value);
+                  },
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.defaultFxTwitterEmbedProvider),
+                  subtitle: Text(
+                    !settings.enableFxTwitterEmbed
+                        ? t.aria.defaultFxTwitterEmbedProviderDisabled
+                        : settings.defaultFxTwitterEmbedProvider,
+                  ),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final currentProvider =
+                        settings.defaultFxTwitterEmbedProvider;
+                    final currentMode = !settings.enableFxTwitterEmbed
+                        ? _FxTwitterEmbedProviderMode.disabled
+                        : currentProvider == 'fxtwitter.com'
+                        ? _FxTwitterEmbedProviderMode.fxtwitter
+                        : _FxTwitterEmbedProviderMode.custom;
+                    final result = await showRadioDialog(
+                      context,
+                      title: Text(t.aria.defaultFxTwitterEmbedProvider),
+                      values: _FxTwitterEmbedProviderMode.values,
+                      initialValue: currentMode,
+                      titleBuilder: (context, value) => Text(switch (value) {
+                        _FxTwitterEmbedProviderMode.fxtwitter =>
+                          t.aria.defaultFxTwitterEmbedProviderDefault,
+                        _FxTwitterEmbedProviderMode.custom =>
+                          t.aria.defaultFxTwitterEmbedProviderCustom,
+                        _FxTwitterEmbedProviderMode.disabled =>
+                          t.aria.defaultFxTwitterEmbedProviderDisabled,
+                      }),
+                    );
+                    if (!context.mounted || result == null) return;
+                    switch (result) {
+                      case _FxTwitterEmbedProviderMode.fxtwitter:
+                        await ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setEnableFxTwitterEmbed(true);
+                        await ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setDefaultFxTwitterEmbedProvider('fxtwitter.com');
+                      case _FxTwitterEmbedProviderMode.disabled:
+                        await ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setEnableFxTwitterEmbed(false);
+                      case _FxTwitterEmbedProviderMode.custom:
+                        final input = await showTextFieldDialog(
+                          context,
+                          title: Text(t.aria.customFxTwitterEmbedProvider),
+                          initialText: currentProvider == 'fxtwitter.com'
+                              ? ''
+                              : currentProvider,
+                        );
+                        if (!context.mounted || input == null) return;
+                        final provider = normalizeFxTwitterEmbedProvider(input);
+                        if (provider == null) {
+                          await showMessageDialog(
+                            context,
+                            t.aria.invalidFxTwitterEmbedProvider,
+                          );
+                          return;
+                        }
+                        await ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setEnableFxTwitterEmbed(true);
+                        await ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setDefaultFxTwitterEmbedProvider(provider);
+                    }
                   },
                 ),
               ),
@@ -516,3 +594,5 @@ class const AppearancePage({super.key}) extends HookConsumerWidget {
     );
   }
 }
+
+enum _FxTwitterEmbedProviderMode { fxtwitter, custom, disabled }

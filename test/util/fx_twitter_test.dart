@@ -1,0 +1,207 @@
+import 'package:aria/model/fx_twitter.dart';
+import 'package:aria/util/fx_twitter.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('normalizes FxTwitter providers', () {
+    expect(normalizeFxTwitterEmbedProvider('FxTwitter.com'), 'fxtwitter.com');
+    expect(
+      normalizeFxTwitterEmbedProvider('fx.example.com.'),
+      'fx.example.com',
+    );
+    expect(normalizeFxTwitterEmbedProvider('https://fxtwitter.com'), isNull);
+    expect(normalizeFxTwitterEmbedProvider('user@fxtwitter.com'), isNull);
+    expect(normalizeFxTwitterEmbedProvider('fxtwitter.com/path'), isNull);
+    expect(normalizeFxTwitterEmbedProvider(''), isNull);
+  });
+
+  test('extracts tweet info from supported URL forms', () {
+    final simple = extractFxTweetInfo(
+      Uri.parse('https://x.com/alice/status/1234567890'),
+    );
+    expect(simple?.screenName, 'alice');
+    expect(simple?.tweetId, '1234567890');
+
+    final trailing = extractFxTweetInfo(
+      Uri.parse('https://mobile.twitter.com/alice/statuses/1234567890/photo/1'),
+    );
+    expect(trailing?.tweetId, '1234567890');
+
+    expect(
+      extractFxTweetInfo(Uri.parse('https://x.com/alice/status/abc')),
+      isNull,
+    );
+    expect(
+      extractFxTweetInfo(Uri.parse('https://www.x.com/alice/status/123')),
+      isNull,
+    );
+  });
+
+  test('parses a tweet response recursively', () {
+    final tweet = FxTweet.fromJson({
+      'text': 'hello',
+      'author': {
+        'name': 'Author',
+        'screen_name': 'author',
+        'avatar_url': 'https://example.com/avatar.png',
+        'verification': {'verified': true},
+      },
+      'created_timestamp': 1700000000,
+      'created_at': '2023-11-14T22:13:20.000Z',
+      'lang': 'en',
+      'url': 'https://x.com/author/status/1',
+      'possibly_sensitive': true,
+      'is_note_tweet': false,
+      'community_note': {
+        'text': 'see https://example.com/evidence',
+        'entities': [
+          {
+            'fromIndex': 4,
+            'toIndex': 29,
+            'ref': {
+              'type': 'url',
+              'url': 'https://example.com/evidence',
+              'urlType': 'external',
+            },
+          },
+        ],
+      },
+      'media': {
+        'all': [
+          {
+            'type': 'photo',
+            'url': 'https://pbs.twimg.com/media/image.png',
+            'width': 100,
+            'height': 200,
+            'altText': 'alt',
+          },
+        ],
+      },
+      'replies': 1,
+      'retweets': 2,
+      'likes': 3,
+      'quote': {
+        'text': 'quoted',
+        'author': {
+          'name': 'Quoted',
+          'screen_name': 'quoted',
+          'avatar_url': 'https://example.com/quoted.png',
+        },
+        'created_timestamp': 1700000001,
+        'created_at': '2023-11-14T22:13:21.000Z',
+        'lang': 'en',
+        'url': 'https://x.com/quoted/status/2',
+        'is_note_tweet': false,
+        'community_note': null,
+      },
+    });
+
+    expect(tweet.author.verified, isTrue);
+    expect(tweet.createdAt, DateTime.utc(2023, 11, 14, 22, 13, 20));
+    expect(tweet.media.all.single.width, 100);
+    expect(tweet.quote?.text, 'quoted');
+    expect(tweet.possiblySensitive, isTrue);
+  });
+
+  test('processes raw text facets into MFM links and removes media links', () {
+    const tweet = FxTweet(
+      text: 'fallback',
+      author: FxTweetAuthor(
+        name: 'Author',
+        screenName: 'author',
+        avatarUrl: '',
+      ),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      rawText: FxTweetRawText(
+        text: 'hi @alice #tag https://t.co/photo',
+        displayEnd: 33,
+        facets: [
+          FxTweetTextFacet(
+            type: 'mention',
+            start: 3,
+            end: 9,
+            screenName: 'alice',
+          ),
+          FxTweetTextFacet(type: 'hashtag', start: 10, end: 14, text: '#tag'),
+          FxTweetTextFacet(type: 'media', start: 15, end: 33),
+        ],
+      ),
+    );
+
+    expect(
+      processFxTweetText(tweet),
+      'hi [@alice](https://twitter.com/alice) '
+      '[#tag](https://twitter.com/hashtag/tag)',
+    );
+  });
+
+  test('processes community note entity links', () {
+    const note = FxCommunityNote(
+      text: 'read https://example.com/evidence now',
+      entities: [
+        FxCommunityNoteEntity(
+          fromIndex: 5,
+          toIndex: 33,
+          ref: FxCommunityNoteEntityRef(
+            type: 'url',
+            url: 'https://example.com/evidence',
+            urlType: 'external',
+          ),
+        ),
+      ],
+    );
+
+    expect(
+      processFxCommunityNoteText(note),
+      'read [https://example.com/evidence](https://example.com/evidence) now',
+    );
+  });
+
+  test('maps media to drive files with best mp4 variant', () {
+    const media = FxTweetMedia(
+      type: 'video',
+      url: 'https://video.twimg.com/ext_tw_video/1/pu/vid/640x360/base.mp4',
+      thumbnailUrl:
+          'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/thumb.jpg',
+      width: 640,
+      height: 360,
+      variants: [
+        FxTweetMediaFormat(
+          url: 'https://video.twimg.com/low.mp4',
+          bitrate: 100,
+          contentType: 'video/mp4',
+          codec: 'avc1',
+        ),
+        FxTweetMediaFormat(
+          url: 'https://video.twimg.com/high.mp4',
+          bitrate: 1000,
+          contentType: 'video/mp4',
+          codec: 'avc1',
+        ),
+        FxTweetMediaFormat(
+          url: 'https://video.twimg.com/manifest.m3u8',
+          contentType: 'application/x-mpegURL',
+        ),
+      ],
+    );
+    const tweet = FxTweet(
+      text: '',
+      author: FxTweetAuthor(name: '', screenName: '', avatarUrl: ''),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      possiblySensitive: true,
+      id: '1',
+    );
+
+    final file = fxTweetMediaToDriveFile(media, tweet, 0, 'fallback');
+
+    expect(file.type, 'video/mp4');
+    expect(file.url, 'https://video.twimg.com/high.mp4');
+    expect(file.thumbnailUrl, media.thumbnailUrl);
+    expect(file.isSensitive, isTrue);
+    expect(file.properties.width, 640);
+  });
+}

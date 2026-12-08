@@ -423,6 +423,51 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
+                child: SwitchListTile(
+                  title: Text(t.aria.textAreaAutoResize),
+                  subtitle: Text(t.aria.textAreaAutoResizeDescription),
+                  value: settings.useTextAreaAutoSize,
+                  onChanged: (value) => ref
+                      .read(generalSettingsNotifierProvider.notifier)
+                      .setUseTextAreaAutoSize(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.chooseFileFrom),
+                  subtitle: Text(switch (settings.chooseFileFrom) {
+                    ChooseFileFrom.newDialog => t.aria.chooseFileFromNew,
+                    ChooseFileFrom.oldDialog => t.aria.chooseFileFromOld,
+                  }),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final result = await showRadioDialog(
+                      context,
+                      title: Text(t.aria.chooseFileFrom),
+                      values: ChooseFileFrom.values,
+                      initialValue: settings.chooseFileFrom,
+                      titleBuilder: (context, value) => Text(switch (value) {
+                        ChooseFileFrom.newDialog => t.aria.chooseFileFromNew,
+                        ChooseFileFrom.oldDialog => t.aria.chooseFileFromOld,
+                      }),
+                    );
+                    if (result != null) {
+                      await ref
+                          .read(generalSettingsNotifierProvider.notifier)
+                          .setChooseFileFrom(result);
+                    }
+                  },
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
                 child: ListTile(
                   title: Text(t.aria.webBrowser),
                   subtitle: Text(switch (settings.launchMode) {

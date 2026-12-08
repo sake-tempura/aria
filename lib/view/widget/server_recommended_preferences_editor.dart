@@ -43,13 +43,28 @@ class const ServerRecommendedPreferencesEditor({
       'rememberNoteVisibility' => t.misskey.rememberNoteVisibility,
       'defaultScheduledNoteDelete' => t.aria.defaultScheduledNoteDelete,
       'defaultScheduledNoteDeleteTime' => t.aria.defaultScheduledNoteDeleteTime,
+      'defaultFxTwitterEmbedProvider' => t.aria.defaultFxTwitterEmbedProvider,
+      'useTextAreaAutoSize' => t.aria.textAreaAutoResize,
+      'chooseFileFrom' => t.aria.chooseFileFrom,
       _ => key,
     };
   }
 
-  String _formatValue(String key, Object value) {
+  String _formatValue(String key, Object? value) {
+    if (value == null) {
+      return key == 'defaultFxTwitterEmbedProvider'
+          ? t.aria.defaultFxTwitterEmbedProviderDisabled
+          : t.misskey.notSet;
+    }
     if (value is bool) {
       return value ? t.misskey.enabled : t.misskey.disabled;
+    }
+    if (key == 'chooseFileFrom') {
+      return switch (value) {
+        'new' => t.aria.chooseFileFromNew,
+        'old' => t.aria.chooseFileFromOld,
+        _ => value.toString(),
+      };
     }
     if (key == 'instanceTicker') {
       return switch (value) {

@@ -1,0 +1,208 @@
+import 'package:collection/collection.dart';
+import 'package:misskey_dart/misskey_dart.dart';
+
+import '../model/fx_twitter.dart';
+
+String? normalizeFxTwitterEmbedProvider(String? value) {
+  final provider = value?.trim().toLowerCase();
+  if (provider == null || provider.isEmpty) return null;
+  final withoutTrailingDot = provider.endsWith('.')
+      ? provider.substring(0, provider.length - 1)
+      : provider;
+  final valid = RegExp(
+    r'^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$',
+  ).hasMatch(withoutTrailingDot);
+  return valid ? withoutTrailingDot : null;
+}
+
+String _escapeMfmLinkText(String text) =>
+    text.replaceAll('[', '').replaceAll(']', '');
+
+({String label, String url})? _facetLink(
+  FxTweetTextFacet facet,
+  String originalText,
+) {
+  final label = _escapeMfmLinkText(facet.display ?? facet.text ?? originalText);
+
+  if (facet.type == 'mention') {
+    final screenName =
+        facet.screenName ?? originalText.replaceFirst(RegExp('^@'), '');
+    return (
+      label: label,
+      url: 'https://twitter.com/${Uri.encodeComponent(screenName)}',
+    );
+  }
+
+  if (facet.type == 'hashtag') {
+    final hashtag = (facet.text ?? originalText).replaceFirst('#', '');
+    return (
+      label: label,
+      url: 'https://twitter.com/hashtag/${Uri.encodeComponent(hashtag)}',
+    );
+  }
+
+  final url = facet.replacement ?? facet.original;
+  if (url != null && RegExp('^https?://').hasMatch(url)) {
+    return (label: label, url: url);
+  }
+
+  return null;
+}
+
+({String screenName, String tweetId})? extractFxTweetInfo(Uri url) {
+  if (url.host
+      case 'twitter.com' || 'mobile.twitter.com' || 'x.com' || 'mobile.x.com') {
+    final segments = url.pathSegments;
+    if (segments.length >= 3 &&
+        (segments[1] == 'status' || segments[1] == 'statuses') &&
+        RegExp(r'^[A-Za-z0-9_]+$').hasMatch(segments[0])) {
+      final id = int.tryParse(segments[2])?.toString();
+      if (id != null) {
+        return (screenName: segments[0], tweetId: id);
+      }
+    }
+  }
+  return null;
+}
+
+String? processPlainFxTweetText(String? text) {
+  if (text == null || text.isEmpty) return null;
+  var processed = text;
+
+  processed = processed.replaceAllMapped(
+    RegExp(r'(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{1,15})\b'),
+    (match) {
+      final mention = '@${match[2]}';
+      return '${match[1]}[$mention](https://twitter.com/${match[2]})';
+    },
+  );
+
+  processed = processed.replaceAllMapped(RegExp(r'(^|[^\w#])#([^\s#@]+)'), (
+    match,
+  ) {
+    final hashtag = match[2]!;
+    return '${match[1]}[#$hashtag](https://twitter.com/hashtag/${Uri.encodeComponent(hashtag)})';
+  });
+
+  return processed;
+}
+
+int _clampedIndex(int value, int length) => value.clamp(0, length);
+
+String? processFxTweetText(FxTweet? tweet) {
+  if (tweet == null) return null;
+  final rawText = tweet.rawText;
+  if (rawText == null || rawText.text.isEmpty) {
+    return processPlainFxTweetText(tweet.text);
+  }
+
+  final length = rawText.text.length;
+  final displayStart = _clampedIndex(rawText.displayStart, length);
+  final displayEnd = _clampedIndex(rawText.displayEnd ?? length, length);
+  if (displayStart >= displayEnd) {
+    return processPlainFxTweetText(tweet.text);
+  }
+
+  var processed = rawText.text.substring(displayStart, displayEnd);
+  final facets =
+      rawText.facets
+          .where(
+            (facet) =>
+                facet.start >= displayStart &&
+                facet.start < displayEnd &&
+                facet.end > facet.start,
+          )
+          .toList()
+        ..sort((a, b) => b.start.compareTo(a.start));
+
+  for (final facet in facets) {
+    final from = _clampedIndex(facet.start - displayStart, processed.length);
+    final to = _clampedIndex(facet.end - displayStart, processed.length);
+    if (from >= to) continue;
+    if (facet.type == 'media') {
+      processed = processed.substring(0, from) + processed.substring(to);
+      continue;
+    }
+
+    final originalText = processed.substring(from, to);
+    final link = _facetLink(facet, originalText);
+    if (link == null) continue;
+    processed =
+        '${processed.substring(0, from)}[${link.label}](${link.url})'
+        '${processed.substring(to)}';
+  }
+
+  final result = processed.trim();
+  return result.isNotEmpty ? result : tweet.text;
+}
+
+String? processFxCommunityNoteText(FxCommunityNote? note) {
+  final text = note?.text;
+  if (note == null || text == null || text.isEmpty) return null;
+  var processed = text;
+  final entities = [...note.entities]
+    ..sort((a, b) => b.fromIndex.compareTo(a.fromIndex));
+
+  for (final entity in entities) {
+    final from = _clampedIndex(entity.fromIndex, processed.length);
+    final to = _clampedIndex(entity.toIndex, processed.length);
+    if (from >= to || entity.ref.url.isEmpty) continue;
+    final originalText = processed.substring(from, to);
+    processed =
+        '${processed.substring(0, from)}'
+        '[${_escapeMfmLinkText(originalText)}](${entity.ref.url})'
+        '${processed.substring(to)}';
+  }
+
+  return processed;
+}
+
+String fxTweetImageMimeType(String url) {
+  final pathname = url.split('?').first.toLowerCase();
+  if (pathname.endsWith('.png')) return 'image/png';
+  if (pathname.endsWith('.webp')) return 'image/webp';
+  if (pathname.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
+
+String fxTweetVideoSource(FxTweetMedia media) {
+  final variants = [...media.variants, ...media.formats].where((variant) {
+    final mime =
+        variant.contentType ??
+        (variant.container == 'mp4' ? 'video/mp4' : null);
+    return mime == 'video/mp4' &&
+        variant.url.isNotEmpty &&
+        (variant.codec == null ||
+            variant.codec == 'h264' ||
+            variant.codec == 'avc1');
+  }).toList()..sort((a, b) => (b.bitrate ?? 0).compareTo(a.bitrate ?? 0));
+  final best = variants.firstOrNull?.url;
+  return best != null && best.isNotEmpty ? best : media.url;
+}
+
+DriveFile fxTweetMediaToDriveFile(
+  FxTweetMedia media,
+  FxTweet? tweet,
+  int index,
+  String fallbackTweetId,
+) {
+  final isVideo = media.isVideo;
+  final name =
+      media.url.split('?').first.split('/').lastOrNull ?? 'media_$index';
+  final id = '${tweet?.id ?? fallbackTweetId}:${media.id ?? index}:$name';
+  final createdAt = tweet?.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+
+  return DriveFile(
+    id: id,
+    createdAt: createdAt,
+    name: name.isEmpty ? 'media_$index' : name,
+    type: isVideo ? 'video/mp4' : fxTweetImageMimeType(media.url),
+    md5: '',
+    size: 0,
+    isSensitive: tweet?.possiblySensitive ?? false,
+    properties: DriveFileProperties(width: media.width, height: media.height),
+    url: isVideo ? fxTweetVideoSource(media) : media.url,
+    thumbnailUrl: isVideo ? media.thumbnailUrl : media.url,
+    comment: media.altText,
+  );
+}

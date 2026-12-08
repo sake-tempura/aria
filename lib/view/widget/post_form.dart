@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ import '../../extension/text_editing_controller_extension.dart';
 import '../../extension/user_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/general_settings.dart';
 import '../../model/post_file.dart';
 import '../../model/tempura/llm_settings.dart';
 import '../../provider/account_settings_notifier_provider.dart';
@@ -34,6 +36,7 @@ import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
+import '../../provider/file_system_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/llm/llm_service_provider.dart';
 import '../../provider/llm/llm_settings_notifier_provider.dart';
@@ -278,11 +281,18 @@ class const PostForm({
             .value
             ?.maxNoteTextLength ??
         3000;
-    final (showCharacterCount, enableSpellCheck) = ref.watch(
+    final postFormSettings = ref.watch(
       generalSettingsNotifierProvider.select(
-        (settings) => (settings.showCharacterCount, settings.enableSpellCheck),
+        (settings) => (
+          settings.showCharacterCount,
+          settings.enableSpellCheck,
+          settings.useTextAreaAutoSize,
+        ),
       ),
     );
+    final showCharacterCount = postFormSettings.$1;
+    final enableSpellCheck = postFormSettings.$2;
+    final useTextAreaAutoSize = postFormSettings.$3;
     final useCw = useState(useMemoized(() => draft.cw?.isNotEmpty ?? false));
     final useHashtag = useState(
       useMemoized(() => draft.hashtag?.isNotEmpty ?? false),
@@ -939,87 +949,95 @@ class const PostForm({
               ],
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    hintText: placeholder,
-                    filled: false,
-                    border: const OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  autofocus: true,
-                  minLines: 1,
-                  maxLines: maxLines,
-                  maxLength:
-                      showCharacterCount ||
-                          (draft.text?.length ?? 0) > maxNoteTextLength - 100
-                      ? maxNoteTextLength
-                      : null,
-                  maxLengthEnforcement: MaxLengthEnforcement.none,
-                  contextMenuBuilder: (context, editableTextState) =>
-                      AdaptiveTextSelectionToolbar.editable(
-                        clipboardStatus: ClipboardStatus.pasteable,
-                        onCopy: editableTextState.copyEnabled
-                            ? () => editableTextState.copySelection(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onCut: editableTextState.cutEnabled
-                            ? () => editableTextState.cutSelection(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onPaste: editableTextState.pasteEnabled
-                            ? () async {
-                                final data = await Clipboard.getData(
-                                  Clipboard.kTextPlain,
-                                );
-                                if (data case ClipboardData(:final text?)) {
-                                  if (Uri.tryParse(text) case final url?
-                                      when RegExp(r'^https?$')
-                                          .hasMatch(url.scheme)) {
-                                    if (!controller.selection.isCollapsed) {
-                                      controller.insert('[', ']()');
-                                      controller
-                                          .selection = TextSelection.collapsed(
-                                        offset: controller.selection.end + 2,
-                                      );
-                                    }
-                                  }
-                                  await editableTextState.pasteText(
-                                    SelectionChangedCause.toolbar,
-                                  );
-                                }
-                              }
-                            : null,
-                        onSelectAll: editableTextState.selectAllEnabled
-                            ? () => editableTextState.selectAll(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onLookUp: editableTextState.lookUpEnabled
-                            ? () => editableTextState.lookUpSelection(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onSearchWeb: editableTextState.searchWebEnabled
-                            ? () => editableTextState.searchWebForSelection(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onShare: editableTextState.shareEnabled
-                            ? () => editableTextState.shareSelection(
-                                SelectionChangedCause.toolbar,
-                              )
-                            : null,
-                        onLiveTextInput: null,
-                        anchors: editableTextState.contextMenuAnchors,
+                child: ConstrainedBox(
+                  constraints: useTextAreaAutoSize
+                      ? BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+                        )
+                      : const BoxConstraints(),
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    decoration: InputDecoration(
+                      hintText: placeholder,
+                      filled: false,
+                      border: const OutlineInputBorder(
+                        borderSide: BorderSide.none,
                       ),
-                  spellCheckConfiguration: enableSpellCheck
-                      ? const SpellCheckConfiguration()
-                      : null,
+                    ),
+                    autofocus: true,
+                    minLines: 1,
+                    maxLines: useTextAreaAutoSize ? null : maxLines,
+                    maxLength:
+                        showCharacterCount ||
+                            (draft.text?.length ?? 0) > maxNoteTextLength - 100
+                        ? maxNoteTextLength
+                        : null,
+                    maxLengthEnforcement: MaxLengthEnforcement.none,
+                    contextMenuBuilder: (context, editableTextState) =>
+                        AdaptiveTextSelectionToolbar.editable(
+                          clipboardStatus: ClipboardStatus.pasteable,
+                          onCopy: editableTextState.copyEnabled
+                              ? () => editableTextState.copySelection(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onCut: editableTextState.cutEnabled
+                              ? () => editableTextState.cutSelection(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onPaste: editableTextState.pasteEnabled
+                              ? () async {
+                                  final data = await Clipboard.getData(
+                                    Clipboard.kTextPlain,
+                                  );
+                                  if (data case ClipboardData(:final text?)) {
+                                    if (Uri.tryParse(text) case final url?
+                                        when RegExp(r'^https?$')
+                                            .hasMatch(url.scheme)) {
+                                      if (!controller.selection.isCollapsed) {
+                                        controller.insert('[', ']()');
+                                        controller.selection =
+                                            TextSelection.collapsed(
+                                              offset:
+                                                  controller.selection.end + 2,
+                                            );
+                                      }
+                                    }
+                                    await editableTextState.pasteText(
+                                      SelectionChangedCause.toolbar,
+                                    );
+                                  }
+                                }
+                              : null,
+                          onSelectAll: editableTextState.selectAllEnabled
+                              ? () => editableTextState.selectAll(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onLookUp: editableTextState.lookUpEnabled
+                              ? () => editableTextState.lookUpSelection(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onSearchWeb: editableTextState.searchWebEnabled
+                              ? () => editableTextState.searchWebForSelection(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onShare: editableTextState.shareEnabled
+                              ? () => editableTextState.shareSelection(
+                                  SelectionChangedCause.toolbar,
+                                )
+                              : null,
+                          onLiveTextInput: null,
+                          anchors: editableTextState.contextMenuAnchors,
+                        ),
+                    spellCheckConfiguration: enableSpellCheck
+                        ? const SpellCheckConfiguration()
+                        : null,
+                  ),
                 ),
               ),
               if (useHashtag.value) ...[
@@ -1705,6 +1723,11 @@ class const _PostFormFooter({
     final i = ref.watch(iNotifierProvider(account)).value;
     final canChangeChannel = noteId == null && draft.canChangeChannel;
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
+    final chooseFileFrom = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => settings.chooseFileFrom,
+      ),
+    );
     final hasExtentBefore = useState(false);
     final hasExtentAfter = useState(false);
     final scrollController = useScrollController();
@@ -1736,15 +1759,27 @@ class const _PostFormFooter({
                       IconButton(
                         tooltip: t.misskey.attachFile,
                         onPressed: () async {
-                          final files =
-                              await showModalBottomSheet<List<PostFile>>(
-                                context: context,
-                                builder: (context) => FilePickerSheet(
-                                  account: account,
-                                  allowMultiple: true,
-                                ),
-                                clipBehavior: Clip.hardEdge,
-                              );
+                          final List<PostFile>? files;
+                          if (chooseFileFrom == ChooseFileFrom.newDialog) {
+                            final pickedFiles = await FilePicker.pickFiles();
+                            if (!context.mounted) return;
+                            files = [
+                              for (final file in pickedFiles)
+                                if (file.path case final path?)
+                                  LocalPostFile.fromFile(
+                                    ref.read(fileSystemProvider).file(path),
+                                  ),
+                            ];
+                          } else {
+                            files = await showModalBottomSheet<List<PostFile>>(
+                              context: context,
+                              builder: (context) => FilePickerSheet(
+                                account: account,
+                                allowMultiple: true,
+                              ),
+                              clipBehavior: Clip.hardEdge,
+                            );
+                          }
                           if (files != null) {
                             ref
                                 .read(

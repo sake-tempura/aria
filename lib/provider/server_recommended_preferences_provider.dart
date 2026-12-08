@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../model/account.dart';
 import '../model/account_settings.dart';
 import '../model/general_settings.dart';
+import '../util/fx_twitter.dart';
 import 'account_settings_notifier_provider.dart';
 import 'api/i_notifier_provider.dart';
 import 'api/meta_notifier_provider.dart';
@@ -15,8 +16,8 @@ part 'server_recommended_preferences_provider.g.dart';
 
 class const ServerRecommendedPreference({
   required final String key,
-  required final Object value,
-  required final Object currentValue,
+  required final Object? value,
+  required final Object? currentValue,
 }) {
   bool get differs => value != currentValue;
 }
@@ -55,6 +56,7 @@ const _booleanKeys = {
   'anonymizeMutedUsers',
   'reactionChecksMuting',
   'defaultScheduledNoteDelete',
+  'useTextAreaAutoSize',
 };
 
 const _supportedKeys = {
@@ -62,6 +64,8 @@ const _supportedKeys = {
   'instanceTicker',
   'defaultNoteVisibility',
   'defaultScheduledNoteDeleteTime',
+  'defaultFxTwitterEmbedProvider',
+  'chooseFileFrom',
 };
 
 String _visibilityToWireValue(NoteVisibility visibility) {
@@ -108,6 +112,11 @@ Object? _currentWireValue(
     'directRenote' => generalSettings.directRenote,
     'anonymizeMutedUsers' => generalSettings.anonymizeMutedUsers,
     'reactionChecksMuting' => generalSettings.reactionChecksMuting,
+    'useTextAreaAutoSize' => generalSettings.useTextAreaAutoSize,
+    'chooseFileFrom' => switch (generalSettings.chooseFileFrom) {
+      ChooseFileFrom.newDialog => 'new',
+      ChooseFileFrom.oldDialog => 'old',
+    },
     'instanceTicker' => generalSettings.instanceTicker.name,
     'defaultNoteVisibility' => _visibilityToWireValue(
       accountSettings.defaultNoteVisibility,
@@ -117,12 +126,21 @@ Object? _currentWireValue(
     'defaultScheduledNoteDelete' => accountSettings.defaultScheduledNoteDelete,
     'defaultScheduledNoteDeleteTime' =>
       accountSettings.defaultScheduledNoteDeleteTime,
+    'defaultFxTwitterEmbedProvider' =>
+      generalSettings.enableFxTwitterEmbed
+          ? generalSettings.defaultFxTwitterEmbedProvider
+          : null,
     _ => null,
   };
 }
 
 bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
-  if (value == null || !_supportedKeys.contains(key)) return false;
+  if (!_supportedKeys.contains(key)) return false;
+  if (key == 'defaultFxTwitterEmbedProvider') {
+    return value == null ||
+        (value is String && normalizeFxTwitterEmbedProvider(value) != null);
+  }
+  if (value == null) return false;
   if (_booleanKeys.contains(key)) return value is bool;
   return switch (key) {
     'instanceTicker' =>
@@ -132,14 +150,16 @@ bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
           (value != 'public_non_ltl' || canPublicNonLtlNote),
     'defaultScheduledNoteDeleteTime' =>
       value is num && value >= 1 && value % 1 == 0,
+    'chooseFileFrom' => value == 'new' || value == 'old',
     _ => false,
   };
 }
 
 String _hashEntries(List<ServerRecommendedPreference> entries) {
-  final pairs = entries.map((entry) => [entry.key, entry.value]).toList()
-    ..sort((a, b) => (a[0] as String).compareTo(b[0] as String));
-  final canonical = jsonEncode(pairs);
+  final sorted = [...entries]..sort((a, b) => a.key.compareTo(b.key));
+  final canonical = jsonEncode(
+    sorted.map((entry) => [entry.key, entry.value]).toList(),
+  );
   var hash = 0x811c9dc5;
   for (var i = 0; i < canonical.length; i++) {
     hash ^= canonical.codeUnitAt(i);
@@ -179,12 +199,12 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
     entries.add(
       ServerRecommendedPreference(
         key: item.key,
-        value: value!,
+        value: value,
         currentValue: _currentWireValue(
           item.key,
           generalSettings,
           accountSettings,
-        )!,
+        ),
       ),
     );
   }
@@ -202,7 +222,17 @@ Future<void> applyServerRecommendedPreferences({
   required Iterable<ServerRecommendedPreference> entries,
 }) async {
   for (final entry in entries) {
-    final value = entry.value;
+    if (entry.key == 'defaultFxTwitterEmbedProvider') {
+      final provider = entry.value as String?;
+      if (provider == null) {
+        await generalSettings.setEnableFxTwitterEmbed(false);
+      } else {
+        await generalSettings.setEnableFxTwitterEmbed(true);
+        await generalSettings.setDefaultFxTwitterEmbedProvider(provider);
+      }
+      continue;
+    }
+    final value = entry.value!;
     switch (entry.key) {
       case 'enableReactionConfirm':
         await generalSettings.setConfirmBeforeReact(value as bool);
@@ -242,6 +272,12 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setAnonymizeMutedUsers(value as bool);
       case 'reactionChecksMuting':
         await generalSettings.setReactionChecksMuting(value as bool);
+      case 'useTextAreaAutoSize':
+        await generalSettings.setUseTextAreaAutoSize(value as bool);
+      case 'chooseFileFrom':
+        await generalSettings.setChooseFileFrom(
+          value == 'new' ? ChooseFileFrom.newDialog : ChooseFileFrom.oldDialog,
+        );
       case 'instanceTicker':
         await generalSettings.setInstanceTicker(
           InstanceTicker.values.asNameMap()[value]!,
