@@ -1163,6 +1163,42 @@ class Translations$aria$en_US {
 	/// en-US: 'Add "Like" to note action menu'
 	String get showLikeButtonInNoteFooter => 'Add "Like" to note action menu';
 
+	/// en-US: 'Hide reaction users'
+	String get hideReactionUsers => 'Hide reaction users';
+
+	/// en-US: 'Hide user lists in reaction tooltips and reaction user sheets.'
+	String get hideReactionUsersDescription => 'Hide user lists in reaction tooltips and reaction user sheets.';
+
+	/// en-US: 'Hide reaction counts'
+	String get hideReactionCount => 'Hide reaction counts';
+
+	/// en-US: 'Do not hide'
+	String get hideReactionCountNone => 'Do not hide';
+
+	/// en-US: 'Only my notes'
+	String get hideReactionCountSelf => 'Only my notes';
+
+	/// en-US: 'Only other users' notes'
+	String get hideReactionCountOthers => 'Only other users\' notes';
+
+	/// en-US: 'All notes'
+	String get hideReactionCountAll => 'All notes';
+
+	/// en-US: 'Edit nickname'
+	String get editNickname => 'Edit nickname';
+
+	/// en-US: 'Anonymize muted users'
+	String get anonymizeMutedUsers => 'Anonymize muted users';
+
+	/// en-US: 'Show muted users as "Muted users" instead of their display names.'
+	String get anonymizeMutedUsersDescription => 'Show muted users as "Muted users" instead of their display names.';
+
+	/// en-US: 'Enable nicknames'
+	String get enableNicknames => 'Enable nicknames';
+
+	/// en-US: 'Show per-user nicknames set on this device instead of display names.'
+	String get enableNicknamesDescription => 'Show per-user nicknames set on this device instead of display names.';
+
 	/// en-US: 'Show menu button in tab bar'
 	String get showMenuButtonInTabBar => 'Show menu button in tab bar';
 

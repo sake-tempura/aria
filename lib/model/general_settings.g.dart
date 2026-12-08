@@ -27,6 +27,13 @@ GeneralSettings _$GeneralSettingsFromJson(
   showReactionsCount: json['showReactionsCount'] as bool? ?? false,
   showReactionsCountInReactionButton:
       json['showReactionsCountInReactionButton'] as bool? ?? true,
+  hideReactionUsers: json['hideReactionUsers'] as bool? ?? false,
+  hideReactionCount:
+      $enumDecodeNullable(
+        _$HideReactionCountEnumMap,
+        json['hideReactionCount'],
+      ) ??
+      HideReactionCount.none,
   showGapBetweenNotesInTimeline:
       json['showGapBetweenNotesInTimeline'] as bool? ?? false,
   loadRawImages: json['loadRawImages'] as bool? ?? false,
@@ -63,6 +70,13 @@ GeneralSettings _$GeneralSettingsFromJson(
   mergeReactionsByName: json['mergeReactionsByName'] as bool? ?? false,
   alwaysShowAllReactions: json['alwaysShowAllReactions'] as bool? ?? false,
   showSoftWordMutedWord: json['showSoftWordMutedWord'] as bool? ?? false,
+  nicknameEnabled: json['nicknameEnabled'] as bool? ?? true,
+  nicknameMap:
+      (json['nicknameMap'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ) ??
+      const {},
+  anonymizeMutedUsers: json['anonymizeMutedUsers'] as bool? ?? true,
   mediaListWithOneImageAppearance: $enumDecodeNullable(
     _$MediaListWithOneImageAppearanceEnumMap,
     json['mediaListWithOneImageAppearance'],
@@ -251,6 +265,8 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'showReactionsCount': instance.showReactionsCount,
   'showReactionsCountInReactionButton':
       instance.showReactionsCountInReactionButton,
+  'hideReactionUsers': instance.hideReactionUsers,
+  'hideReactionCount': _$HideReactionCountEnumMap[instance.hideReactionCount]!,
   'showGapBetweenNotesInTimeline': instance.showGapBetweenNotesInTimeline,
   'loadRawImages': instance.loadRawImages,
   'instanceTicker': _$InstanceTickerEnumMap[instance.instanceTicker]!,
@@ -276,6 +292,9 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'mergeReactionsByName': instance.mergeReactionsByName,
   'alwaysShowAllReactions': instance.alwaysShowAllReactions,
   'showSoftWordMutedWord': instance.showSoftWordMutedWord,
+  'nicknameEnabled': instance.nicknameEnabled,
+  'nicknameMap': instance.nicknameMap,
+  'anonymizeMutedUsers': instance.anonymizeMutedUsers,
   'mediaListWithOneImageAppearance':
       ?_$MediaListWithOneImageAppearanceEnumMap[instance
           .mediaListWithOneImageAppearance],
@@ -432,6 +451,13 @@ const _$SensitiveMediaDisplayEnumMap = {
   SensitiveMediaDisplay.respect: 'respect',
   SensitiveMediaDisplay.ignore: 'ignore',
   SensitiveMediaDisplay.force: 'force',
+};
+
+const _$HideReactionCountEnumMap = {
+  HideReactionCount.none: 'none',
+  HideReactionCount.self: 'self',
+  HideReactionCount.others: 'others',
+  HideReactionCount.all: 'all',
 };
 
 const _$InstanceTickerEnumMap = {

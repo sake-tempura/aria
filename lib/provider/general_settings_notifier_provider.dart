@@ -97,6 +97,16 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setHideReactionUsers(bool hideReactionUsers) async {
+    state = state.copyWith(hideReactionUsers: hideReactionUsers);
+    await _save();
+  }
+
+  Future<void> setHideReactionCount(HideReactionCount hideReactionCount) async {
+    state = state.copyWith(hideReactionCount: hideReactionCount);
+    await _save();
+  }
+
   Future<void> setShowGapBetweenNotesInTimeline(
     bool showGapBetweenNotesInTimeline,
   ) async {
@@ -255,6 +265,27 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
 
   Future<void> setShowSoftWordMutedWord(bool showSoftWordMutedWord) async {
     state = state.copyWith(showSoftWordMutedWord: showSoftWordMutedWord);
+    await _save();
+  }
+
+  Future<void> setNicknameEnabled(bool nicknameEnabled) async {
+    state = state.copyWith(nicknameEnabled: nicknameEnabled);
+    await _save();
+  }
+
+  Future<void> setUserNickname(String key, String? nickname) async {
+    final nicknameMap = Map<String, String>.of(state.nicknameMap);
+    if (nickname == null || nickname.isEmpty) {
+      nicknameMap.remove(key);
+    } else {
+      nicknameMap[key] = nickname;
+    }
+    state = state.copyWith(nicknameMap: nicknameMap);
+    await _save();
+  }
+
+  Future<void> setAnonymizeMutedUsers(bool anonymizeMutedUsers) async {
+    state = state.copyWith(anonymizeMutedUsers: anonymizeMutedUsers);
     await _save();
   }
 

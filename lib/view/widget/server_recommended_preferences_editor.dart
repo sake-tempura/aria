@@ -34,6 +34,7 @@ class const ServerRecommendedPreferencesEditor({
       'highlightSensitiveMedia' => t.misskey.highlightSensitiveMedia,
       'useGroupedNotifications' => t.misskey.useGroupedNotifications,
       'directRenote' => t.aria.directRenote,
+      'anonymizeMutedUsers' => t.aria.anonymizeMutedUsers,
       'instanceTicker' => t.misskey.instanceTicker,
       'defaultNoteVisibility' => t.misskey.defaultNoteVisibility,
       'defaultNoteLocalOnly' => t.misskey.visibility_.disableFederation,

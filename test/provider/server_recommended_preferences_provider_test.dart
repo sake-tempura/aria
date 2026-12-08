@@ -153,6 +153,26 @@ void main() {
     expect(result.entries.every((entry) => entry.differs), isTrue);
   });
 
+  test('supports muted user anonymization preference', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'anonymizeMutedUsers',
+          value: false,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.single.key, 'anonymizeMutedUsers');
+    expect(result.entries.single.differs, isTrue);
+  });
+
   test('supports hidden timeline preferences', () {
     final container = createContainer(
       preferences: const [
