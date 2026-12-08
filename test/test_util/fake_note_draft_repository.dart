@@ -3,7 +3,8 @@ import 'package:aria/repository/note_draft_repository.dart';
 import 'package:isar_community/isar.dart';
 import 'package:misskey_dart/src/data/base/note_draft.dart';
 
-class FakeNoteDraftRepository() extends NoteDraftRepository {
+class FakeNoteDraftRepository({final Map<String?, NoteDraft> drafts = const {}})
+    extends NoteDraftRepository {
   this : super(_FakeIsar());
 
   @override
@@ -14,7 +15,7 @@ class FakeNoteDraftRepository() extends NoteDraftRepository {
     String? renoteId,
     String? channelId,
   }) async {
-    return null;
+    return drafts[tabId];
   }
 
   @override
