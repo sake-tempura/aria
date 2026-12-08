@@ -170,6 +170,12 @@ class const UrlPreview({
         supportsWebEmbedPlatform &&
         summalyResult != null &&
         (playerUrl != null || canLookup || atId != null);
+    useEffect(() {
+      if (isPlayerOpen.value && !canExpandTweet && !canExpandEmbeddedContent) {
+        isPlayerOpen.value = false;
+      }
+      return null;
+    }, [isPlayerOpen.value, canExpandTweet, canExpandEmbeddedContent]);
     final brightness = Theme.brightnessOf(context);
     final colors = ref.watch(misskeyColorsProvider(brightness));
     final style = DefaultTextStyle.of(context).style;
