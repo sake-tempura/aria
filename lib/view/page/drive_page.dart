@@ -171,7 +171,20 @@ class const DrivePage({
             PopupMenuButton<_DriveSensitiveFilter>(
               tooltip: t.aria.driveSensitiveFilter,
               initialValue: sensitiveFilter.value,
-              onSelected: (value) => sensitiveFilter.value = value,
+              onSelected: (value) {
+                sensitiveFilter.value = value;
+                final selectedFiles = ref.read(
+                  selectedDriveFilesNotifierProvider,
+                );
+                final notifier = ref.read(
+                  selectedDriveFilesNotifierProvider.notifier,
+                );
+                for (final file in selectedFiles) {
+                  if (!matchesFileFilters(file)) {
+                    notifier.remove(file.id);
+                  }
+                }
+              },
               itemBuilder: (context) => [
                 CheckedPopupMenuItem(
                   value: _DriveSensitiveFilter.all,
