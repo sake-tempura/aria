@@ -322,6 +322,27 @@ void main() {
     ]);
   });
 
+  test('ignores community note links without an HTTP scheme', () {
+    const note = FxCommunityNote(
+      text: 'open custom-link now',
+      entities: [
+        FxCommunityNoteEntity(
+          fromIndex: 5,
+          toIndex: 15,
+          ref: FxCommunityNoteEntityRef(
+            type: 'url',
+            url: 'customapp://open',
+            urlType: 'external',
+          ),
+        ),
+      ],
+    );
+
+    expect(processFxCommunityNoteTextNodes(note), [
+      const MfmText(text: 'open custom-link now'),
+    ]);
+  });
+
   test('processes community note entity links', () {
     const note = FxCommunityNote(
       text: 'read https://example.com/evidence now',

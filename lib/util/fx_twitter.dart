@@ -18,6 +18,10 @@ String? normalizeFxTwitterEmbedProvider(String? value) {
   return valid ? withoutTrailingDot : null;
 }
 
+bool _isFxTweetHttpUrl(String url) {
+  return RegExp('^https?://').hasMatch(url);
+}
+
 ({String label, String url})? _facetLink(
   FxTweetTextFacet facet,
   String originalText,
@@ -42,7 +46,7 @@ String? normalizeFxTwitterEmbedProvider(String? value) {
   }
 
   final url = facet.replacement ?? facet.original;
-  if (url != null && RegExp('^https?://').hasMatch(url)) {
+  if (url != null && _isFxTweetHttpUrl(url)) {
     return (label: label, url: url);
   }
 
@@ -456,7 +460,9 @@ List<MfmNode>? processFxCommunityNoteTextNodes(FxCommunityNote? note) {
   for (final entity in entities) {
     final from = _clampedIndex(entity.fromIndex, text.length);
     final to = _clampedIndex(entity.toIndex, text.length);
-    if (from >= to || from < cursor || entity.ref.url.isEmpty) continue;
+    if (from >= to || from < cursor || !_isFxTweetHttpUrl(entity.ref.url)) {
+      continue;
+    }
     addLiteralRange(from);
     final label = text.substring(from, to);
     nodes.add(
