@@ -1841,6 +1841,7 @@ class const _VisibilityColorTile({
         final result = await showColorPickerDialog(
           context,
           initialColor: color,
+          showAlpha: false,
         );
         if (result == null) return;
         onChanged(result.withValues(alpha: 1.0));
