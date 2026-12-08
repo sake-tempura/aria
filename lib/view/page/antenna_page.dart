@@ -9,10 +9,12 @@ import '../../model/account.dart';
 import '../../model/antenna_settings.dart';
 import '../../model/tab_settings.dart';
 import '../../provider/api/antennas_notifier_provider.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
 import '../../util/copy_text.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
+import '../dialog/antenna_match_info_dialog.dart';
 import '../dialog/antenna_settings_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../widget/timeline_list_view.dart';
@@ -43,6 +45,11 @@ class const AntennaPage({
               userListId: result.userListId,
               keywords: result.keywords,
               excludeKeywords: result.excludeKeywords,
+              mustExcludeKeywords: result.mustExcludeKeywords,
+              expression: result.expression,
+              expressionIsExplicit: true,
+              keywordMode: result.keywordMode,
+              onlyFollowers: result.onlyFollowers,
               users: result.users,
               caseSensitive: result.caseSensitive,
               withReplies: result.withReplies,
@@ -79,6 +86,22 @@ class const AntennaPage({
                 onTap: () => copyToClipboard(context, url.toString()),
                 child: Text(t.misskey.copyLink),
               ),
+              if ((ref
+                          .watch(endpointsNotifierProvider(account.host))
+                          .value
+                          ?.contains('antennas/match-info') ??
+                      false) &&
+                  antenna != null)
+                PopupMenuItem(
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AntennaMatchInfoDialog(
+                      account: account,
+                      antennaId: antennaId,
+                    ),
+                  ),
+                  child: Text(t.aria.antennaMatchInfo),
+                ),
               if (antenna != null)
                 PopupMenuItem(
                   onTap: () => _edit(ref, antenna),

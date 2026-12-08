@@ -4,9 +4,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../model/account.dart';
 import '../../model/post_file.dart';
 import '../../util/compress_image.dart';
+import '../../util/multipart_upload.dart';
 import '../../util/randomize_filename.dart';
 import '../account_settings_notifier_provider.dart';
 import '../note_notifier_provider.dart';
+import 'endpoints_notifier_provider.dart';
 import 'misskey_provider.dart';
 
 part 'attaches_notifier_provider.g.dart';
@@ -92,26 +94,52 @@ class AttachesNotifier extends _$AttachesNotifier {
             ? file.name
             : randomizeFilename(file.name);
         try {
-          final driveFile = await ref
-              .read(misskeyProvider(account))
-              .drive
-              .files
-              .createAsBinary(
-                DriveFilesCreateRequest(
-                  folderId: ref
-                      .read(accountSettingsNotifierProvider(account))
-                      .uploadFolder,
-                  name: filename,
-                  isSensitive: file.isSensitive,
-                  comment: file.comment,
-                  force: true,
-                ),
-                resized ?? data,
-              );
+          final uploadData = resized ?? data;
+          final request = DriveFilesCreateRequest(
+            folderId: ref
+                .read(accountSettingsNotifierProvider(account))
+                .uploadFolder,
+            name: filename,
+            isSensitive: file.isSensitive,
+            comment: file.comment,
+            force: true,
+          );
+          final supportsMultipart =
+              uploadData.length > 95 * 1024 * 1024 &&
+              (ref
+                      .read(endpointsNotifierProvider(account.host))
+                      .value
+                      ?.contains('drive/files/create-multipart-upload') ??
+                  false);
+          final driveFile = supportsMultipart
+              ? await uploadDriveFileWithMultipart(
+                  misskey: ref.read(misskeyProvider(account)),
+                  request: request,
+                  data: uploadData,
+                  onProgress: (uploadedBytes, totalBytes) {
+                    if (!ref.mounted) return;
+                    final current = state[index];
+                    if (current is LocalPostFile) {
+                      replace(
+                        index,
+                        current.copyWith(
+                          uploadProgress: totalBytes == 0
+                              ? null
+                              : uploadedBytes / totalBytes,
+                        ),
+                      );
+                    }
+                  },
+                )
+              : await ref
+                    .read(misskeyProvider(account))
+                    .drive
+                    .files
+                    .createAsBinary(request, uploadData);
           replace(index, DrivePostFile.fromDriveFile(driveFile));
           return driveFile;
         } catch (_) {
-          replace(index, file.copyWith(uploading: false));
+          replace(index, file.copyWith(uploading: false, uploadProgress: null));
           rethrow;
         }
       case DrivePostFile():

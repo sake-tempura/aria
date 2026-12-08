@@ -31,33 +31,43 @@ TabSettings _$TabSettingsFromJson(Map<String, dynamic> json) => TabSettings(
   endpoint: json['endpoint'] as String?,
   streamingChannel: json['streamingChannel'] as String?,
   parameters: json['parameters'] as Map<String, dynamic>?,
+  customTimeline: json['customTimeline'] == null
+      ? null
+      : NotesCustomTimelineRequest.fromJson(
+          json['customTimeline'] as Map<String, dynamic>,
+        ),
+  customTimelineExcludeSensitive:
+      json['customTimelineExcludeSensitive'] as bool?,
 );
 
-Map<String, dynamic> _$TabSettingsToJson(TabSettings instance) =>
-    <String, dynamic>{
-      'id': ?instance.id,
-      'tabType': _$TabTypeEnumMap[instance.tabType]!,
-      'name': ?instance.name,
-      'account': instance.account.toJson(),
-      'icon': ?instance.icon?.toJson(),
-      'disableStreaming': instance.disableStreaming,
-      'disableSubscribing': instance.disableSubscribing,
-      'withReplies': instance.withReplies,
-      'withRenotes': instance.withRenotes,
-      'withSelfRenotes': instance.withSelfRenotes,
-      'withFiles': instance.withFiles,
-      'withSensitive': instance.withSensitive,
-      'keepPosition': instance.keepPosition,
-      'roleId': ?instance.roleId,
-      'channelId': ?instance.channelId,
-      'listId': ?instance.listId,
-      'antennaId': ?instance.antennaId,
-      'hashtag': ?instance.hashtag,
-      'userId': ?instance.userId,
-      'endpoint': ?instance.endpoint,
-      'streamingChannel': ?instance.streamingChannel,
-      'parameters': ?instance.parameters,
-    };
+Map<String, dynamic> _$TabSettingsToJson(
+  TabSettings instance,
+) => <String, dynamic>{
+  'id': ?instance.id,
+  'tabType': _$TabTypeEnumMap[instance.tabType]!,
+  'name': ?instance.name,
+  'account': instance.account.toJson(),
+  'icon': ?instance.icon?.toJson(),
+  'disableStreaming': instance.disableStreaming,
+  'disableSubscribing': instance.disableSubscribing,
+  'withReplies': instance.withReplies,
+  'withRenotes': instance.withRenotes,
+  'withSelfRenotes': instance.withSelfRenotes,
+  'withFiles': instance.withFiles,
+  'withSensitive': instance.withSensitive,
+  'keepPosition': instance.keepPosition,
+  'roleId': ?instance.roleId,
+  'channelId': ?instance.channelId,
+  'listId': ?instance.listId,
+  'antennaId': ?instance.antennaId,
+  'hashtag': ?instance.hashtag,
+  'userId': ?instance.userId,
+  'endpoint': ?instance.endpoint,
+  'streamingChannel': ?instance.streamingChannel,
+  'parameters': ?instance.parameters,
+  'customTimeline': ?instance.customTimeline?.toJson(),
+  'customTimelineExcludeSensitive': ?instance.customTimelineExcludeSensitive,
+};
 
 const _$TabTypeEnumMap = {
   TabType.homeTimeline: 'homeTimeline',
@@ -74,4 +84,5 @@ const _$TabTypeEnumMap = {
   TabType.user: 'user',
   TabType.notifications: 'notifications',
   TabType.custom: 'custom',
+  TabType.customTimeline: 'customTimeline',
 };

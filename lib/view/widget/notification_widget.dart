@@ -190,6 +190,92 @@ class const NotificationWidget({
             ),
           );
         }
+      case NotificationType.followRequestRejected:
+        if (notification case INotificationsResponse(:final user?)) {
+          return _NotificationTile(
+            account: account,
+            user: user,
+            icon: const Icon(Icons.close),
+            iconBackgroundColor: eventFollow,
+            subtitle: Text(t.aria.yourFollowRequestWasRejected),
+            createdAt: notification.createdAt,
+            onTap: () => context.push('/$account/users/${user.id}'),
+            onLongPress: () => showUserSheet(
+              context: context,
+              account: account,
+              userId: user.id,
+            ),
+          );
+        }
+      case NotificationType.unfollow:
+        if (notification case INotificationsResponse(:final user?)) {
+          return _NotificationTile(
+            account: account,
+            user: user,
+            icon: const Icon(Icons.person_remove),
+            iconBackgroundColor: eventFollow,
+            subtitle: Text(t.aria.unfollowedYou),
+            createdAt: notification.createdAt,
+            onTap: () => context.push('/$account/users/${user.id}'),
+            onLongPress: () => showUserSheet(
+              context: context,
+              account: account,
+              userId: user.id,
+            ),
+          );
+        }
+      case NotificationType.blocked:
+        if (notification case INotificationsResponse(:final user?)) {
+          return _NotificationTile(
+            account: account,
+            user: user,
+            icon: const Icon(Icons.block),
+            iconBackgroundColor: eventOther,
+            subtitle: Text(t.aria.youWereBlocked),
+            createdAt: notification.createdAt,
+            onTap: () => context.push('/$account/users/${user.id}'),
+            onLongPress: () => showUserSheet(
+              context: context,
+              account: account,
+              userId: user.id,
+            ),
+          );
+        }
+      case NotificationType.unblocked:
+        if (notification case INotificationsResponse(:final user?)) {
+          return _NotificationTile(
+            account: account,
+            user: user,
+            icon: const Icon(Icons.block),
+            iconBackgroundColor: eventOther,
+            subtitle: Text(t.aria.youWereUnblocked),
+            createdAt: notification.createdAt,
+            onTap: () => context.push('/$account/users/${user.id}'),
+            onLongPress: () => showUserSheet(
+              context: context,
+              account: account,
+              userId: user.id,
+            ),
+          );
+        }
+      case NotificationType.loginFailed:
+        return _NotificationTile(
+          account: account,
+          user: i,
+          icon: const Icon(Icons.login),
+          iconBackgroundColor: eventLogin,
+          title: Text(t.misskey.loginFailed),
+          createdAt: notification.createdAt,
+        );
+      case NotificationType.llmModerationQueue:
+        return _NotificationTile(
+          account: account,
+          user: i,
+          icon: const Icon(Icons.shield),
+          iconBackgroundColor: eventOther,
+          title: Text(t.aria.llmModerationQueueNotification),
+          createdAt: notification.createdAt,
+        );
       case NotificationType.app:
         if (notification case INotificationsResponse(
           :final icon,

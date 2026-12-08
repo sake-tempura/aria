@@ -61,6 +61,9 @@ class TimelineTabsNotifier extends _$TimelineTabsNotifier {
       parameters: tabSettings.tabType == TabType.custom
           ? tabSettings.parameters
           : null,
+      customTimeline: tabSettings.tabType == TabType.customTimeline
+          ? tabSettings.customTimeline
+          : null,
     );
   }
 

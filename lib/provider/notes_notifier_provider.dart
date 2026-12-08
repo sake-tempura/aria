@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -206,28 +207,37 @@ class NotesNotifier extends _$NotesNotifier {
         ? '${reaction.substring(0, reaction.length - 1)}@.:'
         : reaction;
     final cachedNote = ref.read(noteNotifierProvider(account, noteId));
-    if (cachedNote != null && cachedNote.myReaction != emoji) {
-      add(
-        cachedNote.copyWith(
-          reactionCount: (cachedNote.reactionCount ?? 0) + 1,
-          reactions: {
-            ...cachedNote.reactions,
-            reaction: (cachedNote.reactions[emoji] ?? 0) + 1,
-          },
-          myReaction: emoji,
-        ),
-      );
+    if (cachedNote != null) {
+      final myReactions = [
+        ...?cachedNote.myReactions,
+        if (cachedNote.myReactions == null && cachedNote.myReaction != null)
+          cachedNote.myReaction!,
+      ];
+      if (!myReactions.contains(emoji)) {
+        add(
+          cachedNote.copyWith(
+            reactionCount: (cachedNote.reactionCount ?? 0) + 1,
+            reactions: {
+              ...cachedNote.reactions,
+              emoji: (cachedNote.reactions[emoji] ?? 0) + 1,
+            },
+            myReaction: emoji,
+            myReactions: [...myReactions, emoji],
+          ),
+        );
+      }
     }
     final note = await _misskey.notes.show(NotesShowRequest(noteId: noteId));
-    if (note.myReaction == null) {
+    if (note.myReaction == null && note.myReactions == null) {
       add(
         note.copyWith(
           reactionCount: (note.reactionCount ?? 0) + 1,
           reactions: {
             ...note.reactions,
-            reaction: (note.reactions[emoji] ?? 0) + 1,
+            emoji: (note.reactions[emoji] ?? 0) + 1,
           },
           myReaction: emoji,
+          myReactions: [emoji],
         ),
       );
     } else {
@@ -235,46 +245,45 @@ class NotesNotifier extends _$NotesNotifier {
     }
   }
 
-  Future<void> unreact(String noteId) async {
+  Future<void> unreact(String noteId, {String? reaction}) async {
     await _misskey.notes.reactions.delete(
-      NotesReactionsDeleteRequest(noteId: noteId),
+      NotesReactionsDeleteRequest(noteId: noteId, reaction: reaction),
     );
     final cachedNote = ref.read(noteNotifierProvider(account, noteId));
-    if (cachedNote case Note(:final myReaction?)) {
+    if (cachedNote != null) {
+      final currentReactions = [
+        ...?cachedNote.myReactions,
+        if (cachedNote.myReactions == null && cachedNote.myReaction != null)
+          cachedNote.myReaction!,
+      ];
+      final deletedReactions = reaction != null
+          ? currentReactions.where((item) => item == reaction).toList()
+          : currentReactions;
+      final remainingReactions = reaction != null
+          ? currentReactions.where((item) => item != reaction).toList()
+          : <String>[];
       final reactions = Map.of(cachedNote.reactions);
-      final count = reactions[myReaction] ?? 0;
-      if (count <= 1) {
-        reactions.remove(myReaction);
-      } else {
-        reactions[myReaction] = count - 1;
+      var reactionCount = cachedNote.reactionCount ?? 0;
+      for (final deletedReaction in deletedReactions) {
+        final count = reactions[deletedReaction] ?? 0;
+        if (count <= 1) {
+          reactions.remove(deletedReaction);
+        } else {
+          reactions[deletedReaction] = count - 1;
+        }
+        reactionCount = max(0, reactionCount - 1);
       }
       add(
         cachedNote.copyWith(
-          reactionCount: max(0, (cachedNote.reactionCount ?? 0) - 1),
+          reactionCount: reactionCount,
           reactions: reactions,
-          myReaction: null,
+          myReaction: remainingReactions.lastOrNull,
+          myReactions: remainingReactions.isEmpty ? null : remainingReactions,
         ),
       );
     }
     final note = await _misskey.notes.show(NotesShowRequest(noteId: noteId));
-    if (note case Note(:final myReaction?)) {
-      final reactions = Map.of(note.reactions);
-      final count = reactions[myReaction] ?? 0;
-      if (count <= 1) {
-        reactions.remove(myReaction);
-      } else {
-        reactions[myReaction] = count - 1;
-      }
-      add(
-        note.copyWith(
-          reactionCount: max(0, (note.reactionCount ?? 0) - 1),
-          reactions: reactions,
-          myReaction: null,
-        ),
-      );
-    } else {
-      add(note);
-    }
+    add(note);
   }
 
   Future<void> changeReaction(String noteId, String reaction) async {

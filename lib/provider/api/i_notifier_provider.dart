@@ -202,6 +202,92 @@ class INotifier extends _$INotifier {
     }
   }
 
+  Future<void> setHideActivity(bool hideActivity) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(hideActivity: hideActivity),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setHideNoteFromOverview(bool hideNoteFromOverview) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(hideNoteFromOverview: hideNoteFromOverview),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setHidePublicNotes(bool hidePublicNotes) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(hidePublicNotes: hidePublicNotes),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setHideHomeNotes(bool hideHomeNotes) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(hideHomeNotes: hideHomeNotes),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setHideLocalOnlyNotes(bool hideLocalOnlyNotes) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(hideLocalOnlyNotes: hideLocalOnlyNotes),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setAutoRejectFollowRequest(bool autoRejectFollowRequest) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(autoRejectFollowRequest: autoRejectFollowRequest),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setAutoFollowBack(bool autoFollowBack) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(autoFollowBack: autoFollowBack),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setAutoFollowOnMove(bool autoFollowOnMove) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(autoFollowOnMove: autoFollowOnMove),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setOutboxFilter(UserOutboxFilter outboxFilter) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(outboxFilter: outboxFilter),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setWebFeedFilter(UserWebFeedFilter webFeedFilter) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(webFeedFilter: webFeedFilter),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setReceiveSpecifiedNotesFrom(
+    ReceiveSpecifiedNotesFrom receiveSpecifiedNotesFrom,
+  ) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(receiveSpecifiedNotesFrom: receiveSpecifiedNotesFrom),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setBlockedInstances(List<String> blockedInstances) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(blockedInstances: blockedInstances),
+    );
+    state = AsyncValue.data(i);
+  }
+
   Future<void> setPublicReactions(bool publicReactions) async {
     final i = await _misskey.i.update(
       IUpdateRequest(publicReactions: publicReactions),
@@ -414,6 +500,13 @@ class INotifier extends _$INotifier {
       );
       state = AsyncValue.data(updated);
     }
+  }
+
+  Future<void> setMutingNotificationTypes(List<String> types) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(mutingNotificationTypes: types),
+    );
+    state = AsyncValue.data(i);
   }
 }
 

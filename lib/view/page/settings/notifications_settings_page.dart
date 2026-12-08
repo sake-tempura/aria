@@ -228,6 +228,61 @@ class const NotificationsSettingsPage({
               ),
             ),
           ),
+
+          if (i != null) ...[
+            const SizedBox(height: 8.0),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: Column(
+                  children: [
+                    for (final (type, label) in [
+                      (
+                        NotificationType.followRequestRejected,
+                        t.aria.notificationFollowRequestRejected,
+                      ),
+                      (NotificationType.unfollow, t.aria.notificationUnfollow),
+                      (NotificationType.blocked, t.aria.notificationBlocked),
+                      (
+                        NotificationType.unblocked,
+                        t.aria.notificationUnblocked,
+                      ),
+                      (
+                        NotificationType.loginFailed,
+                        t.aria.notificationLoginFailed,
+                      ),
+                      (
+                        NotificationType.llmModerationQueue,
+                        t.aria.notificationLlmModerationQueue,
+                      ),
+                    ])
+                      SwitchListTile(
+                        title: Text(label),
+                        value:
+                            !(i.mutingNotificationTypes?.contains(type.name) ??
+                                false),
+                        onChanged: (value) async {
+                          final current = i.mutingNotificationTypes ?? [];
+                          final updated = value
+                              ? current
+                                    .where((item) => item != type.name)
+                                    .toList()
+                              : {...current, type.name}.toList();
+                          await futureWithDialog(
+                            context,
+                            ref
+                                .read(iNotifierProvider(account).notifier)
+                                .setMutingNotificationTypes(updated)
+                                .then((_) => ()),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (defaultTargetPlatform
               case TargetPlatform.android || TargetPlatform.iOS)
             Center(

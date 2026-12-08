@@ -22,6 +22,7 @@ class const TabTypeWidget({super.key, required final TabType tabType})
       TabType.user => t.misskey.user,
       TabType.notifications => t.misskey.notifications,
       TabType.custom => t.aria.custom,
+      TabType.customTimeline => t.aria.customTimeline,
     });
   }
 }

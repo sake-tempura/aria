@@ -670,4 +670,9 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     state = state.copyWith(searchUsersByUsername: searchUsersByUsername);
     await _save();
   }
+
+  Future<void> setClientMediaProxyUrl(String clientMediaProxyUrl) async {
+    state = state.copyWith(clientMediaProxyUrl: clientMediaProxyUrl);
+    await _save();
+  }
 }

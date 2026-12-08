@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../provider/api/endpoints_notifier_provider.dart';
 import '../../../provider/api/federation_instance_provider.dart';
 import '../../../provider/api/meta_notifier_provider.dart';
 import '../../../provider/server_url_notifier_provider.dart';
 import '../../../util/copy_text.dart';
 import '../../../util/launch_url.dart';
+import '../../dialog/invite_check_dialog.dart';
 import 'server_ads.dart';
 import 'server_emojis.dart';
 import 'server_overview.dart';
@@ -99,6 +101,26 @@ class const ServerPage({
                   title: Text(t.misskey.channel),
                   onTap: () => context.push('/$host/channels'),
                 ),
+                if ((ref
+                            .watch(endpointsNotifierProvider(account.host))
+                            .value
+                            ?.contains('invite/check') ??
+                        false) &&
+                    account.host == host)
+                  ListTile(
+                    leading: const Icon(Icons.key),
+                    title: Text(t.aria.checkInviteCode),
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (context) => InviteCheckDialog(account: account),
+                    ),
+                  ),
+                if ((meta.enableContactForm ?? false) && account.host == host)
+                  ListTile(
+                    leading: const Icon(Icons.contact_support),
+                    title: Text(t.aria.contactForm),
+                    onTap: () => context.push('/$account/contact-form'),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.auto_awesome),
                   title: Text(t.misskey.avatarDecorations),

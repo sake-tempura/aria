@@ -9,6 +9,7 @@ import 'package:mfm_parser/mfm_parser.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
 import '../../extension/note_extension.dart';
+import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
@@ -128,13 +129,18 @@ class const NoteWidget({
           settings.noteLongPressAction,
           settings.avatarScale,
           settings.collapseRenotes,
-          switch (note.visibility) {
-            NoteVisibility.public => settings.publicNoteBackgroundColor,
-            NoteVisibility.home => settings.homeNoteBackgroundColor,
-            NoteVisibility.followers => settings.followersNoteBackgroundColor,
-            NoteVisibility.specified => settings.specifiedNoteBackgroundColor,
-            null => null,
-          },
+          note.visibility == null
+              ? null
+              : switch (note.effectiveVisibility) {
+                  NoteVisibility.public => settings.publicNoteBackgroundColor,
+                  NoteVisibility.publicNonLtl =>
+                    settings.publicNoteBackgroundColor,
+                  NoteVisibility.home => settings.homeNoteBackgroundColor,
+                  NoteVisibility.followers =>
+                    settings.followersNoteBackgroundColor,
+                  NoteVisibility.specified =>
+                    settings.specifiedNoteBackgroundColor,
+                },
         ),
       ),
     );
@@ -656,6 +662,11 @@ class const _NoteMfm({
     return Mfm(
       account: account,
       leadingSpans: [
+        if (note.isHidden ?? false)
+          TextSpan(
+            text: '(${t.misskey.private}) ',
+            style: TextStyle(color: theme.colorScheme.outline),
+          ),
         if (note.replyId case final replyId?) ...[
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,

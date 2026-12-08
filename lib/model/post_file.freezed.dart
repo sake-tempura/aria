@@ -27,20 +27,20 @@ $LocalPostFileCopyWith<LocalPostFile> get copyWith => _$LocalPostFileCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LocalPostFile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalPostFile&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isSensitive, _this.isSensitive) || other.isSensitive == _this.isSensitive)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalPostFile&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isSensitive, _this.isSensitive) || other.isSensitive == _this.isSensitive)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.uploadProgress, _this.uploadProgress) || other.uploadProgress == _this.uploadProgress));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LocalPostFile;
-  return Object.hash(runtimeType,_this.file,_this.name,_this.isSensitive,_this.comment,_this.type,_this.uploading);
+  return Object.hash(runtimeType,_this.file,_this.name,_this.isSensitive,_this.comment,_this.type,_this.uploading,_this.uploadProgress);
 }
 
 @override
 String toString() {
   final _this = this as LocalPostFile;
-  return 'LocalPostFile(file: ${_this.file}, name: ${_this.name}, isSensitive: ${_this.isSensitive}, comment: ${_this.comment}, type: ${_this.type}, uploading: ${_this.uploading})';
+  return 'LocalPostFile(file: ${_this.file}, name: ${_this.name}, isSensitive: ${_this.isSensitive}, comment: ${_this.comment}, type: ${_this.type}, uploading: ${_this.uploading}, uploadProgress: ${_this.uploadProgress})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $LocalPostFileCopyWith<$Res>  {
   factory $LocalPostFileCopyWith(LocalPostFile value, $Res Function(LocalPostFile) _then) = _$LocalPostFileCopyWithImpl;
 @useResult
 $Res call({
- File file,@override String name,@override bool isSensitive,@override String? comment,@override String? type, bool uploading
+ File file,@override String name,@override bool isSensitive,@override String? comment,@override String? type, bool uploading, double? uploadProgress
 });
 
 
@@ -68,7 +68,7 @@ class _$LocalPostFileCopyWithImpl<$Res>
 
 /// Create a copy of LocalPostFile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? file = null,Object? name = null,Object? isSensitive = null,Object? comment = freezed,Object? type = freezed,Object? uploading = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? file = null,Object? name = null,Object? isSensitive = null,Object? comment = freezed,Object? type = freezed,Object? uploading = null,Object? uploadProgress = freezed,}) {
   return _then(LocalPostFile(
 file: null == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
 as File,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as String,isSensitive: null == isSensitive ? _self.isSensitive : isSensitive // 
 as bool,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String?,uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,uploadProgress: freezed == uploadProgress ? _self.uploadProgress : uploadProgress // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

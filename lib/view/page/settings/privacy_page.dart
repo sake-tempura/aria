@@ -18,6 +18,7 @@ import '../../widget/ff_visibility_widget.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/note_visibility_widget.dart';
 import '../../widget/reaction_acceptance_widget.dart';
+import '../../widget/tempura_privacy_settings.dart';
 
 class const PrivacyPage({super.key, required final Account account})
     extends ConsumerWidget {
@@ -35,6 +36,11 @@ class const PrivacyPage({super.key, required final Account account})
                 props.value?.contains('followApprovalLocalSeconds') ?? false,
           ),
         );
+    final visibilityCandidates = NoteVisibility.values.where(
+      (visibility) =>
+          visibility != NoteVisibility.publicNonLtl ||
+          (i?.policies?.canPublicNonLtlNote ?? false),
+    );
     final isLockdownAvailable =
         i?.requireSigninToViewContents != null ||
         i?.makeNotesFollowersOnlyBefore != null ||
@@ -135,6 +141,13 @@ class const PrivacyPage({super.key, required final Account account})
                       ),
                     ),
                   ),
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: TempuraPrivacySettings(account: account),
+                  ),
+                ),
                 Center(
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -350,7 +363,7 @@ class const PrivacyPage({super.key, required final Account account})
                         final result = await showRadioDialog(
                           context,
                           title: Text(t.misskey.defaultNoteVisibility),
-                          values: NoteVisibility.values,
+                          values: visibilityCandidates,
                           initialValue: settings.defaultNoteVisibility,
                           titleBuilder: (context, visibility) =>
                               NoteVisibilityWidget(visibility: visibility),
@@ -425,7 +438,7 @@ class const PrivacyPage({super.key, required final Account account})
                             '${t.misskey.defaultNoteVisibility}'
                             ' (${t.misskey.renote})',
                           ),
-                          values: NoteVisibility.values,
+                          values: visibilityCandidates,
                           initialValue: settings.defaultRenoteVisibility,
                           titleBuilder: (context, visibility) =>
                               NoteVisibilityWidget(visibility: visibility),
@@ -627,6 +640,7 @@ class const _NoteVisibilityDescriptionWidget({
   Widget build(BuildContext context) {
     return Text(switch (visibility) {
       NoteVisibility.public => t.misskey.visibility_.publicDescription,
+      NoteVisibility.publicNonLtl => t.aria.publicNonLtlDescription,
       NoteVisibility.home => t.misskey.visibility_.homeDescription,
       NoteVisibility.followers => t.misskey.visibility_.followersDescription,
       NoteVisibility.specified => t.misskey.visibility_.specifiedDescription,

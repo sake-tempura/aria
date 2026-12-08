@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:misskey_dart/misskey_dart.dart';
 
 import 'account.dart';
 import 'tab_icon.dart';
@@ -32,6 +33,8 @@ class const TabSettings({
   final String? endpoint,
   final String? streamingChannel,
   final Map<String, dynamic>? parameters,
+  final NotesCustomTimelineRequest? customTimeline,
+  final bool? customTimelineExcludeSensitive,
 }) with _$TabSettings {
   factory fromJson(Map<String, Object?> json) => _$TabSettingsFromJson(json);
 
@@ -94,5 +97,13 @@ class const TabSettings({
 
   factory user(Account account, String userId) {
     return TabSettings(tabType: TabType.user, account: account, userId: userId);
+  }
+
+  factory customTimeline(Account account, NotesCustomTimelineRequest request) {
+    return TabSettings(
+      tabType: TabType.customTimeline,
+      account: account,
+      customTimeline: request,
+    );
   }
 }

@@ -10,6 +10,7 @@ import '../../../constant/max_content_width.dart';
 import '../../../constant/shortcuts.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../provider/api/endpoints_notifier_provider.dart';
 import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/misskey_colors_provider.dart';
 import '../../../provider/muted_emojis_notifier_provider.dart';
@@ -85,6 +86,30 @@ class const MuteBlockPage({super.key, required final Account account})
                 ),
               ),
               const SizedBox(height: 8.0),
+              if ((ref
+                          .watch(endpointsNotifierProvider(account.host))
+                          .value
+                          ?.contains('quote-mute/create') ??
+                      false) ||
+                  (ref
+                          .watch(endpointsNotifierProvider(account.host))
+                          .value
+                          ?.contains('avatar-decoration-muting/create') ??
+                      false))
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: ListTile(
+                      leading: const Icon(Icons.format_quote),
+                      title: Text(t.aria.tempuraMutes),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () => context.push(
+                        '/settings/accounts/$account/mute-block/tempura-mutes',
+                      ),
+                    ),
+                  ),
+                ),
               Center(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8.0),

@@ -1438,9 +1438,9 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "6c08693661ef9d1b5032d590cd05152e57eaff6c"
-      resolved-ref: "6c08693661ef9d1b5032d590cd05152e57eaff6c"
-      url: "https://github.com/poppingmoon/misskey_dart"
+      ref: ac3c5de4c62ba0c5e5a2c97b7e806650b8df2568
+      resolved-ref: ac3c5de4c62ba0c5e5a2c97b7e806650b8df2568
+      url: "https://github.com/sake-tempura/misskey_dart"
     source: git
     version: "1.0.0"
   mobile_scanner:

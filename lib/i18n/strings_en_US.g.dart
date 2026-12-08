@@ -77,6 +77,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Add tab'
 	String get addTab => 'Add tab';
 
+	/// en-US: 'Advanced search syntax'
+	String get advancedSearchSyntax => 'Advanced search syntax';
+
 	/// en-US: 'Always expand content warning'
 	String get alwaysExpandCw => 'Always expand content warning';
 
@@ -92,17 +95,68 @@ class Translations$aria$en_US {
 	/// en-US: 'Always show tab info'
 	String get alwaysShowTabHeader => 'Always show tab info';
 
+	/// en-US: 'Keyword mode'
+	String get antennaKeywordMode => 'Keyword mode';
+
+	/// en-US: 'Literal match'
+	String get antennaKeywordModeLiteral => 'Literal match';
+
+	/// en-US: 'Regular expression (RE2)'
+	String get antennaKeywordModeRegex => 'Regular expression (RE2)';
+
+	/// en-US: 'Antenna match info'
+	String get antennaMatchInfo => 'Antenna match info';
+
+	/// en-US: 'Mandatory exclude keywords'
+	String get antennaMustExcludeKeywords => 'Mandatory exclude keywords';
+
+	/// en-US: 'Only followers'
+	String get antennaOnlyFollowers => 'Only followers';
+
+	/// en-US: 'Advanced scoring'
+	String get antennaScoreMode => 'Advanced scoring';
+
+	/// en-US: 'Use server-side scoring for matched antenna notes'
+	String get antennaScoreModeDescription => 'Use server-side scoring for matched antenna notes';
+
+	/// en-US: 'Assume the model accepts image input'
+	String get assumeImageInputCapable => 'Assume the model accepts image input';
+
 	/// en-US: 'Authenticate'
 	String get authenticate => 'Authenticate';
 
 	/// en-US: 'Authenticated'
 	String get authenticated => 'Authenticated';
 
+	/// en-US: 'Automatically follow back'
+	String get autoFollowBack => 'Automatically follow back';
+
+	/// en-US: 'Automatically follow after account migration'
+	String get autoFollowOnMove => 'Automatically follow after account migration';
+
+	/// en-US: 'Follow the destination account when a followed account migrates'
+	String get autoFollowOnMoveDescription => 'Follow the destination account when a followed account migrates';
+
+	/// en-US: 'Automatically reject follow requests'
+	String get autoRejectFollowRequest => 'Automatically reject follow requests';
+
+	/// en-US: 'Mute avatar decorations'
+	String get avatarDecorationMute => 'Mute avatar decorations';
+
+	/// en-US: 'Avatar decoration mutes'
+	String get avatarDecorationMutes => 'Avatar decoration mutes';
+
+	/// en-US: 'Unmute avatar decorations'
+	String get avatarDecorationUnmute => 'Unmute avatar decorations';
+
 	/// en-US: 'Avatar size'
 	String get avatarSize => 'Avatar size';
 
 	/// en-US: 'Background'
 	String get background => 'Background';
+
+	/// en-US: 'Blocked you'
+	String get blockedYou => 'Blocked you';
 
 	/// en-US: 'Button types'
 	String get buttonTypes => 'Button types';
@@ -120,8 +174,29 @@ class Translations$aria$en_US {
 		const TextSpan(text: '?'),
 	]);
 
+	/// en-US: 'Category'
+	String get category => 'Category';
+
+	/// en-US: 'Channel filter'
+	String get channelFilter => 'Channel filter';
+
+	/// en-US: 'Check invite code'
+	String get checkInviteCode => 'Check invite code';
+
+	/// en-US: 'Clear follow history'
+	String get clearFollowHistory => 'Clear follow history';
+
+	/// en-US: 'Delete all visible follow and follow request history? This cannot be undone.'
+	String get clearFollowHistoryConfirm => 'Delete all visible follow and follow request history? This cannot be undone.';
+
 	/// en-US: 'Client info'
 	String get clientInfo => 'Client info';
+
+	/// en-US: 'Client-side media proxy'
+	String get clientMediaProxy => 'Client-side media proxy';
+
+	/// en-US: 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.'
+	String get clientMediaProxyDescription => 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.';
 
 	/// en-US: 'Confirm before follow'
 	String get confirmBeforeFollow => 'Confirm before follow';
@@ -138,8 +213,23 @@ class Translations$aria$en_US {
 	/// en-US: 'Confirm before renote'
 	String get confirmBeforeRenote => 'Confirm before renote';
 
+	/// en-US: 'Contact form'
+	String get contactForm => 'Contact form';
+
+	/// en-US: 'This server requires CAPTCHA. Contact form submission is not supported in this client yet.'
+	String get contactFormCaptchaUnsupported => 'This server requires CAPTCHA. Contact form submission is not supported in this client yet.';
+
+	/// en-US: 'Please write at least 20 characters.'
+	String get contactFormContentHelp => 'Please write at least 20 characters.';
+
+	/// en-US: 'Content'
+	String get content => 'Content';
+
 	/// en-US: 'Copied to clipboard'
 	String get copied => 'Copied to clipboard';
+
+	/// en-US: 'Copy search URL'
+	String get copySearchUrl => 'Copy search URL';
 
 	/// en-US: 'Copy name'
 	String get copyName => 'Copy name';
@@ -149,6 +239,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Custom'
 	String get custom => 'Custom';
+
+	/// en-US: 'Custom timeline'
+	String get customTimeline => 'Custom timeline';
+
+	/// en-US: 'CW filter'
+	String get cwFilter => 'CW filter';
 
 	/// en-US: 'Default reaction'
 	String get defaultReaction => 'Default reaction';
@@ -167,6 +263,21 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Are you sure you want to delete this tab?'
 	String get deleteTabConfirm => 'Are you sure you want to delete this tab?';
+
+	/// en-US: 'Delete with files'
+	String get deleteWithFiles => 'Delete with files';
+
+	/// en-US: 'Delete this note and its attached files? This cannot be undone.'
+	String get deleteWithFilesConfirm => 'Delete this note and its attached files? This cannot be undone.';
+
+	/// en-US: 'Exclude selected servers'
+	String get deliveryTargetExclude => 'Exclude selected servers';
+
+	/// en-US: 'Deliver only to selected servers'
+	String get deliveryTargetInclude => 'Deliver only to selected servers';
+
+	/// en-US: 'Delivery targets'
+	String get deliveryTargets => 'Delivery targets';
 
 	/// en-US: 'Device'
 	String get device => 'Device';
@@ -195,6 +306,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Edit image'
 	String get editImage => 'Edit image';
 
+	/// en-US: 'Email'
+	String get email => 'Email';
+
 	/// en-US: 'Expand keyboard on opening emoji picker'
 	String get emojiPickerAutofocus => 'Expand keyboard on opening emoji picker';
 
@@ -222,6 +336,15 @@ class Translations$aria$en_US {
 	/// en-US: 'Endpoint'
 	String get endpoint => 'Endpoint';
 
+	/// en-US: 'Exclude keywords'
+	String get excludeKeywords => 'Exclude keywords';
+
+	/// en-US: 'Exclude notes with sensitive files'
+	String get excludeSensitiveFiles => 'Exclude notes with sensitive files';
+
+	/// en-US: 'Exclude words'
+	String get excludeWords => 'Exclude words';
+
 	/// en-US: 'Are you sure you want to exit the Play?'
 	String get exitPlayConfirm => 'Are you sure you want to exit the Play?';
 
@@ -234,8 +357,38 @@ class Translations$aria$en_US {
 	/// en-US: 'This note includes mentions that are not included in the target note of reply'
 	String get extraMentionsWarning => 'This note includes mentions that are not included in the target note of reply';
 
+	/// en-US: 'Fetch available models'
+	String get fetchLlmModels => 'Fetch available models';
+
+	/// en-US: 'File filter'
+	String get fileFilter => 'File filter';
+
 	/// en-US: 'File not found'
 	String get fileNotFound => 'File not found';
+
+	/// en-US: 'All'
+	String get filterAll => 'All';
+
+	/// en-US: 'Exclude'
+	String get filterExclude => 'Exclude';
+
+	/// en-US: 'Filter follow history'
+	String get filterFollowHistory => 'Filter follow history';
+
+	/// en-US: 'Filter follow request history'
+	String get filterFollowRequestHistory => 'Filter follow request history';
+
+	/// en-US: 'Include'
+	String get filterInclude => 'Include';
+
+	/// en-US: 'Only'
+	String get filterOnly => 'Only';
+
+	/// en-US: 'With'
+	String get filterWith => 'With';
+
+	/// en-US: 'Without'
+	String get filterWithout => 'Without';
 
 	/// en-US: 'Find a Misskey server'
 	String get findServer => 'Find a Misskey server';
@@ -247,17 +400,83 @@ class Translations$aria$en_US {
 		const TextSpan(text: '?'),
 	]);
 
+	/// en-US: 'Follow history'
+	String get followHistory => 'Follow history';
+
+	/// en-US: 'Blocked'
+	String get followHistoryBlocked => 'Blocked';
+
+	/// en-US: 'Followed'
+	String get followHistoryFollow => 'Followed';
+
+	/// en-US: 'Unblocked'
+	String get followHistoryUnblocked => 'Unblocked';
+
+	/// en-US: 'Unfollowed'
+	String get followHistoryUnfollow => 'Unfollowed';
+
+	/// en-US: 'Was blocked'
+	String get followHistoryWasBlocked => 'Was blocked';
+
+	/// en-US: 'Was followed'
+	String get followHistoryWasFollow => 'Was followed';
+
+	/// en-US: 'Was unblocked'
+	String get followHistoryWasUnblocked => 'Was unblocked';
+
+	/// en-US: 'Was unfollowed'
+	String get followHistoryWasUnfollow => 'Was unfollowed';
+
+	/// en-US: 'Follow request history'
+	String get followRequestHistory => 'Follow request history';
+
+	/// en-US: 'Approved'
+	String get followRequestHistoryApproved => 'Approved';
+
+	/// en-US: 'Received'
+	String get followRequestHistoryReceived => 'Received';
+
+	/// en-US: 'Rejected'
+	String get followRequestHistoryRejected => 'Rejected';
+
+	/// en-US: 'Sent'
+	String get followRequestHistorySent => 'Sent';
+
+	/// en-US: 'Was approved'
+	String get followRequestHistoryWasApproved => 'Was approved';
+
+	/// en-US: 'Was rejected'
+	String get followRequestHistoryWasRejected => 'Was rejected';
+
 	/// en-US: 'Font'
 	String get font => 'Font';
 
 	/// en-US: 'From device'
 	String get fromDevice => 'From device';
 
+	/// en-US: 'Generate alt text'
+	String get generateAltText => 'Generate alt text';
+
 	/// en-US: 'Guest'
 	String get guest => 'Guest';
 
+	/// en-US: 'Hide activity'
+	String get hideActivity => 'Hide activity';
+
+	/// en-US: 'Hide home notes from profile overview'
+	String get hideHomeNotes => 'Hide home notes from profile overview';
+
+	/// en-US: 'Hide local-only notes from profile overview'
+	String get hideLocalOnlyNotes => 'Hide local-only notes from profile overview';
+
+	/// en-US: 'Hide notes from profile overview'
+	String get hideNoteFromOverview => 'Hide notes from profile overview';
+
 	/// en-US: 'Hide post form after posting'
 	String get hidePostFormAfterPost => 'Hide post form after posting';
+
+	/// en-US: 'Hide public notes from profile overview'
+	String get hidePublicNotes => 'Hide public notes from profile overview';
 
 	/// en-US: 'Aria is being translated into various languages by volunteers. You can help at {link}.'
 	TextSpan i18nInfo({required InlineSpan link}) => TextSpan(children: [
@@ -281,6 +500,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Are you sure you want to import settings? Existing settings will be overwritten.'
 	String get importConfirm => 'Are you sure you want to import settings? Existing settings will be overwritten.';
 
+	/// en-US: 'Include keywords'
+	String get includeKeywords => 'Include keywords';
+
 	/// en-US: 'Invalid endpoint'
 	String get invalidEndpoint => 'Invalid endpoint';
 
@@ -289,6 +511,24 @@ class Translations$aria$en_US {
 
 	/// en-US: 'List format is invalid'
 	String get invalidListFormat => 'List format is invalid';
+
+	/// en-US: 'Choose a time within one year from now'
+	String get invalidScheduledDeleteDate => 'Choose a time within one year from now';
+
+	/// en-US: 'Invite code'
+	String get inviteCode => 'Invite code';
+
+	/// en-US: 'This invite code is invalid.'
+	String get inviteInvalid => 'This invite code is invalid.';
+
+	/// en-US: 'Approval is skipped.'
+	String get inviteSkipsApproval => 'Approval is skipped.';
+
+	/// en-US: 'Email verification is skipped.'
+	String get inviteSkipsEmail => 'Email verification is skipped.';
+
+	/// en-US: 'This invite code is valid.'
+	String get inviteValid => 'This invite code is valid.';
 
 	/// en-US: 'Jump to {x}'
 	String jumpTo({required Object x}) => 'Jump to ${x}';
@@ -302,14 +542,119 @@ class Translations$aria$en_US {
 	/// en-US: 'Line height'
 	String get lineHeight => 'Line height';
 
+	/// en-US: 'Additional parameters (JSON)'
+	String get llmAdditionalParameters => 'Additional parameters (JSON)';
+
+	/// en-US: 'API key'
+	String get llmApiKey => 'API key';
+
+	/// en-US: 'Base URL'
+	String get llmBaseUrl => 'Base URL';
+
+	/// en-US: 'Direct OpenAI-compatible API'
+	String get llmDirectMode => 'Direct OpenAI-compatible API';
+
+	/// en-US: 'Call the configured API directly from this device'
+	String get llmDirectModeDescription => 'Call the configured API directly from this device';
+
+	/// en-US: 'Frequency penalty'
+	String get llmFrequencyPenalty => 'Frequency penalty';
+
+	/// en-US: 'Improve draft with LLM'
+	String get llmImproveDraft => 'Improve draft with LLM';
+
+	/// en-US: 'Maximum output tokens'
+	String get llmMaxOutputTokens => 'Maximum output tokens';
+
+	/// en-US: 'Model'
+	String get llmModel => 'Model';
+
+	/// en-US: 'New item in the LLM moderation queue'
+	String get llmModerationQueueNotification => 'New item in the LLM moderation queue';
+
+	/// en-US: 'Digest notifications with LLM'
+	String get llmNotificationDigest => 'Digest notifications with LLM';
+
+	/// en-US: 'Presence penalty'
+	String get llmPresencePenalty => 'Presence penalty';
+
+	/// en-US: 'LLM privacy'
+	String get llmPrivacy => 'LLM privacy';
+
+	/// en-US: 'Privacy warning acknowledged'
+	String get llmPrivacyAcknowledged => 'Privacy warning acknowledged';
+
+	/// en-US: 'Text and selected image URLs are sent to the configured LLM service. Private or local-only content requires explicit confirmation before use.'
+	String get llmPrivacyDescription => 'Text and selected image URLs are sent to the configured LLM service. Private or local-only content requires explicit confirmation before use.';
+
+	/// en-US: 'This content is private or local-only. Send it to the configured LLM service?'
+	String get llmPrivateContentConfirm => 'This content is private or local-only. Send it to the configured LLM service?';
+
+	/// en-US: 'Summarize profile with LLM'
+	String get llmProfileSummary => 'Summarize profile with LLM';
+
+	/// en-US: 'Review draft with LLM'
+	String get llmReviewDraft => 'Review draft with LLM';
+
+	/// en-US: 'Server-provided LLM'
+	String get llmServerMode => 'Server-provided LLM';
+
+	/// en-US: 'Use the LLM service configured by this Misskey server'
+	String get llmServerModeDescription => 'Use the LLM service configured by this Misskey server';
+
+	/// en-US: 'Not available on this server or role'
+	String get llmServerModeUnavailable => 'Not available on this server or role';
+
+	/// en-US: 'LLM'
+	String get llmSettings => 'LLM';
+
+	/// en-US: 'Summarize with LLM'
+	String get llmSummarize => 'Summarize with LLM';
+
+	/// en-US: 'LLM summary'
+	String get llmSummary => 'LLM summary';
+
+	/// en-US: 'Temperature'
+	String get llmTemperature => 'Temperature';
+
+	/// en-US: 'Top-p'
+	String get llmTopP => 'Top-p';
+
 	/// en-US: 'Load from Drive'
 	String get loadFromDrive => 'Load from Drive';
+
+	/// en-US: 'Local-only filter'
+	String get localOnlyFilter => 'Local-only filter';
 
 	/// en-US: 'Sign in with an access token'
 	String get loginWithAccessToken => 'Sign in with an access token';
 
+	/// en-US: 'Make private'
+	String get makePrivate => 'Make private';
+
+	/// en-US: 'Make this note private? This operation cannot be undone.'
+	String get makePrivateConfirm => 'Make this note private? This operation cannot be undone.';
+
+	/// en-US: 'Make notes private in bulk'
+	String get makePrivateMany => 'Make notes private in bulk';
+
+	/// en-US: '{count} notes are in this range.'
+	String makePrivateManyCount({required Object count}) => '${count} notes are in this range.';
+
+	/// en-US: 'Make notes private'
+	String get makePrivateManyExecute => 'Make notes private';
+
+	/// en-US: 'This operation cannot be undone. Private and local-only notes may change federation visibility.'
+	String get makePrivateManyWarning => 'This operation cannot be undone. Private and local-only notes may change federation visibility.';
+
 	/// en-US: 'Margin'
 	String get margin => 'Margin';
+
+	/// en-US: 'Matched exclude keywords'
+	String get matchedExcludeKeywords => 'Matched exclude keywords';
+
+	/// en-US: 'Matched keywords'
+	String get matchedKeywords => 'Matched keywords';
 
 	/// en-US: 'Media'
 	String get media => 'Media';
@@ -325,6 +670,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'This file is missing alt text. Do you want to add it?'
 	String get missingFileCommentWarning => 'This file is missing alt text. Do you want to add it?';
+
+	/// en-US: 'Misskey'
+	String get misskey => 'Misskey';
+
+	/// en-US: 'Misskey user'
+	String get misskeyUser => 'Misskey user';
 
 	/// en-US: 'Moved'
 	String get moved => 'Moved';
@@ -353,6 +704,9 @@ class Translations$aria$en_US {
 	/// en-US: 'New notifications'
 	String get newNotifications => 'New notifications';
 
+	/// en-US: 'Newest target notes'
+	String get newestTargetNotes => 'Newest target notes';
+
 	/// en-US: 'No accounts'
 	String get noAccounts => 'No accounts';
 
@@ -361,6 +715,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'No themes'
 	String get noThemes => 'No themes';
+
+	/// en-US: 'Nobody'
+	String get nobody => 'Nobody';
 
 	/// en-US: 'Note double tap action'
 	String get noteDoubleTapAction => 'Note double tap action';
@@ -379,6 +736,27 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Notes after renotes'
 	String get notesAfterRenotes => 'Notes after renotes';
+
+	/// en-US: 'Blocked'
+	String get notificationBlocked => 'Blocked';
+
+	/// en-US: 'Follow request rejected'
+	String get notificationFollowRequestRejected => 'Follow request rejected';
+
+	/// en-US: 'LLM moderation queue'
+	String get notificationLlmModerationQueue => 'LLM moderation queue';
+
+	/// en-US: 'Failed sign-in'
+	String get notificationLoginFailed => 'Failed sign-in';
+
+	/// en-US: 'Unblocked'
+	String get notificationUnblocked => 'Unblocked';
+
+	/// en-US: 'Unfollowed'
+	String get notificationUnfollow => 'Unfollowed';
+
+	/// en-US: 'Oldest target notes'
+	String get oldestTargetNotes => 'Oldest target notes';
 
 	/// en-US: '{n} users are online'
 	TextSpan onlineUsersCount({required InlineSpan n}) => TextSpan(children: [
@@ -422,6 +800,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Open sensitive media on double tap'
 	String get openSensitiveMediaOnDoubleTap => 'Open sensitive media on double tap';
+
+	/// en-US: 'Outbox filter'
+	String get outboxFilter => 'Outbox filter';
+
+	/// en-US: 'Choose which visibilities are included in the ActivityPub outbox'
+	String get outboxFilterDescription => 'Choose which visibilities are included in the ActivityPub outbox';
 
 	/// en-US: 'Owner'
 	String get owner => 'Owner';
@@ -469,11 +853,53 @@ class Translations$aria$en_US {
 	/// en-US: 'Please sign in as {user}'
 	String pleaseLoginAs({required Object user}) => 'Please sign in as ${user}';
 
+	/// en-US: 'Poll filter'
+	String get pollFilter => 'Poll filter';
+
 	/// en-US: 'Are you sure you want to post this note?'
 	String get postConfirm => 'Are you sure you want to post this note?';
 
+	/// en-US: 'Preview target notes'
+	String get previewTargetNotes => 'Preview target notes';
+
+	/// en-US: 'Profile count overrides'
+	String get profileCountsControl => 'Profile count overrides';
+
+	/// en-US: 'Manually overwrite follower, following, or note counts'
+	String get profileCountsControlDescription => 'Manually overwrite follower, following, or note counts';
+
+	/// en-US: 'Semi-public'
+	String get publicNonLtl => 'Semi-public';
+
+	/// en-US: 'Visible to everyone, but not shown on the local timeline'
+	String get publicNonLtlDescription => 'Visible to everyone, but not shown on the local timeline';
+
+	/// en-US: 'Quote filter'
+	String get quoteFilter => 'Quote filter';
+
+	/// en-US: 'Mute quotes'
+	String get quoteMute => 'Mute quotes';
+
+	/// en-US: 'Quote mutes'
+	String get quoteMutes => 'Quote mutes';
+
+	/// en-US: 'Unmute quotes'
+	String get quoteUnmute => 'Unmute quotes';
+
 	/// en-US: 'Are you sure you want to add a reaction?'
 	String get reactionConfirm => 'Are you sure you want to add a reaction?';
+
+	/// en-US: 'Reaction statistics'
+	String get reactionStats => 'Reaction statistics';
+
+	/// en-US: 'Total reactions'
+	String get reactionStatsTotal => 'Total reactions';
+
+	/// en-US: 'Unique reaction types'
+	String get reactionStatsUnique => 'Unique reaction types';
+
+	/// en-US: 'Accept direct notes from'
+	String get receiveSpecifiedNotesFrom => 'Accept direct notes from';
 
 	/// en-US: 'Recently used emojis'
 	String get recentlyUsedEmojis => 'Recently used emojis';
@@ -485,8 +911,26 @@ class Translations$aria$en_US {
 		const TextSpan(text: '?'),
 	]);
 
+	/// en-US: 'Reject without sending a federated Reject activity'
+	String get rejectFollowRequestNoSendActivity => 'Reject without sending a federated Reject activity';
+
+	/// en-US: 'Relays'
+	String get relays => 'Relays';
+
+	/// en-US: 'Last fetched'
+	String get remoteUserLastFetchedAt => 'Last fetched';
+
+	/// en-US: 'Remote profile updated'
+	String get remoteUserUpdatedAt => 'Remote profile updated';
+
+	/// en-US: 'Remove from antenna'
+	String get removeFromAntenna => 'Remove from antenna';
+
 	/// en-US: 'Are you sure you want to renote this note?'
 	String get renoteConfirm => 'Are you sure you want to renote this note?';
+
+	/// en-US: 'Renote filter'
+	String get renoteFilter => 'Renote filter';
 
 	/// en-US: 'Renote to a channel'
 	String get renoteToChannel => 'Renote to a channel';
@@ -497,6 +941,9 @@ class Translations$aria$en_US {
 		user,
 	]);
 
+	/// en-US: 'Reply filter'
+	String get replyFilter => 'Reply filter';
+
 	/// en-US: 'Reset'
 	String get reset => 'Reset';
 
@@ -505,6 +952,45 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Save to Drive'
 	String get saveToDrive => 'Save to Drive';
+
+	/// en-US: 'Automatic note expiration'
+	String get scheduledDelete => 'Automatic note expiration';
+
+	/// en-US: 'Delete note'
+	String get scheduledDeleteDelete => 'Delete note';
+
+	/// en-US: 'Delete the note and its attachments at the selected time'
+	String get scheduledDeleteDeleteDescription => 'Delete the note and its attachments at the selected time';
+
+	/// en-US: 'Make note private'
+	String get scheduledDeletePrivate => 'Make note private';
+
+	/// en-US: 'Change the note visibility to direct at the selected time'
+	String get scheduledDeletePrivateDescription => 'Change the note visibility to direct at the selected time';
+
+	/// en-US: 'Search avatar decorations'
+	String get searchAvatarDecorations => 'Search avatar decorations';
+
+	/// en-US: 'Search local and remote avatar decorations.'
+	String get searchAvatarDecorationsHint => 'Search local and remote avatar decorations.';
+
+	/// en-US: 'CW'
+	String get searchHasCw => 'CW';
+
+	/// en-US: 'Files'
+	String get searchHasFiles => 'Files';
+
+	/// en-US: 'Poll'
+	String get searchHasPoll => 'Poll';
+
+	/// en-US: 'Replies'
+	String get searchHasReply => 'Replies';
+
+	/// en-US: 'Search operator'
+	String get searchOperator => 'Search operator';
+
+	/// en-US: 'Visibility'
+	String get searchVisibility => 'Visibility';
 
 	/// en-US: 'Select an icon'
 	String get selectIcon => 'Select an icon';
@@ -641,6 +1127,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Streaming channel'
 	String get streamingChannel => 'Streaming channel';
 
+	/// en-US: 'Subject'
+	String get subject => 'Subject';
+
 	/// en-US: 'Swap comments with the body'
 	String get swapCw => 'Swap comments with the body';
 
@@ -662,6 +1151,12 @@ class Translations$aria$en_US {
 	/// en-US: 'Tap to show'
 	String get tapToShow => 'Tap to show';
 
+	/// en-US: 'Quote / decoration mutes'
+	String get tempuraMutes => 'Quote / decoration mutes';
+
+	/// en-US: 'Test antenna'
+	String get testAntenna => 'Test antenna';
+
 	/// en-US: 'Time machine'
 	String get timeMachine => 'Time machine';
 
@@ -670,6 +1165,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Trigger'
 	String get trigger => 'Trigger';
+
+	/// en-US: 'Type {count} to confirm'
+	String typeCountToConfirm({required Object count}) => 'Type ${count} to confirm';
+
+	/// en-US: 'Unblocked you'
+	String get unblockedYou => 'Unblocked you';
 
 	/// en-US: 'Removed from favorites'
 	String get unfavorited => 'Removed from favorites';
@@ -680,6 +1181,9 @@ class Translations$aria$en_US {
 		name,
 		const TextSpan(text: '?'),
 	]);
+
+	/// en-US: 'Unfollowed you'
+	String get unfollowedYou => 'Unfollowed you';
 
 	/// en-US: 'Until'
 	String get untilDate => 'Until';
@@ -711,11 +1215,29 @@ class Translations$aria$en_US {
 		const TextSpan(text: ' contains sensitive content'),
 	]);
 
+	/// en-US: 'Users to show'
+	String get usersToShow => 'Users to show';
+
 	/// en-US: 'Vibration'
 	String get vibration => 'Vibration';
 
+	/// en-US: 'Visibility filter'
+	String get visibilityFilter => 'Visibility filter';
+
 	/// en-US: 'Web browser'
 	String get webBrowser => 'Web browser';
+
+	/// en-US: 'Disable web feeds'
+	String get webFeedFilter => 'Disable web feeds';
+
+	/// en-US: 'You were blocked'
+	String get youWereBlocked => 'You were blocked';
+
+	/// en-US: 'You were unblocked'
+	String get youWereUnblocked => 'You were unblocked';
+
+	/// en-US: 'Your follow request was rejected'
+	String get yourFollowRequestWasRejected => 'Your follow request was rejected';
 }
 
 // Path: misskey

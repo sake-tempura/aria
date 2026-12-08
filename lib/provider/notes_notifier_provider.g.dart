@@ -58,7 +58,7 @@ final class NotesNotifierProvider
   }
 }
 
-String _$notesNotifierHash() => r'1fd379f97231581768eb70f269ca2749e86f58e9';
+String _$notesNotifierHash() => r'38cdfa3bd94f9975bdc5aad6c6e43ade74d86622';
 
 final class NotesNotifierFamily extends $Family
     with $ClassFamilyOverride<NotesNotifier, void, void, void, Account> {

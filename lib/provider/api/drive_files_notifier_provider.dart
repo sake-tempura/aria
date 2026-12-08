@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
 import '../../model/pagination_state.dart';
+import '../../util/multipart_upload.dart';
 import 'endpoints_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -94,16 +95,27 @@ class DriveFilesNotifier extends _$DriveFilesNotifier {
     String? comment,
     bool? isSensitive,
   }) async {
-    final response = await _misskey.drive.files.createAsBinary(
-      DriveFilesCreateRequest(
-        folderId: folderId,
-        name: name,
-        comment: comment,
-        isSensitive: isSensitive,
-        force: true,
-      ),
-      data,
+    final request = DriveFilesCreateRequest(
+      folderId: folderId,
+      name: name,
+      comment: comment,
+      isSensitive: isSensitive,
+      force: true,
     );
+    final supportsMultipart =
+        data.length > 32 * 1024 * 1024 &&
+        (ref
+                .read(endpointsNotifierProvider(account.host))
+                .value
+                ?.contains('drive/files/create-multipart-upload') ??
+            false);
+    final response = supportsMultipart
+        ? await uploadDriveFileWithMultipart(
+            misskey: _misskey,
+            request: request,
+            data: data,
+          )
+        : await _misskey.drive.files.createAsBinary(request, data);
     final value = state.value ?? const PaginationState();
     state = AsyncValue.data(value.copyWith(items: [response, ...value.items]));
   }

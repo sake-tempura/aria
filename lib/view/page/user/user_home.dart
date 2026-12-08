@@ -628,6 +628,50 @@ class const _UserHome({
                               ),
                             ],
                           ),
+                          if (user.updatedAt case final updatedAt?)
+                            TableRow(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Text(
+                                    t.aria.remoteUserUpdatedAt,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: TimeWidget(
+                                    time: updatedAt,
+                                    detailed: true,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (user.lastFetchedAt case final lastFetchedAt?)
+                            TableRow(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Text(
+                                    t.aria.remoteUserLastFetchedAt,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: TimeWidget(
+                                    time: lastFetchedAt,
+                                    detailed: true,
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),

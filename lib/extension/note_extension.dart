@@ -1,5 +1,7 @@
 import 'package:misskey_dart/misskey_dart.dart';
 
+import 'note_visibility_extension.dart';
+
 extension NoteExtension on Note {
   bool get isRenote =>
       renoteId != null &&
@@ -27,7 +29,7 @@ extension NoteExtension on Note {
       renoteId: renoteId,
       reply: reply,
       renote: renote,
-      visibility: visibility,
+      visibility: effectiveVisibility,
       visibleUserIds: visibleUserIds,
       fileIds: fileIds,
       files: files,
@@ -44,6 +46,7 @@ extension NoteExtension on Note {
       channel: channel,
       localOnly: localOnly,
       reactionAcceptance: reactionAcceptance,
+      deliveryTargets: deliveryTargets,
     );
   }
 }

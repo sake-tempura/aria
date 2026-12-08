@@ -8,6 +8,7 @@ import '../../model/id.dart';
 import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/custom_timeline_filter.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -20,6 +21,8 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     TabSettings tabSettings, {
     String? untilId,
   }) async* {
+    _customTimelineCursor = null;
+    _customTimelineExhausted = false;
     final response = tabSettings.tabType == TabType.user
         ? untilId != null
               ? switch (Id.tryParse(untilId)?.date) {
@@ -31,13 +34,24 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
                 }
               : await _fetchNotesEagerly(untilDate: DateTime.now(), limit: 30)
         : await _fetchNotes(untilId: untilId, limit: 30);
-    yield PaginationState.fromIterable(response);
-    if (response.isNotEmpty && response.length < 10) {
+    yield _paginationState(response);
+    if (tabSettings.tabType != TabType.customTimeline &&
+        response.isNotEmpty &&
+        response.length < 10) {
       await loadMore();
     }
   }
 
+  static const _customTimelineMaxPagesPerFetch = 5;
+
+  String? _customTimelineCursor;
+  bool _customTimelineExhausted = false;
+
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
+
+  NotesCustomTimelineRequest get _customTimelineRequest =>
+      tabSettings.customTimeline ??
+      const NotesCustomTimelineRequest(useHome: true);
 
   Future<Iterable<Note>> _fetchNotesFromCustomTimeline({
     String? untilId,
@@ -60,6 +74,61 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       ...?tabSettings.parameters,
     });
     return response.map((e) => Note.fromJson(e as Map<String, dynamic>));
+  }
+
+  Future<Iterable<Note>> _fetchTempuraCustomTimelineNotes({
+    String? untilId,
+    DateTime? sinceDate,
+    DateTime? untilDate,
+    int? limit,
+  }) async {
+    final matches = <Note>[];
+    var cursor = _customTimelineCursor ?? untilId;
+    for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
+      final rawNotes = await _misskey.notes.customTimeline(
+        _customTimelineRequest.copyWith(
+          sinceId: null,
+          untilId: cursor,
+          sinceDate: sinceDate,
+          untilDate: untilDate,
+          limit: limit,
+          allowPartial: true,
+        ),
+      );
+      if (rawNotes.isEmpty) {
+        _customTimelineExhausted = true;
+        break;
+      }
+      matches.addAll(
+        rawNotes.where(
+          (note) => matchesCustomTimelineRequest(
+            note,
+            _customTimelineRequest,
+            excludeSensitive:
+                tabSettings.customTimelineExcludeSensitive ?? false,
+          ),
+        ),
+      );
+      final oldest = rawNotes.last;
+      if (oldest.id == cursor) {
+        _customTimelineExhausted = true;
+        break;
+      }
+      cursor = oldest.id;
+      _customTimelineCursor = cursor;
+      if (matches.isNotEmpty) break;
+    }
+    return matches;
+  }
+
+  PaginationState<Note> _paginationState(Iterable<Note> notes) {
+    return PaginationState(
+      items: notes.toList(),
+      isLastLoaded:
+          notes.isEmpty &&
+          (tabSettings.tabType != TabType.customTimeline ||
+              _customTimelineExhausted),
+    );
   }
 
   Future<Iterable<Note>> _fetchNotes({
@@ -202,6 +271,12 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       TabType.notifications => throw UnsupportedError(
         '_fetchNote() for TabType.notifications is not supported',
       ),
+      TabType.customTimeline => _fetchTempuraCustomTimelineNotes(
+        untilId: untilId,
+        sinceDate: sinceDate,
+        untilDate: untilDate,
+        limit: limit,
+      ),
       TabType.custom => _fetchNotesFromCustomTimeline(
         untilId: untilId,
         sinceDate: sinceDate,
@@ -254,10 +329,10 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       shouldLoadMore = response.isNotEmpty && response.length < 5;
       return PaginationState(
         items: [...value.items, ...response],
-        isLastLoaded: response.isEmpty,
+        isLastLoaded: _paginationState(response).isLastLoaded,
       );
     });
-    if (shouldLoadMore) {
+    if (shouldLoadMore && tabSettings.tabType != TabType.customTimeline) {
       await loadMore();
     }
   }

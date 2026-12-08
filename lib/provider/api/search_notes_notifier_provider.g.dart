@@ -23,8 +23,19 @@ final class SearchNotesNotifierProvider
       String? userId,
       String? channelId,
       bool? localOnly,
+      String? host,
       String? sinceId,
       String? untilId,
+      DateTime? rangeStartAt,
+      DateTime? rangeEndAt,
+      NotesSearchVisibility? visibility,
+      NotesSearchWithWithoutFilter? hasFiles,
+      NotesSearchWithWithoutFilter? hasCw,
+      NotesSearchWithWithoutFilter? hasReply,
+      NotesSearchWithWithoutFilter? hasPoll,
+      NotesSearchOperator? searchOperator,
+      List<String>? excludeWords,
+      bool? advancedSyntax,
     })
     super.argument,
   }) : super(
@@ -61,7 +72,7 @@ final class SearchNotesNotifierProvider
 }
 
 String _$searchNotesNotifierHash() =>
-    r'f0814a3b239da44937b72c47f81048086eeee4cc';
+    r'a1cbeda5f0224bc5bc6d1ae302cb32e02e2a708c';
 
 final class SearchNotesNotifierFamily extends $Family
     with
@@ -76,8 +87,19 @@ final class SearchNotesNotifierFamily extends $Family
             String? userId,
             String? channelId,
             bool? localOnly,
+            String? host,
             String? sinceId,
             String? untilId,
+            DateTime? rangeStartAt,
+            DateTime? rangeEndAt,
+            NotesSearchVisibility? visibility,
+            NotesSearchWithWithoutFilter? hasFiles,
+            NotesSearchWithWithoutFilter? hasCw,
+            NotesSearchWithWithoutFilter? hasReply,
+            NotesSearchWithWithoutFilter? hasPoll,
+            NotesSearchOperator? searchOperator,
+            List<String>? excludeWords,
+            bool? advancedSyntax,
           })
         > {
   SearchNotesNotifierFamily._()
@@ -95,8 +117,19 @@ final class SearchNotesNotifierFamily extends $Family
     String? userId,
     String? channelId,
     bool? localOnly,
+    String? host,
     String? sinceId,
     String? untilId,
+    DateTime? rangeStartAt,
+    DateTime? rangeEndAt,
+    NotesSearchVisibility? visibility,
+    NotesSearchWithWithoutFilter? hasFiles,
+    NotesSearchWithWithoutFilter? hasCw,
+    NotesSearchWithWithoutFilter? hasReply,
+    NotesSearchWithWithoutFilter? hasPoll,
+    NotesSearchOperator? searchOperator,
+    List<String>? excludeWords,
+    bool? advancedSyntax,
   }) => SearchNotesNotifierProvider._(
     argument: (
       account,
@@ -104,8 +137,19 @@ final class SearchNotesNotifierFamily extends $Family
       userId: userId,
       channelId: channelId,
       localOnly: localOnly,
+      host: host,
       sinceId: sinceId,
       untilId: untilId,
+      rangeStartAt: rangeStartAt,
+      rangeEndAt: rangeEndAt,
+      visibility: visibility,
+      hasFiles: hasFiles,
+      hasCw: hasCw,
+      hasReply: hasReply,
+      hasPoll: hasPoll,
+      searchOperator: searchOperator,
+      excludeWords: excludeWords,
+      advancedSyntax: advancedSyntax,
     ),
     from: this,
   );
@@ -124,16 +168,38 @@ abstract class _$SearchNotesNotifier
             String? userId,
             String? channelId,
             bool? localOnly,
+            String? host,
             String? sinceId,
             String? untilId,
+            DateTime? rangeStartAt,
+            DateTime? rangeEndAt,
+            NotesSearchVisibility? visibility,
+            NotesSearchWithWithoutFilter? hasFiles,
+            NotesSearchWithWithoutFilter? hasCw,
+            NotesSearchWithWithoutFilter? hasReply,
+            NotesSearchWithWithoutFilter? hasPoll,
+            NotesSearchOperator? searchOperator,
+            List<String>? excludeWords,
+            bool? advancedSyntax,
           });
   Account get account => _$args.$1;
   String get query => _$args.$2;
   String? get userId => _$args.userId;
   String? get channelId => _$args.channelId;
   bool? get localOnly => _$args.localOnly;
+  String? get host => _$args.host;
   String? get sinceId => _$args.sinceId;
   String? get untilId => _$args.untilId;
+  DateTime? get rangeStartAt => _$args.rangeStartAt;
+  DateTime? get rangeEndAt => _$args.rangeEndAt;
+  NotesSearchVisibility? get visibility => _$args.visibility;
+  NotesSearchWithWithoutFilter? get hasFiles => _$args.hasFiles;
+  NotesSearchWithWithoutFilter? get hasCw => _$args.hasCw;
+  NotesSearchWithWithoutFilter? get hasReply => _$args.hasReply;
+  NotesSearchWithWithoutFilter? get hasPoll => _$args.hasPoll;
+  NotesSearchOperator? get searchOperator => _$args.searchOperator;
+  List<String>? get excludeWords => _$args.excludeWords;
+  bool? get advancedSyntax => _$args.advancedSyntax;
 
   Stream<PaginationState<Note>> build(
     Account account,
@@ -141,8 +207,19 @@ abstract class _$SearchNotesNotifier
     String? userId,
     String? channelId,
     bool? localOnly,
+    String? host,
     String? sinceId,
     String? untilId,
+    DateTime? rangeStartAt,
+    DateTime? rangeEndAt,
+    NotesSearchVisibility? visibility,
+    NotesSearchWithWithoutFilter? hasFiles,
+    NotesSearchWithWithoutFilter? hasCw,
+    NotesSearchWithWithoutFilter? hasReply,
+    NotesSearchWithWithoutFilter? hasPoll,
+    NotesSearchOperator? searchOperator,
+    List<String>? excludeWords,
+    bool? advancedSyntax,
   });
   @$mustCallSuper
   @override
@@ -169,8 +246,19 @@ abstract class _$SearchNotesNotifier
         userId: _$args.userId,
         channelId: _$args.channelId,
         localOnly: _$args.localOnly,
+        host: _$args.host,
         sinceId: _$args.sinceId,
         untilId: _$args.untilId,
+        rangeStartAt: _$args.rangeStartAt,
+        rangeEndAt: _$args.rangeEndAt,
+        visibility: _$args.visibility,
+        hasFiles: _$args.hasFiles,
+        hasCw: _$args.hasCw,
+        hasReply: _$args.hasReply,
+        hasPoll: _$args.hasPoll,
+        searchOperator: _$args.searchOperator,
+        excludeWords: _$args.excludeWords,
+        advancedSyntax: _$args.advancedSyntax,
       ),
     );
   }

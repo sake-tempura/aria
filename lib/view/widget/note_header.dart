@@ -6,6 +6,7 @@ import 'package:material_off_icons/material_off_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
+import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
@@ -150,8 +151,8 @@ class const NoteHeader({
                     child: const Icon(Icons.edit),
                   ),
                 ),
-              if (note.visibility != NoteVisibility.public)
-                NoteVisibilityIcon(visibility: note.visibility),
+              if (note.effectiveVisibility != NoteVisibility.public)
+                NoteVisibilityIcon(visibility: note.effectiveVisibility),
               if (note.localOnly)
                 Tooltip(
                   message: t.misskey.visibility_.disableFederation,

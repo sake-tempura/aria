@@ -5,6 +5,7 @@ import 'package:material_off_icons/material_off_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
+import '../../extension/note_visibility_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/account_settings_notifier_provider.dart';
@@ -46,9 +47,7 @@ class const RenoteSheet({
     final visibility = useState(
       NoteVisibility.min(
         renoteVisibility,
-        isSilenced
-            ? NoteVisibility.home
-            : note.visibility ?? NoteVisibility.public,
+        isSilenced ? NoteVisibility.home : note.effectiveVisibility,
       ),
     );
     final localOnly = useState(note.localOnly || renoteLocalOnly);
@@ -102,8 +101,9 @@ class const RenoteSheet({
                     (visibility != NoteVisibility.public ||
                         i == null ||
                         !i.isSilenced) &&
-                    (visibility.priority >=
-                        (note.visibility ?? NoteVisibility.public).priority),
+                    (visibility != NoteVisibility.publicNonLtl ||
+                        (i?.policies?.canPublicNonLtlNote ?? false)) &&
+                    (visibility.priority >= note.effectiveVisibility.priority),
               );
               final result = await showModalBottomSheet<NoteVisibility>(
                 context: context,
@@ -232,6 +232,9 @@ class const RenoteSheet({
                               request.copyWith(
                                 visibility: visibility.value,
                                 localOnly: localOnly.value,
+                                visibleUserIds: visibleUsers.value
+                                    .map((user) => user.id)
+                                    .toList(),
                               ),
                             ),
                         message: t.misskey.renoted,

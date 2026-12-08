@@ -27,7 +27,8 @@ class const StreamingErrorIcon({
             TabType.mention ||
             TabType.direct ||
             TabType.notifications ||
-            TabType.custom
+            TabType.custom ||
+            TabType.customTimeline
         when !tabSettings.disableStreaming || !tabSettings.disableSubscribing) {
       return _StreamingErrorIcon(account: tabSettings.account);
     }

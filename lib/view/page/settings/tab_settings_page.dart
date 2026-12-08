@@ -37,6 +37,7 @@ import '../../dialog/message_dialog.dart';
 import '../../dialog/radio_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../dialog/user_select_dialog.dart';
+import '../../widget/custom_timeline_settings_editor.dart';
 import '../../widget/tab_icon_widget.dart';
 import '../../widget/tab_type_widget.dart';
 import '../../widget/username_widget.dart';
@@ -182,6 +183,19 @@ class const TabSettingsPage({super.key, final String? tabId})
           TabSettings(tabType: TabType.channel, channelId: null) ||
           TabSettings(tabType: TabType.hashtag, hashtag: null) ||
           TabSettings(tabType: TabType.user, userId: null) => false,
+          TabSettings(
+            tabType: TabType.customTimeline,
+            customTimeline: final customTimeline?,
+          )
+              when !customTimeline.useHome &&
+                  !customTimeline.useLocal &&
+                  !customTimeline.useSocial &&
+                  !customTimeline.useGlobal &&
+                  customTimeline.listIds.isEmpty &&
+                  customTimeline.relayIds.isEmpty =>
+            false,
+          TabSettings(tabType: TabType.customTimeline, customTimeline: null) =>
+            false,
           _ => true,
         };
     final theme = Theme.of(context);
@@ -336,6 +350,16 @@ class const TabSettingsPage({super.key, final String? tabId})
                         _ => null,
                       };
                       if (!context.mounted) return;
+                      final endpoints = switch (account.value) {
+                        final account? => await futureWithDialog(
+                          context,
+                          ref.read(
+                            endpointsNotifierProvider(account.host).future,
+                          ),
+                        ),
+                        _ => null,
+                      };
+                      if (!context.mounted) return;
                       final result = await showRadioDialog(
                         context,
                         title: Text(t.aria.tabType),
@@ -364,6 +388,12 @@ class const TabSettingsPage({super.key, final String? tabId})
                             TabType.hashtag ||
                             TabType.user ||
                             TabType.custom => true,
+                            TabType.customTimeline =>
+                              !(account.value?.isGuest ?? true) &&
+                                  (endpoints?.contains(
+                                        'notes/custom-timeline',
+                                      ) ??
+                                      false),
                           },
                         ),
                         initialValue: tabType,
@@ -447,6 +477,17 @@ class const TabSettingsPage({super.key, final String? tabId})
                                           : null),
                                 );
                               }
+                            case TabType.customTimeline:
+                              tabSettings.value = tabSettings.value.copyWith(
+                                customTimeline:
+                                    tabSettings.value.customTimeline ??
+                                    const NotesCustomTimelineRequest(
+                                      useHome: true,
+                                    ),
+                                name:
+                                    tabSettings.value.name ??
+                                    t.aria.customTimeline,
+                              );
                             case TabType.user:
                               final result = await selectUser(
                                 context,
@@ -676,6 +717,38 @@ class const TabSettingsPage({super.key, final String? tabId})
                           }
                         }
                       },
+                    ),
+                  ),
+                )
+              else if (tabType == TabType.customTimeline)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: Column(
+                      children: [
+                        CustomTimelineSettingsEditor(
+                          account: account.value!,
+                          request:
+                              tabSettings.value.customTimeline ??
+                              const NotesCustomTimelineRequest(useHome: true),
+                          onChanged: (request) =>
+                              tabSettings.value = tabSettings.value.copyWith(
+                                customTimeline: request,
+                              ),
+                        ),
+                        SwitchListTile(
+                          title: Text(t.aria.excludeSensitiveFiles),
+                          value:
+                              tabSettings
+                                  .value
+                                  .customTimelineExcludeSensitive ??
+                              false,
+                          onChanged: (value) => tabSettings.value = tabSettings
+                              .value
+                              .copyWith(customTimelineExcludeSensitive: value),
+                        ),
+                      ],
                     ),
                   ),
                 )

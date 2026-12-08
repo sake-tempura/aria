@@ -14,6 +14,10 @@ class const NoteVisibilityIcon({
         message: t.misskey.visibility_.public,
         child: const Icon(Icons.public),
       ),
+      NoteVisibility.publicNonLtl => Tooltip(
+        message: t.aria.publicNonLtl,
+        child: const Icon(Icons.podcasts),
+      ),
       NoteVisibility.home => Tooltip(
         message: t.misskey.visibility_.home,
         child: const Icon(Icons.home),

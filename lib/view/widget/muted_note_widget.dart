@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
+import '../../extension/note_visibility_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/general_settings_notifier_provider.dart';
@@ -29,12 +30,12 @@ class const MutedNoteWidget({
           settings.showSoftWordMutedWord,
           settings.noteVerticalPadding,
           settings.noteHorizontalPadding,
-          switch (note.visibility) {
+          switch (note.effectiveVisibility) {
             NoteVisibility.public => settings.publicNoteBackgroundColor,
+            NoteVisibility.publicNonLtl => settings.publicNoteBackgroundColor,
             NoteVisibility.home => settings.homeNoteBackgroundColor,
             NoteVisibility.followers => settings.followersNoteBackgroundColor,
             NoteVisibility.specified => settings.specifiedNoteBackgroundColor,
-            null => null,
           },
         ),
       ),

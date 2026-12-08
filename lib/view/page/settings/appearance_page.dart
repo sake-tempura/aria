@@ -9,6 +9,8 @@ import '../../../i18n/strings.g.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/notification_settings_repository_provider.dart';
 import '../../../util/future_with_dialog.dart';
+import '../../../util/media_proxy.dart';
+import '../../dialog/text_field_dialog.dart';
 import '../../widget/general_settings_scaffold.dart';
 
 class const AppearancePage({super.key}) extends HookConsumerWidget {
@@ -129,6 +131,37 @@ class const AppearancePage({super.key}) extends HookConsumerWidget {
                       bottom: Radius.circular(8.0),
                     ),
                   ),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.clientMediaProxy),
+                  subtitle: Text(
+                    settings.clientMediaProxyUrl.isEmpty
+                        ? t.aria.clientMediaProxyDescription
+                        : settings.clientMediaProxyUrl,
+                  ),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final result = await showTextFieldDialog(
+                      context,
+                      title: Text(t.aria.clientMediaProxy),
+                      initialText: settings.clientMediaProxyUrl,
+                    );
+                    if (result == null) return;
+                    final value = result.trim();
+                    if (value.isNotEmpty &&
+                        normalizeClientMediaProxyUrl(value) == null) {
+                      return;
+                    }
+                    await ref
+                        .read(generalSettingsNotifierProvider.notifier)
+                        .setClientMediaProxyUrl(value);
+                  },
                 ),
               ),
             ),

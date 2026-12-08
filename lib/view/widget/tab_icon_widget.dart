@@ -42,6 +42,7 @@ class const TabIconWidget({
         TabType.user => Icons.person,
         TabType.notifications => Icons.notifications,
         TabType.custom => Icons.tune,
+        TabType.customTimeline => Icons.dashboard_customize,
       }, size: size),
     };
   }
