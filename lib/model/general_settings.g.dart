@@ -15,6 +15,12 @@ GeneralSettings _$GeneralSettingsFromJson(
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
   collapseRenotes: json['collapseRenotes'] as bool? ?? true,
+  enableViewedRenotes: json['enableViewedRenotes'] as bool? ?? false,
+  viewedRenotes:
+      (json['viewedRenotes'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   sensitive:
       $enumDecodeNullable(_$SensitiveMediaDisplayEnumMap, json['sensitive']) ??
       SensitiveMediaDisplay.respect,
@@ -256,6 +262,8 @@ Map<String, dynamic> _$GeneralSettingsToJson(
 ) => <String, dynamic>{
   'locale': ?_$AppLocaleEnumMap[instance.locale],
   'collapseRenotes': instance.collapseRenotes,
+  'enableViewedRenotes': instance.enableViewedRenotes,
+  'viewedRenotes': instance.viewedRenotes,
   'sensitive': _$SensitiveMediaDisplayEnumMap[instance.sensitive]!,
   'highlightSensitiveMedia': instance.highlightSensitiveMedia,
   'animatedMfm': instance.animatedMfm,

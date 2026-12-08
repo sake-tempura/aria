@@ -154,6 +154,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get draw => '手描き';
 	@override String get editImage => '画像を編集';
 	@override String get email => 'メールアドレス';
+	@override String get enableViewedRenotes => '閲覧したリノートを記録';
+	@override String get enableViewedRenotesDescription => '一度表示した純リノートを次回から自動で折りたたみます。直近1,000件がこの端末にだけ保存されます。';
 	@override String get emojiPickerAutofocus => '絵文字ピッカーでキーボードを自動で開く';
 	@override String get emojiPickerScale => '絵文字ピッカーのサイズ';
 	@override String get emojiPickerUseDialog => '絵文字ピッカーをダイアログにする';

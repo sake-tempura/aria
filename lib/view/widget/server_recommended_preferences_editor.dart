@@ -31,6 +31,7 @@ class const ServerRecommendedPreferencesEditor({
       'hideAntennas' => t.aria.hideAntennas,
       'hideChannel' => t.aria.hideChannel,
       'collapseRenotes' => t.misskey.collapseRenotes,
+      'enableViewedRenotes' => t.aria.enableViewedRenotes,
       'highlightSensitiveMedia' => t.misskey.highlightSensitiveMedia,
       'useGroupedNotifications' => t.misskey.useGroupedNotifications,
       'directRenote' => t.aria.directRenote,

@@ -67,7 +67,7 @@ final class SearchCustomEmojisProvider
 }
 
 String _$searchCustomEmojisHash() =>
-    r'376bebf51f341a1390358b5edc75dad424094b75';
+    r'c47d7b0f9d2449f0104203c32bc67affcddef92f';
 
 final class SearchCustomEmojisFamily extends $Family
     with $FunctionalFamilyOverride<Set<String>, (String, String)> {

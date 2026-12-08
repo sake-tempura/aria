@@ -46,6 +46,7 @@ const _booleanKeys = {
   'hideAntennas',
   'hideChannel',
   'collapseRenotes',
+  'enableViewedRenotes',
   'highlightSensitiveMedia',
   'useGroupedNotifications',
   'defaultNoteLocalOnly',
@@ -101,6 +102,7 @@ Object? _currentWireValue(
     'hideAntennas' => generalSettings.hideAntennas,
     'hideChannel' => generalSettings.hideChannel,
     'collapseRenotes' => generalSettings.collapseRenotes,
+    'enableViewedRenotes' => generalSettings.enableViewedRenotes,
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
     'directRenote' => generalSettings.directRenote,
@@ -228,6 +230,8 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setHideChannel(value as bool);
       case 'collapseRenotes':
         await generalSettings.setCollapseRenotes(value as bool);
+      case 'enableViewedRenotes':
+        await generalSettings.setEnableViewedRenotes(value as bool);
       case 'highlightSensitiveMedia':
         await generalSettings.setHighlightSensitiveMedia(value as bool);
       case 'useGroupedNotifications':
