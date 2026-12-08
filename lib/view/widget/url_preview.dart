@@ -164,7 +164,8 @@ class const UrlPreview({
     );
     final canExpandTweet =
         tweetId != null &&
-        (normalizedFxTwitterProvider != null || supportsWebEmbedPlatform);
+        ((tweetInfo != null && normalizedFxTwitterProvider != null) ||
+            supportsWebEmbedPlatform);
     final canExpandEmbeddedContent =
         supportsWebEmbedPlatform &&
         summalyResult != null &&

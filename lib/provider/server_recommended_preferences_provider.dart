@@ -228,7 +228,9 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setEnableFxTwitterEmbed(false);
       } else {
         await generalSettings.setEnableFxTwitterEmbed(true);
-        await generalSettings.setDefaultFxTwitterEmbedProvider(provider);
+        await generalSettings.setDefaultFxTwitterEmbedProvider(
+          normalizeFxTwitterEmbedProvider(provider)!,
+        );
       }
       continue;
     }
