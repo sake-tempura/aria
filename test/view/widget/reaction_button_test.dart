@@ -564,6 +564,7 @@ void main() {
       await tester.longPress(find.byType(ElevatedButton));
       await tester.pumpAndSettle();
       expect(find.byType(ReactionUsersSheet), findsNothing);
+      expect(find.byType(ReactionConfirmationDialog), findsNothing);
     });
   });
 }

@@ -201,17 +201,19 @@ class const ReactionButton({
               }
             }
           : null,
-      onLongPress: note.id.isNotEmpty && !hideReactionUsers
-          ? () => showModalBottomSheet<void>(
-              context: context,
-              builder: (context) => ReactionUsersSheet(
-                account: account,
-                noteId: note.id,
-                initialReaction: emoji,
-              ),
-              clipBehavior: Clip.antiAlias,
-              isScrollControlled: true,
-            )
+      onLongPress: note.id.isNotEmpty
+          ? hideReactionUsers
+                ? () {}
+                : () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (context) => ReactionUsersSheet(
+                      account: account,
+                      noteId: note.id,
+                      initialReaction: emoji,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    isScrollControlled: true,
+                  )
           : null,
       style: ElevatedButton.styleFrom(
         padding: EdgeInsets.all(2.0 * scale),

@@ -542,24 +542,29 @@ class const _AddReactionButton({
     );
 
     return GestureDetector(
-      onLongPress: (note.reactionCount ?? 0) > 0 && !hideReactionUsers
-          ? () {
-              if (note.id.isEmpty) return;
-              HapticFeedback.lightImpact();
-              showModalBottomSheet<void>(
-                context: context,
-                builder: (context) => ReactionUsersSheet(
-                  account: account,
-                  noteId: note.id,
-                  initialReaction: note.reactions.entries.fold<(String?, int)>((
-                    null,
-                    0,
-                  ), (acc, e) => acc.$2 < e.value ? (e.key, e.value) : acc).$1,
-                ),
-                clipBehavior: Clip.antiAlias,
-                isScrollControlled: true,
-              );
-            }
+      onLongPress: (note.reactionCount ?? 0) > 0
+          ? hideReactionUsers
+                ? () {}
+                : () {
+                    if (note.id.isEmpty) return;
+                    HapticFeedback.lightImpact();
+                    showModalBottomSheet<void>(
+                      context: context,
+                      builder: (context) => ReactionUsersSheet(
+                        account: account,
+                        noteId: note.id,
+                        initialReaction: note.reactions.entries
+                            .fold<(String?, int)>(
+                              (null, 0),
+                              (acc, e) =>
+                                  acc.$2 < e.value ? (e.key, e.value) : acc,
+                            )
+                            .$1,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      isScrollControlled: true,
+                    );
+                  }
           : null,
       child: IconButton(
         tooltip: (note.reactionCount ?? 0) <= 0
@@ -660,7 +665,7 @@ class const _RemoveReactionButton({
 
     return GestureDetector(
       onLongPress: hideReactionUsers
-          ? null
+          ? () {}
           : () {
               if (note.id.isEmpty) return;
               HapticFeedback.lightImpact();

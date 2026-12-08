@@ -1262,6 +1262,28 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 10));
     });
+
+    testWidgets(
+      'should not react on long press when reaction users are hidden',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactions: {':emoji:': 1},
+          reactionCount: 1,
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          generalSettings: const GeneralSettings(hideReactionUsers: true),
+        );
+        await tester.longPress(find.byIcon(Icons.add));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReactionUsersSheet), findsNothing);
+        expect(find.byType(EmojiPicker), findsNothing);
+      },
+    );
   });
 
   group('remove reaction', () {
@@ -1469,6 +1491,29 @@ void main() {
         ':emoji2:',
       );
     });
+
+    testWidgets(
+      'should not unreact on long press when reaction users are hidden',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactions: {':emoji:': 1},
+          reactionCount: 1,
+          myReaction: ':emoji:',
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          generalSettings: const GeneralSettings(hideReactionUsers: true),
+        );
+        await tester.longPress(find.byIcon(Icons.remove));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReactionUsersSheet), findsNothing);
+        expect(find.text(t.misskey.cancelReactionConfirm), findsNothing);
+      },
+    );
   });
 
   group('clip', () {
