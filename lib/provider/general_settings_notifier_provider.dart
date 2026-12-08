@@ -244,8 +244,10 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   }
 
   Future<void> setNoteFooterActionsWithLegacy(
-    List<NoteFooterAction> actions,
-  ) async {
+    List<NoteFooterAction> actions, {
+    bool resetLegacyVisibility = false,
+  }) async {
+    const defaults = GeneralSettings();
     final before = getConfigurableNoteFooterActions(state);
     final normalized = normalizeNoteFooterActions(
       actions.map((action) => action.name),
@@ -262,18 +264,24 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
 
     state = state.copyWith(
       noteFooterActions: normalized.map((action) => action.name).toList(),
-      showQuoteButtonInNoteFooter: syncLegacyVisibility(
-        state.showQuoteButtonInNoteFooter,
-        NoteFooterAction.quote,
-      ),
-      showClipButtonInNoteFooter: syncLegacyVisibility(
-        state.showClipButtonInNoteFooter,
-        NoteFooterAction.clip,
-      ),
-      showTranslateButtonInNoteFooter: syncLegacyVisibility(
-        state.showTranslateButtonInNoteFooter,
-        NoteFooterAction.translate,
-      ),
+      showQuoteButtonInNoteFooter: resetLegacyVisibility
+          ? defaults.showQuoteButtonInNoteFooter
+          : syncLegacyVisibility(
+              state.showQuoteButtonInNoteFooter,
+              NoteFooterAction.quote,
+            ),
+      showClipButtonInNoteFooter: resetLegacyVisibility
+          ? defaults.showClipButtonInNoteFooter
+          : syncLegacyVisibility(
+              state.showClipButtonInNoteFooter,
+              NoteFooterAction.clip,
+            ),
+      showTranslateButtonInNoteFooter: resetLegacyVisibility
+          ? defaults.showTranslateButtonInNoteFooter
+          : syncLegacyVisibility(
+              state.showTranslateButtonInNoteFooter,
+              NoteFooterAction.translate,
+            ),
     );
     await _save();
   }

@@ -1,6 +1,7 @@
 import 'package:aria/model/general_settings.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
+import 'package:aria/util/note_footer_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -145,4 +146,21 @@ void main() {
       expect(settings.showLikeButtonInNoteFooter, isTrue);
     },
   );
+  test('note footer action reset restores default legacy visibility', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(generalSettingsNotifierProvider.notifier);
+
+    await notifier.setShowQuoteButtonInNoteFooter(false);
+    await notifier.setShowClipButtonInNoteFooter(true);
+    await notifier.setNoteFooterActionsWithLegacy(
+      normalizeNoteFooterActions(defaultNoteFooterActions),
+      resetLegacyVisibility: true,
+    );
+
+    final settings = container.read(generalSettingsNotifierProvider);
+    expect(settings.noteFooterActions, defaultNoteFooterActions);
+    expect(settings.showQuoteButtonInNoteFooter, isTrue);
+    expect(settings.showClipButtonInNoteFooter, isFalse);
+  });
 }

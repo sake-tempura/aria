@@ -17,10 +17,17 @@ Future<void> showNoteFooterActionsEditor({required BuildContext context}) {
 }
 
 class const NoteFooterActionsEditor({super.key}) extends ConsumerWidget {
-  Future<void> _commit(WidgetRef ref, List<NoteFooterAction> actions) async {
+  Future<void> _commit(
+    WidgetRef ref,
+    List<NoteFooterAction> actions, {
+    bool resetLegacyVisibility = false,
+  }) async {
     await ref
         .read(generalSettingsNotifierProvider.notifier)
-        .setNoteFooterActionsWithLegacy(actions);
+        .setNoteFooterActionsWithLegacy(
+          actions,
+          resetLegacyVisibility: resetLegacyVisibility,
+        );
   }
 
   Future<void> _addAction(
@@ -171,6 +178,7 @@ class const NoteFooterActionsEditor({super.key}) extends ConsumerWidget {
                       await _commit(
                         ref,
                         normalizeNoteFooterActions(defaultNoteFooterActions),
+                        resetLegacyVisibility: true,
                       );
                     },
                     icon: const Icon(Icons.restart_alt),
