@@ -252,7 +252,7 @@ class const _FxTweetContent({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (fxTweetTextMfmNodes(processFxTweetText(tweet)) case final nodes?)
+        if (processFxTweetTextNodes(tweet) case final nodes?)
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: Mfm(account: account, nodes: nodes),
@@ -304,8 +304,8 @@ class const _FxCommunityNote({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final text = processFxCommunityNoteText(note);
-    if (text == null) return const SizedBox.shrink();
+    final nodes = processFxCommunityNoteTextNodes(note);
+    if (nodes == null) return const SizedBox.shrink();
 
     return Container(
       width: double.infinity,
@@ -329,7 +329,7 @@ class const _FxCommunityNote({
             ],
           ),
           const SizedBox(height: 4.0),
-          Mfm(account: account, nodes: fxTweetTextMfmNodes(text)),
+          Mfm(account: account, nodes: nodes),
         ],
       ),
     );

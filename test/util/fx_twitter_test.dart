@@ -118,7 +118,7 @@ void main() {
     expect(tweet.possiblySensitive, isTrue);
   });
 
-  test('processes raw text facets into MFM links and removes media links', () {
+  test('processes raw text facets into nodes and removes media links', () {
     const tweet = FxTweet(
       text: 'fallback',
       author: FxTweetAuthor(
@@ -145,11 +145,20 @@ void main() {
       ),
     );
 
-    expect(
-      processFxTweetText(tweet),
-      'hi [@alice](https://twitter.com/alice) '
-      '[#tag](https://twitter.com/hashtag/tag)',
-    );
+    expect(processFxTweetTextNodes(tweet), [
+      const MfmText(text: 'hi '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/alice',
+        children: [MfmText(text: '@alice')],
+      ),
+      const MfmText(text: ' '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/hashtag/tag',
+        children: [MfmText(text: '#tag')],
+      ),
+    ]);
   });
 
   test('converts note tweet unicode scalar facets after emoji', () {
@@ -173,36 +182,94 @@ void main() {
       ),
     );
 
-    expect(
-      processFxTweetText(tweet),
-      'hi 😀 [#tag](https://twitter.com/hashtag/tag)',
-    );
+    expect(processFxTweetTextNodes(tweet), [
+      const MfmText(text: 'hi '),
+      const MfmUnicodeEmoji(emoji: '😀'),
+      const MfmText(text: ' '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/hashtag/tag',
+        children: [MfmText(text: '#tag')],
+      ),
+    ]);
   });
 
-  test(
-    'keeps HTML-like tweet text literal while preserving generated links',
-    () {
-      final nodes = fxTweetTextMfmNodes(
-        '<small>literal</small> [@alice](https://twitter.com/alice)',
-      );
+  test('keeps bracketed headline text outside a following mention link', () {
+    const tweet = FxTweet(
+      text: 'fallback',
+      author: FxTweetAuthor(
+        name: 'Author',
+        screenName: 'author',
+        avatarUrl: '',
+      ),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      rawText: FxTweetRawText(
+        text: '[速報] hi @alice',
+        facets: [
+          FxTweetTextFacet(
+            type: 'mention',
+            start: 8,
+            end: 14,
+            screenName: 'alice',
+          ),
+        ],
+      ),
+    );
 
-      expect(nodes, [
-        const MfmText(text: '<small>literal</small> '),
-        const MfmLink(
-          silent: false,
-          url: 'https://twitter.com/alice',
-          children: [MfmText(text: '@alice')],
-        ),
-      ]);
-    },
-  );
+    expect(processFxTweetTextNodes(tweet), [
+      const MfmText(text: '[速報] hi '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/alice',
+        children: [MfmText(text: '@alice')],
+      ),
+    ]);
+  });
 
-  test('keeps markdown link URLs with balanced parentheses intact', () {
-    final nodes = fxTweetTextMfmNodes(
-      '[source](https://example.com/wiki/Foo_(bar))',
+  test('keeps MFM-looking tweet text and link labels literal', () {
+    final nodes = processPlainFxTweetTextNodes(
+      '<small>literal</small> <plain>例</plain> @alice',
     );
 
     expect(nodes, [
+      const MfmText(text: '<small>literal</small> <plain>例</plain> '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/alice',
+        children: [MfmText(text: '@alice')],
+      ),
+    ]);
+  });
+
+  test('keeps facet link URLs with balanced parentheses intact', () {
+    const tweet = FxTweet(
+      text: 'fallback',
+      author: FxTweetAuthor(
+        name: 'Author',
+        screenName: 'author',
+        avatarUrl: '',
+      ),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      rawText: FxTweetRawText(
+        text: 'see https://t.co/x',
+        facets: [
+          FxTweetTextFacet(
+            type: 'url',
+            start: 4,
+            end: 18,
+            display: 'source',
+            replacement: 'https://example.com/wiki/Foo_(bar)',
+          ),
+        ],
+      ),
+    );
+
+    expect(processFxTweetTextNodes(tweet), [
+      const MfmText(text: 'see '),
       const MfmLink(
         silent: false,
         url: 'https://example.com/wiki/Foo_(bar)',
@@ -211,8 +278,20 @@ void main() {
     ]);
   });
 
+  test('linkifies plain URLs with square brackets completely', () {
+    final nodes = processPlainFxTweetTextNodes(
+      'https://example.com/search?filter[]=news',
+    );
+
+    expect(nodes, [
+      const MfmUrl(url: 'https://example.com/search?filter[]=news'),
+    ]);
+  });
+
   test('linkifies plain URLs and preserves unicode emoji nodes', () {
-    final nodes = fxTweetTextMfmNodes('see https://example.com/path?q=1. 😀');
+    final nodes = processPlainFxTweetTextNodes(
+      'see https://example.com/path?q=1. 😀',
+    );
 
     expect(nodes, [
       const MfmText(text: 'see '),
@@ -238,7 +317,9 @@ void main() {
       ),
     );
 
-    expect(processFxTweetText(tweet), 'A & B <tag> "quote" \'single\'');
+    expect(processFxTweetTextNodes(tweet), [
+      const MfmText(text: 'A & B <tag> "quote" \'single\''),
+    ]);
   });
 
   test('processes community note entity links', () {
@@ -257,10 +338,15 @@ void main() {
       ],
     );
 
-    expect(
-      processFxCommunityNoteText(note),
-      'read [https://example.com/evidence](https://example.com/evidence) now',
-    );
+    expect(processFxCommunityNoteTextNodes(note), [
+      const MfmText(text: 'read '),
+      const MfmLink(
+        silent: false,
+        url: 'https://example.com/evidence',
+        children: [MfmText(text: 'https://example.com/evidence')],
+      ),
+      const MfmText(text: ' now'),
+    ]);
   });
 
   test('maps media to drive files with best mp4 variant', () {
