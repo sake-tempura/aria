@@ -21,6 +21,7 @@ GeneralSettings _$GeneralSettingsFromJson(
   highlightSensitiveMedia: json['highlightSensitiveMedia'] as bool? ?? false,
   animatedMfm: json['animatedMfm'] as bool? ?? true,
   advancedMfm: json['advancedMfm'] as bool? ?? true,
+  disableNoteNyaize: json['disableNoteNyaize'] as bool? ?? false,
   showRepliesCount: json['showRepliesCount'] as bool? ?? true,
   showRenotesCount: json['showRenotesCount'] as bool? ?? true,
   showReactionsCount: json['showReactionsCount'] as bool? ?? false,
@@ -164,6 +165,7 @@ GeneralSettings _$GeneralSettingsFromJson(
   confirmBeforePost: json['confirmBeforePost'] as bool? ?? true,
   confirmBeforeRenote: json['confirmBeforeRenote'] as bool? ?? true,
   confirmBeforeReact: json['confirmBeforeReact'] as bool? ?? true,
+  confirmBeforeLike: json['confirmBeforeLike'] as bool? ?? false,
   confirmBeforeFollow: json['confirmBeforeFollow'] as bool? ?? true,
   confirmBeforePostingMediaWithoutComment:
       json['confirmBeforePostingMediaWithoutComment'] as bool? ?? false,
@@ -205,6 +207,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'highlightSensitiveMedia': instance.highlightSensitiveMedia,
   'animatedMfm': instance.animatedMfm,
   'advancedMfm': instance.advancedMfm,
+  'disableNoteNyaize': instance.disableNoteNyaize,
   'showRepliesCount': instance.showRepliesCount,
   'showRenotesCount': instance.showRenotesCount,
   'showReactionsCount': instance.showReactionsCount,
@@ -308,6 +311,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'confirmBeforePost': instance.confirmBeforePost,
   'confirmBeforeRenote': instance.confirmBeforeRenote,
   'confirmBeforeReact': instance.confirmBeforeReact,
+  'confirmBeforeLike': instance.confirmBeforeLike,
   'confirmBeforeFollow': instance.confirmBeforeFollow,
   'confirmBeforePostingMediaWithoutComment':
       instance.confirmBeforePostingMediaWithoutComment,

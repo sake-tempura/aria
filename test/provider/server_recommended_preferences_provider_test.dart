@@ -117,6 +117,27 @@ void main() {
     expect(result.entries.every((entry) => entry.differs), isTrue);
   });
 
+  test('supports nyaize and like confirmation preferences', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(key: 'disableNoteNyaize', value: true),
+        MetaRecommendedClientPreference(key: 'enableLikeConfirm', value: true),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.map((entry) => entry.key), [
+      'disableNoteNyaize',
+      'enableLikeConfirm',
+    ]);
+    expect(result.entries.every((entry) => entry.differs), isTrue);
+  });
+
   test('includes public non-LTL only when allowed by policies', () {
     final container = createContainer(canPublicNonLtlNote: true);
     addTearDown(container.dispose);

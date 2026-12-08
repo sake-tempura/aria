@@ -34,6 +34,8 @@ class const ServerRecommendedPreferencesState({
 
 const _booleanKeys = {
   'enableReactionConfirm',
+  'enableLikeConfirm',
+  'disableNoteNyaize',
   'collapseRenotes',
   'highlightSensitiveMedia',
   'useGroupedNotifications',
@@ -75,6 +77,8 @@ Object? _currentWireValue(
 ) {
   return switch (key) {
     'enableReactionConfirm' => generalSettings.confirmBeforeReact,
+    'enableLikeConfirm' => generalSettings.confirmBeforeLike,
+    'disableNoteNyaize' => generalSettings.disableNoteNyaize,
     'collapseRenotes' => generalSettings.collapseRenotes,
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
@@ -177,6 +181,10 @@ Future<void> applyServerRecommendedPreferences({
     switch (entry.key) {
       case 'enableReactionConfirm':
         await generalSettings.setConfirmBeforeReact(value as bool);
+      case 'enableLikeConfirm':
+        await generalSettings.setConfirmBeforeLike(value as bool);
+      case 'disableNoteNyaize':
+        await generalSettings.setDisableNoteNyaize(value as bool);
       case 'collapseRenotes':
         await generalSettings.setCollapseRenotes(value as bool);
       case 'highlightSensitiveMedia':

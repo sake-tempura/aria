@@ -394,10 +394,7 @@ class const _RenoteButton({
                   if (!context.mounted) return;
                   final result = await futureWithDialog(
                     context,
-                    ref
-                        .read(misskeyProvider(account))
-                        .notes
-                        .create(request),
+                    ref.read(misskeyProvider(account)).notes.create(request),
                     message: renoteToChannel
                         ? t.misskey.renotedToX(name: channel.name)
                         : t.misskey.renoted,
@@ -496,9 +493,8 @@ class const _LikeButton({
                   .read(accountSettingsNotifierProvider(account))
                   .defaultReaction;
               final emoji = defaultReaction ?? '❤';
-              if (ref
-                  .read(generalSettingsNotifierProvider)
-                  .confirmBeforeReact) {
+              final settings = ref.read(generalSettingsNotifierProvider);
+              if (settings.confirmBeforeLike) {
                 final confirmed = await confirmReaction(
                   ref.context,
                   account: account,
@@ -574,9 +570,11 @@ class const _AddReactionButton({
         onPressed: !account.isGuest
             ? () async {
                 if (note.id.isEmpty) return;
-                final confirmBeforeReact = ref
-                    .read(generalSettingsNotifierProvider)
-                    .confirmBeforeReact;
+                final settings = ref.read(generalSettingsNotifierProvider);
+                final confirmBeforeReact =
+                    note.reactionAcceptance == ReactionAcceptance.likeOnly
+                    ? settings.confirmBeforeLike
+                    : settings.confirmBeforeReact;
                 final notifier = ref.read(
                   notesNotifierProvider(account).notifier,
                 );

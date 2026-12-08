@@ -105,6 +105,7 @@ class const Mfm({
       fantasyFontFamily,
       emojiFontFamily,
       mathFontFamily,
+      disableNyaize,
     ) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
@@ -118,6 +119,7 @@ class const Mfm({
           settings.fantasyFontFamily,
           settings.emojiFontFamily,
           settings.mathFontFamily,
+          settings.disableNoteNyaize,
         ),
       ),
     );
@@ -275,6 +277,7 @@ class const Mfm({
         style: style,
         align: textAlign,
         opacity: this.style?.color?.a ?? defaultTextStyle.color?.a ?? 1.0,
+        disableNyaize: disableNyaize,
       ),
       emojis: emojis,
       author: author,

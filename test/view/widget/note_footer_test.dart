@@ -780,12 +780,55 @@ void main() {
         note: note,
         generalSettings: const GeneralSettings(
           showLikeButtonInNoteFooter: true,
+          confirmBeforeLike: true,
         ),
       );
       await tester.tap(find.byIcon(Icons.favorite_border));
       await tester.pumpAndSettle();
       expect(find.byType(ReactionConfirmationDialog), findsOne);
     });
+
+    testWidgets(
+      'should not show a reaction confirmation for only generic reaction confirmation',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(id: 'test');
+        final dio = Dio();
+        final dioAdapter = DioAdapter(dio: dio);
+        dioAdapter.onPost(
+          'notes/reactions/create',
+          (server) => server.reply(200, null),
+          data: {'noteId': 'test', 'reaction': '❤'},
+        );
+        dioAdapter.onPost(
+          'notes/show',
+          (server) => server.reply(
+            200,
+            note.copyWith(reactions: {'❤': 1}, myReaction: '❤'),
+          ),
+          data: {'noteId': 'test'},
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          generalSettings: const GeneralSettings(
+            showLikeButtonInNoteFooter: true,
+          ),
+          dio: dio,
+        );
+        await tester.tap(find.byIcon(Icons.favorite_border));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReactionConfirmationDialog), findsNothing);
+        expect(
+          tester
+              .container()
+              .read(noteNotifierProvider(account, 'test'))!
+              .myReaction,
+          '❤',
+        );
+      },
+    );
 
     testWidgets('should react to a renoted note', (tester) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');
@@ -911,6 +954,66 @@ void main() {
       expect(find.byIcon(Icons.add), findsNothing);
       expect(find.byIcon(Icons.favorite_border), findsOne);
     });
+
+    testWidgets(
+      'should show a reaction confirmation for a like-only note if like confirmation is enabled',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactionAcceptance: ReactionAcceptance.likeOnly,
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          generalSettings: const GeneralSettings(
+            confirmBeforeReact: false,
+            confirmBeforeLike: true,
+          ),
+        );
+        await tester.tap(find.byIcon(Icons.favorite_border));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReactionConfirmationDialog), findsOne);
+      },
+    );
+
+    testWidgets(
+      'should not use generic reaction confirmation for a like-only note',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactionAcceptance: ReactionAcceptance.likeOnly,
+        );
+        final dio = Dio();
+        final dioAdapter = DioAdapter(dio: dio);
+        dioAdapter.onPost(
+          'notes/reactions/create',
+          (server) => server.reply(200, null),
+          data: {'noteId': 'test', 'reaction': '❤'},
+        );
+        dioAdapter.onPost(
+          'notes/show',
+          (server) => server.reply(
+            200,
+            note.copyWith(reactions: {'❤': 1}, myReaction: '❤'),
+          ),
+          data: {'noteId': 'test'},
+        );
+        await setupWidget(tester, account: account, note: note, dio: dio);
+        await tester.tap(find.byIcon(Icons.favorite_border));
+        await tester.pumpAndSettle();
+        expect(find.byType(ReactionConfirmationDialog), findsNothing);
+        expect(
+          tester
+              .container()
+              .read(noteNotifierProvider(account, 'test'))!
+              .myReaction,
+          '❤',
+        );
+      },
+    );
 
     testWidgets('should not show a reactions count', (tester) async {
       const account = Account(host: 'misskey.tld');

@@ -197,6 +197,19 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                         onChanged: (value) => ref
                             .read(generalSettingsNotifierProvider.notifier)
                             .setAdvancedMfm(value),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
+                        title: Text(t.aria.disableNoteNyaize),
+                        value: settings.disableNoteNyaize,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setDisableNoteNyaize(value),
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.vertical(
                             bottom: Radius.circular(8.0),

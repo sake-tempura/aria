@@ -68,6 +68,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setDisableNoteNyaize(bool disableNoteNyaize) async {
+    state = state.copyWith(disableNoteNyaize: disableNoteNyaize);
+    await _save();
+  }
+
   Future<void> setShowRepliesCount(bool showRepliesCount) async {
     state = state.copyWith(showRepliesCount: showRepliesCount);
     await _save();
@@ -576,6 +581,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
 
   Future<void> setConfirmBeforeReact(bool confirmBeforeReact) async {
     state = state.copyWith(confirmBeforeReact: confirmBeforeReact);
+    await _save();
+  }
+
+  Future<void> setConfirmBeforeLike(bool confirmBeforeLike) async {
+    state = state.copyWith(confirmBeforeLike: confirmBeforeLike);
     await _save();
   }
 
