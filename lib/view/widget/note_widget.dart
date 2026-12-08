@@ -42,6 +42,7 @@ import 'reactions_viewer.dart';
 import 'renote_header.dart';
 import 'url_preview.dart';
 import 'user_avatar.dart';
+import 'visibility_coloring.dart';
 
 class const NoteWidget({
   super.key,
@@ -194,157 +195,162 @@ class const NoteWidget({
         color: backgroundColor ?? Theme.of(context).colorScheme.surface,
         clipBehavior: Clip.hardEdge,
         borderRadius: borderRadius,
-        child: InkWell(
-          onTap: onTap != null ? () => onTap(ref) : null,
-          onDoubleTap: onDoubleTap != null ? () => onDoubleTap(ref) : null,
-          onLongPress: onLongPress != null ? () => onLongPress(ref) : null,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: 4.0,
-              top: max(0.0, verticalPadding - 2.0),
-              end: horizontalPadding,
-              bottom: showFooter ?? showNoteFooter
-                  ? max(0.0, verticalPadding - 8.0)
-                  : verticalPadding,
-            ),
-            child: Column(
-              children: [
-                if (appearNote.replyId case final replyId?
-                    when !renoteCollapsed.value) ...[
-                  DefaultTextStyle.merge(
-                    style: style.apply(
-                      color: style.color?.withValues(alpha: 0.7),
-                      fontSizeFactor: 0.9,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
+        child: VisibilityColoringStack(
+          visibility: appearNote.effectiveVisibility,
+          localOnly: appearNote.localOnly,
+          enabled: shouldColorNote(appearNote),
+          child: InkWell(
+            onTap: onTap != null ? () => onTap(ref) : null,
+            onDoubleTap: onDoubleTap != null ? () => onDoubleTap(ref) : null,
+            onLongPress: onLongPress != null ? () => onLongPress(ref) : null,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: 4.0,
+                top: max(0.0, verticalPadding - 2.0),
+                end: horizontalPadding,
+                bottom: showFooter ?? showNoteFooter
+                    ? max(0.0, verticalPadding - 8.0)
+                    : verticalPadding,
+              ),
+              child: Column(
+                children: [
+                  if (appearNote.replyId case final replyId?
+                      when !renoteCollapsed.value) ...[
+                    DefaultTextStyle.merge(
+                      style: style.apply(
                         color: style.color?.withValues(alpha: 0.7),
+                        fontSizeFactor: 0.9,
                       ),
-                      child: ChannelColorBarBox(
-                        note: appearNote.reply,
-                        barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: horizontalPadding - 4.0,
-                          ),
-                          child: NoteSubWidget(
-                            account: account,
-                            noteId: replyId,
-                            focusPostForm: focusPostForm,
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: style.color?.withValues(alpha: 0.7),
+                        ),
+                        child: ChannelColorBarBox(
+                          note: appearNote.reply,
+                          barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: horizontalPadding - 4.0,
+                            ),
+                            child: NoteSubWidget(
+                              account: account,
+                              noteId: replyId,
+                              focusPostForm: focusPostForm,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: showSubNoteFooter ? 2.0 : 8.0),
-                ],
-                if (isRenote) ...[
-                  ChannelColorBarBox(
-                    note: note,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: horizontalPadding - 4.0,
-                      ),
-                      child: RenoteHeader(
-                        account: account,
-                        noteId: noteId,
-                        onTap: () => context.push('/$account/notes/$noteId'),
-                        onLongPress: () => showNoteSheet(
-                          context: context,
+                    SizedBox(height: showSubNoteFooter ? 2.0 : 8.0),
+                  ],
+                  if (isRenote) ...[
+                    ChannelColorBarBox(
+                      note: note,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: horizontalPadding - 4.0,
+                        ),
+                        child: RenoteHeader(
                           account: account,
                           noteId: noteId,
-                          renote: true,
+                          onTap: () => context.push('/$account/notes/$noteId'),
+                          onLongPress: () => showNoteSheet(
+                            context: context,
+                            account: account,
+                            noteId: noteId,
+                            renote: true,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 4.0),
-                ],
-                if (renoteCollapsed.value) ...[
-                  ChannelColorBarBox(
-                    note: appearNote,
-                    child: Row(
-                      children: [
-                        SizedBox(width: horizontalPadding - 4.0),
-                        if (showAvatars) ...[
-                          UserAvatar(
-                            account: account,
-                            user: appearNote.user,
-                            size: style.lineHeight,
-                            onTap: appearNote.userId.isNotEmpty
-                                ? () => context.push(
-                                    '/$account/users/${appearNote.userId}',
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(width: 8.0),
-                        ],
-                        Expanded(
-                          child: DefaultTextStyle.merge(
-                            style: style.apply(
-                              color: style.color?.withValues(alpha: 0.7),
-                              fontSizeFactor: 0.9,
-                            ),
-                            child: NoteSummary(
-                              account: account,
-                              noteId: appearNote.id,
-                              onTap: () => renoteCollapsed.value = false,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: showFooter ?? showNoteFooter
-                        ? 2.0 + max(verticalPadding, 8.0)
-                        : 2.0,
-                  ),
-                ] else
-                  ChannelColorBarBox(
-                    note: appearNote,
-                    barBottomPadding: showFooter ?? showNoteFooter
-                        ? min(verticalPadding, 8.0)
-                        : 0.0,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(width: horizontalPadding - 4.0),
-                        if (showAvatars)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              top: 4.0,
-                              end: 10.0,
-                            ),
-                            child: UserAvatar(
+                    const SizedBox(height: 4.0),
+                  ],
+                  if (renoteCollapsed.value) ...[
+                    ChannelColorBarBox(
+                      note: appearNote,
+                      child: Row(
+                        children: [
+                          SizedBox(width: horizontalPadding - 4.0),
+                          if (showAvatars) ...[
+                            UserAvatar(
                               account: account,
                               user: appearNote.user,
-                              size: style.lineHeight * avatarScale,
+                              size: style.lineHeight,
                               onTap: appearNote.userId.isNotEmpty
                                   ? () => context.push(
                                       '/$account/users/${appearNote.userId}',
                                     )
                                   : null,
                             ),
+                            const SizedBox(width: 8.0),
+                          ],
+                          Expanded(
+                            child: DefaultTextStyle.merge(
+                              style: style.apply(
+                                color: style.color?.withValues(alpha: 0.7),
+                                fontSizeFactor: 0.9,
+                              ),
+                              child: NoteSummary(
+                                account: account,
+                                noteId: appearNote.id,
+                                onTap: () => renoteCollapsed.value = false,
+                              ),
+                            ),
                           ),
-                        Expanded(
-                          child: _NoteContent(
-                            account: account,
-                            noteId: noteId,
-                            note: note,
-                            appearNote: appearNote,
-                            clipId: clipId,
-                            style: style,
-                            showFooter: showFooter,
-                            expandLongNote: expandLongNote,
-                            focusPostForm: focusPostForm,
-                            listViewKey: listViewKey,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                    SizedBox(
+                      height: showFooter ?? showNoteFooter
+                          ? 2.0 + max(verticalPadding, 8.0)
+                          : 2.0,
+                    ),
+                  ] else
+                    ChannelColorBarBox(
+                      note: appearNote,
+                      barBottomPadding: showFooter ?? showNoteFooter
+                          ? min(verticalPadding, 8.0)
+                          : 0.0,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(width: horizontalPadding - 4.0),
+                          if (showAvatars)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                top: 4.0,
+                                end: 10.0,
+                              ),
+                              child: UserAvatar(
+                                account: account,
+                                user: appearNote.user,
+                                size: style.lineHeight * avatarScale,
+                                onTap: appearNote.userId.isNotEmpty
+                                    ? () => context.push(
+                                        '/$account/users/${appearNote.userId}',
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          Expanded(
+                            child: _NoteContent(
+                              account: account,
+                              noteId: noteId,
+                              note: note,
+                              appearNote: appearNote,
+                              clipId: clipId,
+                              style: style,
+                              showFooter: showFooter,
+                              expandLongNote: expandLongNote,
+                              focusPostForm: focusPostForm,
+                              listViewKey: listViewKey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

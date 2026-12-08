@@ -141,6 +141,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get directRenoteDescription => '引用ボタンを表示しているとき、リノートメニューを省略して直接リノートします。引用は別ボタンから行えます。';
 	@override String get disableDataSaverWhenOnWifi => 'Wi-Fi接続中はデータセーバーを無効にする';
 	@override String get disableNoteNyaize => 'nyaizeを無効化する';
+	@override String get noteVisibilityColoring => 'ノートの公開範囲に応じた色分け';
+	@override String get noteVisibilityColoringDescription => 'ノートの公開範囲に応じて色付きの帯を表示します。';
+	@override String get showInstanceTickerSoftwareName => 'インスタンスのソフトウェア名を表示';
+	@override String get showInstanceTickerVersion => 'インスタンスのバージョンを表示';
 	@override String get disableStreamingTimeline => 'タイムラインのリアルタイム更新を無効にする';
 	@override String get disableSubscribingNotes => 'リアクションのリアルタイム更新を無効にする';
 	@override String get discardChangesConfirm => '変更せずに戻りますか？';

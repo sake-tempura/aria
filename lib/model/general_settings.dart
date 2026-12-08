@@ -61,6 +61,8 @@ class const GeneralSettings({
   final bool showGapBetweenNotesInTimeline = false,
   final bool loadRawImages = false,
   final InstanceTicker instanceTicker = InstanceTicker.remote,
+  final bool showInstanceTickerSoftwareName = false,
+  final bool showInstanceTickerVersion = false,
   final bool showNoteCreatedAt = false,
   final bool showAvatarsInNote = true,
   final bool showAvatarsInSubNote = true,
@@ -103,6 +105,17 @@ class const GeneralSettings({
   @_ColorConverter() final Color? homeNoteBackgroundColor,
   @_ColorConverter() final Color? followersNoteBackgroundColor,
   @_ColorConverter() final Color? specifiedNoteBackgroundColor,
+  final bool useNoteVisibilityColoring = false,
+  @_ColorConverter()
+  final Color noteVisibilityColorPublicNonLtl = const Color(0xff86b300),
+  @_ColorConverter()
+  final Color noteVisibilityColorHome = const Color(0xffffb900),
+  @_ColorConverter()
+  final Color noteVisibilityColorFollowers = const Color(0xff0078d7),
+  @_ColorConverter()
+  final Color noteVisibilityColorSpecified = const Color(0xff111111),
+  @_ColorConverter()
+  final Color noteVisibilityColorLocalOnly = const Color(0xffb93e43),
 
   // Emoji picker
   final bool emojiPickerUseDialog = false,

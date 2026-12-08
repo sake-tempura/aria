@@ -36,6 +36,9 @@ const _booleanKeys = {
   'enableReactionConfirm',
   'enableLikeConfirm',
   'disableNoteNyaize',
+  'useNoteVisibilityColoring',
+  'showInstanceTickerSoftwareName',
+  'showInstanceTickerVersion',
   'collapseRenotes',
   'highlightSensitiveMedia',
   'useGroupedNotifications',
@@ -79,6 +82,10 @@ Object? _currentWireValue(
     'enableReactionConfirm' => generalSettings.confirmBeforeReact,
     'enableLikeConfirm' => generalSettings.confirmBeforeLike,
     'disableNoteNyaize' => generalSettings.disableNoteNyaize,
+    'useNoteVisibilityColoring' => generalSettings.useNoteVisibilityColoring,
+    'showInstanceTickerSoftwareName' =>
+      generalSettings.showInstanceTickerSoftwareName,
+    'showInstanceTickerVersion' => generalSettings.showInstanceTickerVersion,
     'collapseRenotes' => generalSettings.collapseRenotes,
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
@@ -185,6 +192,12 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setConfirmBeforeLike(value as bool);
       case 'disableNoteNyaize':
         await generalSettings.setDisableNoteNyaize(value as bool);
+      case 'useNoteVisibilityColoring':
+        await generalSettings.setUseNoteVisibilityColoring(value as bool);
+      case 'showInstanceTickerSoftwareName':
+        await generalSettings.setShowInstanceTickerSoftwareName(value as bool);
+      case 'showInstanceTickerVersion':
+        await generalSettings.setShowInstanceTickerVersion(value as bool);
       case 'collapseRenotes':
         await generalSettings.setCollapseRenotes(value as bool);
       case 'highlightSensitiveMedia':
