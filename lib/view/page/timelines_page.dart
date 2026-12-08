@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
@@ -87,6 +88,45 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       keys: [numTabs],
     );
     final showPostForm = useState(false);
+    ref.listen(timelineTabSettingsProvider, (previousTab, nextTab) {
+      if (previousTab == nextTab) return;
+      Future<void> switchDrafts() async {
+        if (previousTab != null &&
+            nextTab != null &&
+            previousTab.account == nextTab.account &&
+            !nextTab.account.isGuest) {
+          await ref
+              .read(postNotifierProvider(nextTab.account).notifier)
+              .switchTab(previousTab, nextTab);
+        } else {
+          if (previousTab != null && !previousTab.account.isGuest) {
+            await ref
+                .read(postNotifierProvider(previousTab.account).notifier)
+                .switchTab(previousTab, null);
+          }
+          if (nextTab != null && !nextTab.account.isGuest) {
+            await ref
+                .read(postNotifierProvider(nextTab.account).notifier)
+                .switchTab(previousTab, nextTab);
+          }
+        }
+      }
+
+      unawaited(switchDrafts());
+      if (nextTab == null || nextTab.account.isGuest) {
+        showPostForm.value = false;
+      }
+      if (nextTab != null && previousTab?.account != nextTab.account) {
+        if (previousTab?.account.host != nextTab.account.host) {
+          ref
+              .read(emojisNotifierProvider(nextTab.account.host).notifier)
+              .reloadEmojis();
+        }
+        if (!nextTab.account.isGuest) {
+          ref.invalidate(iNotifierProvider(nextTab.account));
+        }
+      }
+    });
     final account = tabSettings?.account;
     final recommendations = account != null && !account.isGuest
         ? ref.watch(serverRecommendedPreferencesProvider(account))
@@ -141,29 +181,7 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
         ref
             .read(timelineTabIndexNotifierProvider.notifier)
             .updateIndex(nextIndex);
-        final previousTab = tabs[index];
-        final previousAccount = previousTab.account;
-        final nextTab = tabs[nextIndex];
-        final nextAccount = nextTab.account;
         index = nextIndex;
-        if (!nextAccount.isGuest) {
-          ref
-              .read(postNotifierProvider(nextAccount).notifier)
-              .switchTab(previousTab, nextTab);
-        }
-        if (previousAccount != nextAccount) {
-          if (previousAccount.host != nextAccount.host) {
-            ref
-                .read(emojisNotifierProvider(nextAccount.host).notifier)
-                .reloadEmojis();
-          }
-          if (!nextAccount.isGuest) {
-            ref.invalidate(iNotifierProvider(nextAccount));
-          }
-        }
-        if (nextAccount.isGuest) {
-          showPostForm.value = false;
-        }
       }
 
       if (tabSettings != null) {
