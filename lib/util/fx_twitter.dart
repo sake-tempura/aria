@@ -142,15 +142,16 @@ bool _isFxTweetWordChar(String character) {
   return RegExp(r'^[A-Za-z0-9_]$').hasMatch(character);
 }
 
+bool _isFxTweetHashtagChar(String character) {
+  return RegExp(r'^[A-Za-z0-9_ぁ-んァ-ヶー一-龠々]$').hasMatch(character);
+}
+
 bool _isFxTweetWhitespace(String character) {
   return character.trim().isEmpty;
 }
 
 bool _isFxTweetHttpUrlAt(String text, int index) {
-  return RegExp(
-        'https?://',
-        caseSensitive: false,
-      ).matchAsPrefix(text, index) !=
+  return RegExp('https?://', caseSensitive: false).matchAsPrefix(text, index) !=
       null;
 }
 
@@ -273,10 +274,7 @@ void _addFxTweetLiteralNodes(
           cursor > 0 &&
           (_isFxTweetWordChar(source[cursor - 1]) || source[cursor - 1] == '#');
       var end = cursor + 1;
-      while (end < source.length &&
-          !_isFxTweetWhitespace(source[end]) &&
-          source[end] != '#' &&
-          source[end] != '@') {
+      while (end < source.length && _isFxTweetHashtagChar(source[end])) {
         end++;
       }
       if (!precededByWord && end > cursor + 1) {

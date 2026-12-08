@@ -288,6 +288,25 @@ void main() {
     ]);
   });
 
+  test('keeps punctuation outside plain hashtags', () {
+    final nodes = processPlainFxTweetTextNodes('#tag, and #挨拶。');
+
+    expect(nodes, [
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/hashtag/tag',
+        children: [MfmText(text: '#tag')],
+      ),
+      const MfmText(text: ', and '),
+      const MfmLink(
+        silent: false,
+        url: 'https://twitter.com/hashtag/%E6%8C%A8%E6%8B%B6',
+        children: [MfmText(text: '#挨拶')],
+      ),
+      const MfmText(text: '。'),
+    ]);
+  });
+
   test('linkifies plain URLs with an uppercase HTTP scheme', () {
     final nodes = processPlainFxTweetTextNodes('see HTTPS://example.com/path');
 
