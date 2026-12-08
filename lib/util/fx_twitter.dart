@@ -158,27 +158,23 @@ int _fxTweetPlainUrlEnd(String text, int start) {
         character == '>') {
       break;
     }
+    if ((character == ')' && parentheses == 0) ||
+        (character == ']' && brackets == 0) ||
+        (character == '}' && braces == 0)) {
+      break;
+    }
     switch (character) {
       case '(':
         parentheses++;
       case ')':
-        if (parentheses == 0) {
-          return end;
-        }
         parentheses--;
       case '[':
         brackets++;
       case ']':
-        if (brackets == 0) {
-          return end;
-        }
         brackets--;
       case '{':
         braces++;
       case '}':
-        if (braces == 0) {
-          return end;
-        }
         braces--;
     }
     end++;

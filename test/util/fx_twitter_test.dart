@@ -288,6 +288,18 @@ void main() {
     ]);
   });
 
+  test('trims sentence punctuation before a closing parenthesis', () {
+    final nodes = processPlainFxTweetTextNodes(
+      '(see https://example.com/path).',
+    );
+
+    expect(nodes, [
+      const MfmText(text: '(see '),
+      const MfmUrl(url: 'https://example.com/path'),
+      const MfmText(text: ').'),
+    ]);
+  });
+
   test('linkifies plain URLs and preserves unicode emoji nodes', () {
     final nodes = processPlainFxTweetTextNodes(
       'see https://example.com/path?q=1. 😀',
