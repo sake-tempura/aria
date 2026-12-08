@@ -66,9 +66,8 @@ void main() {
 
   test('does not count excluded emojis toward the result limit', () async {
     final container = createContainer({
-      for (var i = 0; i < 55; i++)
-        'foocat$i': Emoji(name: 'foocat$i', aliases: const []),
-      'barcat': const Emoji(name: 'barcat', aliases: []),
+      for (var i = 0; i < 55; i++) 'foocat$i': Emoji(name: 'foocat$i'),
+      'barcat': const Emoji(name: 'barcat'),
     });
     addTearDown(container.dispose);
 
