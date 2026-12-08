@@ -100,6 +100,7 @@ class const AntennaPage({
               caseSensitive: result.caseSensitive,
               withReplies: result.withReplies,
               withFile: result.withFile,
+              notify: result.notify,
               localOnly: result.localOnly,
               excludeBots: result.excludeBots,
               excludeNotesInSensitiveChannel:
