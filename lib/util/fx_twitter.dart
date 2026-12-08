@@ -183,34 +183,116 @@ String? processFxTweetText(FxTweet? tweet) {
   return result.isNotEmpty ? result : tweet.text;
 }
 
+({String label, String url, int end})? _parseFxTweetMarkdownLink(
+  String text,
+  int start,
+) {
+  if (start >= text.length || text[start] != '[') return null;
+  final labelEnd = text.indexOf('](', start + 1);
+  if (labelEnd < 0) return null;
+
+  final urlStart = labelEnd + 2;
+  if (!text.startsWith('http://', urlStart) &&
+      !text.startsWith('https://', urlStart)) {
+    return null;
+  }
+
+  var index = urlStart;
+  var parentheses = 0;
+  while (index < text.length) {
+    final character = text[index];
+    if (character.trim().isEmpty) return null;
+    if (character == '(') {
+      parentheses++;
+    } else if (character == ')') {
+      if (parentheses == 0) {
+        final url = text.substring(urlStart, index);
+        if (url.isEmpty) return null;
+        return (
+          label: text.substring(start + 1, labelEnd),
+          url: url,
+          end: index + 1,
+        );
+      }
+      parentheses--;
+    }
+    index++;
+  }
+  return null;
+}
+
+int _fxTweetPlainUrlEnd(String text, int start) {
+  var end = start;
+  var parentheses = 0;
+  while (end < text.length) {
+    final character = text[end];
+    if (character.trim().isEmpty ||
+        character == '<' ||
+        character == '>' ||
+        character == '[') {
+      break;
+    }
+    if (character == '(') {
+      parentheses++;
+    } else if (character == ')') {
+      if (parentheses == 0) break;
+      parentheses--;
+    }
+    end++;
+  }
+
+  const trailingCharacters = ".,!?;:'\"`]}";
+  while (end > start && trailingCharacters.contains(text[end - 1])) {
+    end--;
+  }
+  return end;
+}
+
+void _addFxTweetPlainNodes(List<MfmNode> nodes, String text) {
+  if (text.isNotEmpty) {
+    nodes.addAll(parseSimple(text));
+  }
+}
+
 List<MfmNode>? fxTweetTextMfmNodes(String? text) {
   if (text == null || text.isEmpty) return null;
 
-  final linkPattern = RegExp(r'\[([^\]\n]+)\]\((https?://[^\s)]+)\)');
   final nodes = <MfmNode>[];
   var cursor = 0;
+  var plainStart = 0;
 
-  for (final match in linkPattern.allMatches(text)) {
-    if (match.start > cursor) {
-      nodes.add(MfmText(text: text.substring(cursor, match.start)));
-    }
-    final label = match[1];
-    final url = match[2];
-    if (label != null && url != null) {
+  while (cursor < text.length) {
+    final markdownLink = _parseFxTweetMarkdownLink(text, cursor);
+    if (markdownLink != null) {
+      _addFxTweetPlainNodes(nodes, text.substring(plainStart, cursor));
       nodes.add(
         MfmLink(
           silent: false,
-          url: url,
-          children: [MfmText(text: label)],
+          url: markdownLink.url,
+          children: parseSimple(markdownLink.label),
         ),
       );
+      cursor = markdownLink.end;
+      plainStart = cursor;
+      continue;
     }
-    cursor = match.end;
+
+    if (text.startsWith('http://', cursor) ||
+        text.startsWith('https://', cursor)) {
+      final end = _fxTweetPlainUrlEnd(text, cursor);
+      if (end > cursor) {
+        _addFxTweetPlainNodes(nodes, text.substring(plainStart, cursor));
+        nodes.add(MfmUrl(url: text.substring(cursor, end)));
+        cursor = end;
+        plainStart = cursor;
+        continue;
+      }
+    }
+
+    cursor++;
   }
 
-  if (cursor < text.length) {
-    nodes.add(MfmText(text: text.substring(cursor)));
-  }
+  _addFxTweetPlainNodes(nodes, text.substring(plainStart));
   return nodes.isEmpty ? null : nodes;
 }
 

@@ -197,6 +197,31 @@ void main() {
     },
   );
 
+  test('keeps markdown link URLs with balanced parentheses intact', () {
+    final nodes = fxTweetTextMfmNodes(
+      '[source](https://example.com/wiki/Foo_(bar))',
+    );
+
+    expect(nodes, [
+      const MfmLink(
+        silent: false,
+        url: 'https://example.com/wiki/Foo_(bar)',
+        children: [MfmText(text: 'source')],
+      ),
+    ]);
+  });
+
+  test('linkifies plain URLs and preserves unicode emoji nodes', () {
+    final nodes = fxTweetTextMfmNodes('see https://example.com/path?q=1. 😀');
+
+    expect(nodes, [
+      const MfmText(text: 'see '),
+      const MfmUrl(url: 'https://example.com/path?q=1'),
+      const MfmText(text: '. '),
+      const MfmUnicodeEmoji(emoji: '😀'),
+    ]);
+  });
+
   test('unescapes HTML entities in raw tweet text once', () {
     const tweet = FxTweet(
       text: 'A & B <tag> "quote" \'single\'',
