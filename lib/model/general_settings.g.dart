@@ -39,6 +39,7 @@ GeneralSettings _$GeneralSettingsFromJson(
   showAvatarDecorations: json['showAvatarDecorations'] as bool? ?? true,
   showQuoteButtonInNoteFooter:
       json['showQuoteButtonInNoteFooter'] as bool? ?? true,
+  directRenote: json['directRenote'] as bool? ?? false,
   showLikeButtonInNoteFooter:
       json['showLikeButtonInNoteFooter'] as bool? ?? false,
   showClipButtonInNoteFooter:
@@ -218,6 +219,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'squareAvatars': instance.squareAvatars,
   'showAvatarDecorations': instance.showAvatarDecorations,
   'showQuoteButtonInNoteFooter': instance.showQuoteButtonInNoteFooter,
+  'directRenote': instance.directRenote,
   'showLikeButtonInNoteFooter': instance.showLikeButtonInNoteFooter,
   'showClipButtonInNoteFooter': instance.showClipButtonInNoteFooter,
   'showTranslateButtonInNoteFooter': instance.showTranslateButtonInNoteFooter,

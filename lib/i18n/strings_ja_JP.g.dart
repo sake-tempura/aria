@@ -135,6 +135,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get deliveryTargetInclude => '選択したサーバーにのみ配送';
 	@override String get deliveryTargets => '配送先制御';
 	@override String get device => 'デバイス';
+	@override String get directRenote => 'ダイレクトリノート';
+	@override String get directRenoteDescription => '引用ボタンを表示しているとき、リノートメニューを省略して直接リノートします。引用は別ボタンから行えます。';
 	@override String get disableDataSaverWhenOnWifi => 'Wi-Fi接続中はデータセーバーを無効にする';
 	@override String get disableStreamingTimeline => 'タイムラインのリアルタイム更新を無効にする';
 	@override String get disableSubscribingNotes => 'リアクションのリアルタイム更新を無効にする';

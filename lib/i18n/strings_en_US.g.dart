@@ -282,6 +282,12 @@ class Translations$aria$en_US {
 	/// en-US: 'Device'
 	String get device => 'Device';
 
+	/// en-US: 'Direct renote'
+	String get directRenote => 'Direct renote';
+
+	/// en-US: 'Skip the renote menu when the quote button is shown. Quotes remain available as a separate button.'
+	String get directRenoteDescription => 'Skip the renote menu when the quote button is shown. Quotes remain available as a separate button.';
+
 	/// en-US: 'Disable data saver when on Wi-Fi'
 	String get disableDataSaverWhenOnWifi => 'Disable data saver when on Wi-Fi';
 

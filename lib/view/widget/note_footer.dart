@@ -28,6 +28,7 @@ import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
 import '../dialog/clip_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
+import '../dialog/post_confirmation_dialog.dart';
 import '../dialog/reaction_confirmation_dialog.dart';
 import 'emoji_picker.dart';
 import 'note_sheet.dart';
@@ -50,6 +51,7 @@ class const NoteFooter({
   Widget build(BuildContext context, WidgetRef ref) {
     final (
       showQuoteButton,
+      directRenote,
       showLikeButton,
       showClipButton,
       showTranslateButton,
@@ -58,6 +60,7 @@ class const NoteFooter({
       generalSettingsNotifierProvider.select(
         (settings) => (
           settings.showQuoteButtonInNoteFooter,
+          settings.directRenote,
           settings.showLikeButtonInNoteFooter,
           settings.showClipButtonInNoteFooter,
           settings.showTranslateButtonInNoteFooter,
@@ -121,6 +124,7 @@ class const NoteFooter({
                           ? note.id
                           : null,
                       showQuoteButton: showQuoteButton,
+                      directRenote: directRenote,
                       focusPostForm: focusPostForm,
                       style: style,
                     ),
@@ -235,6 +239,7 @@ class const _RenoteButton({
   required final Note note,
   required final String? myRenotingNoteId,
   required final bool showQuoteButton,
+  required final bool directRenote,
   required final void Function()? focusPostForm,
   required final TextStyle? style,
 }) extends HookConsumerWidget {
@@ -326,7 +331,84 @@ class const _RenoteButton({
                     }
                   }
                 }
-                if (showQuoteButton) {
+                if (directRenote && showQuoteButton) {
+                  final accountSettings = ref.read(
+                    accountSettingsNotifierProvider(account),
+                  );
+                  final i = ref.read(iNotifierProvider(account)).value;
+                  final channel = note.channel;
+                  final renoteToChannel =
+                      channel != null && !channel.allowRenoteToExternal;
+                  var visibility = NoteVisibility.min(
+                    accountSettings.rememberRenoteVisibility
+                        ? accountSettings.renoteVisibility
+                        : accountSettings.defaultRenoteVisibility,
+                    note.effectiveVisibility,
+                  );
+                  if ((i?.isSilenced ?? false) ||
+                      (channel?.isSensitive ?? false)) {
+                    visibility = NoteVisibility.min(
+                      visibility,
+                      NoteVisibility.home,
+                    );
+                  }
+                  if (visibility == NoteVisibility.publicNonLtl &&
+                      !(i?.policies?.canPublicNonLtlNote ?? false)) {
+                    visibility = NoteVisibility.home;
+                  }
+                  final localOnly =
+                      note.localOnly ||
+                      (accountSettings.rememberRenoteVisibility
+                          ? accountSettings.renoteLocalOnly
+                          : accountSettings.defaultRenoteLocalOnly);
+                  final request = renoteToChannel
+                      ? NotesCreateRequest(
+                          renoteId: note.id,
+                          channelId: channel.id,
+                        )
+                      : NotesCreateRequest(
+                          renoteId: note.id,
+                          visibility: visibility,
+                          localOnly: localOnly,
+                        );
+                  if (ref
+                      .read(generalSettingsNotifierProvider)
+                      .confirmBeforeRenote) {
+                    final confirmed = await confirmPost(
+                      ref,
+                      account,
+                      NoteDraft(
+                        id: '',
+                        createdAt: DateTime.now(),
+                        userId: '',
+                        user: const UserLite(id: '', username: ''),
+                        renoteId: note.id,
+                        visibility: renoteToChannel ? null : visibility,
+                        localOnly: renoteToChannel ? null : localOnly,
+                        channelId: renoteToChannel ? channel.id : null,
+                        channel: renoteToChannel ? channel : null,
+                      ),
+                    );
+                    if (!confirmed) return;
+                  }
+                  if (!context.mounted) return;
+                  final result = await futureWithDialog(
+                    context,
+                    ref
+                        .read(misskeyProvider(account))
+                        .notes
+                        .create(request),
+                    message: renoteToChannel
+                        ? t.misskey.renotedToX(name: channel.name)
+                        : t.misskey.renoted,
+                  );
+                  if (result != null) {
+                    ref
+                        .read(notesNotifierProvider(account).notifier)
+                        .add(result);
+                    myRenotingNoteId.value = result.id;
+                  }
+                } else if (showQuoteButton) {
                   final result = await showModalBottomSheet<Note>(
                     context: context,
                     builder: (context) =>
