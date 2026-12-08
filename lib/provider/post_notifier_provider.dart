@@ -183,21 +183,25 @@ class PostNotifier extends _$PostNotifier {
           : settings.defaultNoteVisibility,
       isSilenced ? NoteVisibility.home : NoteVisibility.public,
     );
-    final visibility = updateVisibility
-        ? defaultVisibility
-        : state.visibility ?? defaultVisibility;
-    final localOnly =
+    final currentVisibility = state.visibility ?? defaultVisibility;
+    final visibility = updateVisibility ? defaultVisibility : currentVisibility;
+    final defaultLocalOnly =
         visibility != NoteVisibility.specified &&
         (settings.rememberNoteVisibility
             ? settings.localOnly
             : settings.defaultNoteLocalOnly);
+    final currentDefaultLocalOnly =
+        currentVisibility != NoteVisibility.specified &&
+        (settings.rememberNoteVisibility
+            ? settings.localOnly
+            : settings.defaultNoteLocalOnly);
+    final useDefaultLocalOnly =
+        state.localOnly == null || state.localOnly == currentDefaultLocalOnly;
     state = state.copyWith(
       visibility: visibility,
       visibleUserIds: updateVisibility ? [] : state.visibleUserIds,
-      localOnly: updateLocalOnly
-          ? localOnly
-          : visibility == NoteVisibility.specified
-          ? false
+      localOnly: updateLocalOnly || useDefaultLocalOnly
+          ? defaultLocalOnly
           : state.localOnly,
     );
   }
