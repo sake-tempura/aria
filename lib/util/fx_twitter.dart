@@ -146,6 +146,14 @@ bool _isFxTweetWhitespace(String character) {
   return character.trim().isEmpty;
 }
 
+bool _isFxTweetHttpUrlAt(String text, int index) {
+  return RegExp(
+        'https?://',
+        caseSensitive: false,
+      ).matchAsPrefix(text, index) !=
+      null;
+}
+
 int _fxTweetPlainUrlEnd(String text, int start) {
   var end = start;
   var parentheses = 0;
@@ -225,9 +233,7 @@ void _addFxTweetLiteralNodes(
       continue;
     }
 
-    if (linkifyUrls &&
-        (source.startsWith('http://', cursor) ||
-            source.startsWith('https://', cursor))) {
+    if (linkifyUrls && _isFxTweetHttpUrlAt(source, cursor)) {
       final end = _fxTweetPlainUrlEnd(source, cursor);
       if (end > cursor) {
         flushPlain(cursor);

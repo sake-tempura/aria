@@ -288,6 +288,15 @@ void main() {
     ]);
   });
 
+  test('linkifies plain URLs with an uppercase HTTP scheme', () {
+    final nodes = processPlainFxTweetTextNodes('see HTTPS://example.com/path');
+
+    expect(nodes, [
+      const MfmText(text: 'see '),
+      const MfmUrl(url: 'HTTPS://example.com/path'),
+    ]);
+  });
+
   test('trims sentence punctuation before a closing parenthesis', () {
     final nodes = processPlainFxTweetTextNodes(
       '(see https://example.com/path).',
