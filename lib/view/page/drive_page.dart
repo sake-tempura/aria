@@ -173,6 +173,7 @@ class const DrivePage({
               initialValue: sensitiveFilter.value,
               onSelected: (value) {
                 sensitiveFilter.value = value;
+                if (!isSelecting) return;
                 final selectedFiles = ref.read(
                   selectedDriveFilesNotifierProvider,
                 );
