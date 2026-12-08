@@ -161,6 +161,12 @@ GeneralSettings _$GeneralSettingsFromJson(
   alwaysShowTabHeader: json['alwaysShowTabHeader'] as bool? ?? false,
   showTimelineLastViewedAt: json['showTimelineLastViewedAt'] as bool? ?? true,
   showPopupOnNewNote: json['showPopupOnNewNote'] as bool? ?? true,
+  hideLocalTimeLine: json['hideLocalTimeLine'] as bool? ?? false,
+  hideSocialTimeLine: json['hideSocialTimeLine'] as bool? ?? false,
+  hideGlobalTimeLine: json['hideGlobalTimeLine'] as bool? ?? false,
+  hideLists: json['hideLists'] as bool? ?? false,
+  hideAntennas: json['hideAntennas'] as bool? ?? false,
+  hideChannel: json['hideChannel'] as bool? ?? false,
   timelinesPageButtonTypes:
       (json['timelinesPageButtonTypes'] as List<dynamic>?)
           ?.map((e) => $enumDecodeNullable(_$TimelinesPageButtonTypeEnumMap, e))
@@ -343,6 +349,12 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'alwaysShowTabHeader': instance.alwaysShowTabHeader,
   'showTimelineLastViewedAt': instance.showTimelineLastViewedAt,
   'showPopupOnNewNote': instance.showPopupOnNewNote,
+  'hideLocalTimeLine': instance.hideLocalTimeLine,
+  'hideSocialTimeLine': instance.hideSocialTimeLine,
+  'hideGlobalTimeLine': instance.hideGlobalTimeLine,
+  'hideLists': instance.hideLists,
+  'hideAntennas': instance.hideAntennas,
+  'hideChannel': instance.hideChannel,
   'timelinesPageButtonTypes': instance.timelinesPageButtonTypes
       .map((e) => _$TimelinesPageButtonTypeEnumMap[e])
       .toList(),

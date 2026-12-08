@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'timeline_last_viewed_at_provider.dart';
-import 'timeline_tabs_notifier_provider.dart';
+import 'visible_timeline_tabs_provider.dart';
 
 part 'timeline_tab_index_notifier_provider.g.dart';
 
@@ -9,7 +9,7 @@ part 'timeline_tab_index_notifier_provider.g.dart';
 class TimelineTabIndexNotifier extends _$TimelineTabIndexNotifier {
   @override
   int build() {
-    final tabs = ref.watch(timelineTabsNotifierProvider);
+    final tabs = ref.watch(visibleTimelineTabsProvider);
     int latestIndex = 0;
     DateTime latestDate = DateTime(0);
     for (final (index, tabSettings) in tabs.indexed) {

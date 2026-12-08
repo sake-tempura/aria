@@ -28,7 +28,7 @@ import '../../provider/timeline_notes_queue_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
 import '../../provider/timeline_tab_index_notifier_provider.dart';
 import '../../provider/timeline_tab_settings_provider.dart';
-import '../../provider/timeline_tabs_notifier_provider.dart';
+import '../../provider/visible_timeline_tabs_provider.dart';
 import '../../util/lookup.dart';
 import '../../util/reload_timeline.dart';
 import '../dialog/server_recommended_preferences_dialog.dart';
@@ -43,7 +43,7 @@ import '../widget/user_avatar.dart';
 class const TimelinesPage({super.key}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabs = ref.watch(timelineTabsNotifierProvider);
+    final tabs = ref.watch(visibleTimelineTabsProvider);
     final numTabs = tabs.length;
     final tabIndex = ref.watch(timelineTabIndexNotifierProvider);
     final tabSettings = ref.watch(timelineTabSettingsProvider);
@@ -57,6 +57,9 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       stiffness,
       minFlingFactor,
       enableHapticFeedback,
+      hideLists,
+      hideAntennas,
+      hideChannel,
     ) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
@@ -72,6 +75,9 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
           settings.timelinesPageSpringStiffness,
           settings.timelinesPageMinFlingFactor,
           settings.enableHapticFeedback,
+          settings.hideLists,
+          settings.hideAntennas,
+          settings.hideChannel,
         ),
       ),
     );
@@ -333,8 +339,14 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
                       children: buttonTypes
                           .where(
                             (type) =>
-                                !isLargeScreen ||
-                                type != TimelinesPageButtonType.menu,
+                                (!isLargeScreen ||
+                                    type != TimelinesPageButtonType.menu) &&
+                                !(type == TimelinesPageButtonType.lists &&
+                                    hideLists) &&
+                                !(type == TimelinesPageButtonType.antennas &&
+                                    hideAntennas) &&
+                                !(type == TimelinesPageButtonType.channels &&
+                                    hideChannel),
                           )
                           .mapIndexed(
                             (index, type) => type != null

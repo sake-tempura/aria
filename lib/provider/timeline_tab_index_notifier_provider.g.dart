@@ -42,7 +42,7 @@ final class TimelineTabIndexNotifierProvider
 }
 
 String _$timelineTabIndexNotifierHash() =>
-    r'1e1beb3b4ea3b037c6a4a3e7772e958a5e6f7dfa';
+    r'5247a36322d5787326122823f4104e7077dcdfef';
 
 abstract class _$TimelineTabIndexNotifier extends $Notifier<int> {
   int build();

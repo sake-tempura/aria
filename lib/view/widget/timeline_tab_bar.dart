@@ -6,7 +6,7 @@ import '../../provider/api/timeline_notes_after_note_notifier_provider.dart';
 import '../../provider/timeline_center_notifier_provider.dart';
 import '../../provider/timeline_notes_queue_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
-import '../../provider/timeline_tabs_notifier_provider.dart';
+import '../../provider/visible_timeline_tabs_provider.dart';
 import 'tab_icon_widget.dart';
 
 class const TimelineTabBar({super.key, required final TabController controller})
@@ -14,7 +14,7 @@ class const TimelineTabBar({super.key, required final TabController controller})
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     const tabHeight = 46.0;
-    final tabs = ref.watch(timelineTabsNotifierProvider);
+    final tabs = ref.watch(visibleTimelineTabsProvider);
 
     return TabBar(
       tabs: tabs

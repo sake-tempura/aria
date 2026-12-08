@@ -53,6 +53,65 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
       ),
     );
 
+    final hiddenTimelineSettings =
+        <
+          ({
+            String label,
+            String description,
+            bool value,
+            void Function(bool) onChanged,
+          })
+        >[
+          (
+            label: t.aria.hideLocalTimeLine,
+            description: t.aria.hideLocalTimeLineDescription,
+            value: settings.hideLocalTimeLine,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideLocalTimeLine(value),
+          ),
+          (
+            label: t.aria.hideSocialTimeLine,
+            description: t.aria.hideSocialTimeLineDescription,
+            value: settings.hideSocialTimeLine,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideSocialTimeLine(value),
+          ),
+          (
+            label: t.aria.hideGlobalTimeLine,
+            description: t.aria.hideGlobalTimeLineDescription,
+            value: settings.hideGlobalTimeLine,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideGlobalTimeLine(value),
+          ),
+          (
+            label: t.aria.hideLists,
+            description: t.aria.hideListsDescription,
+            value: settings.hideLists,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideLists(value),
+          ),
+          (
+            label: t.aria.hideAntennas,
+            description: t.aria.hideAntennasDescription,
+            value: settings.hideAntennas,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideAntennas(value),
+          ),
+          (
+            label: t.aria.hideChannel,
+            description: t.aria.hideChannelDescription,
+            value: settings.hideChannel,
+            onChanged: (value) => ref
+                .read(generalSettingsNotifierProvider.notifier)
+                .setHideChannel(value),
+          ),
+        ];
+
     return GeneralSettingsScaffold(
       appBar: AppBar(title: Text(t.misskey.behavior)),
       body: ListTileTheme(
@@ -527,6 +586,63 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
                     borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(8.0),
                     ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16.0),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  t.aria.timelineHide,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8.0),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8.0),
+                  child: Column(
+                    children: [
+                      ColoredBox(
+                        color: Theme.of(context).colorScheme.surface,
+                        child: OverflowBar(
+                          alignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            TextButton(
+                              onPressed: () => ref
+                                  .read(
+                                    generalSettingsNotifierProvider.notifier,
+                                  )
+                                  .setAllTimelineHidden(true),
+                              child: Text(t.misskey.enableAll),
+                            ),
+                            TextButton(
+                              onPressed: () => ref
+                                  .read(
+                                    generalSettingsNotifierProvider.notifier,
+                                  )
+                                  .setAllTimelineHidden(false),
+                              child: Text(t.misskey.disableAll),
+                            ),
+                          ],
+                        ),
+                      ),
+                      for (final item in hiddenTimelineSettings)
+                        SwitchListTile(
+                          title: Text(item.label),
+                          subtitle: Text(item.description),
+                          value: item.value,
+                          onChanged: item.onChanged,
+                        ),
+                    ],
                   ),
                 ),
               ),
