@@ -120,13 +120,17 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
   if (meta == null || meta.recommendedClientPreferences.isEmpty) return null;
   final generalSettings = ref.watch(generalSettingsNotifierProvider);
   final accountSettings = ref.watch(accountSettingsNotifierProvider(account));
-  final canPublicNonLtlNote =
-      ref
-          .watch(iNotifierProvider(account))
-          .value
-          ?.policies
-          ?.canPublicNonLtlNote ??
-      false;
+  final i = ref.watch(iNotifierProvider(account));
+  if (!i.hasValue &&
+      !i.hasError &&
+      meta.recommendedClientPreferences.any(
+        (item) =>
+            item.key == 'defaultNoteVisibility' &&
+            item.value == 'public_non_ltl',
+      )) {
+    return null;
+  }
+  final canPublicNonLtlNote = i.value?.policies?.canPublicNonLtlNote ?? false;
   final entries = <ServerRecommendedPreference>[];
   final seen = <String>{};
   for (final item in meta.recommendedClientPreferences) {

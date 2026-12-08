@@ -92,7 +92,7 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
           !recommendations.shouldPrompt) {
         return null;
       }
-      final promptKey = '$account/${recommendations.hash}';
+      final promptKey = '$account';
       if (promptedRecommendationKeys.value.contains(promptKey)) {
         return null;
       }
