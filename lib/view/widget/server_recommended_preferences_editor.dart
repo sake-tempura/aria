@@ -6,6 +6,7 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
+import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_recommended_preferences_provider.dart';
 import '../../util/show_toast.dart';
 
@@ -82,6 +83,22 @@ class const ServerRecommendedPreferencesEditor({
           entries: selectedEntries,
         );
         if (!context.mounted) return;
+        final appliedKeys = selectedEntries.map((entry) => entry.key).toSet();
+        final updatesVisibility =
+            appliedKeys.contains('defaultNoteVisibility') ||
+            appliedKeys.contains('rememberNoteVisibility');
+        final updatesLocalOnly =
+            appliedKeys.contains('defaultNoteLocalOnly') ||
+            appliedKeys.contains('rememberNoteVisibility');
+        if ((updatesVisibility || updatesLocalOnly) &&
+            ref.read(postNotifierProvider(account).exists)) {
+          ref
+              .read(postNotifierProvider(account).notifier)
+              .refreshDefaultVisibility(
+                updateVisibility: updatesVisibility,
+                updateLocalOnly: updatesLocalOnly,
+              );
+        }
         showToast(
           context: context,
           message: t.aria.serverRecommendedPreferencesApplied,

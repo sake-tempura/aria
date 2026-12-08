@@ -160,6 +160,46 @@ class PostNotifier extends _$PostNotifier {
     );
   }
 
+  void refreshDefaultVisibility({
+    required bool updateVisibility,
+    required bool updateLocalOnly,
+  }) {
+    if (noteId != null ||
+        state.channelId != null ||
+        state.replyId != null ||
+        state.renoteId != null ||
+        (state.text?.isNotEmpty ?? false) ||
+        (state.cw?.isNotEmpty ?? false) ||
+        (state.fileIds?.isNotEmpty ?? false) ||
+        (state.files?.isNotEmpty ?? false) ||
+        state.poll != null) {
+      return;
+    }
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    final isSilenced = _i?.isSilenced ?? false;
+    final defaultVisibility = NoteVisibility.min(
+      settings.rememberNoteVisibility
+          ? settings.visibility
+          : settings.defaultNoteVisibility,
+      isSilenced ? NoteVisibility.home : NoteVisibility.public,
+    );
+    final visibility = updateVisibility
+        ? defaultVisibility
+        : state.visibility ?? defaultVisibility;
+    final localOnly =
+        visibility != NoteVisibility.specified &&
+        (settings.rememberNoteVisibility
+            ? settings.localOnly
+            : settings.defaultNoteLocalOnly);
+    state = state.copyWith(
+      visibility: visibility,
+      visibleUserIds: updateVisibility ? [] : state.visibleUserIds,
+      localOnly: updateLocalOnly || updateVisibility
+          ? localOnly
+          : state.localOnly,
+    );
+  }
+
   NoteDraft _merge(NoteDraft draft) {
     final visibility = draft.channelId != null
         ? NoteVisibility.public
