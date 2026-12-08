@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
@@ -123,20 +125,19 @@ class const _DiagonalStripesPainter({required final Color color})
     const stripeWidth = 5.0;
     const gapWidth = 5.0;
     final paint = Paint()..color = color;
-    final path = Path();
-    for (
-      var x = -size.height;
-      x < size.width + size.height;
-      x += stripeWidth + gapWidth
-    ) {
-      path
-        ..moveTo(x, size.height)
-        ..lineTo(x + stripeWidth, size.height)
-        ..lineTo(x + stripeWidth + size.height, 0.0)
-        ..lineTo(x + size.height, 0.0)
-        ..close();
+    final diagonal = sqrt(size.width * size.width + size.height * size.height);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..translate(size.width / 2.0, size.height / 2.0)
+      ..rotate(pi / 4.0);
+    for (var x = -diagonal; x < diagonal; x += stripeWidth + gapWidth) {
+      canvas.drawRect(
+        Rect.fromLTWH(x, -diagonal, stripeWidth, diagonal * 2.0),
+        paint,
+      );
     }
-    canvas.drawPath(path, paint);
+    canvas.restore();
   }
 
   @override
