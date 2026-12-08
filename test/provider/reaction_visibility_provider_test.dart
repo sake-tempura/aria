@@ -1,4 +1,5 @@
 import 'package:aria/model/account.dart';
+import 'package:aria/provider/api/endpoints_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
 import 'package:aria/provider/api/reaction_visibility_provider.dart';
 import 'package:aria/provider/user_relations_revision_provider.dart';
@@ -13,9 +14,14 @@ import '../test_util/dummy_user_lite.dart';
 void main() {
   const account = Account(host: 'misskey.tld', username: 'testuser');
 
-  ProviderContainer createContainer(Dio dio) {
+  ProviderContainer createContainer(
+    Dio dio, {
+    List<String> endpoints = const ['notes/custom-timeline'],
+  }) {
     return ProviderContainer.test(
       overrides: [
+        endpointsNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => endpoints),
         misskeyProvider(account).overrideWithValue(
           Misskey(serverUrl: Uri.https(account.host), dio: dio),
         ),
@@ -136,4 +142,29 @@ void main() {
     expect(await container.read(provider.future), isFalse);
     expect(requests, 2);
   });
+  test(
+    'returns true without checking reactions on non-Tempura servers',
+    () async {
+      final dio = Dio();
+      var requests = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            handler.next(options);
+          },
+        ),
+      );
+      DioAdapter(dio: dio);
+      final container = createContainer(dio, endpoints: []);
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        reactionVisibilityProvider(account, 'note', ':emoji:', 1).future,
+      );
+
+      expect(result, isTrue);
+      expect(requests, 0);
+    },
+  );
 }
