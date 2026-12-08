@@ -54,7 +54,6 @@ void main() {
   List<Override> baseOverrides({
     AccountSettings accountSettings = const AccountSettings(),
     Dio? dio,
-    Map<String?, NoteDraft> savedDrafts = const {},
   }) {
     return [
       sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
@@ -64,7 +63,7 @@ void main() {
       accountSettingsNotifierProvider(account)
           .overrideWithValue(accountSettings),
       noteDraftRepositoryProvider.overrideWithValue(
-        AsyncValue.data(FakeNoteDraftRepository(drafts: savedDrafts)),
+        AsyncValue.data(FakeNoteDraftRepository()),
       ),
       if (dio != null)
         misskeyProvider(account).overrideWithValue(
@@ -178,36 +177,5 @@ void main() {
     final draft = container.read(postNotifierProvider(account));
     expect(draft.text, 'hello');
     expect(draft.scheduledDelete, isNull);
-  });
-
-  test('merges scheduled delete from a saved tab draft', () async {
-    final savedDraft = NoteDraft(
-      id: 'saved',
-      createdAt: DateTime(2024),
-      userId: 'user',
-      user: const UserLite(id: 'user', username: 'user'),
-      visibility: NoteVisibility.public,
-      cw: 'cw',
-      scheduledDelete: const NotesScheduledDelete(
-        deleteAfter: 3600000,
-        isScheduledForPrivate: false,
-      ),
-    );
-    final container = ProviderContainer.test(
-      overrides: baseOverrides(savedDrafts: {'target': savedDraft}),
-    );
-    addTearDown(container.dispose);
-
-    final notifier = container.read(postNotifierProvider(account).notifier);
-    notifier.setText('hello');
-
-    final previousTab = TabSettings.homeTimeline(account);
-    final nextTab = TabSettings.homeTimeline(account).copyWith(id: 'target');
-    await notifier.switchTab(previousTab, nextTab);
-
-    final draft = container.read(postNotifierProvider(account));
-    expect(draft.text, 'hello');
-    expect(draft.cw, 'cw');
-    expect(draft.scheduledDelete?.deleteAfter, 3600000);
   });
 }

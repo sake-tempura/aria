@@ -215,7 +215,7 @@ class PostNotifier extends _$PostNotifier {
     );
   }
 
-  NoteDraft _merge(NoteDraft draft, {required bool mergeScheduledDelete}) {
+  NoteDraft _merge(NoteDraft draft) {
     final visibility = draft.channelId != null
         ? NoteVisibility.public
         : NoteVisibility.min(
@@ -271,9 +271,8 @@ class PostNotifier extends _$PostNotifier {
       channelId: draft.channelId,
       channel: draft.channel?.id == draft.channelId ? draft.channel : null,
       localOnly: localOnly,
-      scheduledDelete:
-          state.scheduledDelete ??
-          (mergeScheduledDelete ? draft.scheduledDelete : null),
+      // Do not attach another draft's expiration to text carried across tabs.
+      scheduledDelete: state.scheduledDelete,
       deliveryTargets: state.deliveryTargets ?? draft.deliveryTargets,
     );
   }
@@ -483,10 +482,7 @@ class PostNotifier extends _$PostNotifier {
     if (next.account == account) {
       final draft = await _loadDraft(next);
       if (!(draft?.canPost ?? false) && state.canPost) {
-        state = _merge(
-          draft ?? _getDefaultDraft(next),
-          mergeScheduledDelete: draft != null,
-        );
+        state = _merge(draft ?? _getDefaultDraft(next));
       } else {
         state = draft ?? _getDefaultDraft(next);
       }
