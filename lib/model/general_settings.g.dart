@@ -34,6 +34,7 @@ GeneralSettings _$GeneralSettingsFromJson(
         json['hideReactionCount'],
       ) ??
       HideReactionCount.none,
+  reactionChecksMuting: json['reactionChecksMuting'] as bool? ?? true,
   showGapBetweenNotesInTimeline:
       json['showGapBetweenNotesInTimeline'] as bool? ?? false,
   loadRawImages: json['loadRawImages'] as bool? ?? false,
@@ -267,6 +268,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
       instance.showReactionsCountInReactionButton,
   'hideReactionUsers': instance.hideReactionUsers,
   'hideReactionCount': _$HideReactionCountEnumMap[instance.hideReactionCount]!,
+  'reactionChecksMuting': instance.reactionChecksMuting,
   'showGapBetweenNotesInTimeline': instance.showGapBetweenNotesInTimeline,
   'loadRawImages': instance.loadRawImages,
   'instanceTicker': _$InstanceTickerEnumMap[instance.instanceTicker]!,

@@ -958,6 +958,12 @@ class Translations$aria$en_US {
 	/// en-US: 'Unmute quotes'
 	String get quoteUnmute => 'Unmute quotes';
 
+	/// en-US: 'Check mutings when getting reactions'
+	String get reactionChecksMuting => 'Check mutings when getting reactions';
+
+	/// en-US: 'Check mutings when getting reactions, but cache does not work and may increase traffic.'
+	String get reactionChecksMutingDescription => 'Check mutings when getting reactions, but cache does not work and may increase traffic.';
+
 	/// en-US: 'Are you sure you want to add a reaction?'
 	String get reactionConfirm => 'Are you sure you want to add a reaction?';
 

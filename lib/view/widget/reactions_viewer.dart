@@ -6,6 +6,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../provider/api/reaction_visibility_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/note_notifier_provider.dart';
 import '../../util/decode_custom_emoji.dart';
@@ -69,10 +70,13 @@ class const ReactionsViewer({
     if (note == null) {
       return const SizedBox.shrink();
     }
-    final (scale, shouldMergeReactions) = ref.watch(
+    final (scale, shouldMergeReactions, reactionChecksMuting) = ref.watch(
       generalSettingsNotifierProvider.select(
-        (settings) =>
-            (settings.reactionsDisplayScale, settings.mergeReactionsByName),
+        (settings) => (
+          settings.reactionsDisplayScale,
+          settings.mergeReactionsByName,
+          settings.reactionChecksMuting,
+        ),
       ),
     );
     final initialReactions = useMemoized(() {
@@ -107,15 +111,49 @@ class const ReactionsViewer({
     }, [note.reactions]);
     const maxReactions = 20;
     final showAllReactions = useState(this.showAllReactions);
+    bool checkVisibility(String emoji, int count) {
+      return ref
+              .watch(reactionVisibilityProvider(account, note.id, emoji, count))
+              .value ??
+          true;
+    }
+
+    final visibleReactions = <MapEntry<String, int>>[];
+    for (final reaction in reactions.value.entries) {
+      var isVisible =
+          !reactionChecksMuting ||
+          note.id.isEmpty ||
+          checkVisibility(
+            reaction.key,
+            note.reactions[reaction.key] ?? reaction.value,
+          );
+      if (!isVisible && shouldMergeReactions) {
+        final (name, _) = decodeCustomEmoji(reaction.key);
+        if (name != null) {
+          for (final source in note.reactions.entries) {
+            if (source.key == reaction.key || source.value <= 0) continue;
+            final (sourceName, _) = decodeCustomEmoji(source.key);
+            if (sourceName == name &&
+                checkVisibility(source.key, source.value)) {
+              isVisible = true;
+              break;
+            }
+          }
+        }
+      }
+      if (isVisible) {
+        visibleReactions.add(reaction);
+      }
+    }
 
     return Wrap(
       spacing: 4.0,
       runSpacing: 4.0,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        ...reactions.value.entries
+        ...visibleReactions
             .take(
-              showAllReactions.value ? reactions.value.length : maxReactions,
+              showAllReactions.value ? visibleReactions.length : maxReactions,
             )
             .map(
               (reaction) => ReactionButton(
@@ -129,7 +167,7 @@ class const ReactionsViewer({
                 },
               ),
             ),
-        if (!showAllReactions.value && reactions.value.length > maxReactions)
+        if (!showAllReactions.value && visibleReactions.length > maxReactions)
           TextButton(
             style: TextButton.styleFrom(
               padding: EdgeInsets.all(2.0 * scale),

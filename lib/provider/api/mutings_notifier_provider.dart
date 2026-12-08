@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
 import '../../model/pagination_state.dart';
+import '../user_relations_revision_provider.dart';
 import 'misskey_provider.dart';
 
 part 'mutings_notifier_provider.g.dart';
@@ -56,6 +57,7 @@ class MutingsNotifier extends _$MutingsNotifier {
 
   Future<void> delete(String userId) async {
     await _misskey.mute.delete(MuteDeleteRequest(userId: userId));
+    ref.read(userRelationsRevisionNotifierProvider(account).notifier).bump();
     final value = state.value;
     if (value != null) {
       state = AsyncValue.data(

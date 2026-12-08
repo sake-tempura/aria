@@ -158,6 +158,20 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
                 child: SwitchListTile(
+                  title: Text(t.aria.reactionChecksMuting),
+                  subtitle: Text(t.aria.reactionChecksMutingDescription),
+                  value: settings.reactionChecksMuting,
+                  onChanged: (value) => ref
+                      .read(generalSettingsNotifierProvider.notifier)
+                      .setReactionChecksMuting(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: SwitchListTile(
                   title: Text(t.aria.anonymizeMutedUsers),
                   subtitle: Text(t.aria.anonymizeMutedUsersDescription),
                   value: settings.anonymizeMutedUsers,

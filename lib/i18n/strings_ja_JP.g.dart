@@ -378,6 +378,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get quoteMute => '引用をミュート';
 	@override String get quoteMutes => '引用ミュート';
 	@override String get quoteUnmute => '引用ミュートを解除';
+	@override String get reactionChecksMuting => 'リアクションでミュートを考慮する';
+	@override String get reactionChecksMutingDescription => 'リアクションがミュートを考慮しますが、キャッシュが効かず通信量が増えることがあります。';
 	@override String get reactionConfirm => 'リアクションしますか？';
 	@override String get reactionStats => 'リアクション統計';
 	@override String get reactionStatsTotal => '総リアクション数';
