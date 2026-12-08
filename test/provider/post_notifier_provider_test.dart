@@ -1,5 +1,6 @@
 import 'package:aria/model/account.dart';
 import 'package:aria/model/account_settings.dart';
+import 'package:aria/model/tab_settings.dart';
 import 'package:aria/model/tempura_capabilities.dart';
 import 'package:aria/provider/account_settings_notifier_provider.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
@@ -143,9 +144,7 @@ void main() {
           ),
           dio: dio,
         ),
-        tempuraCapabilitiesProvider(
-          account,
-        ).overrideWithValue(
+        tempuraCapabilitiesProvider(account).overrideWithValue(
           const AsyncValue.data(TempuraCapabilities.unsupported),
         ),
       ],
@@ -155,5 +154,28 @@ void main() {
     final notifier = container.read(postNotifierProvider(account).notifier);
     notifier.setText('hello');
     await notifier.post();
+  });
+
+  test('keeps scheduled delete disabled when switching tabs', () async {
+    final container = ProviderContainer.test(
+      overrides: baseOverrides(
+        accountSettings: const AccountSettings(
+          defaultScheduledNoteDelete: true,
+          defaultScheduledNoteDeleteTime: 3600000,
+        ),
+      ),
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(postNotifierProvider(account).notifier);
+    notifier.setText('hello');
+    notifier.setScheduledDelete(null);
+
+    final tab = TabSettings.homeTimeline(account);
+    await notifier.switchTab(tab, tab);
+
+    final draft = container.read(postNotifierProvider(account));
+    expect(draft.text, 'hello');
+    expect(draft.scheduledDelete, isNull);
   });
 }

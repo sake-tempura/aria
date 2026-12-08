@@ -271,7 +271,7 @@ class PostNotifier extends _$PostNotifier {
       channelId: draft.channelId,
       channel: draft.channel?.id == draft.channelId ? draft.channel : null,
       localOnly: localOnly,
-      scheduledDelete: state.scheduledDelete ?? draft.scheduledDelete,
+      scheduledDelete: state.scheduledDelete,
       deliveryTargets: state.deliveryTargets ?? draft.deliveryTargets,
     );
   }
