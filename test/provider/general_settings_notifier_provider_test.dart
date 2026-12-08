@@ -85,4 +85,64 @@ void main() {
     expect(settings.viewedRenotes, ['local']);
     expect(settings.fxTwitterEmbedWarningConfirmedProvider, 'fxtwitter.com');
   });
+  test(
+    'note footer action edits sync only legacy visibility transitions',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(generalSettingsNotifierProvider.notifier);
+
+      await notifier.setNoteFooterActionsWithLegacy([
+        NoteFooterAction.reply,
+        NoteFooterAction.quote,
+        NoteFooterAction.menu,
+      ]);
+      await notifier.setShowQuoteButtonInNoteFooter(false);
+      await notifier.setNoteFooterActionsWithLegacy([
+        NoteFooterAction.quote,
+        NoteFooterAction.reply,
+        NoteFooterAction.menu,
+      ]);
+
+      var settings = container.read(generalSettingsNotifierProvider);
+      expect(settings.noteFooterActions, ['quote', 'reply', 'menu']);
+      expect(settings.showQuoteButtonInNoteFooter, isFalse);
+
+      await notifier.setNoteFooterActionsWithLegacy([
+        NoteFooterAction.quote,
+        NoteFooterAction.reply,
+        NoteFooterAction.clip,
+        NoteFooterAction.menu,
+      ]);
+      settings = container.read(generalSettingsNotifierProvider);
+      expect(settings.showClipButtonInNoteFooter, isTrue);
+
+      await notifier.setNoteFooterActionsWithLegacy([
+        NoteFooterAction.quote,
+        NoteFooterAction.reply,
+        NoteFooterAction.menu,
+      ]);
+      settings = container.read(generalSettingsNotifierProvider);
+      expect(settings.showClipButtonInNoteFooter, isFalse);
+    },
+  );
+
+  test(
+    'note footer action edits do not change the independent like switch',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(generalSettingsNotifierProvider.notifier);
+
+      await notifier.setShowLikeButtonInNoteFooter(true);
+      await notifier.setNoteFooterActionsWithLegacy([
+        NoteFooterAction.reply,
+        NoteFooterAction.menu,
+      ]);
+
+      final settings = container.read(generalSettingsNotifierProvider);
+      expect(settings.noteFooterActions, ['reply', 'menu']);
+      expect(settings.showLikeButtonInNoteFooter, isTrue);
+    },
+  );
 }

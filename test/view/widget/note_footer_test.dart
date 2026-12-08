@@ -24,6 +24,7 @@ import 'package:aria/view/widget/renote_sheet.dart';
 import 'package:aria/view/widget/renote_users_sheet.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -118,6 +119,73 @@ void main() {
       final note = dummyNote.copyWith(visibility: NoteVisibility.followers);
       await setupWidget(tester, account: account, note: note);
       expect(find.byType(Icon), findsExactly(4));
+    });
+  });
+
+  group('custom actions', () {
+    testWidgets('should show custom actions in order', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['copyLink', 'favorite', 'reply'],
+        ),
+      );
+
+      final icons = tester
+          .widgetList<Icon>(find.byType(Icon))
+          .map((icon) => icon.icon)
+          .toList();
+      expect(icons, [Icons.link, Icons.reply]);
+      final footerRow = tester.widget<Row>(
+        find
+            .descendant(of: find.byType(NoteFooter), matching: find.byType(Row))
+            .first,
+      );
+      expect(footerRow.children, hasLength(2));
+    });
+
+    testWidgets('should copy a local note link from a direct action', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld');
+      final clipboardTexts = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final text =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+            if (text != null) {
+              clipboardTexts.add(text);
+            }
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote.copyWith(id: 'test'),
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['copyLink'],
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pumpAndSettle();
+
+      expect(clipboardTexts, ['https://misskey.tld/notes/test']);
     });
   });
 

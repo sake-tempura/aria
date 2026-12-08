@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
+import 'package:uuid/uuid.dart';
 
 import '../../constant/max_content_width.dart';
 import '../../extension/note_extension.dart';
@@ -14,22 +15,34 @@ import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/general_settings.dart';
 import '../../model/sound_settings.dart';
+import '../../model/tempura/llm_settings.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/api/note_state_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
+import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/misskey_sfx_notifier_provider.dart';
 import '../../provider/notes_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
+import '../../provider/server_url_notifier_provider.dart';
+import '../../provider/tempura_capabilities_provider.dart';
+import '../../util/copy_text.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
+import '../../util/llm.dart';
+import '../../util/note_footer_actions.dart';
+import '../../util/show_toast.dart';
 import '../dialog/clip_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
+import '../dialog/delete_and_edit_dialog.dart';
 import '../dialog/post_confirmation_dialog.dart';
 import '../dialog/reaction_confirmation_dialog.dart';
+import '../dialog/text_field_dialog.dart';
 import 'emoji_picker.dart';
 import 'note_sheet.dart';
 import 'reaction_users_sheet.dart';
@@ -50,6 +63,7 @@ class const NoteFooter({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final (
+      noteFooterActions,
       showQuoteButton,
       directRenote,
       showLikeButton,
@@ -59,6 +73,7 @@ class const NoteFooter({
     ) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
+          settings.noteFooterActions,
           settings.showQuoteButtonInNoteFooter,
           settings.directRenote,
           settings.showLikeButtonInNoteFooter,
@@ -67,6 +82,13 @@ class const NoteFooter({
           settings.noteFooterScale,
         ),
       ),
+    );
+    final footerActions = getEffectiveNoteFooterActionsFor(
+      noteFooterActions: noteFooterActions,
+      showQuoteButton: showQuoteButton,
+      showLikeButton: showLikeButton,
+      showClipButton: showClipButton,
+      showTranslateButton: showTranslateButton,
     );
     final isMyNote =
         appearNote.user.username == account.username &&
@@ -78,6 +100,54 @@ class const NoteFooter({
       NoteVisibility.followers => isMyNote,
       _ => false,
     };
+    final menuActions = footerActions.where(isNoteFooterMenuAction).toList();
+    final needsOwnership = menuActions.any(noteFooterMenuActionNeedsOwnership);
+    final needsCapabilities = menuActions.any(
+      (action) =>
+          action == NoteFooterAction.summarizeNote ||
+          action == NoteFooterAction.makePrivate,
+    );
+    final i = needsOwnership
+        ? ref.watch(iNotifierProvider(account)).value
+        : null;
+    final capabilities = needsCapabilities
+        ? ref.watch(tempuraCapabilitiesProvider(account)).value
+        : null;
+    final llmSettings = menuActions.contains(NoteFooterAction.summarizeNote)
+        ? ref.watch(tempuraLlmSettingsNotifierProvider(account))
+        : null;
+    final signedIn = !account.isGuest;
+    final isMyNoteById = signedIn && appearNote.userId == i?.id;
+    final canUseLlm =
+        signedIn &&
+        (llmSettings?.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
+    final canUseMakePrivate =
+        (capabilities?.makePrivate ?? false) &&
+        (i?.policies?.canUseMakePrivate ?? false);
+    final visibleFooterActions = <NoteFooterAction>[];
+    for (final action in footerActions) {
+      if (action == NoteFooterAction.quote && !canRenote) continue;
+      if (action == NoteFooterAction.like &&
+          (!showLikeButton ||
+              appearNote.reactionAcceptance == ReactionAcceptance.likeOnly ||
+              appearNote.myReaction != null)) {
+        continue;
+      }
+      if (isNoteFooterMenuAction(action) &&
+          !isNoteFooterMenuActionAvailable(
+            action: action,
+            note: appearNote,
+            signedIn: signedIn,
+            isMyNote: isMyNoteById,
+            canUseLlm: canUseLlm,
+            canUseMakePrivate: canUseMakePrivate,
+            remoteUrl: appearNote.url ?? appearNote.uri,
+          )) {
+        continue;
+      }
+      visibleFooterActions.add(action);
+    }
     final theme = Theme.of(context);
     final defaultTextStyle = DefaultTextStyle.of(context).style;
     final opacity = defaultTextStyle.color?.a ?? 1.0;
@@ -107,78 +177,93 @@ class const NoteFooter({
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _ReplyButton(
-                    account: account,
-                    note: appearNote,
-                    focusPostForm: focusPostForm,
-                    style: style,
-                  ),
-                  if (canRenote) ...[
-                    _RenoteButton(
-                      account: account,
-                      note: appearNote,
-                      myRenotingNoteId:
-                          note.isRenote &&
-                              note.user.username == account.username &&
-                              note.user.host == null
-                          ? note.id
-                          : null,
-                      showQuoteButton: showQuoteButton,
-                      directRenote: directRenote,
-                      focusPostForm: focusPostForm,
-                      style: style,
-                    ),
-                    if (showQuoteButton)
-                      _QuoteButton(
+                  for (final action in visibleFooterActions)
+                    switch (action) {
+                      NoteFooterAction.reply => _ReplyButton(
                         account: account,
                         note: appearNote,
                         focusPostForm: focusPostForm,
+                        style: style,
                       ),
-                  ] else
-                    IconButton(
-                      tooltip: t.misskey.cantRenote,
-                      onPressed: null,
-                      icon: const Icon(Icons.block),
-                    ),
-                  if (showLikeButton &&
-                      appearNote.reactionAcceptance !=
-                          ReactionAcceptance.likeOnly &&
-                      appearNote.myReaction == null)
-                    _LikeButton(
-                      account: account,
-                      note: appearNote,
-                      listViewKey: listViewKey,
-                    ),
-                  if (appearNote.myReaction == null ||
-                      appearNote.myReactions != null)
-                    _AddReactionButton(
-                      account: account,
-                      note: appearNote,
-                      style: style,
-                      listViewKey: listViewKey,
-                    )
-                  else
-                    _RemoveReactionButton(
-                      account: account,
-                      note: appearNote,
-                      style: style,
-                      listViewKey: listViewKey,
-                    ),
-                  if (showClipButton)
-                    _ClipButton(
-                      account: account,
-                      note: appearNote,
-                      clipId: clipId,
-                    ),
-                  if (showTranslateButton)
-                    _TranslateButton(account: account, note: appearNote),
-                  _MenuButton(
-                    account: account,
-                    note: note,
-                    clipId: clipId,
-                    disableHeader: disableHeader,
-                    focusPostForm: focusPostForm,
-                  ),
+                      NoteFooterAction.renote =>
+                        canRenote
+                            ? _RenoteButton(
+                                account: account,
+                                note: appearNote,
+                                myRenotingNoteId:
+                                    note.isRenote &&
+                                        note.user.username ==
+                                            account.username &&
+                                        note.user.host == null
+                                    ? note.id
+                                    : null,
+                                quoteFooterActionEnabled: footerActions
+                                    .contains(NoteFooterAction.quote),
+                                directRenote: directRenote,
+                                focusPostForm: focusPostForm,
+                                style: style,
+                              )
+                            : IconButton(
+                                tooltip: t.misskey.cantRenote,
+                                onPressed: null,
+                                icon: const Icon(Icons.block),
+                              ),
+                      NoteFooterAction.like =>
+                        showLikeButton &&
+                                appearNote.reactionAcceptance !=
+                                    ReactionAcceptance.likeOnly &&
+                                appearNote.myReaction == null
+                            ? _LikeButton(
+                                account: account,
+                                note: appearNote,
+                                listViewKey: listViewKey,
+                              )
+                            : const SizedBox.shrink(),
+                      NoteFooterAction.reaction =>
+                        appearNote.myReaction == null ||
+                                appearNote.myReactions != null
+                            ? _AddReactionButton(
+                                account: account,
+                                note: appearNote,
+                                style: style,
+                                listViewKey: listViewKey,
+                              )
+                            : _RemoveReactionButton(
+                                account: account,
+                                note: appearNote,
+                                style: style,
+                                listViewKey: listViewKey,
+                              ),
+                      NoteFooterAction.clip => _ClipButton(
+                        account: account,
+                        note: appearNote,
+                        clipId: clipId,
+                      ),
+                      NoteFooterAction.menu => _MenuButton(
+                        account: account,
+                        note: note,
+                        clipId: clipId,
+                        disableHeader: disableHeader,
+                        focusPostForm: focusPostForm,
+                      ),
+                      NoteFooterAction.quote =>
+                        canRenote
+                            ? _QuoteButton(
+                                account: account,
+                                note: appearNote,
+                                focusPostForm: focusPostForm,
+                              )
+                            : const SizedBox.shrink(),
+                      NoteFooterAction.translate => _TranslateButton(
+                        account: account,
+                        note: appearNote,
+                      ),
+                      _ => _NoteFooterMenuActionButton(
+                        account: account,
+                        note: appearNote,
+                        action: action,
+                      ),
+                    },
                 ],
               ),
             ),
@@ -238,7 +323,7 @@ class const _RenoteButton({
   required final Account account,
   required final Note note,
   required final String? myRenotingNoteId,
-  required final bool showQuoteButton,
+  required final bool quoteFooterActionEnabled,
   required final bool directRenote,
   required final void Function()? focusPostForm,
   required final TextStyle? style,
@@ -331,7 +416,7 @@ class const _RenoteButton({
                     }
                   }
                 }
-                if (directRenote && showQuoteButton) {
+                if (directRenote && quoteFooterActionEnabled) {
                   final accountSettings = ref.read(
                     accountSettingsNotifierProvider(account),
                   );
@@ -405,7 +490,7 @@ class const _RenoteButton({
                         .add(result);
                     myRenotingNoteId.value = result.id;
                   }
-                } else if (showQuoteButton) {
+                } else if (quoteFooterActionEnabled) {
                   final result = await showModalBottomSheet<Note>(
                     context: context,
                     builder: (context) =>
@@ -810,6 +895,287 @@ class const _MenuButton({
         );
       },
       icon: const Icon(Icons.more_horiz),
+    );
+  }
+}
+
+class const _NoteFooterMenuActionButton({
+  required final Account account,
+  required final Note note,
+  required final NoteFooterAction action,
+}) extends ConsumerWidget {
+  Future<void> _reportAbuse(BuildContext context, WidgetRef ref) async {
+    final serverUrl = ref.read(serverUrlNotifierProvider(account.host));
+    final localUrl = serverUrl.replace(pathSegments: ['notes', note.id]);
+    final remoteUrl = note.url ?? note.uri;
+    final userAcct = [
+      '@${note.user.username}',
+      if (note.user.host case final host?) '@$host',
+    ].join();
+    final comment = await showTextFieldDialog(
+      context,
+      title: Text(t.misskey.reportAbuseOf(name: userAcct)),
+      initialText: [
+        if (remoteUrl != null) 'Note: $remoteUrl',
+        'Local Note: $localUrl',
+        '-----',
+        '',
+      ].join('\n'),
+      decoration: InputDecoration(
+        helperText: t.misskey.fillAbuseReportDescription,
+      ),
+      maxLines: null,
+    );
+    if (!context.mounted || comment == null) return;
+    final confirmed = await confirm(
+      context,
+      title: Text(t.misskey.reportAbuseOf(name: userAcct)),
+      message: comment,
+      okText: t.misskey.reportAbuse,
+    );
+    if (!context.mounted || !confirmed) return;
+    await futureWithDialog(
+      context,
+      ref
+          .read(misskeyProvider(account))
+          .users
+          .reportAbuse(
+            UsersReportAbuseRequest(userId: note.userId, comment: comment),
+          ),
+    );
+  }
+
+  Future<void> _deleteWithFiles(BuildContext context, WidgetRef ref) async {
+    final confirmed = await confirm(
+      context,
+      message: t.aria.deleteWithFilesConfirm,
+    );
+    if (!context.mounted || !confirmed) return;
+    await futureWithDialog(
+      context,
+      ref.read(notesNotifierProvider(account).notifier).delete(note.id).then((
+        _,
+      ) async {
+        await Future.wait(
+          note.files.map(
+            (file) => ref
+                .read(misskeyProvider(account))
+                .drive
+                .files
+                .delete(DriveFilesDeleteRequest(fileId: file.id)),
+          ),
+        );
+      }),
+    );
+  }
+
+  Future<void> _perform(BuildContext context, WidgetRef ref) async {
+    if (note.id.isEmpty) return;
+    final serverUrl = ref.read(serverUrlNotifierProvider(account.host));
+    final localUrl = serverUrl.replace(pathSegments: ['notes', note.id]);
+    switch (action) {
+      case NoteFooterAction.details:
+        await context.push('/$account/notes/${note.id}');
+      case NoteFooterAction.copyContent:
+        await copyToClipboard(context, note.text ?? '');
+      case NoteFooterAction.copyLink:
+        await copyToClipboard(context, localUrl.toString());
+      case NoteFooterAction.copyRemoteLink:
+        final remoteUrl = note.url ?? note.uri;
+        if (remoteUrl != null) {
+          await copyToClipboard(context, remoteUrl.toString());
+        }
+      case NoteFooterAction.showOnRemote:
+        final remoteUrl = note.url ?? note.uri;
+        if (remoteUrl != null) {
+          unawaited(launchUrl(ref, remoteUrl));
+        }
+      case NoteFooterAction.embed:
+        final embedUrl = serverUrl.replace(
+          pathSegments: ['embed', 'notes', note.id],
+        );
+        final embedScriptUrl = serverUrl.replace(pathSegments: ['embed.js']);
+        await copyToClipboard(
+          context,
+          '<iframe src="$embedUrl" data-misskey-embed-id="v1_${const Uuid().v4()}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="border: none; width: 100%; max-width: 500px; height: 300px; color-scheme: light dark;"></iframe>\n'
+          '<script defer src="$embedScriptUrl"></script>',
+        );
+      case NoteFooterAction.summarizeNote:
+        await showNoteLlmSummary(
+          context: context,
+          ref: ref,
+          account: account,
+          note: note,
+        );
+      case NoteFooterAction.favorite:
+        final notifier = ref.read(
+          noteStateNotifierProvider(account, note.id).notifier,
+        );
+        final favorited = await futureWithDialog(context, () async {
+          final noteState = await ref
+              .read(misskeyProvider(account))
+              .notes
+              .state(NotesStateRequest(noteId: note.id));
+          if (noteState.isFavorited) {
+            await notifier.unfavorite();
+          } else {
+            await notifier.favorite();
+          }
+          return noteState.isFavorited;
+        }());
+        if (!context.mounted || favorited == null) return;
+        showToast(
+          context: context,
+          message: favorited ? t.aria.unfavorited : t.misskey.favorited,
+        );
+      case NoteFooterAction.muteThread:
+        final notifier = ref.read(
+          noteStateNotifierProvider(account, note.id).notifier,
+        );
+        await futureWithDialog(context, () async {
+          final noteState = await ref
+              .read(misskeyProvider(account))
+              .notes
+              .state(NotesStateRequest(noteId: note.id));
+          if (noteState.isMutedThread) {
+            await notifier.unmuteThread();
+          } else {
+            await notifier.muteThread();
+          }
+        }());
+      case NoteFooterAction.pin:
+        final pinned =
+            ref
+                .read(iNotifierProvider(account))
+                .value
+                ?.pinnedNoteIds
+                ?.contains(note.id) ??
+            false;
+        await futureWithDialog(
+          context,
+          pinned
+              ? ref.read(iNotifierProvider(account).notifier).unpin(note.id)
+              : ref.read(iNotifierProvider(account).notifier).pin(note.id),
+        );
+      case NoteFooterAction.reportAbuse:
+        await _reportAbuse(context, ref);
+      case NoteFooterAction.deleteAndEdit:
+        await showDialog<void>(
+          context: context,
+          builder: (context) =>
+              DeleteAndEditDialog(account: account, note: note),
+        );
+      case NoteFooterAction.makePrivate:
+        final confirmed = await confirm(
+          context,
+          message: t.aria.makePrivateConfirm,
+        );
+        if (!context.mounted || !confirmed) return;
+        await futureWithDialog(
+          context,
+          ref
+              .read(misskeyProvider(account))
+              .notes
+              .makePrivate(NotesMakePrivateRequest(noteId: note.id))
+              .then(
+                (_) => ref
+                    .read(notesNotifierProvider(account).notifier)
+                    .show(note.id),
+              ),
+        );
+      case NoteFooterAction.delete:
+        final confirmed = await confirm(
+          context,
+          message: t.misskey.noteDeleteConfirm,
+        );
+        if (!context.mounted || !confirmed) return;
+        await futureWithDialog(
+          context,
+          ref.read(notesNotifierProvider(account).notifier).delete(note.id),
+        );
+      case NoteFooterAction.deleteWithFiles:
+        await _deleteWithFiles(context, ref);
+      case NoteFooterAction.copyNoteId:
+        await copyToClipboard(context, note.id);
+      case NoteFooterAction.reply ||
+          NoteFooterAction.renote ||
+          NoteFooterAction.like ||
+          NoteFooterAction.reaction ||
+          NoteFooterAction.clip ||
+          NoteFooterAction.menu ||
+          NoteFooterAction.quote ||
+          NoteFooterAction.translate:
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final needsOwnership = noteFooterMenuActionNeedsOwnership(action);
+    final needsCapabilities =
+        action == NoteFooterAction.summarizeNote ||
+        action == NoteFooterAction.makePrivate;
+    final i = needsOwnership
+        ? ref.watch(iNotifierProvider(account)).value
+        : null;
+    final capabilities = needsCapabilities
+        ? ref.watch(tempuraCapabilitiesProvider(account)).value
+        : null;
+    final llmSettings = action == NoteFooterAction.summarizeNote
+        ? ref.watch(tempuraLlmSettingsNotifierProvider(account))
+        : null;
+    final signedIn = !account.isGuest;
+    final isMyNote = signedIn && note.userId == i?.id;
+    final canUseLlm =
+        signedIn &&
+        (llmSettings?.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
+    final available = isNoteFooterMenuActionAvailable(
+      action: action,
+      note: note,
+      signedIn: signedIn,
+      isMyNote: isMyNote,
+      canUseLlm: canUseLlm,
+      canUseMakePrivate:
+          (capabilities?.makePrivate ?? false) &&
+          (i?.policies?.canUseMakePrivate ?? false),
+      remoteUrl: note.url ?? note.uri,
+    );
+    if (!available) return const SizedBox.shrink();
+
+    final noteState = switch (action) {
+      NoteFooterAction.favorite || NoteFooterAction.muteThread =>
+        ref.watch(noteStateNotifierProvider(account, note.id)).value,
+      _ => null,
+    };
+    final pinned = switch (action) {
+      NoteFooterAction.pin => i?.pinnedNoteIds?.contains(note.id) ?? false,
+      _ => false,
+    };
+    final icon = switch (action) {
+      NoteFooterAction.favorite =>
+        (noteState?.isFavorited ?? false)
+            ? Icons.star_outline_rounded
+            : Icons.star_rounded,
+      NoteFooterAction.muteThread =>
+        (noteState?.isMutedThread ?? false)
+            ? Icons.comments_disabled_outlined
+            : Icons.comments_disabled,
+      NoteFooterAction.pin => pinned ? Icons.push_pin : Icons.push_pin_outlined,
+      _ => noteFooterActionIcon(action),
+    };
+    final tooltip = switch (action) {
+      NoteFooterAction.favorite when noteState?.isFavorited ?? false =>
+        t.misskey.unfavorite,
+      NoteFooterAction.muteThread when noteState?.isMutedThread ?? false =>
+        t.misskey.unmuteThread,
+      NoteFooterAction.pin when pinned => t.misskey.unpin,
+      _ => noteFooterActionLabel(action),
+    };
+
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: () => _perform(context, ref),
+      icon: Icon(icon),
     );
   }
 }

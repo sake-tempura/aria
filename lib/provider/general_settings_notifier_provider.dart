@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../i18n/strings.g.dart';
 import '../model/general_settings.dart';
 import '../model/sound_settings.dart';
+import '../util/note_footer_actions.dart';
 import 'shared_preferences_provider.dart';
 
 part 'general_settings_notifier_provider.g.dart';
@@ -238,6 +239,41 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   ) async {
     state = state.copyWith(
       showTranslateButtonInNoteFooter: showTranslateButtonInNoteFooter,
+    );
+    await _save();
+  }
+
+  Future<void> setNoteFooterActionsWithLegacy(
+    List<NoteFooterAction> actions,
+  ) async {
+    final before = getConfigurableNoteFooterActions(state);
+    final normalized = normalizeNoteFooterActions(
+      actions.map((action) => action.name),
+    );
+    bool syncLegacyVisibility(bool current, NoteFooterAction action) {
+      if (!before.contains(action) && normalized.contains(action)) {
+        return true;
+      }
+      if (before.contains(action) && !normalized.contains(action)) {
+        return false;
+      }
+      return current;
+    }
+
+    state = state.copyWith(
+      noteFooterActions: normalized.map((action) => action.name).toList(),
+      showQuoteButtonInNoteFooter: syncLegacyVisibility(
+        state.showQuoteButtonInNoteFooter,
+        NoteFooterAction.quote,
+      ),
+      showClipButtonInNoteFooter: syncLegacyVisibility(
+        state.showClipButtonInNoteFooter,
+        NoteFooterAction.clip,
+      ),
+      showTranslateButtonInNoteFooter: syncLegacyVisibility(
+        state.showTranslateButtonInNoteFooter,
+        NoteFooterAction.translate,
+      ),
     );
     await _save();
   }
