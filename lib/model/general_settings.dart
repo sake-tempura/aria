@@ -49,6 +49,8 @@ class const GeneralSettings({
 
   // Note display
   final bool collapseRenotes = true,
+  final bool enableViewedRenotes = false,
+  final List<String> viewedRenotes = const [],
   final SensitiveMediaDisplay sensitive = SensitiveMediaDisplay.respect,
   final bool highlightSensitiveMedia = false,
   final bool animatedMfm = true,

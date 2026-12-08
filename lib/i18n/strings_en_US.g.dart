@@ -339,6 +339,12 @@ class Translations$aria$en_US {
 	/// en-US: 'Email'
 	String get email => 'Email';
 
+	/// en-US: 'Record viewed renotes'
+	String get enableViewedRenotes => 'Record viewed renotes';
+
+	/// en-US: 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.'
+	String get enableViewedRenotesDescription => 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.';
+
 	/// en-US: 'Expand keyboard on opening emoji picker'
 	String get emojiPickerAutofocus => 'Expand keyboard on opening emoji picker';
 

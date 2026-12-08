@@ -10,6 +10,8 @@ import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/note_is_deleted_notifier_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
 import 'package:aria/provider/server_url_notifier_provider.dart';
+import 'package:aria/provider/shared_preferences_provider.dart';
+import 'package:aria/provider/viewed_renote_recorder_provider.dart';
 import 'package:aria/view/widget/emoji_picker.dart';
 import 'package:aria/view/widget/instance_ticker_widget.dart';
 import 'package:aria/view/widget/media_list.dart';
@@ -36,6 +38,7 @@ import '../../test_util/dummy_drive_file.dart';
 import '../../test_util/dummy_me_detailed.dart';
 import '../../test_util/dummy_note.dart';
 import '../../test_util/dummy_user_lite.dart';
+import '../../test_util/fake_shared_preferences.dart';
 
 Future<void> setupWidget(
   WidgetTester tester, {
@@ -64,6 +67,8 @@ Future<void> setupWidget(
             .overrideWithBuild((_, _) => const MetaResponse()),
         serverUrlNotifierProvider(account.host)
             .overrideWithValue(Uri.https(account.host)),
+        sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
+        viewedRenoteRecorderProvider.overrideWithValue((_) async {}),
         ...overrides,
       ],
       child: MaterialApp.router(
@@ -1052,6 +1057,35 @@ void main() {
       expect(find.byType(RenoteHeader), findsOne);
       expect(find.text('renote text'), findsOne);
       expect(find.byType(NoteFooter), findsOne);
+    });
+
+    testWidgets('should collapse an already viewed renote', (tester) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final renote = dummyNote.copyWith(id: 'renote', text: 'renote text');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        userId: 'testuser2',
+        user: dummyUserLite.copyWith(id: 'testuser2', username: 'testuser2'),
+        renoteId: renote.id,
+        renote: renote,
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        generalSettings: const GeneralSettings(
+          collapseRenotes: false,
+          enableViewedRenotes: true,
+          viewedRenotes: ['renote'],
+        ),
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+          noteNotifierProvider(account, renote.id).overrideWithValue(renote),
+        ],
+      );
+      expect(find.byType(RenoteHeader), findsOne);
+      expect(find.text('renote text'), findsOne);
+      expect(find.byType(NoteFooter), findsNothing);
     });
   });
 

@@ -114,6 +114,20 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8.0),
                       width: maxContentWidth,
+                      child: SwitchListTile(
+                        title: Text(t.aria.enableViewedRenotes),
+                        subtitle: Text(t.aria.enableViewedRenotesDescription),
+                        value: settings.enableViewedRenotes,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setEnableViewedRenotes(value),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
                       child: ListTile(
                         title: Text(t.misskey.displayOfSensitiveMedia),
                         subtitle: Text(switch (settings.sensitive) {

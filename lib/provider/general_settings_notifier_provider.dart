@@ -34,7 +34,7 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   }
 
   Future<void> import(GeneralSettings generalSettings) async {
-    state = generalSettings;
+    state = generalSettings.copyWith(viewedRenotes: state.viewedRenotes);
     await _save();
   }
 
@@ -45,6 +45,29 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
 
   Future<void> setCollapseRenotes(bool collapseRenotes) async {
     state = state.copyWith(collapseRenotes: collapseRenotes);
+    await _save();
+  }
+
+  Future<void> setEnableViewedRenotes(bool enableViewedRenotes) async {
+    state = state.copyWith(enableViewedRenotes: enableViewedRenotes);
+    await _save();
+  }
+
+  Future<void> addViewedRenote(String noteId) async {
+    if (!state.enableViewedRenotes) return;
+    final current = state.viewedRenotes;
+    if (current.isNotEmpty && current.last == noteId) return;
+    final next = [...current.where((id) => id != noteId), noteId];
+    if (next.length > 1000) {
+      next.removeRange(0, next.length - 1000);
+    }
+    state = state.copyWith(viewedRenotes: next);
+    await _save();
+  }
+
+  Future<void> clearViewedRenotes() async {
+    if (state.viewedRenotes.isEmpty) return;
+    state = state.copyWith(viewedRenotes: const []);
     await _save();
   }
 

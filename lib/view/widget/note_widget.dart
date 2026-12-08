@@ -21,6 +21,7 @@ import '../../provider/misskey_colors_provider.dart';
 import '../../provider/note_collapse_reason_provider.dart';
 import '../../provider/note_notifier_provider.dart';
 import '../../provider/parsed_mfm_provider.dart';
+import '../../provider/viewed_renote_recorder_provider.dart';
 import '../../util/extract_url.dart';
 import '../../util/get_note_action.dart';
 import 'channel_color_bar_box.dart';
@@ -146,15 +147,30 @@ class const NoteWidget({
       ),
     );
     final isRenote = note.isRenote;
+    final isViewedRenote = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) =>
+            settings.enableViewedRenotes &&
+            settings.viewedRenotes.contains(appearNote.id),
+      ),
+    );
     final isMyRenote =
         account.username == note.user.username && note.user.host == null;
     final isMyNote =
         account.username == appearNote.user.username &&
         appearNote.user.host == null;
+    useEffect(() {
+      if (isRenote &&
+          ref.read(generalSettingsNotifierProvider).enableViewedRenotes) {
+        ref.read(viewedRenoteRecorderProvider)(appearNote.id).ignore();
+      }
+      return null;
+    }, [isRenote, appearNote.id]);
     final renoteCollapsed = useState(
-      collapseRenotes &&
-          isRenote &&
-          (isMyRenote || isMyNote || appearNote.myReaction != null),
+      isRenote &&
+          ((collapseRenotes &&
+                  (isMyRenote || isMyNote || appearNote.myReaction != null)) ||
+              isViewedRenote),
     );
     final backgroundColor = this.backgroundColor ?? noteBackgroundColor;
     final onTap = useMemoized(

@@ -57,7 +57,9 @@ class const ImportExportPage({super.key}) extends ConsumerWidget {
         for (final account in accounts)
           '$account': ref.read(accountSettingsNotifierProvider(account)),
       },
-      generalSettings: ref.read(generalSettingsNotifierProvider),
+      generalSettings: ref
+          .read(generalSettingsNotifierProvider)
+          .copyWith(viewedRenotes: const []),
       themes: ref.read(misskeyThemeCodesNotifierProvider),
       aiscriptStorage: {
         for (final account in accounts)

@@ -193,6 +193,26 @@ void main() {
     expect(result.entries.single.differs, isTrue);
   });
 
+  test('supports viewed renotes preference', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'enableViewedRenotes',
+          value: true,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.single.key, 'enableViewedRenotes');
+    expect(result.entries.single.differs, isTrue);
+  });
+
   test('supports hidden timeline preferences', () {
     final container = createContainer(
       preferences: const [
