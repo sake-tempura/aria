@@ -258,6 +258,19 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
                 child: SwitchListTile(
+                  title: Text(t.aria.confirmBeforeLike),
+                  value: settings.confirmBeforeLike,
+                  onChanged: (value) => ref
+                      .read(generalSettingsNotifierProvider.notifier)
+                      .setConfirmBeforeLike(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: SwitchListTile(
                   title: Text(t.aria.confirmBeforeFollow),
                   value: settings.confirmBeforeFollow,
                   onChanged: (value) => ref

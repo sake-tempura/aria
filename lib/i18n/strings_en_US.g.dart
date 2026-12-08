@@ -204,6 +204,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Confirm before follow'
 	String get confirmBeforeFollow => 'Confirm before follow';
 
+	/// en-US: 'Confirm before like'
+	String get confirmBeforeLike => 'Confirm before like';
+
 	/// en-US: 'Confirm before post'
 	String get confirmBeforePost => 'Confirm before post';
 
@@ -293,6 +296,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Disable data saver when on Wi-Fi'
 	String get disableDataSaverWhenOnWifi => 'Disable data saver when on Wi-Fi';
+
+	/// en-US: 'Disable nyaize'
+	String get disableNoteNyaize => 'Disable nyaize';
 
 	/// en-US: 'Disable real-time timeline updates'
 	String get disableStreamingTimeline => 'Disable real-time timeline updates';

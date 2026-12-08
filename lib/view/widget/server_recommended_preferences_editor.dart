@@ -19,6 +19,8 @@ class const ServerRecommendedPreferencesEditor({
   String _label(String key) {
     return switch (key) {
       'enableReactionConfirm' => t.aria.confirmBeforeReact,
+      'enableLikeConfirm' => t.aria.confirmBeforeLike,
+      'disableNoteNyaize' => t.aria.disableNoteNyaize,
       'collapseRenotes' => t.misskey.collapseRenotes,
       'highlightSensitiveMedia' => t.misskey.highlightSensitiveMedia,
       'useGroupedNotifications' => t.misskey.useGroupedNotifications,

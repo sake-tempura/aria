@@ -105,6 +105,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get clientMediaProxy => 'クライアント側メディアプロキシ';
 	@override String get clientMediaProxyDescription => 'プロキシ済みメディアURLをmedia proxy互換URLへ書き換えます。リモートメディアURLがこのサービスへ送信されます。';
 	@override String get confirmBeforeFollow => 'フォローする前に確認する';
+	@override String get confirmBeforeLike => 'いいねする前に確認する';
 	@override String get confirmBeforePost => '投稿する前に確認する';
 	@override String get confirmBeforePostingMediaWithoutComment => 'キャプションなしでメディアを投稿する前に確認する';
 	@override String get confirmBeforeReact => 'リアクションする前に確認する';
@@ -139,6 +140,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get directRenote => 'ダイレクトリノート';
 	@override String get directRenoteDescription => '引用ボタンを表示しているとき、リノートメニューを省略して直接リノートします。引用は別ボタンから行えます。';
 	@override String get disableDataSaverWhenOnWifi => 'Wi-Fi接続中はデータセーバーを無効にする';
+	@override String get disableNoteNyaize => 'nyaizeを無効化する';
 	@override String get disableStreamingTimeline => 'タイムラインのリアルタイム更新を無効にする';
 	@override String get disableSubscribingNotes => 'リアクションのリアルタイム更新を無効にする';
 	@override String get discardChangesConfirm => '変更せずに戻りますか？';
