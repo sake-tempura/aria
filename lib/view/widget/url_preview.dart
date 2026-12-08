@@ -129,12 +129,11 @@ class const UrlPreview({
         (settings) => settings.fxTwitterEmbedWarningConfirmedProvider,
       ),
     );
-    final supportsEmbedPlatform = switch (defaultTargetPlatform) {
+    final supportsWebEmbedPlatform = switch (defaultTargetPlatform) {
       TargetPlatform.android ||
       TargetPlatform.iOS ||
       TargetPlatform.macOS ||
       TargetPlatform.windows => true,
-      TargetPlatform.linux => normalizedFxTwitterProvider != null,
       _ => false,
     };
     final atId = useMemoized(
@@ -163,6 +162,13 @@ class const UrlPreview({
         confirmedFxTwitterProvider,
       ],
     );
+    final canExpandTweet =
+        tweetId != null &&
+        (normalizedFxTwitterProvider != null || supportsWebEmbedPlatform);
+    final canExpandEmbeddedContent =
+        supportsWebEmbedPlatform &&
+        summalyResult != null &&
+        (playerUrl != null || canLookup || atId != null);
     final brightness = Theme.brightnessOf(context);
     final colors = ref.watch(misskeyColorsProvider(brightness));
     final style = DefaultTextStyle.of(context).style;
@@ -261,10 +267,7 @@ class const UrlPreview({
               ),
             ],
           ),
-        if (supportsEmbedPlatform &&
-            ((summalyResult != null && (playerUrl != null || canLookup)) ||
-                tweetId != null ||
-                atId != null)) ...[
+        if (canExpandTweet || canExpandEmbeddedContent) ...[
           if (isPlayerOpen.value)
             if (tweetId != null)
               if (tweetInfo != null && normalizedFxTwitterProvider != null)
