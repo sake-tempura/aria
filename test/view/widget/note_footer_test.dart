@@ -51,6 +51,7 @@ Future<void> setupWidget(
   MeDetailed? i,
   MetaResponse meta = const MetaResponse(),
   GeneralSettings generalSettings = const GeneralSettings(),
+  double? width,
   Dio? dio,
   List<Override> overrides = const [],
 }) async {
@@ -89,11 +90,14 @@ Future<void> setupWidget(
             GoRoute(
               path: '/',
               builder: (_, _) => Scaffold(
-                body: NoteFooter(
-                  account: account,
-                  note: note,
-                  appearNote: appearNote,
-                  focusPostForm: focusPostForm,
+                body: SizedBox(
+                  width: width,
+                  child: NoteFooter(
+                    account: account,
+                    note: note,
+                    appearNote: appearNote,
+                    focusPostForm: focusPostForm,
+                  ),
                 ),
               ),
             ),
@@ -140,13 +144,49 @@ void main() {
           .map((icon) => icon.icon)
           .toList();
       expect(icons, [Icons.link, Icons.reply]);
-      final footerRow = tester.widget<Row>(
+      final footerButtons = tester.widget<Wrap>(
         find
-            .descendant(of: find.byType(NoteFooter), matching: find.byType(Row))
+            .descendant(
+              of: find.byType(NoteFooter),
+              matching: find.byType(Wrap),
+            )
             .first,
       );
-      expect(footerRow.children, hasLength(2));
+      expect(footerButtons.children, hasLength(2));
     });
+
+    testWidgets(
+      'should keep overflowing custom actions inside a narrow footer',
+      (tester) async {
+        const account = Account(host: 'misskey.tld');
+        final note = dummyNote.copyWith(id: 'test');
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          width: 240,
+          generalSettings: const GeneralSettings(
+            showQuoteButtonInNoteFooter: false,
+            noteFooterActions: [
+              'reply',
+              'renote',
+              'reaction',
+              'menu',
+              'details',
+              'copyContent',
+              'copyLink',
+              'embed',
+              'copyNoteId',
+            ],
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        final rect = tester.getRect(find.byIcon(Icons.tag));
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(240));
+      },
+    );
 
     testWidgets('should copy a local note link from a direct action', (
       tester,
