@@ -8,6 +8,20 @@ import 'misskey_provider.dart';
 
 part 'reaction_visibility_provider.g.dart';
 
+const _legacyReactionTypes = {
+  '👍': 'like',
+  '❤': 'love',
+  '😆': 'laugh',
+  '🤔': 'hmm',
+  '😮': 'surprise',
+  '🎉': 'congrats',
+  '💢': 'angry',
+  '😥': 'confused',
+  '😇': 'rip',
+  '🍮': 'pudding',
+  '⭐': 'star',
+};
+
 @riverpod
 Future<bool> reactionVisibility(
   Ref ref,
@@ -25,14 +39,15 @@ Future<bool> reactionVisibility(
     // notes/reactions filters muted/blocking users only on misskey-tempura.
     if (!endpoints.contains('notes/custom-timeline')) return true;
 
-    final reactions = await ref
-        .watch(misskeyProvider(account))
-        .notes
-        .reactions
-        .reactions(
-          NotesReactionsRequest(noteId: noteId, type: emoji, limit: 1),
-        );
-    return reactions.isNotEmpty;
+    final misskey = ref.watch(misskeyProvider(account));
+    final types = [emoji, ?_legacyReactionTypes[emoji]];
+    for (final type in types) {
+      final reactions = await misskey.notes.reactions.reactions(
+        NotesReactionsRequest(noteId: noteId, type: type, limit: 1),
+      );
+      if (reactions.isNotEmpty) return true;
+    }
+    return false;
   } catch (_) {
     return true;
   }

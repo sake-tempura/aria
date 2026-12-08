@@ -167,4 +167,46 @@ void main() {
       expect(requests, 0);
     },
   );
+
+  test('checks both modern and legacy types for legacy reactions', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    final requestedTypes = <String>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (options.data case {'type': final String type}) {
+            requestedTypes.add(type);
+          }
+          handler.next(options);
+        },
+      ),
+    );
+    dioAdapter.onPost(
+      'notes/reactions',
+      (server) => server.reply(200, <Map<String, Object?>>[]),
+      data: {'noteId': 'note', 'type': '👍', 'limit': 1},
+    );
+    dioAdapter.onPost(
+      'notes/reactions',
+      (server) => server.reply(200, [
+        {
+          'id': 'reaction',
+          'createdAt': '2024-01-01T00:00:00.000Z',
+          'type': '👍',
+          'user': dummyUserLite.toJson(),
+        },
+      ]),
+      data: {'noteId': 'note', 'type': 'like', 'limit': 1},
+    );
+    final container = createContainer(dio);
+    addTearDown(container.dispose);
+
+    final result = await container.read(
+      reactionVisibilityProvider(account, 'note', '👍', 1).future,
+    );
+
+    expect(result, isTrue);
+    expect(requestedTypes, ['👍', 'like']);
+  });
 }
