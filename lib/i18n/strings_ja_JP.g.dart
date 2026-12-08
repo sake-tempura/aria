@@ -71,6 +71,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get antennaKeywordModeLiteral => '通常一致';
 	@override String get antennaKeywordModeRegex => '正規表現 (RE2)';
 	@override String get antennaMatchInfo => 'アンテナ一致情報';
+	@override String get antennaCopySuffix => 'コピー';
 	@override String get antennaMustExcludeKeywords => '必須除外キーワード';
 	@override String get antennaOnlyFollowers => 'フォロワーのみ';
 	@override String get antennaScoreMode => '高度なスコアリング';

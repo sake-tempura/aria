@@ -107,6 +107,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Antenna match info'
 	String get antennaMatchInfo => 'Antenna match info';
 
+	/// en-US: 'copy'
+	String get antennaCopySuffix => 'copy';
+
 	/// en-US: 'Mandatory exclude keywords'
 	String get antennaMustExcludeKeywords => 'Mandatory exclude keywords';
 
