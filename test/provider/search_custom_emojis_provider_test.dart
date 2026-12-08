@@ -8,15 +8,20 @@ import 'package:misskey_dart/misskey_dart.dart';
 void main() {
   const host = 'misskey.tld';
 
-  ProviderContainer createContainer() {
+  ProviderContainer createContainer([Map<String, Emoji>? customEmojis]) {
     return ProviderContainer.test(
       overrides: [
         emojisNotifierProvider(host).overrideWithBuild(
-          (_, _) => {
-            'foo_cat': const Emoji(name: 'foo_cat', aliases: ['neko']),
-            'bar_cat': const Emoji(name: 'bar_cat', aliases: ['cat', 'fooish']),
-            'dog': const Emoji(name: 'dog', aliases: ['inu']),
-          },
+          (_, _) =>
+              customEmojis ??
+              {
+                'foo_cat': const Emoji(name: 'foo_cat', aliases: ['neko']),
+                'bar_cat': const Emoji(
+                  name: 'bar_cat',
+                  aliases: ['cat', 'fooish'],
+                ),
+                'dog': const Emoji(name: 'dog', aliases: ['inu']),
+              },
         ),
       ],
     );
@@ -57,5 +62,16 @@ void main() {
 
     expect(await search(container, '-foo'), {'dog'});
     expect(await search(container, '-neko'), {'bar_cat', 'dog'});
+  });
+
+  test('does not count excluded emojis toward the result limit', () async {
+    final container = createContainer({
+      for (var i = 0; i < 55; i++)
+        'foocat$i': Emoji(name: 'foocat$i', aliases: const []),
+      'barcat': const Emoji(name: 'barcat', aliases: []),
+    });
+    addTearDown(container.dispose);
+
+    expect(await search(container, 'cat -foo'), {'barcat'});
   });
 }

@@ -85,6 +85,7 @@ Set<String> searchCustomEmojis(Ref ref, String host, String query) {
   if (parsed.positive.isEmpty && parsed.negative.isEmpty) {
     return {};
   }
+  final hasNegative = parsed.negative.isNotEmpty;
   final result = <String>{};
   if (parsed.positive.isEmpty) {
     result.addAll(emojis.keys);
@@ -95,15 +96,15 @@ Set<String> searchCustomEmojis(Ref ref, String host, String query) {
       ...?customEmojiIndex[hankakuQuery],
       ...?customEmojiIndex[kanaQuery],
     });
-    if (result.length < maxEmojis) {
+    if (hasNegative || result.length < maxEmojis) {
       if (hankakuQuery.length == 1) {
         for (final entry in customEmojiIndex.entries) {
           if (entry.key.startsWith(hankakuQuery)) {
             result.addAll(entry.value);
-            if (result.length >= maxEmojis) break;
+            if (!hasNegative && result.length >= maxEmojis) break;
           } else if (entry.key.startsWith(kanaQuery)) {
             result.addAll(entry.value);
-            if (result.length >= maxEmojis) break;
+            if (!hasNegative && result.length >= maxEmojis) break;
           }
         }
       } else {
@@ -112,10 +113,10 @@ Set<String> searchCustomEmojis(Ref ref, String host, String query) {
         for (final entry in customEmojiIndex.entries) {
           if (hankakuKeywords.every(entry.key.contains)) {
             result.addAll(entry.value);
-            if (result.length >= maxEmojis) break;
+            if (!hasNegative && result.length >= maxEmojis) break;
           } else if (kanaKeywords.every(entry.key.contains)) {
             result.addAll(entry.value);
-            if (result.length >= maxEmojis) break;
+            if (!hasNegative && result.length >= maxEmojis) break;
           }
         }
       }
