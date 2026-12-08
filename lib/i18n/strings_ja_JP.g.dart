@@ -407,6 +407,16 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get sendMessageConfirm => 'このメッセージを送信しますか？';
 	@override String get server => 'サーバー';
 	@override String get serverUrl => 'サーバーのURL';
+	@override String get serverRecommendedPreferences => 'サーバー推奨設定';
+	@override String get serverRecommendedPreferencesDescription => 'サーバーが推奨する設定を確認し、必要なものだけを適用できます。';
+	@override String get serverRecommendedPreferencesUpdateAvailableTitle => 'サーバー推奨設定があります';
+	@override String get serverRecommendedPreferencesUpdateAvailableDescription => '現在の設定と異なるサーバー推奨設定があります。';
+	@override String get serverRecommendedPreferencesNoItems => 'このサーバーが提供する対応済みの推奨設定はありません。';
+	@override String get serverRecommendedPreferencesUnchanged => '対応済みの推奨設定はすべて現在の設定と一致しています。';
+	@override String get serverRecommendedPreferencesApplySelected => '選択した設定を適用';
+	@override String get serverRecommendedPreferencesApplied => '選択した設定を適用しました';
+	@override String get serverRecommendedPreferencesNeverShow => 'この設定内容では再表示しない';
+	@override String get serverRecommendedPreferencesCurrentValue => '現在';
 	@override String get settingsFileForAria => 'Ariaの設定ファイル';
 	@override TextSpan settingsForUser({required InlineSpan user}) => TextSpan(children: [
 		user,

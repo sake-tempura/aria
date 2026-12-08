@@ -1028,6 +1028,36 @@ class Translations$aria$en_US {
 	/// en-US: 'Server URL'
 	String get serverUrl => 'Server URL';
 
+	/// en-US: 'Server recommended settings'
+	String get serverRecommendedPreferences => 'Server recommended settings';
+
+	/// en-US: 'Review settings recommended by this server and apply only the ones you want.'
+	String get serverRecommendedPreferencesDescription => 'Review settings recommended by this server and apply only the ones you want.';
+
+	/// en-US: 'Server recommended settings are available'
+	String get serverRecommendedPreferencesUpdateAvailableTitle => 'Server recommended settings are available';
+
+	/// en-US: 'This server recommends client settings that differ from your current settings.'
+	String get serverRecommendedPreferencesUpdateAvailableDescription => 'This server recommends client settings that differ from your current settings.';
+
+	/// en-US: 'This server does not provide supported recommended settings.'
+	String get serverRecommendedPreferencesNoItems => 'This server does not provide supported recommended settings.';
+
+	/// en-US: 'All supported recommended settings already match your current settings.'
+	String get serverRecommendedPreferencesUnchanged => 'All supported recommended settings already match your current settings.';
+
+	/// en-US: 'Apply selected'
+	String get serverRecommendedPreferencesApplySelected => 'Apply selected';
+
+	/// en-US: 'Applied the selected settings'
+	String get serverRecommendedPreferencesApplied => 'Applied the selected settings';
+
+	/// en-US: 'Don't show again for these settings'
+	String get serverRecommendedPreferencesNeverShow => 'Don\'t show again for these settings';
+
+	/// en-US: 'Current'
+	String get serverRecommendedPreferencesCurrentValue => 'Current';
+
 	/// en-US: 'Settings file for Aria'
 	String get settingsFileForAria => 'Settings file for Aria';
 
