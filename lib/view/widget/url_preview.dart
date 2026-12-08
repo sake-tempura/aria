@@ -104,6 +104,15 @@ class const UrlPreview({
       },
       [url],
     );
+    final tweetId = useMemoized(
+      () =>
+          tweetInfo?.tweetId ??
+          switch (url) {
+            final url? => extractTweetId(url),
+            _ => null,
+          },
+      [url, tweetInfo],
+    );
     final fxTwitterSettings = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
@@ -254,11 +263,11 @@ class const UrlPreview({
           ),
         if (supportsEmbedPlatform &&
             ((summalyResult != null && (playerUrl != null || canLookup)) ||
-                tweetInfo != null ||
+                tweetId != null ||
                 atId != null)) ...[
           if (isPlayerOpen.value)
-            if (tweetInfo != null)
-              if (normalizedFxTwitterProvider != null)
+            if (tweetId != null)
+              if (tweetInfo != null && normalizedFxTwitterProvider != null)
                 FxTwitterEmbed(
                   account: account,
                   provider: normalizedFxTwitterProvider,
@@ -267,7 +276,7 @@ class const UrlPreview({
                 )
               else
                 TwitterEmbed(
-                  tweetId: tweetInfo.tweetId,
+                  tweetId: tweetId,
                   isDark: brightness == Brightness.dark,
                   lang: t.$meta.locale.languageTag,
                 )
@@ -298,7 +307,7 @@ class const UrlPreview({
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             onPressed: () async {
-              if (tweetInfo != null) {
+              if (tweetId != null) {
                 tweetExpansionUserControlled.value = true;
               }
               if (!isPlayerOpen.value &&
@@ -316,7 +325,7 @@ class const UrlPreview({
             icon: Icon(
               isPlayerOpen.value
                   ? Icons.close
-                  : tweetInfo != null
+                  : tweetId != null
                   ? Icons.open_in_full
                   : playerUrl != null
                   ? Icons.play_arrow
@@ -328,7 +337,7 @@ class const UrlPreview({
                   ? playerUrl != null
                         ? t.misskey.disablePlayer
                         : t.misskey.close
-                  : tweetInfo != null
+                  : tweetId != null
                   ? t.misskey.expandTweet
                   : playerUrl != null
                   ? t.misskey.enablePlayer

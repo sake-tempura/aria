@@ -65,6 +65,21 @@ String _escapeMfmLinkText(String text) =>
   return null;
 }
 
+String? extractTweetId(Uri url) {
+  if (url.host
+      case 'twitter.com' || 'mobile.twitter.com' || 'x.com' || 'mobile.x.com') {
+    final segments = url.pathSegments;
+    final index = segments.indexWhere(
+      (segment) => segment == 'status' || segment == 'statuses',
+    );
+    if (index < 0 || segments.length - 1 <= index) {
+      return null;
+    }
+    return int.tryParse(segments[index + 1])?.toString();
+  }
+  return null;
+}
+
 String? processPlainFxTweetText(String? text) {
   if (text == null || text.isEmpty) return null;
   var processed = text;

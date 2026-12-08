@@ -35,6 +35,20 @@ void main() {
       extractFxTweetInfo(Uri.parse('https://www.x.com/alice/status/123')),
       isNull,
     );
+    expect(
+      extractFxTweetInfo(Uri.parse('https://x.com/i/web/status/1234567890')),
+      isNull,
+    );
+    expect(
+      extractTweetId(Uri.parse('https://x.com/i/web/status/1234567890')),
+      '1234567890',
+    );
+    expect(
+      extractTweetId(
+        Uri.parse('https://twitter.com/alice/status/1234567890/photo/1'),
+      ),
+      '1234567890',
+    );
   });
 
   test('parses a tweet response recursively', () {
