@@ -355,6 +355,33 @@ void main() {
     ]);
   });
 
+  test('accepts community note links with an uppercase HTTP scheme', () {
+    const note = FxCommunityNote(
+      text: 'open HTTPS link now',
+      entities: [
+        FxCommunityNoteEntity(
+          fromIndex: 5,
+          toIndex: 15,
+          ref: FxCommunityNoteEntityRef(
+            type: 'url',
+            url: 'HTTPS://example.com/source',
+            urlType: 'external',
+          ),
+        ),
+      ],
+    );
+
+    expect(processFxCommunityNoteTextNodes(note), [
+      const MfmText(text: 'open '),
+      const MfmLink(
+        silent: false,
+        url: 'HTTPS://example.com/source',
+        children: [MfmText(text: 'HTTPS link')],
+      ),
+      const MfmText(text: ' now'),
+    ]);
+  });
+
   test('processes community note entity links', () {
     const note = FxCommunityNote(
       text: 'read https://example.com/evidence now',

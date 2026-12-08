@@ -19,7 +19,7 @@ String? normalizeFxTwitterEmbedProvider(String? value) {
 }
 
 bool _isFxTweetHttpUrl(String url) {
-  return RegExp('^https?://').hasMatch(url);
+  return RegExp('^https?://', caseSensitive: false).hasMatch(url);
 }
 
 ({String label, String url})? _facetLink(
