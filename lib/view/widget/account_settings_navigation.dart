@@ -18,6 +18,7 @@ enum AccountSettingsDestination {
   drive,
   notifications,
   llm,
+  recommendedPreferences,
   muteBlock,
   signOut,
 }
@@ -40,6 +41,9 @@ class const AccountSettingsNavigation({
         Icons.notifications,
       ),
       AccountSettingsDestination.llm => const Icon(Icons.smart_toy),
+      AccountSettingsDestination.recommendedPreferences => const Icon(
+        Icons.adjust,
+      ),
       AccountSettingsDestination.muteBlock => const Icon(Icons.block),
       AccountSettingsDestination.signOut => const Icon(Icons.logout),
     };
@@ -53,6 +57,8 @@ class const AccountSettingsNavigation({
       AccountSettingsDestination.drive => t.misskey.drive,
       AccountSettingsDestination.notifications => t.misskey.notifications,
       AccountSettingsDestination.llm => t.aria.llmSettings,
+      AccountSettingsDestination.recommendedPreferences =>
+        t.aria.serverRecommendedPreferences,
       AccountSettingsDestination.muteBlock => t.misskey.muteAndBlock,
       AccountSettingsDestination.signOut => t.misskey.logout,
     };
@@ -109,6 +115,8 @@ class const AccountSettingsNavigation({
         AccountSettingsDestination.notifications =>
           '/settings/accounts/$account/notifications',
         AccountSettingsDestination.llm => '/settings/accounts/$account/llm',
+        AccountSettingsDestination.recommendedPreferences =>
+          '/settings/accounts/$account/recommended-preferences',
         AccountSettingsDestination.muteBlock =>
           '/settings/accounts/$account/mute-block',
         AccountSettingsDestination.signOut => throw UnsupportedError(

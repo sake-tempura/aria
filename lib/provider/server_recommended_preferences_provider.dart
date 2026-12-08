@@ -1,0 +1,186 @@
+import 'dart:convert';
+
+import 'package:misskey_dart/misskey_dart.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../model/account.dart';
+import '../model/account_settings.dart';
+import '../model/general_settings.dart';
+import 'account_settings_notifier_provider.dart';
+import 'api/i_notifier_provider.dart';
+import 'api/meta_notifier_provider.dart';
+import 'general_settings_notifier_provider.dart';
+
+part 'server_recommended_preferences_provider.g.dart';
+
+class const ServerRecommendedPreference({
+  required final String key,
+  required final Object value,
+  required final Object currentValue,
+}) {
+  bool get differs => value != currentValue;
+}
+
+class const ServerRecommendedPreferencesState({
+  required final List<ServerRecommendedPreference> entries,
+  required final String hash,
+  required final String? dismissedHash,
+}) {
+  List<ServerRecommendedPreference> get differingEntries =>
+      entries.where((entry) => entry.differs).toList();
+
+  bool get shouldPrompt => differingEntries.isNotEmpty && dismissedHash != hash;
+}
+
+const _booleanKeys = {
+  'enableReactionConfirm',
+  'collapseRenotes',
+  'highlightSensitiveMedia',
+  'useGroupedNotifications',
+  'defaultNoteLocalOnly',
+  'rememberNoteVisibility',
+};
+
+const _supportedKeys = {
+  ..._booleanKeys,
+  'instanceTicker',
+  'defaultNoteVisibility',
+};
+
+String _visibilityToWireValue(NoteVisibility visibility) {
+  return switch (visibility) {
+    NoteVisibility.publicNonLtl => 'public_non_ltl',
+    _ => visibility.name,
+  };
+}
+
+NoteVisibility? _visibilityFromWireValue(Object value) {
+  return switch (value) {
+    'public' => NoteVisibility.public,
+    'public_non_ltl' => NoteVisibility.publicNonLtl,
+    'home' => NoteVisibility.home,
+    'followers' => NoteVisibility.followers,
+    'specified' => NoteVisibility.specified,
+    _ => null,
+  };
+}
+
+Object? _currentWireValue(
+  String key,
+  GeneralSettings generalSettings,
+  AccountSettings accountSettings,
+) {
+  return switch (key) {
+    'enableReactionConfirm' => generalSettings.confirmBeforeReact,
+    'collapseRenotes' => generalSettings.collapseRenotes,
+    'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
+    'useGroupedNotifications' => generalSettings.useGroupedNotifications,
+    'instanceTicker' => generalSettings.instanceTicker.name,
+    'defaultNoteVisibility' => _visibilityToWireValue(
+      accountSettings.defaultNoteVisibility,
+    ),
+    'defaultNoteLocalOnly' => accountSettings.defaultNoteLocalOnly,
+    'rememberNoteVisibility' => accountSettings.rememberNoteVisibility,
+    _ => null,
+  };
+}
+
+bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
+  if (value == null || !_supportedKeys.contains(key)) return false;
+  if (_booleanKeys.contains(key)) return value is bool;
+  return switch (key) {
+    'instanceTicker' =>
+      value == 'none' || value == 'remote' || value == 'always',
+    'defaultNoteVisibility' =>
+      _visibilityFromWireValue(value) != null &&
+          (value != 'public_non_ltl' || canPublicNonLtlNote),
+    _ => false,
+  };
+}
+
+String _hashEntries(List<ServerRecommendedPreference> entries) {
+  final pairs = entries.map((entry) => [entry.key, entry.value]).toList()
+    ..sort((a, b) => (a[0] as String).compareTo(b[0] as String));
+  final canonical = jsonEncode(pairs);
+  var hash = 0x811c9dc5;
+  for (var i = 0; i < canonical.length; i++) {
+    hash ^= canonical.codeUnitAt(i);
+    hash = (hash * 16777619) & 0xffffffff;
+  }
+  return hash.toRadixString(36);
+}
+
+@riverpod
+ServerRecommendedPreferencesState? serverRecommendedPreferences(
+  Ref ref,
+  Account account,
+) {
+  if (account.isGuest) return null;
+  final meta = ref.watch(metaNotifierProvider(account.host)).value;
+  if (meta == null || meta.recommendedClientPreferences.isEmpty) return null;
+  final generalSettings = ref.watch(generalSettingsNotifierProvider);
+  final accountSettings = ref.watch(accountSettingsNotifierProvider(account));
+  final canPublicNonLtlNote =
+      ref
+          .watch(iNotifierProvider(account))
+          .value
+          ?.policies
+          ?.canPublicNonLtlNote ??
+      false;
+  final entries = <ServerRecommendedPreference>[];
+  final seen = <String>{};
+  for (final item in meta.recommendedClientPreferences) {
+    if (!seen.add(item.key)) continue;
+    final value = item.value;
+    if (!_isValidValue(item.key, value, canPublicNonLtlNote)) continue;
+    entries.add(
+      ServerRecommendedPreference(
+        key: item.key,
+        value: value!,
+        currentValue: _currentWireValue(
+          item.key,
+          generalSettings,
+          accountSettings,
+        )!,
+      ),
+    );
+  }
+  if (entries.isEmpty) return null;
+  return ServerRecommendedPreferencesState(
+    entries: entries,
+    hash: _hashEntries(entries),
+    dismissedHash: accountSettings.serverRecommendedPreferencesDismissedHash,
+  );
+}
+
+Future<void> applyServerRecommendedPreferences({
+  required GeneralSettingsNotifier generalSettings,
+  required AccountSettingsNotifier accountSettings,
+  required Iterable<ServerRecommendedPreference> entries,
+}) async {
+  for (final entry in entries) {
+    final value = entry.value;
+    switch (entry.key) {
+      case 'enableReactionConfirm':
+        await generalSettings.setConfirmBeforeReact(value as bool);
+      case 'collapseRenotes':
+        await generalSettings.setCollapseRenotes(value as bool);
+      case 'highlightSensitiveMedia':
+        await generalSettings.setHighlightSensitiveMedia(value as bool);
+      case 'useGroupedNotifications':
+        await generalSettings.setUseGroupedNotifications(value as bool);
+      case 'instanceTicker':
+        await generalSettings.setInstanceTicker(
+          InstanceTicker.values.asNameMap()[value]!,
+        );
+      case 'defaultNoteVisibility':
+        await accountSettings.setDefaultNoteVisibility(
+          _visibilityFromWireValue(value)!,
+        );
+      case 'defaultNoteLocalOnly':
+        await accountSettings.setDefaultNoteLocalOnly(value as bool);
+      case 'rememberNoteVisibility':
+        await accountSettings.setRememberNoteVisibility(value as bool);
+    }
+  }
+}

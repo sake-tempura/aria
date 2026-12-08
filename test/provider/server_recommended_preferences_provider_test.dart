@@ -1,0 +1,122 @@
+import 'package:aria/model/account.dart';
+import 'package:aria/model/account_settings.dart';
+import 'package:aria/model/general_settings.dart';
+import 'package:aria/provider/account_settings_notifier_provider.dart';
+import 'package:aria/provider/api/i_notifier_provider.dart';
+import 'package:aria/provider/api/meta_notifier_provider.dart';
+import 'package:aria/provider/general_settings_notifier_provider.dart';
+import 'package:aria/provider/server_recommended_preferences_provider.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:misskey_dart/misskey_dart.dart';
+
+import '../test_util/dummy_me_detailed.dart';
+
+void main() {
+  const account = Account(host: 'misskey.tld', username: 'user');
+
+  ProviderContainer createContainer({
+    List<MetaRecommendedClientPreference> preferences = const [
+      MetaRecommendedClientPreference(key: 'collapseRenotes', value: false),
+      MetaRecommendedClientPreference(key: 'instanceTicker', value: 'always'),
+      MetaRecommendedClientPreference(key: 'directRenote', value: true),
+      MetaRecommendedClientPreference(
+        key: 'defaultNoteVisibility',
+        value: 'public_non_ltl',
+      ),
+    ],
+    AccountSettings accountSettings = const AccountSettings(),
+    bool canPublicNonLtlNote = false,
+  }) {
+    return ProviderContainer.test(
+      overrides: [
+        metaNotifierProvider(account.host).overrideWithBuild(
+          (_, _) => MetaResponse(recommendedClientPreferences: preferences),
+        ),
+        generalSettingsNotifierProvider.overrideWithValue(
+          const GeneralSettings(),
+        ),
+        accountSettingsNotifierProvider(account)
+            .overrideWithValue(accountSettings),
+        iNotifierProvider(account).overrideWithBuild(
+          (_, _) => dummyMeDetailed.copyWith(
+            policies: UserPolicies(canPublicNonLtlNote: canPublicNonLtlNote),
+          ),
+        ),
+      ],
+    );
+  }
+
+  test(
+    'uses first valid supported entries and computes upstream-style hash',
+    () {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final result = container.read(
+        serverRecommendedPreferencesProvider(account),
+      );
+
+      expect(result, isNotNull);
+      expect(result!.entries.map((entry) => entry.key), [
+        'collapseRenotes',
+        'instanceTicker',
+      ]);
+      expect(result.entries.every((entry) => entry.differs), isTrue);
+      expect(result.hash, 'c2760d');
+      expect(result.shouldPrompt, isTrue);
+    },
+  );
+
+  test('does not prompt if the same hash is dismissed', () {
+    final container = createContainer(
+      accountSettings: const AccountSettings(
+        serverRecommendedPreferencesDismissedHash: 'c2760d',
+      ),
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.differingEntries, isNotEmpty);
+    expect(result.shouldPrompt, isFalse);
+  });
+
+  test('includes public non-LTL only when allowed by policies', () {
+    final container = createContainer(canPublicNonLtlNote: true);
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(
+      result!.entries.map((entry) => entry.key),
+      contains('defaultNoteVisibility'),
+    );
+  });
+
+  test('returns null for guests', () {
+    const guest = Account(host: 'misskey.tld');
+    final container = ProviderContainer.test(
+      overrides: [
+        metaNotifierProvider(guest.host).overrideWithBuild(
+          (_, _) => const MetaResponse(
+            recommendedClientPreferences: [
+              MetaRecommendedClientPreference(
+                key: 'collapseRenotes',
+                value: false,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(serverRecommendedPreferencesProvider(guest)), isNull);
+  });
+}

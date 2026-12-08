@@ -22,6 +22,7 @@ import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/misskey_sfx_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
+import '../../provider/server_recommended_preferences_provider.dart';
 import '../../provider/timeline_center_notifier_provider.dart';
 import '../../provider/timeline_notes_queue_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
@@ -30,6 +31,7 @@ import '../../provider/timeline_tab_settings_provider.dart';
 import '../../provider/timeline_tabs_notifier_provider.dart';
 import '../../util/lookup.dart';
 import '../../util/reload_timeline.dart';
+import '../dialog/server_recommended_preferences_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../widget/mfm_keyboard.dart';
 import '../widget/post_form.dart';
@@ -79,6 +81,37 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       keys: [numTabs],
     );
     final showPostForm = useState(false);
+    final account = tabSettings?.account;
+    final recommendations = account != null && !account.isGuest
+        ? ref.watch(serverRecommendedPreferencesProvider(account))
+        : null;
+    final promptedRecommendationKeys = useState(<String>{});
+    useEffect(() {
+      if (account == null ||
+          recommendations == null ||
+          !recommendations.shouldPrompt) {
+        return null;
+      }
+      final promptKey = '$account/${recommendations.hash}';
+      if (promptedRecommendationKeys.value.contains(promptKey)) {
+        return null;
+      }
+      promptedRecommendationKeys.value = {
+        ...promptedRecommendationKeys.value,
+        promptKey,
+      };
+      Future(() async {
+        if (!context.mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (context) => ServerRecommendedPreferencesDialog(
+            account: account,
+            recommendations: recommendations,
+          ),
+        );
+      });
+      return null;
+    }, [account, recommendations?.hash, recommendations?.shouldPrompt]);
     useEffect(() {
       int previousIndex = tabIndex;
       int index = tabIndex;
