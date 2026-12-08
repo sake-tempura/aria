@@ -34,7 +34,7 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   }
 
   Future<void> import(GeneralSettings generalSettings) async {
-    state = generalSettings;
+    state = generalSettings.copyWith(viewedRenotes: state.viewedRenotes);
     await _save();
   }
 

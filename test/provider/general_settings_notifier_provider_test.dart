@@ -1,3 +1,4 @@
+import 'package:aria/model/general_settings.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,5 +61,25 @@ void main() {
     expect(viewedRenotes, hasLength(1000));
     expect(viewedRenotes.first, 'note1');
     expect(viewedRenotes.last, 'note1000');
+  });
+
+  test('import preserves local viewed renotes', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(generalSettingsNotifierProvider.notifier);
+
+    await notifier.setEnableViewedRenotes(true);
+    await notifier.addViewedRenote('local');
+    await notifier.import(
+      const GeneralSettings(
+        collapseRenotes: false,
+        enableViewedRenotes: true,
+        viewedRenotes: ['imported'],
+      ),
+    );
+
+    final settings = container.read(generalSettingsNotifierProvider);
+    expect(settings.collapseRenotes, isFalse);
+    expect(settings.viewedRenotes, ['local']);
   });
 }
