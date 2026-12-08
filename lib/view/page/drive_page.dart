@@ -25,6 +25,8 @@ import '../widget/drive_folder_widget.dart';
 import '../widget/haptic_feedback_refresh_indicator.dart';
 import '../widget/pagination_bottom_widget.dart';
 
+enum _DriveSensitiveFilter { all, sensitiveOnly, nonSensitiveOnly }
+
 class const DrivePage({
   super.key,
   required final Account account,
@@ -38,6 +40,7 @@ class const DrivePage({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hierarchyFolders = useState(<DriveFolder>[]);
+    final sensitiveFilter = useState(_DriveSensitiveFilter.all);
     final folderId = hierarchyFolders.value.lastOrNull?.id;
     final parentId = hierarchyFolders.value.lastOrNull?.parentId;
     final currentFolder =
@@ -90,6 +93,22 @@ class const DrivePage({
     final colors = ref.watch(
       misskeyColorsProvider(Theme.of(context).brightness),
     );
+
+    bool matchesFileFilters(DriveFile file) {
+      final matchesType = switch (type) {
+        FileType.media => file.type.startsWith(RegExp('image|video')),
+        FileType.image => file.type.startsWith('image'),
+        FileType.video => file.type.startsWith('video'),
+        FileType.audio => file.type.startsWith('audio'),
+        FileType.any || FileType.custom => true,
+      };
+      final matchesSensitive = switch (sensitiveFilter.value) {
+        _DriveSensitiveFilter.all => true,
+        _DriveSensitiveFilter.sensitiveOnly => file.isSensitive,
+        _DriveSensitiveFilter.nonSensitiveOnly => !file.isSensitive,
+      };
+      return matchesType && matchesSensitive;
+    }
 
     return PopScope(
       canPop: currentFolder == null && (selectFolder || selectedFiles.isEmpty),
@@ -149,6 +168,50 @@ class const DrivePage({
                   ].join(),
                 ),
               ),
+            PopupMenuButton<_DriveSensitiveFilter>(
+              tooltip: t.aria.driveSensitiveFilter,
+              initialValue: sensitiveFilter.value,
+              onSelected: (value) {
+                sensitiveFilter.value = value;
+                final selectedFiles = ref.read(
+                  selectedDriveFilesNotifierProvider,
+                );
+                final notifier = ref.read(
+                  selectedDriveFilesNotifierProvider.notifier,
+                );
+                for (final file in selectedFiles) {
+                  if (!matchesFileFilters(file)) {
+                    notifier.remove(file.id);
+                  }
+                }
+              },
+              itemBuilder: (context) => [
+                CheckedPopupMenuItem(
+                  value: _DriveSensitiveFilter.all,
+                  checked: sensitiveFilter.value == _DriveSensitiveFilter.all,
+                  child: Text(t.misskey.all),
+                ),
+                CheckedPopupMenuItem(
+                  value: _DriveSensitiveFilter.sensitiveOnly,
+                  checked:
+                      sensitiveFilter.value ==
+                      _DriveSensitiveFilter.sensitiveOnly,
+                  child: Text(t.aria.sensitiveOnly),
+                ),
+                CheckedPopupMenuItem(
+                  value: _DriveSensitiveFilter.nonSensitiveOnly,
+                  checked:
+                      sensitiveFilter.value ==
+                      _DriveSensitiveFilter.nonSensitiveOnly,
+                  child: Text(t.aria.nonSensitiveOnly),
+                ),
+              ],
+              icon: Icon(
+                sensitiveFilter.value == _DriveSensitiveFilter.all
+                    ? Icons.filter_list
+                    : Icons.filter_alt,
+              ),
+            ),
             if (!selectFiles && !selectFolder)
               IconButton(
                 onPressed: () => showModalBottomSheet<void>(
@@ -163,10 +226,12 @@ class const DrivePage({
               if (files case AsyncValue(
                 value: PaginationState(items: final files),
               ))
-                if (files.isNotEmpty)
-                  if (files.every(
-                    (file) => selectedFiles.any((e) => e.id == file.id),
-                  ))
+                if (files.where(matchesFileFilters).isNotEmpty)
+                  if (files
+                      .where(matchesFileFilters)
+                      .every(
+                        (file) => selectedFiles.any((e) => e.id == file.id),
+                      ))
                     IconButton(
                       onPressed: () => ref
                           .read(selectedDriveFilesNotifierProvider.notifier)
@@ -177,7 +242,7 @@ class const DrivePage({
                     IconButton(
                       onPressed: () => ref
                           .read(selectedDriveFilesNotifierProvider.notifier)
-                          .addAll(files),
+                          .addAll(files.where(matchesFileFilters)),
                       icon: const Icon(Icons.select_all),
                     ),
               IconButton(
@@ -343,17 +408,7 @@ class const DrivePage({
               ))
                 Builder(
                   builder: (context) {
-                    final filtered = files.where(
-                      (file) => switch (type) {
-                        FileType.media => file.type.startsWith(
-                          RegExp('image|video'),
-                        ),
-                        FileType.image => file.type.startsWith('image'),
-                        FileType.video => file.type.startsWith('video'),
-                        FileType.audio => file.type.startsWith('audio'),
-                        FileType.any || FileType.custom => true,
-                      },
-                    );
+                    final filtered = files.where(matchesFileFilters);
                     return SliverGrid.builder(
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(

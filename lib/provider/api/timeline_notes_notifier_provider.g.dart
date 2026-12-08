@@ -52,7 +52,7 @@ final class TimelineNotesNotifierProvider
 }
 
 String _$timelineNotesNotifierHash() =>
-    r'0d8a9761860eb6644e0c17efc60ca90087b4b549';
+    r'30ccf3e40a27c89fd874045db398e35a29585969';
 
 final class TimelineNotesNotifierFamily extends $Family
     with

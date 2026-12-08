@@ -306,6 +306,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Double tap to show'
 	String get doubleTapToShow => 'Double tap to show';
 
+	/// en-US: 'Sensitive files filter'
+	String get driveSensitiveFilter => 'Sensitive files filter';
+
 	/// en-US: 'Draw'
 	String get draw => 'Draw';
 
@@ -725,6 +728,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Nobody'
 	String get nobody => 'Nobody';
 
+	/// en-US: 'Non-sensitive only'
+	String get nonSensitiveOnly => 'Non-sensitive only';
+
 	/// en-US: 'Note double tap action'
 	String get noteDoubleTapAction => 'Note double tap action';
 
@@ -1006,6 +1012,9 @@ class Translations$aria$en_US {
 		const TextSpan(text: 'Self-renoted by '),
 		user,
 	]);
+
+	/// en-US: 'Sensitive only'
+	String get sensitiveOnly => 'Sensitive only';
 
 	/// en-US: 'Are you sure you want to send this message?'
 	String get sendMessageConfirm => 'Are you sure you want to send this message?';

@@ -143,6 +143,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get discardChangesConfirm => '変更せずに戻りますか？';
 	@override String get displayOfThumbnail => 'サムネイルの表示';
 	@override String get doubleTapToShow => 'ダブルタップして表示';
+	@override String get driveSensitiveFilter => 'センシティブファイルの絞り込み';
 	@override String get draw => '手描き';
 	@override String get editImage => '画像を編集';
 	@override String get email => 'メールアドレス';
@@ -293,6 +294,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get noTabs => 'タブがありません';
 	@override String get noThemes => 'テーマがありません';
 	@override String get nobody => '誰からも受け取らない';
+	@override String get nonSensitiveOnly => 'センシティブ以外のみ';
 	@override String get noteDoubleTapAction => 'ノートをダブルタップしたときの動作';
 	@override String get noteFooterSize => 'アクションボタンのサイズ';
 	@override String get noteLongPressAction => 'ノートを長押ししたときの動作';
@@ -400,6 +402,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		user,
 		const TextSpan(text: 'がセルフリノート'),
 	]);
+	@override String get sensitiveOnly => 'センシティブのみ';
 	@override String get sendMessageConfirm => 'このメッセージを送信しますか？';
 	@override String get server => 'サーバー';
 	@override String get serverUrl => 'サーバーのURL';
