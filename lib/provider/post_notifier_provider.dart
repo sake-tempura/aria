@@ -194,8 +194,10 @@ class PostNotifier extends _$PostNotifier {
     state = state.copyWith(
       visibility: visibility,
       visibleUserIds: updateVisibility ? [] : state.visibleUserIds,
-      localOnly: updateLocalOnly || updateVisibility
+      localOnly: updateLocalOnly
           ? localOnly
+          : visibility == NoteVisibility.specified
+          ? false
           : state.localOnly,
     );
   }
