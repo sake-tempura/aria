@@ -27,6 +27,8 @@ class const ServerRecommendedPreferencesEditor({
       'defaultNoteVisibility' => t.misskey.defaultNoteVisibility,
       'defaultNoteLocalOnly' => t.misskey.visibility_.disableFederation,
       'rememberNoteVisibility' => t.misskey.rememberNoteVisibility,
+      'defaultScheduledNoteDelete' => t.aria.defaultScheduledNoteDelete,
+      'defaultScheduledNoteDeleteTime' => t.aria.defaultScheduledNoteDeleteTime,
       _ => key,
     };
   }
@@ -52,6 +54,19 @@ class const ServerRecommendedPreferencesEditor({
         'specified' => t.misskey.visibility_.specified,
         _ => value.toString(),
       };
+    }
+    if (key == 'defaultScheduledNoteDeleteTime' && value is num) {
+      final duration = Duration(milliseconds: value.toInt());
+      final text = [
+        if (duration.inDays > 0) '${duration.inDays}${t.misskey.time_.day}',
+        if (duration.inHours % 24 > 0)
+          '${duration.inHours % 24}${t.misskey.time_.hour}',
+        if (duration.inMinutes % 60 > 0)
+          '${duration.inMinutes % 60}${t.misskey.time_.minute}',
+        if (duration.inSeconds % 60 > 0)
+          '${duration.inSeconds % 60}${t.misskey.time_.second}',
+      ].join(' ');
+      return text.isEmpty ? '0${t.misskey.time_.second}' : text;
     }
     return value.toString();
   }

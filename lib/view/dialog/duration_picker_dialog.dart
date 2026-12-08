@@ -9,12 +9,14 @@ Future<Duration?> showDurationPickerDialog(
   BuildContext context, {
   Duration? initialDuration,
   Duration? minDuration = const Duration(seconds: 1),
+  Duration? maxDuration,
 }) {
   return showDialog(
     context: context,
     builder: (context) => DurationPickerDialog(
       initialDuration: initialDuration,
       minDuration: minDuration,
+      maxDuration: maxDuration,
     ),
   );
 }
@@ -23,6 +25,7 @@ class const DurationPickerDialog({
   super.key,
   final Duration? initialDuration,
   final Duration? minDuration = const Duration(seconds: 1),
+  final Duration? maxDuration,
 }) extends HookWidget {
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,10 @@ class const DurationPickerDialog({
       };
     }, []);
     final theme = Theme.of(context);
+    bool isValidDuration(Duration value) {
+      return (minDuration == null || minDuration! <= value) &&
+          (maxDuration == null || value < maxDuration!);
+    }
 
     return AlertDialog(
       title: Text(t.misskey.poll_.duration),
@@ -112,8 +119,7 @@ class const DurationPickerDialog({
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) {
-              if (minDuration case final minDuration
-                  when minDuration == null || minDuration <= duration.value) {
+              if (isValidDuration(duration.value)) {
                 context.pop(duration.value);
               }
             },
@@ -124,12 +130,9 @@ class const DurationPickerDialog({
       ),
       actions: [
         ElevatedButton(
-          onPressed: switch (minDuration) {
-            final minDuration
-                when minDuration == null || minDuration <= duration.value =>
-              () => context.pop(),
-            _ => null,
-          },
+          onPressed: isValidDuration(duration.value)
+              ? () => context.pop(duration.value)
+              : null,
           child: Text(t.misskey.ok),
         ),
         ElevatedButton(

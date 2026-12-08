@@ -11,9 +11,12 @@ import '../../../provider/api/endpoint_parameters_provider.dart';
 import '../../../provider/api/endpoints_notifier_provider.dart';
 import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/misskey_colors_provider.dart';
+import '../../../provider/tempura_capabilities_provider.dart';
 import '../../../util/future_with_dialog.dart';
+import '../../dialog/duration_picker_dialog.dart';
 import '../../dialog/radio_dialog.dart';
 import '../../widget/account_settings_scaffold.dart';
+import '../../widget/duration_widget.dart';
 import '../../widget/ff_visibility_widget.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/note_visibility_widget.dart';
@@ -27,6 +30,7 @@ class const PrivacyPage({super.key, required final Account account})
     final settings = ref.watch(accountSettingsNotifierProvider(account));
     final i = ref.watch(iNotifierProvider(account)).value;
     final endpoints = ref.watch(endpointsNotifierProvider(account.host)).value;
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
     final isFollowApprovalAvailable =
         i?.followApprovalLocalSeconds != null ||
         i?.followApprovalRemoteSeconds != null ||
@@ -475,6 +479,59 @@ class const PrivacyPage({super.key, required final Account account})
                             accountSettingsNotifierProvider(account).notifier,
                           )
                           .setDefaultRenoteLocalOnly(value),
+                    ),
+                  ),
+                ),
+              ],
+              if (capabilities?.scheduledDelete ?? false) ...[
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: SwitchListTile(
+                      title: Text(t.aria.defaultScheduledNoteDelete),
+                      value: settings.defaultScheduledNoteDelete,
+                      onChanged: (value) => ref
+                          .read(
+                            accountSettingsNotifierProvider(account).notifier,
+                          )
+                          .setDefaultScheduledNoteDelete(value),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: ListTile(
+                      title: Text(t.aria.defaultScheduledNoteDeleteTime),
+                      subtitle: DurationWidget(
+                        duration: Duration(
+                          milliseconds: settings.defaultScheduledNoteDeleteTime,
+                        ),
+                      ),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () async {
+                        final result = await showDurationPickerDialog(
+                          context,
+                          initialDuration: Duration(
+                            milliseconds:
+                                settings.defaultScheduledNoteDeleteTime,
+                          ),
+                          maxDuration: const Duration(days: 365),
+                        );
+                        if (result != null &&
+                            result < const Duration(days: 365)) {
+                          await ref
+                              .read(
+                                accountSettingsNotifierProvider(account)
+                                    .notifier,
+                              )
+                              .setDefaultScheduledNoteDeleteTime(
+                                result.inMilliseconds,
+                              );
+                        }
+                      },
                     ),
                   ),
                 ),

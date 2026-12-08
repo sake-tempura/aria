@@ -54,6 +54,7 @@ import '../dialog/scheduled_notes_dialog.dart';
 import '../dialog/user_select_dialog.dart';
 import '../page/channel/channels_page.dart';
 import 'account_preview.dart';
+import 'duration_widget.dart';
 import 'emoji_picker.dart';
 import 'file_picker_sheet.dart';
 import 'mention_widget.dart';
@@ -1349,6 +1350,7 @@ class const _PostFormHeader({
                       >(
                         context: context,
                         builder: (context) => PostScheduledDeleteSheet(
+                          account: account,
                           initialValue: draft.scheduledDelete,
                         ),
                       );
@@ -1361,12 +1363,16 @@ class const _PostFormHeader({
                 child: ListTile(
                   leading: const Icon(Icons.auto_delete),
                   title: Text(t.aria.scheduledDelete),
-                  subtitle: switch (draft.scheduledDelete?.deleteAt) {
-                    final deleteAt? => Text(
+                  subtitle: switch (draft.scheduledDelete) {
+                    NotesScheduledDelete(deleteAt: final deleteAt?) => Text(
                       deleteAt.toString(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    NotesScheduledDelete(deleteAfter: final deleteAfter?) =>
+                      DurationWidget(
+                        duration: Duration(milliseconds: deleteAfter),
+                      ),
                     _ => null,
                   },
                 ),
