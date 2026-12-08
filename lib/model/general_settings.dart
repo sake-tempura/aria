@@ -66,6 +66,7 @@ class const GeneralSettings({
   final bool squareAvatars = false,
   final bool showAvatarDecorations = true,
   final bool showQuoteButtonInNoteFooter = true,
+  final bool directRenote = false,
   final bool showLikeButtonInNoteFooter = false,
   final bool showClipButtonInNoteFooter = false,
   final bool showTranslateButtonInNoteFooter = false,

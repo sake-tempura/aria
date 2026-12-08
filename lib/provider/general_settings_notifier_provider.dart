@@ -145,6 +145,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setDirectRenote(bool directRenote) async {
+    state = state.copyWith(directRenote: directRenote);
+    await _save();
+  }
+
   Future<void> setShowLikeButtonInNoteFooter(
     bool showLikeButtonInNoteFooter,
   ) async {
