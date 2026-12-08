@@ -22,6 +22,7 @@ class const ServerRecommendedPreferencesEditor({
       'collapseRenotes' => t.misskey.collapseRenotes,
       'highlightSensitiveMedia' => t.misskey.highlightSensitiveMedia,
       'useGroupedNotifications' => t.misskey.useGroupedNotifications,
+      'directRenote' => t.aria.directRenote,
       'instanceTicker' => t.misskey.instanceTicker,
       'defaultNoteVisibility' => t.misskey.defaultNoteVisibility,
       'defaultNoteLocalOnly' => t.misskey.visibility_.disableFederation,
