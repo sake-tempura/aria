@@ -951,18 +951,16 @@ class const _NoteFooterMenuActionButton({
       message: t.aria.deleteWithFilesConfirm,
     );
     if (!context.mounted || !confirmed) return;
+    final misskey = ref.read(misskeyProvider(account));
+    final notesNotifier = ref.read(notesNotifierProvider(account).notifier);
     await futureWithDialog(
       context,
-      ref.read(notesNotifierProvider(account).notifier).delete(note.id).then((
-        _,
-      ) async {
+      notesNotifier.delete(note.id).then((_) async {
         await Future.wait(
           note.files.map(
-            (file) => ref
-                .read(misskeyProvider(account))
-                .drive
-                .files
-                .delete(DriveFilesDeleteRequest(fileId: file.id)),
+            (file) => misskey.drive.files.delete(
+              DriveFilesDeleteRequest(fileId: file.id),
+            ),
           ),
         );
       }),
