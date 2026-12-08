@@ -28,6 +28,7 @@ import '../../../provider/api/meta_notifier_provider.dart';
 import '../../../provider/api/role_provider.dart';
 import '../../../provider/api/roles_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
+import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/timeline_tabs_notifier_provider.dart';
 import '../../../util/future_with_dialog.dart';
 import '../../dialog/account_select_dialog.dart';
@@ -132,6 +133,7 @@ class const TabSettingsPage({super.key, final String? tabId})
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final generalSettings = ref.watch(generalSettingsNotifierProvider);
     final initialTabSettings = tabId != null
         ? ref.watch(
             timelineTabsNotifierProvider.select(
@@ -288,26 +290,43 @@ class const TabSettingsPage({super.key, final String? tabId})
                           }
                           account.value = result;
                           if (result.isGuest) {
-                            if (tabType
-                                case TabType.homeTimeline ||
-                                    TabType.hybridTimeline ||
-                                    TabType.roleTimeline ||
-                                    TabType.userList ||
-                                    TabType.antenna ||
-                                    TabType.mention ||
-                                    TabType.direct) {
-                              tabSettings.value = tabSettings.value.copyWith(
-                                tabType: TabType.localTimeline,
-                              );
-                            }
-                            if (tabSettings.value.icon == null) {
-                              final meta = await futureWithDialog(
+                            final needsFallback = switch (tabType) {
+                              TabType.homeTimeline ||
+                              TabType.hybridTimeline ||
+                              TabType.roleTimeline ||
+                              TabType.userList ||
+                              TabType.antenna ||
+                              TabType.mention ||
+                              TabType.direct => true,
+                              _ => false,
+                            };
+                            MetaResponse? meta;
+                            if (needsFallback ||
+                                tabSettings.value.icon == null) {
+                              meta = await futureWithDialog(
                                 context,
                                 ref.read(
                                   metaNotifierProvider(result.host).future,
                                 ),
                               );
-                              if (meta case MetaResponse(:final iconUrl?)) {
+                            }
+                            if (needsFallback) {
+                              final canUseLocal =
+                                  !generalSettings.hideLocalTimeLine &&
+                                  (meta?.policies?.ltlAvailable ?? true);
+                              final canUseGlobal =
+                                  !generalSettings.hideGlobalTimeLine &&
+                                  (meta?.policies?.gtlAvailable ?? true);
+                              tabSettings.value = tabSettings.value.copyWith(
+                                tabType: canUseLocal
+                                    ? TabType.localTimeline
+                                    : canUseGlobal
+                                    ? TabType.globalTimeline
+                                    : TabType.hashtag,
+                              );
+                            }
+                            if (meta case MetaResponse(:final iconUrl?)) {
+                              if (tabSettings.value.icon == null) {
                                 tabSettings.value = tabSettings.value.copyWith(
                                   icon: ImageIcon(url: iconUrl.toString()),
                                 );
@@ -360,42 +379,55 @@ class const TabSettingsPage({super.key, final String? tabId})
                         _ => null,
                       };
                       if (!context.mounted) return;
+                      final availableTabTypes = TabType.values
+                          .where(
+                            (tabType) => switch (tabType) {
+                              TabType.homeTimeline ||
+                              TabType.roleTimeline ||
+                              TabType.mention ||
+                              TabType.direct ||
+                              TabType.notifications =>
+                                !(account.value?.isGuest ?? true),
+                              TabType.localTimeline =>
+                                !generalSettings.hideLocalTimeLine &&
+                                    (account.value?.isGuest ?? true
+                                        ? meta?.policies?.ltlAvailable ?? true
+                                        : i?.policies?.ltlAvailable ?? true),
+                              TabType.hybridTimeline =>
+                                !generalSettings.hideSocialTimeLine &&
+                                    !(account.value?.isGuest ?? true) &&
+                                    (i?.policies?.ltlAvailable ?? true),
+                              TabType.globalTimeline =>
+                                !generalSettings.hideGlobalTimeLine &&
+                                    (account.value?.isGuest ?? true
+                                        ? meta?.policies?.gtlAvailable ?? true
+                                        : i?.policies?.gtlAvailable ?? true),
+                              TabType.userList =>
+                                !generalSettings.hideLists &&
+                                    !(account.value?.isGuest ?? true),
+                              TabType.antenna =>
+                                !generalSettings.hideAntennas &&
+                                    !(account.value?.isGuest ?? true),
+                              TabType.channel => !generalSettings.hideChannel,
+                              TabType.hashtag ||
+                              TabType.user ||
+                              TabType.custom => true,
+                              TabType.customTimeline =>
+                                !(account.value?.isGuest ?? true) &&
+                                    (endpoints?.contains(
+                                          'notes/custom-timeline',
+                                        ) ??
+                                        false),
+                            },
+                          )
+                          .toList();
+                      if (!availableTabTypes.contains(tabType)) {
+                        availableTabTypes.add(tabType);
+                      }
                       final result = await showRadioDialog(
                         context,
                         title: Text(t.aria.tabType),
-                        values: TabType.values.where(
-                          (tabType) => switch (tabType) {
-                            TabType.homeTimeline ||
-                            TabType.roleTimeline ||
-                            TabType.userList ||
-                            TabType.antenna ||
-                            TabType.mention ||
-                            TabType.direct ||
-                            TabType.notifications =>
-                              !(account.value?.isGuest ?? true),
-                            TabType.localTimeline =>
-                              account.value?.isGuest ?? true
-                                  ? meta?.policies?.ltlAvailable ?? true
-                                  : i?.policies?.ltlAvailable ?? true,
-                            TabType.hybridTimeline =>
-                              !(account.value?.isGuest ?? true) &&
-                                  (i?.policies?.ltlAvailable ?? true),
-                            TabType.globalTimeline =>
-                              account.value?.isGuest ?? true
-                                  ? meta?.policies?.gtlAvailable ?? true
-                                  : i?.policies?.gtlAvailable ?? true,
-                            TabType.channel ||
-                            TabType.hashtag ||
-                            TabType.user ||
-                            TabType.custom => true,
-                            TabType.customTimeline =>
-                              !(account.value?.isGuest ?? true) &&
-                                  (endpoints?.contains(
-                                        'notes/custom-timeline',
-                                      ) ??
-                                      false),
-                          },
-                        ),
+                        values: availableTabTypes,
                         initialValue: tabType,
                         titleBuilder: (context, value) =>
                             TabTypeWidget(tabType: value),

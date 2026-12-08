@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
@@ -28,7 +29,7 @@ import '../../provider/timeline_notes_queue_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
 import '../../provider/timeline_tab_index_notifier_provider.dart';
 import '../../provider/timeline_tab_settings_provider.dart';
-import '../../provider/timeline_tabs_notifier_provider.dart';
+import '../../provider/visible_timeline_tabs_provider.dart';
 import '../../util/lookup.dart';
 import '../../util/reload_timeline.dart';
 import '../dialog/server_recommended_preferences_dialog.dart';
@@ -43,7 +44,7 @@ import '../widget/user_avatar.dart';
 class const TimelinesPage({super.key}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabs = ref.watch(timelineTabsNotifierProvider);
+    final tabs = ref.watch(visibleTimelineTabsProvider);
     final numTabs = tabs.length;
     final tabIndex = ref.watch(timelineTabIndexNotifierProvider);
     final tabSettings = ref.watch(timelineTabSettingsProvider);
@@ -57,6 +58,9 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       stiffness,
       minFlingFactor,
       enableHapticFeedback,
+      hideLists,
+      hideAntennas,
+      hideChannel,
     ) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
@@ -72,6 +76,9 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
           settings.timelinesPageSpringStiffness,
           settings.timelinesPageMinFlingFactor,
           settings.enableHapticFeedback,
+          settings.hideLists,
+          settings.hideAntennas,
+          settings.hideChannel,
         ),
       ),
     );
@@ -81,6 +88,45 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       keys: [numTabs],
     );
     final showPostForm = useState(false);
+    ref.listen(timelineTabSettingsProvider, (previousTab, nextTab) {
+      if (previousTab == nextTab) return;
+      Future<void> switchDrafts() async {
+        if (previousTab != null &&
+            nextTab != null &&
+            previousTab.account == nextTab.account &&
+            !nextTab.account.isGuest) {
+          await ref
+              .read(postNotifierProvider(nextTab.account).notifier)
+              .switchTab(previousTab, nextTab);
+        } else {
+          if (previousTab != null && !previousTab.account.isGuest) {
+            await ref
+                .read(postNotifierProvider(previousTab.account).notifier)
+                .switchTab(previousTab, null);
+          }
+          if (nextTab != null && !nextTab.account.isGuest) {
+            await ref
+                .read(postNotifierProvider(nextTab.account).notifier)
+                .switchTab(previousTab, nextTab);
+          }
+        }
+      }
+
+      unawaited(switchDrafts());
+      if (nextTab == null || nextTab.account.isGuest) {
+        showPostForm.value = false;
+      }
+      if (nextTab != null && previousTab?.account != nextTab.account) {
+        if (previousTab?.account.host != nextTab.account.host) {
+          ref
+              .read(emojisNotifierProvider(nextTab.account.host).notifier)
+              .reloadEmojis();
+        }
+        if (!nextTab.account.isGuest) {
+          ref.invalidate(iNotifierProvider(nextTab.account));
+        }
+      }
+    });
     final account = tabSettings?.account;
     final recommendations = account != null && !account.isGuest
         ? ref.watch(serverRecommendedPreferencesProvider(account))
@@ -135,29 +181,7 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
         ref
             .read(timelineTabIndexNotifierProvider.notifier)
             .updateIndex(nextIndex);
-        final previousTab = tabs[index];
-        final previousAccount = previousTab.account;
-        final nextTab = tabs[nextIndex];
-        final nextAccount = nextTab.account;
         index = nextIndex;
-        if (!nextAccount.isGuest) {
-          ref
-              .read(postNotifierProvider(nextAccount).notifier)
-              .switchTab(previousTab, nextTab);
-        }
-        if (previousAccount != nextAccount) {
-          if (previousAccount.host != nextAccount.host) {
-            ref
-                .read(emojisNotifierProvider(nextAccount.host).notifier)
-                .reloadEmojis();
-          }
-          if (!nextAccount.isGuest) {
-            ref.invalidate(iNotifierProvider(nextAccount));
-          }
-        }
-        if (nextAccount.isGuest) {
-          showPostForm.value = false;
-        }
       }
 
       if (tabSettings != null) {
@@ -333,8 +357,14 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
                       children: buttonTypes
                           .where(
                             (type) =>
-                                !isLargeScreen ||
-                                type != TimelinesPageButtonType.menu,
+                                (!isLargeScreen ||
+                                    type != TimelinesPageButtonType.menu) &&
+                                !(type == TimelinesPageButtonType.lists &&
+                                    hideLists) &&
+                                !(type == TimelinesPageButtonType.antennas &&
+                                    hideAntennas) &&
+                                !(type == TimelinesPageButtonType.channels &&
+                                    hideChannel),
                           )
                           .mapIndexed(
                             (index, type) => type != null

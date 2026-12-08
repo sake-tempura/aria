@@ -141,6 +141,12 @@ class const GeneralSettings({
   final bool alwaysShowTabHeader = false,
   final bool showTimelineLastViewedAt = true,
   final bool showPopupOnNewNote = true,
+  final bool hideLocalTimeLine = false,
+  final bool hideSocialTimeLine = false,
+  final bool hideGlobalTimeLine = false,
+  final bool hideLists = false,
+  final bool hideAntennas = false,
+  final bool hideChannel = false,
   final List<TimelinesPageButtonType?> timelinesPageButtonTypes =
       defaultTimelinesPageButtonTypes,
   final bool showSmallTimelinesPageButtons = false,

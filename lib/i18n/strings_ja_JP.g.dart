@@ -207,11 +207,23 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get generateAltText => '代替テキストを生成';
 	@override String get guest => 'ゲスト';
 	@override String get hideActivity => 'アクティビティを隠す';
+	@override String get hideAntennas => 'アンテナを隠す';
+	@override String get hideAntennasDescription => '設定したアンテナのタブを非表示にします';
+	@override String get hideChannel => 'チャンネルを隠す';
+	@override String get hideChannelDescription => 'チャンネル機能へのアクセスを非表示にします';
+	@override String get hideGlobalTimeLine => 'グローバルタイムラインを非表示にする';
+	@override String get hideGlobalTimeLineDescription => '連合先のサーバーを含む全ての公開投稿が表示されるタイムラインを非表示にします';
 	@override String get hideHomeNotes => 'ホーム投稿を概要に表示しない';
+	@override String get hideLists => 'リストを隠す';
+	@override String get hideListsDescription => '作成したリストのタブを非表示にします';
 	@override String get hideLocalOnlyNotes => 'ローカル限定投稿を概要に表示しない';
+	@override String get hideLocalTimeLine => 'ローカルタイムラインを非表示にする';
+	@override String get hideLocalTimeLineDescription => 'サーバー内の全ての投稿が表示されるタイムラインを非表示にします';
 	@override String get hideNoteFromOverview => 'ノートを概要に表示しない';
 	@override String get hidePostFormAfterPost => '投稿後に投稿フォームを隠す';
 	@override String get hidePublicNotes => 'パブリック投稿を概要に表示しない';
+	@override String get hideSocialTimeLine => 'ソーシャルタイムラインを非表示にする';
+	@override String get hideSocialTimeLineDescription => 'フォローしているユーザーとリモートユーザーの投稿が表示されるタイムラインを非表示にします';
 	@override TextSpan i18nInfo({required InlineSpan link}) => TextSpan(children: [
 		const TextSpan(text: 'Ariaは有志によって様々な言語に翻訳されています。'),
 		link,
@@ -326,6 +338,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get openInExternalBrowser => '外部ブラウザで開く';
 	@override String get openInInternalBrowser => '内部ブラウザで開く';
 	@override String get openMenu => 'メニューを開く';
+	@override String get observedDate => '観測日';
 	@override String get openNote => 'ノートを開く';
 	@override String get openNotificationSettings => '通知の設定を開く';
 	@override TextSpan openScratchpadAndRunCode({required InlineSpan scratchpad}) => TextSpan(children: [
@@ -477,6 +490,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get tempuraMutes => '引用/装飾ミュート';
 	@override String get testAntenna => 'アンテナを試す';
 	@override String get timeMachine => 'タイムマシン';
+	@override String get timelineHide => 'タイムラインの非表示';
 	@override String get timelinesPageButtons => 'タイムラインページのボタン';
 	@override String get trigger => 'トリガー';
 	@override String typeCountToConfirm({required Object count}) => '確認のため ${count} と入力';

@@ -153,6 +153,35 @@ void main() {
     expect(result.entries.every((entry) => entry.differs), isTrue);
   });
 
+  test('supports hidden timeline preferences', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(key: 'hideLocalTimeLine', value: true),
+        MetaRecommendedClientPreference(key: 'hideSocialTimeLine', value: true),
+        MetaRecommendedClientPreference(key: 'hideGlobalTimeLine', value: true),
+        MetaRecommendedClientPreference(key: 'hideLists', value: true),
+        MetaRecommendedClientPreference(key: 'hideAntennas', value: true),
+        MetaRecommendedClientPreference(key: 'hideChannel', value: true),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.map((entry) => entry.key), [
+      'hideLocalTimeLine',
+      'hideSocialTimeLine',
+      'hideGlobalTimeLine',
+      'hideLists',
+      'hideAntennas',
+      'hideChannel',
+    ]);
+    expect(result.entries.every((entry) => entry.differs), isTrue);
+  });
+
   test('includes public non-LTL only when allowed by policies', () {
     final container = createContainer(canPublicNonLtlNote: true);
     addTearDown(container.dispose);

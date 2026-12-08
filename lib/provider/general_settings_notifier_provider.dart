@@ -534,6 +534,48 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setHideLocalTimeLine(bool hideLocalTimeLine) async {
+    state = state.copyWith(hideLocalTimeLine: hideLocalTimeLine);
+    await _save();
+  }
+
+  Future<void> setHideSocialTimeLine(bool hideSocialTimeLine) async {
+    state = state.copyWith(hideSocialTimeLine: hideSocialTimeLine);
+    await _save();
+  }
+
+  Future<void> setHideGlobalTimeLine(bool hideGlobalTimeLine) async {
+    state = state.copyWith(hideGlobalTimeLine: hideGlobalTimeLine);
+    await _save();
+  }
+
+  Future<void> setHideLists(bool hideLists) async {
+    state = state.copyWith(hideLists: hideLists);
+    await _save();
+  }
+
+  Future<void> setHideAntennas(bool hideAntennas) async {
+    state = state.copyWith(hideAntennas: hideAntennas);
+    await _save();
+  }
+
+  Future<void> setHideChannel(bool hideChannel) async {
+    state = state.copyWith(hideChannel: hideChannel);
+    await _save();
+  }
+
+  Future<void> setAllTimelineHidden(bool hidden) async {
+    state = state.copyWith(
+      hideLocalTimeLine: hidden,
+      hideSocialTimeLine: hidden,
+      hideGlobalTimeLine: hidden,
+      hideLists: hidden,
+      hideAntennas: hidden,
+      hideChannel: hidden,
+    );
+    await _save();
+  }
+
   Future<void> setTimelinesPageButtonTypes(
     List<TimelinesPageButtonType?> timelinesPageButtonTypes,
   ) async {

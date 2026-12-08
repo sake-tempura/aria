@@ -39,6 +39,12 @@ const _booleanKeys = {
   'useNoteVisibilityColoring',
   'showInstanceTickerSoftwareName',
   'showInstanceTickerVersion',
+  'hideLocalTimeLine',
+  'hideSocialTimeLine',
+  'hideGlobalTimeLine',
+  'hideLists',
+  'hideAntennas',
+  'hideChannel',
   'collapseRenotes',
   'highlightSensitiveMedia',
   'useGroupedNotifications',
@@ -86,6 +92,12 @@ Object? _currentWireValue(
     'showInstanceTickerSoftwareName' =>
       generalSettings.showInstanceTickerSoftwareName,
     'showInstanceTickerVersion' => generalSettings.showInstanceTickerVersion,
+    'hideLocalTimeLine' => generalSettings.hideLocalTimeLine,
+    'hideSocialTimeLine' => generalSettings.hideSocialTimeLine,
+    'hideGlobalTimeLine' => generalSettings.hideGlobalTimeLine,
+    'hideLists' => generalSettings.hideLists,
+    'hideAntennas' => generalSettings.hideAntennas,
+    'hideChannel' => generalSettings.hideChannel,
     'collapseRenotes' => generalSettings.collapseRenotes,
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
@@ -198,6 +210,18 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setShowInstanceTickerSoftwareName(value as bool);
       case 'showInstanceTickerVersion':
         await generalSettings.setShowInstanceTickerVersion(value as bool);
+      case 'hideLocalTimeLine':
+        await generalSettings.setHideLocalTimeLine(value as bool);
+      case 'hideSocialTimeLine':
+        await generalSettings.setHideSocialTimeLine(value as bool);
+      case 'hideGlobalTimeLine':
+        await generalSettings.setHideGlobalTimeLine(value as bool);
+      case 'hideLists':
+        await generalSettings.setHideLists(value as bool);
+      case 'hideAntennas':
+        await generalSettings.setHideAntennas(value as bool);
+      case 'hideChannel':
+        await generalSettings.setHideChannel(value as bool);
       case 'collapseRenotes':
         await generalSettings.setCollapseRenotes(value as bool);
       case 'highlightSensitiveMedia':

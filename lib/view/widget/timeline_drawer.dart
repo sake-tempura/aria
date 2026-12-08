@@ -10,7 +10,7 @@ import '../../model/account.dart';
 import '../../provider/accounts_notifier_provider.dart';
 import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
-import '../../provider/timeline_tabs_notifier_provider.dart';
+import '../../provider/visible_timeline_tabs_provider.dart';
 import '../../util/lookup.dart';
 import '../dialog/text_field_dialog.dart';
 import 'user_avatar.dart';
@@ -24,7 +24,7 @@ class const TimelineDrawer({super.key, final TabController? controller})
     final tabIndex = controller?.index;
     final currentAccount = tabIndex != null
         ? ref.watch(
-            timelineTabsNotifierProvider.select(
+            visibleTimelineTabsProvider.select(
               (tabs) => tabs.elementAtOrNull(tabIndex)?.account,
             ),
           )
@@ -41,7 +41,7 @@ class const TimelineDrawer({super.key, final TabController? controller})
         if (previousIndex != nextIndex &&
             previousIndex != null &&
             nextIndex != null) {
-          final tabs = ref.read(timelineTabsNotifierProvider);
+          final tabs = ref.read(visibleTimelineTabsProvider);
           final previousAccount = tabs[previousIndex].account;
           final nextAccount = tabs[nextIndex].account;
           if (previousAccount != nextAccount) {

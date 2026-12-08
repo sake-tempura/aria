@@ -493,11 +493,41 @@ class Translations$aria$en_US {
 	/// en-US: 'Hide activity'
 	String get hideActivity => 'Hide activity';
 
+	/// en-US: 'Hide antennas'
+	String get hideAntennas => 'Hide antennas';
+
+	/// en-US: 'Hide antenna tabs'
+	String get hideAntennasDescription => 'Hide antenna tabs';
+
+	/// en-US: 'Hide channels'
+	String get hideChannel => 'Hide channels';
+
+	/// en-US: 'Hide access to channel features'
+	String get hideChannelDescription => 'Hide access to channel features';
+
+	/// en-US: 'Hide global timeline'
+	String get hideGlobalTimeLine => 'Hide global timeline';
+
+	/// en-US: 'Hide the timeline that shows all public posts including federated servers'
+	String get hideGlobalTimeLineDescription => 'Hide the timeline that shows all public posts including federated servers';
+
 	/// en-US: 'Hide home notes from profile overview'
 	String get hideHomeNotes => 'Hide home notes from profile overview';
 
+	/// en-US: 'Hide lists'
+	String get hideLists => 'Hide lists';
+
+	/// en-US: 'Hide list tabs'
+	String get hideListsDescription => 'Hide list tabs';
+
 	/// en-US: 'Hide local-only notes from profile overview'
 	String get hideLocalOnlyNotes => 'Hide local-only notes from profile overview';
+
+	/// en-US: 'Hide local timeline'
+	String get hideLocalTimeLine => 'Hide local timeline';
+
+	/// en-US: 'Hide the timeline that shows all posts from this server'
+	String get hideLocalTimeLineDescription => 'Hide the timeline that shows all posts from this server';
 
 	/// en-US: 'Hide notes from profile overview'
 	String get hideNoteFromOverview => 'Hide notes from profile overview';
@@ -507,6 +537,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Hide public notes from profile overview'
 	String get hidePublicNotes => 'Hide public notes from profile overview';
+
+	/// en-US: 'Hide social timeline'
+	String get hideSocialTimeLine => 'Hide social timeline';
+
+	/// en-US: 'Hide the timeline that shows posts from followed users and remote users'
+	String get hideSocialTimeLineDescription => 'Hide the timeline that shows posts from followed users and remote users';
 
 	/// en-US: 'Aria is being translated into various languages by volunteers. You can help at {link}.'
 	TextSpan i18nInfo({required InlineSpan link}) => TextSpan(children: [
@@ -817,6 +853,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Open menu'
 	String get openMenu => 'Open menu';
+
+	/// en-US: 'Observed date'
+	String get observedDate => 'Observed date';
 
 	/// en-US: 'Expand note'
 	String get openNote => 'Expand note';
@@ -1231,6 +1270,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Time machine'
 	String get timeMachine => 'Time machine';
+
+	/// en-US: 'Hide timelines'
+	String get timelineHide => 'Hide timelines';
 
 	/// en-US: 'Timelines page buttons'
 	String get timelinesPageButtons => 'Timelines page buttons';

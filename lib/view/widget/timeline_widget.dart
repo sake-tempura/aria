@@ -27,7 +27,7 @@ import '../../provider/timeline_center_notifier_provider.dart';
 import '../../provider/timeline_last_viewed_at_provider.dart';
 import '../../provider/timeline_last_viewed_note_id_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
-import '../../provider/timeline_tabs_notifier_provider.dart';
+import '../../provider/visible_timeline_tabs_provider.dart';
 import 'announcement_widget.dart';
 import 'time_widget.dart';
 import 'timeline_header.dart';
@@ -41,7 +41,7 @@ class const TimelineWidget({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tabSettings = ref.watch(
-      timelineTabsNotifierProvider.select((tabs) => tabs[tabIndex]),
+      visibleTimelineTabsProvider.select((tabs) => tabs[tabIndex]),
     );
     final account = tabSettings.account;
     final i = ref.watch(iNotifierProvider(account)).value;

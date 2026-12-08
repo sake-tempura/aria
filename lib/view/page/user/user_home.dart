@@ -152,6 +152,36 @@ class const _UserHome({
       _ => null,
     };
 
+    TableRow userDateRow(String label, DateTime time) {
+      return TableRow(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(Icons.calendar_today),
+                  ),
+                  const WidgetSpan(child: SizedBox(width: 2.0)),
+                  TextSpan(
+                    text: label,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: TimeWidget(time: time, detailed: true),
+          ),
+        ],
+      );
+    }
+
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -594,40 +624,19 @@ class const _UserHome({
                                 ),
                               ],
                             ),
-                          TableRow(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(4.0),
-                                child: Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      const WidgetSpan(
-                                        alignment: PlaceholderAlignment.middle,
-                                        child: Icon(Icons.calendar_today),
-                                      ),
-                                      const WidgetSpan(
-                                        child: SizedBox(width: 2.0),
-                                      ),
-                                      TextSpan(
-                                        text: t.misskey.registeredDate,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
+                          if (user.host == null)
+                            userDateRow(
+                              t.misskey.registeredDate,
+                              user.createdAt,
+                            )
+                          else ...[
+                            if (user.registeredAt case final registeredAt?)
+                              userDateRow(
+                                t.misskey.registeredDate,
+                                registeredAt,
                               ),
-                              Padding(
-                                padding: const EdgeInsets.all(4.0),
-                                child: TimeWidget(
-                                  time: user.createdAt,
-                                  detailed: true,
-                                ),
-                              ),
-                            ],
-                          ),
+                            userDateRow(t.aria.observedDate, user.createdAt),
+                          ],
                           if (user.updatedAt case final updatedAt?)
                             TableRow(
                               children: [

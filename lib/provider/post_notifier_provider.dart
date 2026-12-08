@@ -475,11 +475,11 @@ class PostNotifier extends _$PostNotifier {
     _scheduleSave();
   }
 
-  Future<void> switchTab(TabSettings prev, TabSettings next) async {
-    if (prev.account == account && _saveScheduled) {
+  Future<void> switchTab(TabSettings? prev, TabSettings? next) async {
+    if (prev != null && prev.account == account && _saveScheduled) {
       await _saveDraft(prev);
     }
-    if (next.account == account) {
+    if (next != null && next.account == account) {
       final draft = await _loadDraft(next);
       if (!(draft?.canPost ?? false) && state.canPost) {
         state = _merge(draft ?? _getDefaultDraft(next));
