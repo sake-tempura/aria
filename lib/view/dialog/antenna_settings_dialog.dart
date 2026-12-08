@@ -33,17 +33,26 @@ class const AntennaSettingsDialog({
     final settings = useState(
       this.settings ?? const AntennaSettings(src: AntennaSource.all),
     );
+    String formatKeywords(List<List<String>>? keywords) {
+      return keywords?.map((group) => group.join(' ')).join('\n') ?? '';
+    }
+
     final nameController = useTextEditingController(text: this.settings?.name);
+    final initialKeywordsText = formatKeywords(this.settings?.keywords);
+    final initialExcludeKeywordsText = formatKeywords(
+      this.settings?.excludeKeywords,
+    );
+    final initialMustExcludeKeywordsText = formatKeywords(
+      this.settings?.mustExcludeKeywords,
+    );
     final keywordsController = useTextEditingController(
-      text: this.settings?.keywords?.map((e) => e.join(' ')).join('\n'),
+      text: initialKeywordsText,
     );
     final excludeKeywordsController = useTextEditingController(
-      text: this.settings?.excludeKeywords?.map((e) => e.join(' ')).join('\n'),
+      text: initialExcludeKeywordsText,
     );
     final mustExcludeKeywordsController = useTextEditingController(
-      text: this.settings?.mustExcludeKeywords
-          ?.map((e) => e.join(' '))
-          .join('\n'),
+      text: initialMustExcludeKeywordsText,
     );
     List<List<String>> parseKeywords(String text) {
       return LineSplitter.split(text.trim())
@@ -59,11 +68,34 @@ class const AntennaSettingsDialog({
           .toList();
     }
 
+    List<List<String>>? parseOrOriginalKeywords(
+      String text,
+      String initialText,
+      List<List<String>>? original,
+    ) {
+      if (this.settings != null && text == initialText) {
+        return original;
+      }
+      return parseKeywords(text);
+    }
+
     AntennaSettings currentSettings() {
       return settings.value.copyWith(
-        keywords: parseKeywords(keywordsController.text),
-        excludeKeywords: parseKeywords(excludeKeywordsController.text),
-        mustExcludeKeywords: parseKeywords(mustExcludeKeywordsController.text),
+        keywords: parseOrOriginalKeywords(
+          keywordsController.text,
+          initialKeywordsText,
+          this.settings?.keywords,
+        ),
+        excludeKeywords: parseOrOriginalKeywords(
+          excludeKeywordsController.text,
+          initialExcludeKeywordsText,
+          this.settings?.excludeKeywords,
+        ),
+        mustExcludeKeywords: parseOrOriginalKeywords(
+          mustExcludeKeywordsController.text,
+          initialMustExcludeKeywordsText,
+          this.settings?.mustExcludeKeywords,
+        ),
       );
     }
 
@@ -416,36 +448,7 @@ class const AntennaSettingsDialog({
             child: Text(t.aria.testAntenna),
           ),
         ElevatedButton(
-          onPressed: () => context.pop(
-            settings.value.copyWith(
-              keywords: LineSplitter.split(keywordsController.text.trim())
-                  .map(
-                    (line) => line
-                        .split(' ')
-                        .map((keyword) => keyword.trim())
-                        .toList(),
-                  )
-                  .toList(),
-              excludeKeywords:
-                  LineSplitter.split(excludeKeywordsController.text.trim())
-                      .map(
-                        (line) => line
-                            .split(' ')
-                            .map((keyword) => keyword.trim())
-                            .toList(),
-                      )
-                      .toList(),
-              mustExcludeKeywords:
-                  LineSplitter.split(mustExcludeKeywordsController.text.trim())
-                      .map(
-                        (line) => line
-                            .split(' ')
-                            .map((keyword) => keyword.trim())
-                            .toList(),
-                      )
-                      .toList(),
-            ),
-          ),
+          onPressed: () => context.pop(currentSettings()),
           child: Text(t.misskey.save),
         ),
         ElevatedButton(
