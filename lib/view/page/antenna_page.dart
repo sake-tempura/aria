@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -64,12 +66,18 @@ class const AntennaPage({
   }
 
   Future<void> _duplicate(WidgetRef ref, Antenna antenna) async {
+    final suffix = ' - ${t.aria.antennaCopySuffix}';
+    final name =
+        antenna.name.substring(
+          0,
+          min(antenna.name.length, max(0, 100 - suffix.length)),
+        ) +
+        suffix;
     final result = await showDialog<AntennaSettings>(
       context: ref.context,
       builder: (context) => AntennaSettingsDialog(
         account: account,
-        settings: AntennaSettings.fromAntenna(antenna)
-            .copyWith(name: '${antenna.name} - ${t.aria.antennaCopySuffix}'),
+        settings: AntennaSettings.fromAntenna(antenna).copyWith(name: name),
       ),
     );
     if (!ref.context.mounted) return;
