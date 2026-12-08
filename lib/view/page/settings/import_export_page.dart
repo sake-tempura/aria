@@ -59,7 +59,10 @@ class const ImportExportPage({super.key}) extends ConsumerWidget {
       },
       generalSettings: ref
           .read(generalSettingsNotifierProvider)
-          .copyWith(viewedRenotes: const []),
+          .copyWith(
+            viewedRenotes: const [],
+            fxTwitterEmbedWarningConfirmedProvider: null,
+          ),
       themes: ref.read(misskeyThemeCodesNotifierProvider),
       aiscriptStorage: {
         for (final account in accounts)

@@ -34,7 +34,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   }
 
   Future<void> import(GeneralSettings generalSettings) async {
-    state = generalSettings.copyWith(viewedRenotes: state.viewedRenotes);
+    state = generalSettings.copyWith(
+      viewedRenotes: state.viewedRenotes,
+      fxTwitterEmbedWarningConfirmedProvider:
+          state.fxTwitterEmbedWarningConfirmedProvider,
+    );
     await _save();
   }
 
