@@ -346,6 +346,32 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                       margin: const EdgeInsets.symmetric(horizontal: 8.0),
                       width: maxContentWidth,
                       child: SwitchListTile(
+                        title: Text(t.aria.showInstanceTickerSoftwareName),
+                        value: settings.showInstanceTickerSoftwareName,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setShowInstanceTickerSoftwareName(value),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
+                        title: Text(t.aria.showInstanceTickerVersion),
+                        value: settings.showInstanceTickerVersion,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setShowInstanceTickerVersion(value),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
                         title: Text(t.aria.showNoteCreatedAt),
                         value: settings.showNoteCreatedAt,
                         onChanged: (value) => ref
@@ -1502,6 +1528,108 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16.0),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Text(
+                        t.aria.noteVisibilityColoring,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8.0),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
+                        title: Text(t.aria.noteVisibilityColoring),
+                        subtitle: Text(
+                          t.aria.noteVisibilityColoringDescription,
+                        ),
+                        value: settings.useNoteVisibilityColoring,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setUseNoteVisibilityColoring(value),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(8.0),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: _VisibilityColorTile(
+                        title: t.aria.publicNonLtl,
+                        color: settings.noteVisibilityColorPublicNonLtl,
+                        onChanged: (color) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setNoteVisibilityColorPublicNonLtl(color),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: _VisibilityColorTile(
+                        title: t.misskey.visibility_.home,
+                        color: settings.noteVisibilityColorHome,
+                        onChanged: (color) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setNoteVisibilityColorHome(color),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: _VisibilityColorTile(
+                        title: t.misskey.visibility_.followers,
+                        color: settings.noteVisibilityColorFollowers,
+                        onChanged: (color) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setNoteVisibilityColorFollowers(color),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: _VisibilityColorTile(
+                        title: t.misskey.visibility_.specified,
+                        color: settings.noteVisibilityColorSpecified,
+                        onChanged: (color) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setNoteVisibilityColorSpecified(color),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: _VisibilityColorTile(
+                        title: t.misskey.localOnly,
+                        color: settings.noteVisibilityColorLocalOnly,
+                        onChanged: (color) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setNoteVisibilityColorLocalOnly(color),
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(8.0),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 8.0),
                 ],
               ),
@@ -1687,6 +1815,40 @@ class const _NotePreview() extends HookWidget {
       ),
       expandLongNote: true,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(8.0)),
+    );
+  }
+}
+
+class const _VisibilityColorTile({
+  required final String title,
+  required final Color color,
+  required final void Function(Color) onChanged,
+  final BorderRadiusGeometry? borderRadius,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(title),
+      trailing: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          shape: BoxShape.circle,
+        ),
+        child: const SizedBox(width: 28.0, height: 28.0),
+      ),
+      onTap: () async {
+        final result = await showColorPickerDialog(
+          context,
+          initialColor: color,
+          showAlpha: false,
+        );
+        if (result == null) return;
+        onChanged(result.withValues(alpha: 1.0));
+      },
+      shape: borderRadius == null
+          ? null
+          : RoundedRectangleBorder(borderRadius: borderRadius!),
     );
   }
 }

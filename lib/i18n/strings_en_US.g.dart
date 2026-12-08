@@ -300,6 +300,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Disable nyaize'
 	String get disableNoteNyaize => 'Disable nyaize';
 
+	/// en-US: 'Color notes by visibility'
+	String get noteVisibilityColoring => 'Color notes by visibility';
+
+	/// en-US: 'Show a colored stripe according to the note visibility.'
+	String get noteVisibilityColoringDescription => 'Show a colored stripe according to the note visibility.';
+
+	/// en-US: 'Show instance software name'
+	String get showInstanceTickerSoftwareName => 'Show instance software name';
+
+	/// en-US: 'Show instance software version'
+	String get showInstanceTickerVersion => 'Show instance software version';
+
 	/// en-US: 'Disable real-time timeline updates'
 	String get disableStreamingTimeline => 'Disable real-time timeline updates';
 

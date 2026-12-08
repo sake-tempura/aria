@@ -23,6 +23,7 @@ import 'package:aria/view/widget/reactions_viewer.dart';
 import 'package:aria/view/widget/renote_header.dart';
 import 'package:aria/view/widget/url_preview.dart';
 import 'package:aria/view/widget/user_avatar.dart';
+import 'package:aria/view/widget/visibility_coloring.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1245,6 +1246,165 @@ void main() {
         ],
       );
       expect(find.byType(InstanceTickerWidget), findsOne);
+    });
+  });
+
+  group('instance ticker details', () {
+    testWidgets(
+      'should show software name and version for a remote instance if enabled',
+      (tester) async {
+        const account = Account(host: 'misskey.tld');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          user: dummyUserLite.copyWith(
+            host: 'misskey2.tld',
+            instance: const UserInstanceInfo(
+              name: 'Example Instance',
+              softwareName: 'firefish',
+              softwareVersion: '1.0.0',
+            ),
+          ),
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          noteId: note.id,
+          generalSettings: const GeneralSettings(
+            showInstanceTickerSoftwareName: true,
+            showInstanceTickerVersion: true,
+          ),
+          overrides: [
+            noteNotifierProvider(account, note.id).overrideWithValue(note),
+          ],
+        );
+        expect(find.text('Example Instance | firefish | 1.0.0'), findsWidgets);
+      },
+    );
+
+    testWidgets('should not show software details by default', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        user: dummyUserLite.copyWith(
+          host: 'misskey2.tld',
+          instance: const UserInstanceInfo(
+            name: 'Example Instance',
+            softwareName: 'firefish',
+            softwareVersion: '1.0.0',
+          ),
+        ),
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+        ],
+      );
+      expect(find.text('Example Instance'), findsWidgets);
+      expect(find.textContaining('firefish'), findsNothing);
+      expect(find.textContaining('1.0.0'), findsNothing);
+    });
+  });
+
+  group('visibility coloring', () {
+    testWidgets('should not show coloring if disabled', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        visibility: NoteVisibility.home,
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+        ],
+      );
+      expect(find.byType(VisibilityColoring), findsNothing);
+    });
+
+    testWidgets('should show coloring for a non-public note if enabled', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        visibility: NoteVisibility.home,
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        generalSettings: const GeneralSettings(useNoteVisibilityColoring: true),
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+        ],
+      );
+      expect(find.byType(VisibilityColoring), findsOne);
+    });
+
+    testWidgets(
+      'should show coloring for a packed public non-LTL note if enabled',
+      (tester) async {
+        const account = Account(host: 'misskey.tld');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          visibility: NoteVisibility.public,
+          dontShowOnLtl: true,
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          noteId: note.id,
+          generalSettings: const GeneralSettings(
+            useNoteVisibilityColoring: true,
+          ),
+          overrides: [
+            noteNotifierProvider(account, note.id).overrideWithValue(note),
+          ],
+        );
+        expect(find.byType(VisibilityColoring), findsOne);
+      },
+    );
+
+    testWidgets('should not show coloring for a public note', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        visibility: NoteVisibility.public,
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        generalSettings: const GeneralSettings(useNoteVisibilityColoring: true),
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+        ],
+      );
+      expect(find.byType(VisibilityColoring), findsNothing);
+    });
+
+    testWidgets('should not show coloring for a channel note', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        visibility: NoteVisibility.home,
+        channelId: 'channel',
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        generalSettings: const GeneralSettings(useNoteVisibilityColoring: true),
+        overrides: [
+          noteNotifierProvider(account, note.id).overrideWithValue(note),
+        ],
+      );
+      expect(find.byType(VisibilityColoring), findsNothing);
     });
   });
 

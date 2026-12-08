@@ -117,11 +117,23 @@ void main() {
     expect(result.entries.every((entry) => entry.differs), isTrue);
   });
 
-  test('supports nyaize and like confirmation preferences', () {
+  test('supports nyaize, like confirmation, visibility coloring, and ticker preferences', () {
     final container = createContainer(
       preferences: const [
         MetaRecommendedClientPreference(key: 'disableNoteNyaize', value: true),
         MetaRecommendedClientPreference(key: 'enableLikeConfirm', value: true),
+        MetaRecommendedClientPreference(
+          key: 'useNoteVisibilityColoring',
+          value: true,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'showInstanceTickerSoftwareName',
+          value: true,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'showInstanceTickerVersion',
+          value: true,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -134,6 +146,9 @@ void main() {
     expect(result!.entries.map((entry) => entry.key), [
       'disableNoteNyaize',
       'enableLikeConfirm',
+      'useNoteVisibilityColoring',
+      'showInstanceTickerSoftwareName',
+      'showInstanceTickerVersion',
     ]);
     expect(result.entries.every((entry) => entry.differs), isTrue);
   });

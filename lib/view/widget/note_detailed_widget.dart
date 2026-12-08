@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
 import '../../extension/note_extension.dart';
+import '../../extension/note_visibility_extension.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
@@ -48,6 +49,7 @@ import 'url_preview.dart';
 import 'user_avatar.dart';
 import 'user_sheet.dart';
 import 'username_widget.dart';
+import 'visibility_coloring.dart';
 
 class const NoteDetailedWidget({
   super.key,
@@ -166,188 +168,193 @@ class const NoteDetailedWidget({
     final theme = Theme.of(context);
     final style = DefaultTextStyle.of(context).style;
 
-    return InkWell(
-      onTap: onTap != null ? () => onTap(ref) : null,
-      onDoubleTap: onDoubleTap != null ? () => onDoubleTap(ref) : null,
-      onLongPress: onLongPress != null ? () => onLongPress(ref) : null,
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: 4.0,
-          top: verticalPadding,
-          end: horizontalPadding,
-          bottom: (children.value?.items.isEmpty ?? true) || showSubNoteFooter
-              ? max(0.0, verticalPadding - 8.0)
-              : verticalPadding,
-        ),
-        child: Column(
-          children: [
-            if (appearNote.replyId case final replyId)
-              DefaultTextStyle.merge(
-                style: style.apply(
-                  color: style.color?.withValues(alpha: 0.7),
-                  fontSizeFactor: 0.9,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(
+    return VisibilityColoringStack(
+      visibility: appearNote.effectiveVisibility,
+      localOnly: appearNote.localOnly,
+      enabled: shouldColorNote(appearNote),
+      child: InkWell(
+        onTap: onTap != null ? () => onTap(ref) : null,
+        onDoubleTap: onDoubleTap != null ? () => onDoubleTap(ref) : null,
+        onLongPress: onLongPress != null ? () => onLongPress(ref) : null,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 4.0,
+            top: verticalPadding,
+            end: horizontalPadding,
+            bottom: (children.value?.items.isEmpty ?? true) || showSubNoteFooter
+                ? max(0.0, verticalPadding - 8.0)
+                : verticalPadding,
+          ),
+          child: Column(
+            children: [
+              if (appearNote.replyId case final replyId)
+                DefaultTextStyle.merge(
+                  style: style.apply(
                     color: style.color?.withValues(alpha: 0.7),
+                    fontSizeFactor: 0.9,
                   ),
-                  child: Column(
-                    children: [
-                      if (conversation?.value case final conversation?)
-                        for (final note in conversation.reversed)
-                          if (note.id != replyId) ...[
-                            ChannelColorBarBox(
-                              note: note,
-                              barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.only(
-                                  start: horizontalPadding - 4.0,
-                                ),
-                                child: NoteSubWidget(
-                                  account: account,
-                                  noteId: note.id,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: style.color?.withValues(alpha: 0.7),
+                    ),
+                    child: Column(
+                      children: [
+                        if (conversation?.value case final conversation?)
+                          for (final note in conversation.reversed)
+                            if (note.id != replyId) ...[
+                              ChannelColorBarBox(
+                                note: note,
+                                barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
+                                child: Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    start: horizontalPadding - 4.0,
+                                  ),
+                                  child: NoteSubWidget(
+                                    account: account,
+                                    noteId: note.id,
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox(height: showSubNoteFooter ? 4.0 : 12.0),
-                          ],
-                      if (reply != null) ...[
-                        ChannelColorBarBox(
-                          note: reply,
-                          barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
-                          child: Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: horizontalPadding - 4.0,
-                            ),
-                            child: NoteSubWidget(
-                              account: account,
-                              noteId: reply.id,
+                              SizedBox(height: showSubNoteFooter ? 4.0 : 12.0),
+                            ],
+                        if (reply != null) ...[
+                          ChannelColorBarBox(
+                            note: reply,
+                            barBottomPadding: showSubNoteFooter ? 8.0 : 0.0,
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                start: horizontalPadding - 4.0,
+                              ),
+                              child: NoteSubWidget(
+                                account: account,
+                                noteId: reply.id,
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: showSubNoteFooter ? 4.0 : 12.0),
-                      ] else if (isReplyDeleted) ...[
-                        const DeletedNoteWidget(),
-                        const SizedBox(height: 8.0),
+                          SizedBox(height: showSubNoteFooter ? 4.0 : 12.0),
+                        ] else if (isReplyDeleted) ...[
+                          const DeletedNoteWidget(),
+                          const SizedBox(height: 8.0),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            if (isRenote) ...[
+              if (isRenote) ...[
+                ChannelColorBarBox(
+                  note: note,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: horizontalPadding - 4.0,
+                    ),
+                    child: RenoteHeader(
+                      account: account,
+                      noteId: noteId,
+                      onLongPress: () => showNoteSheet(
+                        context: context,
+                        account: account,
+                        noteId: noteId,
+                        renote: true,
+                        disableHeader: true,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+              ],
               ChannelColorBarBox(
-                note: note,
+                note: appearNote,
+                barBottomPadding: children.value?.items.isEmpty ?? true
+                    ? min(verticalPadding, 8.0)
+                    : 8.0,
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: horizontalPadding - 4.0,
                   ),
-                  child: RenoteHeader(
+                  child: _NoteDetailedContent(
                     account: account,
-                    noteId: noteId,
-                    onLongPress: () => showNoteSheet(
-                      context: context,
-                      account: account,
-                      noteId: noteId,
-                      renote: true,
-                      disableHeader: true,
-                    ),
+                    note: note,
+                    appearNote: appearNote,
+                    style: style,
                   ),
                 ),
               ),
-              const SizedBox(height: 4.0),
-            ],
-            ChannelColorBarBox(
-              note: appearNote,
-              barBottomPadding: children.value?.items.isEmpty ?? true
-                  ? min(verticalPadding, 8.0)
-                  : 8.0,
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: horizontalPadding - 4.0,
-                ),
-                child: _NoteDetailedContent(
-                  account: account,
-                  note: note,
-                  appearNote: appearNote,
-                  style: style,
-                ),
-              ),
-            ),
-            if (children.value?.items case final notes?
-                when notes.isNotEmpty) ...[
-              const SizedBox(height: 4.0),
-              ListView.separated(
-                padding: EdgeInsets.zero,
-                itemBuilder: (context, index) => index < notes.length
-                    ? ChannelColorBarBox(
-                        note: notes[index],
-                        barBottomPadding: showSubNoteFooter
-                            ? index == notes.length - 1
-                                  ? min(verticalPadding, 8.0)
-                                  : 8.0
-                            : 0.0,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: horizontalPadding - 4.0,
-                          ),
-                          child: ColorBarBox(
-                            color: theme.colorScheme.outlineVariant,
-                            width: 2.0,
-                            barBottomPadding:
-                                showSubNoteFooter && index == notes.length - 1
-                                ? min(verticalPadding, 8.0)
-                                : 0.0,
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 6.0,
-                              ),
-                              child: NoteSubWidget(
-                                account: account,
-                                noteId: notes[index].id,
-                                showReplies: true,
-                                barBottomPadding:
-                                    showSubNoteFooter &&
-                                        index == notes.length - 1
+              if (children.value?.items case final notes?
+                  when notes.isNotEmpty) ...[
+                const SizedBox(height: 4.0),
+                ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemBuilder: (context, index) => index < notes.length
+                      ? ChannelColorBarBox(
+                          note: notes[index],
+                          barBottomPadding: showSubNoteFooter
+                              ? index == notes.length - 1
                                     ? min(verticalPadding, 8.0)
-                                    : null,
-                              ),
+                                    : 8.0
+                              : 0.0,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: horizontalPadding - 4.0,
                             ),
-                          ),
-                        ),
-                      )
-                    : PaginationBottomWidget(
-                        paginationState: children,
-                        loadMore: () => ref
-                            .read(
-                              childrenNotesNotifierProvider(
-                                account,
-                                appearNote.id,
-                              ).notifier,
-                            )
-                            .loadMore(skipError: true),
-                      ),
-                separatorBuilder: (context, index) => index < notes.length - 1
-                    ? Container(
-                        margin: EdgeInsetsDirectional.only(
-                          start: horizontalPadding - 4.0,
-                        ),
-                        decoration: BoxDecoration(
-                          border: BorderDirectional(
-                            start: BorderSide(
+                            child: ColorBarBox(
                               color: theme.colorScheme.outlineVariant,
                               width: 2.0,
+                              barBottomPadding:
+                                  showSubNoteFooter && index == notes.length - 1
+                                  ? min(verticalPadding, 8.0)
+                                  : 0.0,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 6.0,
+                                ),
+                                child: NoteSubWidget(
+                                  account: account,
+                                  noteId: notes[index].id,
+                                  showReplies: true,
+                                  barBottomPadding:
+                                      showSubNoteFooter &&
+                                          index == notes.length - 1
+                                      ? min(verticalPadding, 8.0)
+                                      : null,
+                                ),
+                              ),
                             ),
                           ),
+                        )
+                      : PaginationBottomWidget(
+                          paginationState: children,
+                          loadMore: () => ref
+                              .read(
+                                childrenNotesNotifierProvider(
+                                  account,
+                                  appearNote.id,
+                                ).notifier,
+                              )
+                              .loadMore(skipError: true),
                         ),
-                        height: showSubNoteFooter ? 4.0 : 12.0,
-                      )
-                    : const SizedBox.shrink(),
-                itemCount: notes.length + 1,
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-              ),
+                  separatorBuilder: (context, index) => index < notes.length - 1
+                      ? Container(
+                          margin: EdgeInsetsDirectional.only(
+                            start: horizontalPadding - 4.0,
+                          ),
+                          decoration: BoxDecoration(
+                            border: BorderDirectional(
+                              start: BorderSide(
+                                color: theme.colorScheme.outlineVariant,
+                                width: 2.0,
+                              ),
+                            ),
+                          ),
+                          height: showSubNoteFooter ? 4.0 : 12.0,
+                        )
+                      : const SizedBox.shrink(),
+                  itemCount: notes.length + 1,
+                  physics: const NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

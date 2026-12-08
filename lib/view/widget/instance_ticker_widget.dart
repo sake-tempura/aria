@@ -6,6 +6,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../model/account.dart';
 import '../../provider/api/meta_notifier_provider.dart';
+import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/proxied_image_url_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
 import '../../util/safe_parse_color.dart';
@@ -33,6 +34,27 @@ class const InstanceTickerWidget({
           )
         : faviconUrl;
     final style = DefaultTextStyle.of(context).style;
+    final (showSoftwareName, showVersion) = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => (
+          settings.showInstanceTickerSoftwareName,
+          settings.showInstanceTickerVersion,
+        ),
+      ),
+    );
+    final isLocal = host == null;
+    final instanceName = instance != null
+        ? instance?.name ?? host ?? ''
+        : meta?.name ?? account.host;
+    final softwareName = isLocal
+        ? meta?.name ?? meta?.shortName ?? 'Misskey'
+        : instance?.softwareName ?? instance?.name ?? host ?? '';
+    final softwareVersion = isLocal ? meta?.version : instance?.softwareVersion;
+    final tickerText = [
+      instanceName,
+      if (showSoftwareName && softwareName.isNotEmpty) softwareName,
+      if (showVersion && softwareVersion != null) softwareVersion,
+    ].join(' | ');
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -71,9 +93,7 @@ class const InstanceTickerWidget({
                   child: Padding(
                     padding: const EdgeInsets.all(1.0),
                     child: _ShadowText(
-                      text: instance != null
-                          ? instance?.name ?? host ?? ''
-                          : meta?.name ?? account.host,
+                      text: tickerText,
                       style: style.copyWith(height: 1.0),
                     ),
                   ),

@@ -70,6 +70,7 @@ import 'reaction_acceptance_icon.dart';
 import 'reaction_acceptance_widget.dart';
 import 'time_widget.dart';
 import 'user_avatar.dart';
+import 'visibility_coloring.dart';
 
 class const PostForm({
   super.key,
@@ -463,374 +464,414 @@ class const PostForm({
           _ => useMemoized(() => [t.misskey.postForm_.placeholders_.a, t.misskey.postForm_.placeholders_.b, t.misskey.postForm_.placeholders_.c, t.misskey.postForm_.placeholders_.d, t.misskey.postForm_.placeholders_.e, t.misskey.postForm_.placeholders_.f][Random().nextInt(6)], []),
         }}';
 
-    return Shortcuts(
-      shortcuts: {
-        ...disablingTextShortcuts,
-        submitActivator: VoidCallbackIntent(() async {
-          if (canPost) {
-            final result = await post(ref, account.value, noteId);
-            if (!context.mounted) return;
-            if (result != null) {
-              onPosted?.call(result);
+    return VisibilityColoringStack(
+      visibility: draft.effectiveVisibility,
+      localOnly: draft.localOnly ?? false,
+      enabled: shouldColorNoteDraft(draft),
+      child: Shortcuts(
+        shortcuts: {
+          ...disablingTextShortcuts,
+          submitActivator: VoidCallbackIntent(() async {
+            if (canPost) {
+              final result = await post(ref, account.value, noteId);
+              if (!context.mounted) return;
+              if (result != null) {
+                onPosted?.call(result);
+              }
             }
-          }
-        }),
-      },
-      child: IconButtonTheme(
-        data: IconButtonThemeData(
-          style: IconButton.styleFrom(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: _PostFormHeader(
-                account: account.value,
-                noteId: noteId,
-                post: (ref, account, noteId) async {
-                  final result = await post(ref, account, noteId);
-                  if (!ref.context.mounted) return;
-                  if (result != null) {
-                    onPosted?.call(result);
-                  }
-                },
-                onAccountChanged: (newAccount) {
-                  final previousAttaches = attaches;
-                  account.value = newAccount;
-                  ref
-                      .read(attachesNotifierProvider(newAccount).notifier)
-                      .addAll(previousAttaches.whereType<LocalPostFile>());
-                  onAccountChanged?.call(newAccount);
-                },
-                showPostButton: showPostButton,
-                useCw: useCw,
-              ),
+          }),
+        },
+        child: IconButtonTheme(
+          data: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            if (draft.replyId case final replyId?)
-              InkWell(
-                onTap: () => context.push('/${account.value}/notes/$replyId'),
-                onLongPress: () => showNoteSheet(
-                  context: context,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: _PostFormHeader(
                   account: account.value,
-                  noteId: replyId,
-                ),
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.reply),
-                    ),
-                    if (draft.reply?.user case final user?) ...[
-                      UserAvatar(
-                        account: account.value,
-                        user: user,
-                        onTap: () =>
-                            context.push('/${account.value}/users/${user.id}'),
-                      ),
-                      const SizedBox(width: 4.0),
-                    ],
-                    Expanded(
-                      child: NoteSummary(
-                        account: account.value,
-                        noteId: replyId,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: noteId == null
-                          ? () => ref
-                                .read(
-                                  postNotifierProvider(account.value).notifier,
-                                )
-                                .clearReply()
-                          : null,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
+                  noteId: noteId,
+                  post: (ref, account, noteId) async {
+                    final result = await post(ref, account, noteId);
+                    if (!ref.context.mounted) return;
+                    if (result != null) {
+                      onPosted?.call(result);
+                    }
+                  },
+                  onAccountChanged: (newAccount) {
+                    final previousAttaches = attaches;
+                    account.value = newAccount;
+                    ref
+                        .read(attachesNotifierProvider(newAccount).notifier)
+                        .addAll(previousAttaches.whereType<LocalPostFile>());
+                    onAccountChanged?.call(newAccount);
+                  },
+                  showPostButton: showPostButton,
+                  useCw: useCw,
                 ),
               ),
-            if (draft.renoteId case final renoteId?)
-              InkWell(
-                onTap: () => context.push('/${account.value}/notes/$renoteId'),
-                onLongPress: () => showNoteSheet(
-                  context: context,
-                  account: account.value,
-                  noteId: renoteId,
-                ),
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.repeat_rounded),
-                    ),
-                    if (draft.renote?.user case final user?) ...[
-                      UserAvatar(
-                        account: account.value,
-                        user: user,
-                        onTap: () =>
-                            context.push('/${account.value}/users/${user.id}'),
-                      ),
-                      const SizedBox(width: 4.0),
-                    ],
-                    Expanded(
-                      child: NoteSummary(
-                        account: account.value,
-                        noteId: renoteId,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: noteId == null
-                          ? () => ref
-                                .read(
-                                  postNotifierProvider(account.value).notifier,
-                                )
-                                .clearRenote()
-                          : null,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-              ),
-            if (draft.channelId case final channelId?)
-              InkWell(
-                onTap: () =>
-                    context.push('/${account.value}/channels/$channelId'),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(
-                      start: BorderSide(
-                        color: draft.channel?.toColor() ?? Colors.transparent,
-                        width: 4,
-                      ),
-                    ),
+              if (draft.replyId case final replyId?)
+                InkWell(
+                  onTap: () => context.push('/${account.value}/notes/$replyId'),
+                  onLongPress: () => showNoteSheet(
+                    context: context,
+                    account: account.value,
+                    noteId: replyId,
                   ),
                   child: Row(
                     children: [
                       const Padding(
                         padding: EdgeInsets.all(8.0),
-                        child: Icon(Icons.tv),
+                        child: Icon(Icons.reply),
                       ),
-                      if (draft.channel case final channel?)
-                        Expanded(child: Text(channel.name))
-                      else
-                        const Spacer(),
+                      if (draft.reply?.user case final user?) ...[
+                        UserAvatar(
+                          account: account.value,
+                          user: user,
+                          onTap: () => context.push(
+                            '/${account.value}/users/${user.id}',
+                          ),
+                        ),
+                        const SizedBox(width: 4.0),
+                      ],
+                      Expanded(
+                        child: NoteSummary(
+                          account: account.value,
+                          noteId: replyId,
+                        ),
+                      ),
                       IconButton(
-                        onPressed: canChangeChannel
+                        onPressed: noteId == null
                             ? () => ref
                                   .read(
                                     postNotifierProvider(account.value)
                                         .notifier,
                                   )
-                                  .clearChannel()
+                                  .clearReply()
                             : null,
                         icon: const Icon(Icons.close),
                       ),
                     ],
                   ),
                 ),
-              ),
-            if (draft.scheduledAt case final scheduledAt?)
-              InkWell(
-                onTap: canScheduleNote
-                    ? () async {
-                        final now = DateTime.now();
-                        final DateTime initialDate;
-                        if (draft.scheduledAt case final scheduledAt?
-                            when scheduledAt.isAfter(now)) {
-                          initialDate = scheduledAt;
-                        } else {
-                          initialDate = DateTime(
-                            now.year,
-                            now.month,
-                            now.day + 1,
-                          );
-                        }
-                        final DateTime? lastDate;
-                        if (i?.policies?.scheduleNoteMaxDays case final days?
-                            when days >= 0) {
-                          lastDate = now.add(Duration(days: days));
-                        } else {
-                          lastDate = null;
-                        }
-                        final date = await pickDateTime(
-                          context,
-                          initialDate: initialDate,
-                          firstDate: now,
-                          lastDate: lastDate,
-                        );
-                        if (!context.mounted) return;
-                        if (date != null) {
-                          ref
-                              .read(
-                                postNotifierProvider(
-                                  account.value,
-                                  noteId: noteId,
-                                ).notifier,
-                              )
-                              .setScheduledAt(date);
-                        }
-                      }
-                    : null,
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.schedule),
-                    ),
-                    Expanded(
-                      child: TimeWidget(
-                        time: scheduledAt,
-                        builder: (context, absolute, relative) => Text(
-                          t.misskey.scheduleToPostOnX(
-                            x: '$absolute ($relative)',
+              if (draft.renoteId case final renoteId?)
+                InkWell(
+                  onTap: () =>
+                      context.push('/${account.value}/notes/$renoteId'),
+                  onLongPress: () => showNoteSheet(
+                    context: context,
+                    account: account.value,
+                    noteId: renoteId,
+                  ),
+                  child: Row(
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(Icons.repeat_rounded),
+                      ),
+                      if (draft.renote?.user case final user?) ...[
+                        UserAvatar(
+                          account: account.value,
+                          user: user,
+                          onTap: () => context.push(
+                            '/${account.value}/users/${user.id}',
                           ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                        ),
+                        const SizedBox(width: 4.0),
+                      ],
+                      Expanded(
+                        child: NoteSummary(
+                          account: account.value,
+                          noteId: renoteId,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: noteId == null
+                            ? () => ref
+                                  .read(
+                                    postNotifierProvider(account.value)
+                                        .notifier,
+                                  )
+                                  .clearRenote()
+                            : null,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                ),
+              if (draft.channelId case final channelId?)
+                InkWell(
+                  onTap: () =>
+                      context.push('/${account.value}/channels/$channelId'),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        start: BorderSide(
+                          color: draft.channel?.toColor() ?? Colors.transparent,
+                          width: 4,
                         ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => ref
-                          .read(
-                            postNotifierProvider(
-                              account.value,
-                              noteId: noteId,
-                            ).notifier,
-                          )
-                          .clearScheduledAt(),
-                      icon: const Icon(Icons.close),
+                    child: Row(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.tv),
+                        ),
+                        if (draft.channel case final channel?)
+                          Expanded(child: Text(channel.name))
+                        else
+                          const Spacer(),
+                        IconButton(
+                          onPressed: canChangeChannel
+                              ? () => ref
+                                    .read(
+                                      postNotifierProvider(account.value)
+                                          .notifier,
+                                    )
+                                    .clearChannel()
+                              : null,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            if (draft.visibility == NoteVisibility.specified) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Wrap(
-                  spacing: 4.0,
-                  runSpacing: 4.0,
-                  alignment: WrapAlignment.center,
-                  runAlignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(t.misskey.recipient),
-                    ...?draft.visibleUserIds?.map(
-                      (userId) => switch (visibleUsers.value[userId]) {
-                        final user? => MentionWidget(
-                          account: account.value,
-                          username: user.username,
-                          host: user.host ?? account.value.host,
-                          onDeleted: noteId == null
-                              ? () => ref
-                                    .read(
-                                      postNotifierProvider(account.value)
-                                          .notifier,
-                                    )
-                                    .removeVisibleUser(user.id)
-                              : null,
-                        ),
-                        _ => InputChip(
-                          label: Text(userId),
-                          labelStyle: const TextStyle(
-                            fontWeight: FontWeight.normal,
-                          ),
-                          padding: const EdgeInsets.all(4.0),
-                          labelPadding: const EdgeInsets.symmetric(
-                            horizontal: 4.0,
-                          ),
-                          onPressed: () =>
-                              context.push('/${account.value}/users/$userId'),
-                          onDeleted: noteId == null
-                              ? () => ref
-                                    .read(
-                                      postNotifierProvider(account.value)
-                                          .notifier,
-                                    )
-                                    .removeVisibleUser(userId)
-                              : null,
-                          side: BorderSide.none,
-                          shape: const StadiumBorder(),
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      },
-                    ),
-                    if (noteId == null)
-                      IconButton(
-                        onPressed: () async {
-                          final user = await selectUser(context, account.value);
-                          if (user != null &&
-                              !(draft.visibleUserIds?.contains(user.id) ??
-                                  false)) {
-                            visibleUsers.value = {
-                              ...visibleUsers.value,
-                              user.id: user,
-                            };
+              if (draft.scheduledAt case final scheduledAt?)
+                InkWell(
+                  onTap: canScheduleNote
+                      ? () async {
+                          final now = DateTime.now();
+                          final DateTime initialDate;
+                          if (draft.scheduledAt case final scheduledAt?
+                              when scheduledAt.isAfter(now)) {
+                            initialDate = scheduledAt;
+                          } else {
+                            initialDate = DateTime(
+                              now.year,
+                              now.month,
+                              now.day + 1,
+                            );
+                          }
+                          final DateTime? lastDate;
+                          if (i?.policies?.scheduleNoteMaxDays case final days?
+                              when days >= 0) {
+                            lastDate = now.add(Duration(days: days));
+                          } else {
+                            lastDate = null;
+                          }
+                          final date = await pickDateTime(
+                            context,
+                            initialDate: initialDate,
+                            firstDate: now,
+                            lastDate: lastDate,
+                          );
+                          if (!context.mounted) return;
+                          if (date != null) {
                             ref
                                 .read(
-                                  postNotifierProvider(account.value).notifier,
+                                  postNotifierProvider(
+                                    account.value,
+                                    noteId: noteId,
+                                  ).notifier,
                                 )
-                                .addVisibleUser(user);
+                                .setScheduledAt(date);
                           }
-                        },
-                        icon: const Icon(Icons.add),
+                        }
+                      : null,
+                  child: Row(
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(Icons.schedule),
                       ),
-                  ],
+                      Expanded(
+                        child: TimeWidget(
+                          time: scheduledAt,
+                          builder: (context, absolute, relative) => Text(
+                            t.misskey.scheduleToPostOnX(
+                              x: '$absolute ($relative)',
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => ref
+                            .read(
+                              postNotifierProvider(
+                                account.value,
+                                noteId: noteId,
+                              ).notifier,
+                            )
+                            .clearScheduledAt(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8.0),
-              if (notSpecifiedMentions.isNotEmpty) ...[
+              if (draft.visibility == NoteVisibility.specified) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Wrap(
+                    spacing: 4.0,
+                    runSpacing: 4.0,
+                    alignment: WrapAlignment.center,
+                    runAlignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(t.misskey.recipient),
+                      ...?draft.visibleUserIds?.map(
+                        (userId) => switch (visibleUsers.value[userId]) {
+                          final user? => MentionWidget(
+                            account: account.value,
+                            username: user.username,
+                            host: user.host ?? account.value.host,
+                            onDeleted: noteId == null
+                                ? () => ref
+                                      .read(
+                                        postNotifierProvider(account.value)
+                                            .notifier,
+                                      )
+                                      .removeVisibleUser(user.id)
+                                : null,
+                          ),
+                          _ => InputChip(
+                            label: Text(userId),
+                            labelStyle: const TextStyle(
+                              fontWeight: FontWeight.normal,
+                            ),
+                            padding: const EdgeInsets.all(4.0),
+                            labelPadding: const EdgeInsets.symmetric(
+                              horizontal: 4.0,
+                            ),
+                            onPressed: () =>
+                                context.push('/${account.value}/users/$userId'),
+                            onDeleted: noteId == null
+                                ? () => ref
+                                      .read(
+                                        postNotifierProvider(account.value)
+                                            .notifier,
+                                      )
+                                      .removeVisibleUser(userId)
+                                : null,
+                            side: BorderSide.none,
+                            shape: const StadiumBorder(),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        },
+                      ),
+                      if (noteId == null)
+                        IconButton(
+                          onPressed: () async {
+                            final user = await selectUser(
+                              context,
+                              account.value,
+                            );
+                            if (user != null &&
+                                !(draft.visibleUserIds?.contains(user.id) ??
+                                    false)) {
+                              visibleUsers.value = {
+                                ...visibleUsers.value,
+                                user.id: user,
+                              };
+                              ref
+                                  .read(
+                                    postNotifierProvider(account.value)
+                                        .notifier,
+                                  )
+                                  .addVisibleUser(user);
+                            }
+                          },
+                          icon: const Icon(Icons.add),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                if (notSpecifiedMentions.isNotEmpty) ...[
+                  Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(t.misskey.notSpecifiedMentionWarning),
+                          ),
+                          if (noteId == null)
+                            TextButton(
+                              onPressed: () async {
+                                final mentions = notSpecifiedMentions
+                                    .map(
+                                      (mention) => (
+                                        username: mention.username,
+                                        host: mention.host,
+                                      ),
+                                    )
+                                    .toSet();
+                                final users = await futureWithDialog(
+                                  context,
+                                  Future.wait(
+                                    mentions.map(
+                                      (mention) => ref.read(
+                                        userNotifierProvider(
+                                          account.value,
+                                          username: mention.username,
+                                          host: mention.host,
+                                        ).future,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                                if (users != null) {
+                                  visibleUsers.value = {
+                                    ...visibleUsers.value,
+                                    for (final user in users) user.id: user,
+                                  };
+                                  ref
+                                      .read(
+                                        postNotifierProvider(account.value)
+                                            .notifier,
+                                      )
+                                      .addVisibleUsers(users);
+                                }
+                              },
+                              child: Text(t.misskey.add),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8.0),
+                ],
+              ],
+              if (hasMentionToRemote && (draft.localOnly ?? false)) ...[
                 Card(
                   margin: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: Text(t.misskey.notSpecifiedMentionWarning),
-                        ),
-                        if (noteId == null)
+                        Expanded(child: Text(t.aria.mentionToRemoteWarning)),
+                        if (canChangeLocalOnly)
                           TextButton(
-                            onPressed: () async {
-                              final mentions = notSpecifiedMentions
-                                  .map(
-                                    (mention) => (
-                                      username: mention.username,
-                                      host: mention.host,
-                                    ),
-                                  )
-                                  .toSet();
-                              final users = await futureWithDialog(
-                                context,
-                                Future.wait(
-                                  mentions.map(
-                                    (mention) => ref.read(
-                                      userNotifierProvider(
-                                        account.value,
-                                        username: mention.username,
-                                        host: mention.host,
-                                      ).future,
-                                    ),
-                                  ),
-                                ),
-                              );
-                              if (users != null) {
-                                visibleUsers.value = {
-                                  ...visibleUsers.value,
-                                  for (final user in users) user.id: user,
-                                };
-                                ref
-                                    .read(
-                                      postNotifierProvider(account.value)
-                                          .notifier,
-                                    )
-                                    .addVisibleUsers(users);
-                              }
-                            },
-                            child: Text(t.misskey.add),
+                            onPressed: noteId == null
+                                ? () => ref
+                                      .read(
+                                        postNotifierProvider(account.value)
+                                            .notifier,
+                                      )
+                                      .setLocalOnly(false)
+                                : null,
+                            child: Text(t.aria.enableFederation),
                           ),
                       ],
                     ),
@@ -838,243 +879,219 @@ class const PostForm({
                 ),
                 const SizedBox(height: 8.0),
               ],
-            ],
-            if (hasMentionToRemote && (draft.localOnly ?? false)) ...[
-              Card(
-                margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(t.aria.mentionToRemoteWarning)),
-                      if (canChangeLocalOnly)
+              if (extraMentions.isNotEmpty) ...[
+                Card(
+                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(t.aria.extraMentionsWarning)),
                         TextButton(
-                          onPressed: noteId == null
-                              ? () => ref
-                                    .read(
-                                      postNotifierProvider(account.value)
-                                          .notifier,
-                                    )
-                                    .setLocalOnly(false)
-                              : null,
-                          child: Text(t.aria.enableFederation),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8.0),
-            ],
-            if (extraMentions.isNotEmpty) ...[
-              Card(
-                margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(t.aria.extraMentionsWarning)),
-                      TextButton(
-                        onPressed: () {
-                          String text = draft.text ?? '';
-                          for (final mention in extraMentions) {
-                            text = text.replaceAllMapped(
-                              RegExp('${mention.acct}(\$|[^\\w.-@])'),
-                              (match) => match[1] ?? '',
-                            );
-                          }
-                          controller.text = text;
-                        },
-                        child: Text(t.misskey.remove),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8.0),
-            ],
-            if (useCw.value) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Shortcuts(
-                  shortcuts: disablingTextShortcuts,
-                  child: TextField(
-                    controller: cwController,
-                    focusNode: cwFocusNode,
-                    decoration: InputDecoration(
-                      hintText: t.misskey.annotation,
-                      filled: false,
-                      border: const OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    textInputAction: TextInputAction.next,
-                    maxLength:
-                        showCharacterCount || (draft.cw?.length ?? 0) > 80
-                        ? 100
-                        : null,
-                    maxLengthEnforcement: MaxLengthEnforcement.none,
-                    spellCheckConfiguration: enableSpellCheck
-                        ? const SpellCheckConfiguration()
-                        : null,
-                  ),
-                ),
-              ),
-              if (showCharacterCount || (draft.cw?.length ?? 0) > 80)
-                const SizedBox(height: 8.0),
-              const Divider(height: 0.0),
-            ],
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                decoration: InputDecoration(
-                  hintText: placeholder,
-                  filled: false,
-                  border: const OutlineInputBorder(borderSide: BorderSide.none),
-                ),
-                autofocus: true,
-                minLines: 1,
-                maxLines: maxLines,
-                maxLength:
-                    showCharacterCount ||
-                        (draft.text?.length ?? 0) > maxNoteTextLength - 100
-                    ? maxNoteTextLength
-                    : null,
-                maxLengthEnforcement: MaxLengthEnforcement.none,
-                contextMenuBuilder: (context, editableTextState) =>
-                    AdaptiveTextSelectionToolbar.editable(
-                      clipboardStatus: ClipboardStatus.pasteable,
-                      onCopy: editableTextState.copyEnabled
-                          ? () => editableTextState.copySelection(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onCut: editableTextState.cutEnabled
-                          ? () => editableTextState.cutSelection(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onPaste: editableTextState.pasteEnabled
-                          ? () async {
-                              final data = await Clipboard.getData(
-                                Clipboard.kTextPlain,
+                          onPressed: () {
+                            String text = draft.text ?? '';
+                            for (final mention in extraMentions) {
+                              text = text.replaceAllMapped(
+                                RegExp('${mention.acct}(\$|[^\\w.-@])'),
+                                (match) => match[1] ?? '',
                               );
-                              if (data case ClipboardData(:final text?)) {
-                                if (Uri.tryParse(text) case final url?
-                                    when RegExp(r'^https?$')
-                                        .hasMatch(url.scheme)) {
-                                  if (!controller.selection.isCollapsed) {
-                                    controller.insert('[', ']()');
-                                    controller.selection =
-                                        TextSelection.collapsed(
-                                          offset: controller.selection.end + 2,
-                                        );
-                                  }
-                                }
-                                await editableTextState.pasteText(
-                                  SelectionChangedCause.toolbar,
-                                );
-                              }
                             }
-                          : null,
-                      onSelectAll: editableTextState.selectAllEnabled
-                          ? () => editableTextState.selectAll(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onLookUp: editableTextState.lookUpEnabled
-                          ? () => editableTextState.lookUpSelection(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onSearchWeb: editableTextState.searchWebEnabled
-                          ? () => editableTextState.searchWebForSelection(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onShare: editableTextState.shareEnabled
-                          ? () => editableTextState.shareSelection(
-                              SelectionChangedCause.toolbar,
-                            )
-                          : null,
-                      onLiveTextInput: null,
-                      anchors: editableTextState.contextMenuAnchors,
+                            controller.text = text;
+                          },
+                          child: Text(t.misskey.remove),
+                        ),
+                      ],
                     ),
-                spellCheckConfiguration: enableSpellCheck
-                    ? const SpellCheckConfiguration()
-                    : null,
-              ),
-            ),
-            if (useHashtag.value) ...[
-              const Divider(height: 0.0),
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+              ],
+              if (useCw.value) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Shortcuts(
+                    shortcuts: disablingTextShortcuts,
+                    child: TextField(
+                      controller: cwController,
+                      focusNode: cwFocusNode,
+                      decoration: InputDecoration(
+                        hintText: t.misskey.annotation,
+                        filled: false,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      textInputAction: TextInputAction.next,
+                      maxLength:
+                          showCharacterCount || (draft.cw?.length ?? 0) > 80
+                          ? 100
+                          : null,
+                      maxLengthEnforcement: MaxLengthEnforcement.none,
+                      spellCheckConfiguration: enableSpellCheck
+                          ? const SpellCheckConfiguration()
+                          : null,
+                    ),
+                  ),
+                ),
+                if (showCharacterCount || (draft.cw?.length ?? 0) > 80)
+                  const SizedBox(height: 8.0),
+                const Divider(height: 0.0),
+              ],
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Shortcuts(
-                  shortcuts: disablingTextShortcuts,
-                  child: TextField(
-                    controller: hashtagController,
-                    focusNode: hashtagFocusNode,
-                    decoration: InputDecoration(
-                      hintText: t.misskey.hashtags,
-                      filled: false,
-                      border: const OutlineInputBorder(
-                        borderSide: BorderSide.none,
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  decoration: InputDecoration(
+                    hintText: placeholder,
+                    filled: false,
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  autofocus: true,
+                  minLines: 1,
+                  maxLines: maxLines,
+                  maxLength:
+                      showCharacterCount ||
+                          (draft.text?.length ?? 0) > maxNoteTextLength - 100
+                      ? maxNoteTextLength
+                      : null,
+                  maxLengthEnforcement: MaxLengthEnforcement.none,
+                  contextMenuBuilder: (context, editableTextState) =>
+                      AdaptiveTextSelectionToolbar.editable(
+                        clipboardStatus: ClipboardStatus.pasteable,
+                        onCopy: editableTextState.copyEnabled
+                            ? () => editableTextState.copySelection(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onCut: editableTextState.cutEnabled
+                            ? () => editableTextState.cutSelection(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onPaste: editableTextState.pasteEnabled
+                            ? () async {
+                                final data = await Clipboard.getData(
+                                  Clipboard.kTextPlain,
+                                );
+                                if (data case ClipboardData(:final text?)) {
+                                  if (Uri.tryParse(text) case final url?
+                                      when RegExp(r'^https?$')
+                                          .hasMatch(url.scheme)) {
+                                    if (!controller.selection.isCollapsed) {
+                                      controller.insert('[', ']()');
+                                      controller
+                                          .selection = TextSelection.collapsed(
+                                        offset: controller.selection.end + 2,
+                                      );
+                                    }
+                                  }
+                                  await editableTextState.pasteText(
+                                    SelectionChangedCause.toolbar,
+                                  );
+                                }
+                              }
+                            : null,
+                        onSelectAll: editableTextState.selectAllEnabled
+                            ? () => editableTextState.selectAll(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onLookUp: editableTextState.lookUpEnabled
+                            ? () => editableTextState.lookUpSelection(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onSearchWeb: editableTextState.searchWebEnabled
+                            ? () => editableTextState.searchWebForSelection(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onShare: editableTextState.shareEnabled
+                            ? () => editableTextState.shareSelection(
+                                SelectionChangedCause.toolbar,
+                              )
+                            : null,
+                        onLiveTextInput: null,
+                        anchors: editableTextState.contextMenuAnchors,
+                      ),
+                  spellCheckConfiguration: enableSpellCheck
+                      ? const SpellCheckConfiguration()
+                      : null,
+                ),
+              ),
+              if (useHashtag.value) ...[
+                const Divider(height: 0.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Shortcuts(
+                    shortcuts: disablingTextShortcuts,
+                    child: TextField(
+                      controller: hashtagController,
+                      focusNode: hashtagFocusNode,
+                      decoration: InputDecoration(
+                        hintText: t.misskey.hashtags,
+                        filled: false,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: _PostFormFooter(
-                account: account.value,
-                noteId: noteId,
-                cwController: cwController,
-                controller: controller,
-                hashtagController: hashtagController,
-                cwFocusNode: cwFocusNode,
-                hashtagFocusNode: hashtagFocusNode,
-                onHide: onHide,
-                onExpand: onExpand,
-                useCw: useCw,
-                useHashtag: useHashtag,
-              ),
-            ),
-            if (attaches.isNotEmpty) ...[
+              ],
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
-                    '${attaches.length}/16',
-                    style: TextStyle(
-                      color: attaches.length > 16
-                          ? Theme.of(context).colorScheme.error
-                          : null,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: PostFormAttaches(
+                padding: const EdgeInsets.all(8.0),
+                child: _PostFormFooter(
                   account: account.value,
                   noteId: noteId,
-                  maxCrossAxisExtent: thumbnailSize,
+                  cwController: cwController,
+                  controller: controller,
+                  hashtagController: hashtagController,
+                  cwFocusNode: cwFocusNode,
+                  hashtagFocusNode: hashtagFocusNode,
+                  onHide: onHide,
+                  onExpand: onExpand,
+                  useCw: useCw,
+                  useHashtag: useHashtag,
                 ),
               ),
-              const SizedBox(height: 8.0),
+              if (attaches.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      '${attaches.length}/16',
+                      style: TextStyle(
+                        color: attaches.length > 16
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: PostFormAttaches(
+                    account: account.value,
+                    noteId: noteId,
+                    maxCrossAxisExtent: thumbnailSize,
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+              ],
+              if (draft.poll != null) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: PollEditor(account: account.value, noteId: noteId),
+                ),
+                const SizedBox(height: 8.0),
+              ],
             ],
-            if (draft.poll != null) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: PollEditor(account: account.value, noteId: noteId),
-              ),
-              const SizedBox(height: 8.0),
-            ],
-          ],
+          ),
         ),
       ),
     );

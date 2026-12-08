@@ -116,6 +116,24 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setShowInstanceTickerSoftwareName(
+    bool showInstanceTickerSoftwareName,
+  ) async {
+    state = state.copyWith(
+      showInstanceTickerSoftwareName: showInstanceTickerSoftwareName,
+    );
+    await _save();
+  }
+
+  Future<void> setShowInstanceTickerVersion(
+    bool showInstanceTickerVersion,
+  ) async {
+    state = state.copyWith(
+      showInstanceTickerVersion: showInstanceTickerVersion,
+    );
+    await _save();
+  }
+
   Future<void> setShowNoteCreatedAt(bool showNoteCreatedAt) async {
     state = state.copyWith(showNoteCreatedAt: showNoteCreatedAt);
     await _save();
@@ -365,6 +383,40 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     state = state.copyWith(
       specifiedNoteBackgroundColor: specifiedNoteBackgroundColor,
     );
+    await _save();
+  }
+
+  Future<void> setUseNoteVisibilityColoring(
+    bool useNoteVisibilityColoring,
+  ) async {
+    state = state.copyWith(
+      useNoteVisibilityColoring: useNoteVisibilityColoring,
+    );
+    await _save();
+  }
+
+  Future<void> setNoteVisibilityColorPublicNonLtl(Color color) async {
+    state = state.copyWith(noteVisibilityColorPublicNonLtl: color);
+    await _save();
+  }
+
+  Future<void> setNoteVisibilityColorHome(Color color) async {
+    state = state.copyWith(noteVisibilityColorHome: color);
+    await _save();
+  }
+
+  Future<void> setNoteVisibilityColorFollowers(Color color) async {
+    state = state.copyWith(noteVisibilityColorFollowers: color);
+    await _save();
+  }
+
+  Future<void> setNoteVisibilityColorSpecified(Color color) async {
+    state = state.copyWith(noteVisibilityColorSpecified: color);
+    await _save();
+  }
+
+  Future<void> setNoteVisibilityColorLocalOnly(Color color) async {
+    state = state.copyWith(noteVisibilityColorLocalOnly: color);
     await _save();
   }
 

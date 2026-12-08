@@ -33,6 +33,10 @@ GeneralSettings _$GeneralSettingsFromJson(
   instanceTicker:
       $enumDecodeNullable(_$InstanceTickerEnumMap, json['instanceTicker']) ??
       InstanceTicker.remote,
+  showInstanceTickerSoftwareName:
+      json['showInstanceTickerSoftwareName'] as bool? ?? false,
+  showInstanceTickerVersion:
+      json['showInstanceTickerVersion'] as bool? ?? false,
   showNoteCreatedAt: json['showNoteCreatedAt'] as bool? ?? false,
   showAvatarsInNote: json['showAvatarsInNote'] as bool? ?? true,
   showAvatarsInSubNote: json['showAvatarsInSubNote'] as bool? ?? true,
@@ -105,6 +109,34 @@ GeneralSettings _$GeneralSettingsFromJson(
     json['specifiedNoteBackgroundColor'],
     const _ColorConverter().fromJson,
   ),
+  useNoteVisibilityColoring:
+      json['useNoteVisibilityColoring'] as bool? ?? false,
+  noteVisibilityColorPublicNonLtl:
+      json['noteVisibilityColorPublicNonLtl'] == null
+      ? const Color(0xff86b300)
+      : const _ColorConverter().fromJson(
+          (json['noteVisibilityColorPublicNonLtl'] as num).toInt(),
+        ),
+  noteVisibilityColorHome: json['noteVisibilityColorHome'] == null
+      ? const Color(0xffffb900)
+      : const _ColorConverter().fromJson(
+          (json['noteVisibilityColorHome'] as num).toInt(),
+        ),
+  noteVisibilityColorFollowers: json['noteVisibilityColorFollowers'] == null
+      ? const Color(0xff0078d7)
+      : const _ColorConverter().fromJson(
+          (json['noteVisibilityColorFollowers'] as num).toInt(),
+        ),
+  noteVisibilityColorSpecified: json['noteVisibilityColorSpecified'] == null
+      ? const Color(0xff111111)
+      : const _ColorConverter().fromJson(
+          (json['noteVisibilityColorSpecified'] as num).toInt(),
+        ),
+  noteVisibilityColorLocalOnly: json['noteVisibilityColorLocalOnly'] == null
+      ? const Color(0xffb93e43)
+      : const _ColorConverter().fromJson(
+          (json['noteVisibilityColorLocalOnly'] as num).toInt(),
+        ),
   emojiPickerUseDialog: json['emojiPickerUseDialog'] as bool? ?? false,
   emojiPickerScale: (json['emojiPickerScale'] as num?)?.toDouble() ?? 1.0,
   emojiPickerAutofocus: json['emojiPickerAutofocus'] as bool? ?? true,
@@ -216,6 +248,8 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'showGapBetweenNotesInTimeline': instance.showGapBetweenNotesInTimeline,
   'loadRawImages': instance.loadRawImages,
   'instanceTicker': _$InstanceTickerEnumMap[instance.instanceTicker]!,
+  'showInstanceTickerSoftwareName': instance.showInstanceTickerSoftwareName,
+  'showInstanceTickerVersion': instance.showInstanceTickerVersion,
   'showNoteCreatedAt': instance.showNoteCreatedAt,
   'showAvatarsInNote': instance.showAvatarsInNote,
   'showAvatarsInSubNote': instance.showAvatarsInSubNote,
@@ -271,6 +305,22 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'specifiedNoteBackgroundColor': ?_$JsonConverterToJson<int, Color>(
     instance.specifiedNoteBackgroundColor,
     const _ColorConverter().toJson,
+  ),
+  'useNoteVisibilityColoring': instance.useNoteVisibilityColoring,
+  'noteVisibilityColorPublicNonLtl': const _ColorConverter().toJson(
+    instance.noteVisibilityColorPublicNonLtl,
+  ),
+  'noteVisibilityColorHome': const _ColorConverter().toJson(
+    instance.noteVisibilityColorHome,
+  ),
+  'noteVisibilityColorFollowers': const _ColorConverter().toJson(
+    instance.noteVisibilityColorFollowers,
+  ),
+  'noteVisibilityColorSpecified': const _ColorConverter().toJson(
+    instance.noteVisibilityColorSpecified,
+  ),
+  'noteVisibilityColorLocalOnly': const _ColorConverter().toJson(
+    instance.noteVisibilityColorLocalOnly,
   ),
   'emojiPickerUseDialog': instance.emojiPickerUseDialog,
   'emojiPickerScale': instance.emojiPickerScale,

@@ -10,15 +10,20 @@ import '../../i18n/strings.g.dart';
 Future<Color?> showColorPickerDialog(
   BuildContext context, {
   Color? initialColor,
+  bool showAlpha = true,
 }) {
   return showDialog(
     context: context,
-    builder: (context) => ColorPickerDialog(initialColor: initialColor),
+    builder: (context) =>
+        ColorPickerDialog(initialColor: initialColor, showAlpha: showAlpha),
   );
 }
 
-class const ColorPickerDialog({super.key, final Color? initialColor})
-    extends HookWidget {
+class const ColorPickerDialog({
+  super.key,
+  final Color? initialColor,
+  final bool showAlpha = true,
+}) extends HookWidget {
   ({double hue, double saturation}) _getHueAndSaturation(
     Size size,
     Offset localPosition,
@@ -40,7 +45,7 @@ class const ColorPickerDialog({super.key, final Color? initialColor})
     final hue = useState(initialHsvColor.hue);
     final saturation = useState(initialHsvColor.saturation);
     final value = useState(initialHsvColor.value);
-    final alpha = useState(initialHsvColor.alpha);
+    final alpha = useState(showAlpha ? initialHsvColor.alpha : 1.0);
     final hsvColor = HSVColor.fromAHSV(
       alpha.value,
       hue.value,
@@ -207,19 +212,20 @@ class const ColorPickerDialog({super.key, final Color? initialColor})
             ),
             color: color,
           ),
-          _GradientSlider(
-            value: alpha.value,
-            onChanged: (v) => alpha.value = v,
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.centerStart,
-              end: AlignmentDirectional.centerEnd,
-              colors: [
-                hsvColor.withAlpha(0.0).toColor(),
-                hsvColor.withAlpha(1.0).toColor(),
-              ],
+          if (showAlpha)
+            _GradientSlider(
+              value: alpha.value,
+              onChanged: (v) => alpha.value = v,
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  hsvColor.withAlpha(0.0).toColor(),
+                  hsvColor.withAlpha(1.0).toColor(),
+                ],
+              ),
+              color: color,
             ),
-            color: color,
-          ),
         ],
       ),
       actions: [
