@@ -290,26 +290,43 @@ class const TabSettingsPage({super.key, final String? tabId})
                           }
                           account.value = result;
                           if (result.isGuest) {
-                            if (tabType
-                                case TabType.homeTimeline ||
-                                    TabType.hybridTimeline ||
-                                    TabType.roleTimeline ||
-                                    TabType.userList ||
-                                    TabType.antenna ||
-                                    TabType.mention ||
-                                    TabType.direct) {
-                              tabSettings.value = tabSettings.value.copyWith(
-                                tabType: TabType.localTimeline,
-                              );
-                            }
-                            if (tabSettings.value.icon == null) {
-                              final meta = await futureWithDialog(
+                            final needsFallback = switch (tabType) {
+                              TabType.homeTimeline ||
+                              TabType.hybridTimeline ||
+                              TabType.roleTimeline ||
+                              TabType.userList ||
+                              TabType.antenna ||
+                              TabType.mention ||
+                              TabType.direct => true,
+                              _ => false,
+                            };
+                            MetaResponse? meta;
+                            if (needsFallback ||
+                                tabSettings.value.icon == null) {
+                              meta = await futureWithDialog(
                                 context,
                                 ref.read(
                                   metaNotifierProvider(result.host).future,
                                 ),
                               );
-                              if (meta case MetaResponse(:final iconUrl?)) {
+                            }
+                            if (needsFallback) {
+                              final canUseLocal =
+                                  !generalSettings.hideLocalTimeLine &&
+                                  (meta?.policies?.ltlAvailable ?? true);
+                              final canUseGlobal =
+                                  !generalSettings.hideGlobalTimeLine &&
+                                  (meta?.policies?.gtlAvailable ?? true);
+                              tabSettings.value = tabSettings.value.copyWith(
+                                tabType: canUseLocal
+                                    ? TabType.localTimeline
+                                    : canUseGlobal
+                                    ? TabType.globalTimeline
+                                    : TabType.hashtag,
+                              );
+                            }
+                            if (meta case MetaResponse(:final iconUrl?)) {
+                              if (tabSettings.value.icon == null) {
                                 tabSettings.value = tabSettings.value.copyWith(
                                   icon: ImageIcon(url: iconUrl.toString()),
                                 );
