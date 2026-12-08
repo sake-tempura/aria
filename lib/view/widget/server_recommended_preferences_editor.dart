@@ -68,9 +68,9 @@ class const ServerRecommendedPreferencesEditor({
     }, [entriesKey]);
 
     Future<void> apply() async {
-      final selectedEntries = differingEntries.where(
-        (entry) => selectedKeys.value.contains(entry.key),
-      );
+      final selectedEntries = differingEntries
+          .where((entry) => selectedKeys.value.contains(entry.key))
+          .toList();
       if (selectedEntries.isEmpty) return;
       isApplying.value = true;
       try {
