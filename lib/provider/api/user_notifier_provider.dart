@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
 import '../notes_notifier_provider.dart';
+import '../user_relations_revision_provider.dart';
 import 'misskey_provider.dart';
 
 part 'user_notifier_provider.g.dart';
@@ -96,6 +97,7 @@ class UserNotifier extends _$UserNotifier {
     await _misskey.mute.create(
       MuteCreateRequest(userId: _userId, expiresAt: expiresAt),
     );
+    ref.read(userRelationsRevisionNotifierProvider(account).notifier).bump();
     final user = state.value;
     if (user is UserDetailedNotMeWithRelations) {
       state = AsyncValue.data(user.copyWith(isMuted: true));
@@ -104,6 +106,7 @@ class UserNotifier extends _$UserNotifier {
 
   Future<void> unmute() async {
     await _misskey.mute.delete(MuteDeleteRequest(userId: _userId));
+    ref.read(userRelationsRevisionNotifierProvider(account).notifier).bump();
     final user = state.value;
     if (user is UserDetailedNotMeWithRelations) {
       state = AsyncValue.data(user.copyWith(isMuted: false));
@@ -128,6 +131,7 @@ class UserNotifier extends _$UserNotifier {
 
   Future<void> block() async {
     await _misskey.blocking.create(BlockCreateRequest(userId: _userId));
+    ref.read(userRelationsRevisionNotifierProvider(account).notifier).bump();
     final user = state.value;
     if (user is UserDetailedNotMeWithRelations) {
       state = AsyncValue.data(user.copyWith(isBlocking: true));
@@ -136,6 +140,7 @@ class UserNotifier extends _$UserNotifier {
 
   Future<void> unblock() async {
     await _misskey.blocking.delete(BlockDeleteRequest(userId: _userId));
+    ref.read(userRelationsRevisionNotifierProvider(account).notifier).bump();
     final user = state.value;
     if (user is UserDetailedNotMeWithRelations) {
       state = AsyncValue.data(user.copyWith(isBlocking: false));

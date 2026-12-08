@@ -51,7 +51,7 @@ final class BlockingsNotifierProvider
   }
 }
 
-String _$blockingsNotifierHash() => r'30a0ddcdccdee724bf25679c945f27644a284387';
+String _$blockingsNotifierHash() => r'978b52cce8d4472acaa315e9fc6533e894c0d77c';
 
 final class BlockingsNotifierFamily extends $Family
     with

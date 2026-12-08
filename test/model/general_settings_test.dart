@@ -38,15 +38,18 @@ void main() {
 
     expect(defaultSettings.hideReactionUsers, isFalse);
     expect(defaultSettings.hideReactionCount, HideReactionCount.none);
+    expect(defaultSettings.reactionChecksMuting, isTrue);
 
     const settings = GeneralSettings(
       hideReactionUsers: true,
       hideReactionCount: HideReactionCount.others,
+      reactionChecksMuting: false,
     );
     final restored = GeneralSettings.fromJson(settings.toJson());
 
     expect(restored.hideReactionUsers, isTrue);
     expect(restored.hideReactionCount, HideReactionCount.others);
+    expect(restored.reactionChecksMuting, isFalse);
   });
 
   test('user display settings default and round-trip through JSON', () {

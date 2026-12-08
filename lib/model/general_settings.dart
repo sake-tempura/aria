@@ -60,6 +60,7 @@ class const GeneralSettings({
   final bool showReactionsCountInReactionButton = true,
   final bool hideReactionUsers = false,
   final HideReactionCount hideReactionCount = HideReactionCount.none,
+  final bool reactionChecksMuting = true,
   final bool showGapBetweenNotesInTimeline = false,
   final bool loadRawImages = false,
   final InstanceTicker instanceTicker = InstanceTicker.remote,

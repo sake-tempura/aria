@@ -107,6 +107,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setReactionChecksMuting(bool reactionChecksMuting) async {
+    state = state.copyWith(reactionChecksMuting: reactionChecksMuting);
+    await _save();
+  }
+
   Future<void> setShowGapBetweenNotesInTimeline(
     bool showGapBetweenNotesInTimeline,
   ) async {

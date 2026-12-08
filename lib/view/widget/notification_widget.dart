@@ -9,6 +9,7 @@ import '../../extension/user_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/i_notifier_provider.dart';
+import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
@@ -27,6 +28,13 @@ import 'time_widget.dart';
 import 'user_avatar.dart';
 import 'user_sheet.dart';
 import 'username_widget.dart';
+
+Widget _serverIcon(String url, double size) {
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(6.0),
+    child: ImageWidget(url: url, width: size, height: size, fit: BoxFit.cover),
+  );
+}
 
 class const NotificationWidget({
   super.key,
@@ -47,6 +55,16 @@ class const NotificationWidget({
     final leadingSize = style.lineHeight * avatarScale;
     final theme = Theme.of(context);
     final colors = ref.watch(misskeyColorsProvider(theme.brightness));
+    final serverUrl = ref.watch(serverUrlNotifierProvider(account.host));
+    final metaIconUrl = ref
+        .watch(metaNotifierProvider(account.host))
+        .value
+        ?.iconUrl;
+    final serverIconUrl = switch (metaIconUrl) {
+      final iconUrl? when iconUrl.hasAuthority => iconUrl.toString(),
+      final iconUrl? => serverUrl.resolveUri(iconUrl).toString(),
+      _ => serverUrl.replace(path: 'favicon.ico').toString(),
+    };
 
     switch (notification.type) {
       case NotificationType.mention ||
@@ -284,17 +302,10 @@ class const NotificationWidget({
         )) {
           return _NotificationTile(
             account: account,
-            leading: icon != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(6.0),
-                    child: ImageWidget(
-                      url: icon.toString(),
-                      width: leadingSize,
-                      height: leadingSize,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : null,
+            leading: _serverIcon(
+              icon?.toString() ?? serverIconUrl,
+              leadingSize,
+            ),
             title: header != null ? Text(header) : const SizedBox.shrink(),
             subtitle: body != null ? Mfm(account: account, text: body) : null,
             createdAt: notification.createdAt,
@@ -315,6 +326,7 @@ class const NotificationWidget({
       case NotificationType.test:
         return _NotificationTile(
           account: account,
+          leading: _serverIcon(serverIconUrl, leadingSize),
           title: Text(t.misskey.notification_.testNotification),
           subtitle: Text(
             t.misskey.notification_.notificationWillBeDisplayedLikeThis,

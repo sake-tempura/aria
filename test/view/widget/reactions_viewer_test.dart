@@ -1,5 +1,6 @@
 import 'package:aria/model/account.dart';
 import 'package:aria/model/general_settings.dart';
+import 'package:aria/provider/api/reaction_visibility_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
 import 'package:aria/provider/notes_notifier_provider.dart';
@@ -19,6 +20,7 @@ Future<void> setupWidget(
   required String noteId,
   bool showAllReactions = false,
   GeneralSettings generalSettings = const GeneralSettings(),
+  bool Function(String emoji)? reactionVisibility,
   required Note note,
 }) async {
   await tester.pumpWidget(
@@ -31,6 +33,9 @@ Future<void> setupWidget(
         ).overrideWithBuild((_, _) => note),
         serverUrlNotifierProvider(account.host)
             .overrideWithValue(Uri.https(account.host)),
+        reactionVisibilityProvider.overrideWith(
+          (ref, args) => reactionVisibility?.call(args.$3) ?? true,
+        ),
       ],
       child: MaterialApp(
         home: ReactionsViewer(
@@ -187,7 +192,70 @@ void main() {
     });
   });
 
+  group('mute-aware filtering', () {
+    testWidgets('should hide reactions with no visible users', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        reactions: {':visible:': 1, ':hidden:': 3},
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        reactionVisibility: (emoji) => emoji == ':visible:',
+        note: note,
+      );
+      final reactions = tester.widgetList<ReactionButton>(
+        find.byType(ReactionButton),
+      );
+      expect(reactions.length, 1);
+      expect(reactions.single.emoji, ':visible:');
+    });
+
+    testWidgets('should show all reactions when disabled', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        reactions: {':visible:': 1, ':hidden:': 3},
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        noteId: note.id,
+        generalSettings: const GeneralSettings(reactionChecksMuting: false),
+        reactionVisibility: (_) => false,
+        note: note,
+      );
+      expect(find.byType(ReactionButton), findsExactly(2));
+    });
+  });
+
   group('merge', () {
+    testWidgets(
+      'should keep a merged reaction visible if any variant is visible',
+      (tester) async {
+        const account = Account(host: 'misskey.tld');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactions: {':emoji@.:': 1, ':emoji@misskey2.tld:': 2},
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          noteId: note.id,
+          generalSettings: const GeneralSettings(mergeReactionsByName: true),
+          reactionVisibility: (emoji) => emoji == ':emoji@misskey2.tld:',
+          note: note,
+        );
+        final reaction = tester.widget<ReactionButton>(
+          find.byType(ReactionButton),
+        );
+        expect(reaction.emoji, ':emoji@.:');
+        expect(reaction.count, 3);
+      },
+    );
+
     testWidgets('should show a local emoji if a local emoji is included', (
       tester,
     ) async {
