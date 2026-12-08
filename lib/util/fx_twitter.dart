@@ -104,6 +104,18 @@ String? processPlainFxTweetText(String? text) {
 
 int _clampedIndex(int value, int length) => value.clamp(0, length);
 
+int _utf16IndexFromUnicodeScalarOffset(String text, int unicodeOffset) {
+  if (unicodeOffset <= 0) return 0;
+  var utf16Index = 0;
+  var scalarIndex = 0;
+  for (final rune in text.runes) {
+    if (scalarIndex >= unicodeOffset) break;
+    scalarIndex++;
+    utf16Index += rune > 0xffff ? 2 : 1;
+  }
+  return utf16Index;
+}
+
 String? processFxTweetText(FxTweet? tweet) {
   if (tweet == null) return null;
   final rawText = tweet.rawText;
@@ -121,18 +133,28 @@ String? processFxTweetText(FxTweet? tweet) {
   var processed = rawText.text.substring(displayStart, displayEnd);
   final facets =
       rawText.facets
+          .map((facet) {
+            final start = tweet.isNoteTweet
+                ? _utf16IndexFromUnicodeScalarOffset(rawText.text, facet.start)
+                : facet.start;
+            final end = tweet.isNoteTweet
+                ? _utf16IndexFromUnicodeScalarOffset(rawText.text, facet.end)
+                : facet.end;
+            return (facet: facet, start: start, end: end);
+          })
           .where(
-            (facet) =>
-                facet.start >= displayStart &&
-                facet.start < displayEnd &&
-                facet.end > facet.start,
+            (item) =>
+                item.start >= displayStart &&
+                item.start < displayEnd &&
+                item.end > item.start,
           )
           .toList()
         ..sort((a, b) => b.start.compareTo(a.start));
 
-  for (final facet in facets) {
-    final from = _clampedIndex(facet.start - displayStart, processed.length);
-    final to = _clampedIndex(facet.end - displayStart, processed.length);
+  for (final item in facets) {
+    final facet = item.facet;
+    final from = _clampedIndex(item.start - displayStart, processed.length);
+    final to = _clampedIndex(item.end - displayStart, processed.length);
     if (from >= to) continue;
     if (facet.type == 'media') {
       processed = processed.substring(0, from) + processed.substring(to);

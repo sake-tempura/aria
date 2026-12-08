@@ -151,6 +151,33 @@ void main() {
     );
   });
 
+  test('converts note tweet unicode scalar facets after emoji', () {
+    const tweet = FxTweet(
+      text: 'fallback',
+      author: FxTweetAuthor(
+        name: 'Author',
+        screenName: 'author',
+        avatarUrl: '',
+      ),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      isNoteTweet: true,
+      rawText: FxTweetRawText(
+        text: 'hi 😀 #tag',
+        displayEnd: 10,
+        facets: [
+          FxTweetTextFacet(type: 'hashtag', start: 5, end: 9, text: '#tag'),
+        ],
+      ),
+    );
+
+    expect(
+      processFxTweetText(tweet),
+      'hi 😀 [#tag](https://twitter.com/hashtag/tag)',
+    );
+  });
+
   test('processes community note entity links', () {
     const note = FxCommunityNote(
       text: 'read https://example.com/evidence now',
