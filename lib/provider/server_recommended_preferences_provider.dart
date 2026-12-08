@@ -21,11 +21,13 @@ class const ServerRecommendedPreference({
 }) {
   bool get differs {
     if (key == 'defaultFxTwitterEmbedProvider') {
-      final recommended = value is String
-          ? normalizeFxTwitterEmbedProvider(value as String)
+      final recommendedValue = value;
+      final currentValue = this.currentValue;
+      final recommended = recommendedValue is String
+          ? normalizeFxTwitterEmbedProvider(recommendedValue)
           : null;
       final current = currentValue is String
-          ? normalizeFxTwitterEmbedProvider(currentValue as String)
+          ? normalizeFxTwitterEmbedProvider(currentValue)
           : null;
       return recommended != current;
     }
