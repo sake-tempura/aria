@@ -2,6 +2,8 @@ import 'package:aria/model/general_settings.dart';
 import 'package:aria/util/note_footer_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../test_util/dummy_note.dart';
+
 void main() {
   group('normalizeNoteFooterActions', () {
     test('removes unknown and duplicate actions', () {
@@ -157,6 +159,36 @@ void main() {
           NoteFooterAction.details,
           NoteFooterAction.reply,
         ],
+      );
+    });
+  });
+  group('isNoteFooterMenuActionAvailable', () {
+    test('does not offer note summary without text, CW, or files', () {
+      final emptyNote = dummyNote.copyWith(text: null, cw: null, files: []);
+
+      expect(
+        isNoteFooterMenuActionAvailable(
+          action: NoteFooterAction.summarizeNote,
+          note: emptyNote,
+          signedIn: true,
+          isMyNote: false,
+          canUseLlm: true,
+          canUseMakePrivate: false,
+          remoteUrl: null,
+        ),
+        isFalse,
+      );
+      expect(
+        isNoteFooterMenuActionAvailable(
+          action: NoteFooterAction.summarizeNote,
+          note: dummyNote.copyWith(text: 'text'),
+          signedIn: true,
+          isMyNote: false,
+          canUseLlm: true,
+          canUseMakePrivate: false,
+          remoteUrl: null,
+        ),
+        isTrue,
       );
     });
   });

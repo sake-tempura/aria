@@ -165,7 +165,11 @@ bool isNoteFooterMenuActionAvailable({
       remoteUrl == null &&
           note.effectiveVisibility != NoteVisibility.followers &&
           note.effectiveVisibility != NoteVisibility.specified,
-    NoteFooterAction.summarizeNote => canUseLlm,
+    NoteFooterAction.summarizeNote =>
+      canUseLlm &&
+          ((note.text?.isNotEmpty ?? false) ||
+              note.cw != null ||
+              note.files.isNotEmpty),
     NoteFooterAction.favorite || NoteFooterAction.muteThread => signedIn,
     NoteFooterAction.pin => signedIn && isMyNote,
     NoteFooterAction.reportAbuse => signedIn && !isMyNote,
