@@ -15,6 +15,7 @@ import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/api/tempura_mutes_notifier_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
+import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/llm/llm_service_provider.dart';
 import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
@@ -66,6 +67,11 @@ class const UserSheet({
     final endpoints = ref.watch(endpointsNotifierProvider(account.host)).value;
     final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final (nicknameEnabled, nicknameMap) = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => (settings.nicknameEnabled, settings.nicknameMap),
+      ),
+    );
     final canUseLlm =
         user != null &&
         (llmSettings.mode == TempuraLlmMode.direct ||
@@ -240,6 +246,32 @@ class const UserSheet({
                     title: Text(t.misskey.searchThisUsersNotes),
                     onTap: () =>
                         context.push('/$account/search?userId=$userId'),
+                  ),
+                if (nicknameEnabled)
+                  ListTile(
+                    leading: const Icon(Icons.edit),
+                    title: Text(t.aria.editNickname),
+                    onTap: () async {
+                      final nickname = await showTextFieldDialog(
+                        context,
+                        title: Text(t.aria.editNickname),
+                        initialText: nicknameMap['${account.host}/${user.id}'],
+                        decoration: InputDecoration(
+                          hintText: user.nameOrUsername,
+                        ),
+                      );
+                      if (!context.mounted || nickname == null) return;
+                      final trimmedNickname = nickname.trim();
+                      await ref
+                          .read(generalSettingsNotifierProvider.notifier)
+                          .setUserNickname(
+                            '${account.host}/${user.id}',
+                            trimmedNickname.isEmpty ? null : trimmedNickname,
+                          );
+                      if (context.mounted) {
+                        context.pop();
+                      }
+                    },
                   ),
                 if (!account.isGuest) ...[
                   ListTile(

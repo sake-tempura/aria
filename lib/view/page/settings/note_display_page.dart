@@ -281,6 +281,63 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                       margin: const EdgeInsets.symmetric(horizontal: 8.0),
                       width: maxContentWidth,
                       child: SwitchListTile(
+                        title: Text(t.aria.hideReactionUsers),
+                        subtitle: Text(t.aria.hideReactionUsersDescription),
+                        value: settings.hideReactionUsers,
+                        onChanged: (value) => ref
+                            .read(generalSettingsNotifierProvider.notifier)
+                            .setHideReactionUsers(value),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: ListTile(
+                        title: Text(t.aria.hideReactionCount),
+                        subtitle: Text(switch (settings.hideReactionCount) {
+                          HideReactionCount.none =>
+                            t.aria.hideReactionCountNone,
+                          HideReactionCount.self =>
+                            t.aria.hideReactionCountSelf,
+                          HideReactionCount.others =>
+                            t.aria.hideReactionCountOthers,
+                          HideReactionCount.all => t.aria.hideReactionCountAll,
+                        }),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () async {
+                          final result = await showRadioDialog(
+                            context,
+                            title: Text(t.aria.hideReactionCount),
+                            values: HideReactionCount.values,
+                            initialValue: settings.hideReactionCount,
+                            titleBuilder: (context, value) =>
+                                Text(switch (value) {
+                                  HideReactionCount.none =>
+                                    t.aria.hideReactionCountNone,
+                                  HideReactionCount.self =>
+                                    t.aria.hideReactionCountSelf,
+                                  HideReactionCount.others =>
+                                    t.aria.hideReactionCountOthers,
+                                  HideReactionCount.all =>
+                                    t.aria.hideReactionCountAll,
+                                }),
+                          );
+                          if (result != null) {
+                            await ref
+                                .read(generalSettingsNotifierProvider.notifier)
+                                .setHideReactionCount(result);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
                         title: Text(t.aria.showGapBetweenNotesInTimeline),
                         value: settings.showGapBetweenNotesInTimeline,
                         onChanged: (value) => ref

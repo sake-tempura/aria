@@ -51,6 +51,7 @@ const _booleanKeys = {
   'defaultNoteLocalOnly',
   'rememberNoteVisibility',
   'directRenote',
+  'anonymizeMutedUsers',
   'defaultScheduledNoteDelete',
 };
 
@@ -102,6 +103,7 @@ Object? _currentWireValue(
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
     'directRenote' => generalSettings.directRenote,
+    'anonymizeMutedUsers' => generalSettings.anonymizeMutedUsers,
     'instanceTicker' => generalSettings.instanceTicker.name,
     'defaultNoteVisibility' => _visibilityToWireValue(
       accountSettings.defaultNoteVisibility,
@@ -230,6 +232,8 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setUseGroupedNotifications(value as bool);
       case 'directRenote':
         await generalSettings.setDirectRenote(value as bool);
+      case 'anonymizeMutedUsers':
+        await generalSettings.setAnonymizeMutedUsers(value as bool);
       case 'instanceTicker':
         await generalSettings.setInstanceTicker(
           InstanceTicker.values.asNameMap()[value]!,

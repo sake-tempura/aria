@@ -32,4 +32,39 @@ void main() {
     expect(restored.hideAntennas, isTrue);
     expect(restored.hideChannel, isTrue);
   });
+
+  test('reaction privacy settings default and round-trip through JSON', () {
+    final defaultSettings = GeneralSettings.fromJson(const {});
+
+    expect(defaultSettings.hideReactionUsers, isFalse);
+    expect(defaultSettings.hideReactionCount, HideReactionCount.none);
+
+    const settings = GeneralSettings(
+      hideReactionUsers: true,
+      hideReactionCount: HideReactionCount.others,
+    );
+    final restored = GeneralSettings.fromJson(settings.toJson());
+
+    expect(restored.hideReactionUsers, isTrue);
+    expect(restored.hideReactionCount, HideReactionCount.others);
+  });
+
+  test('user display settings default and round-trip through JSON', () {
+    final defaultSettings = GeneralSettings.fromJson(const {});
+
+    expect(defaultSettings.nicknameEnabled, isTrue);
+    expect(defaultSettings.nicknameMap, isEmpty);
+    expect(defaultSettings.anonymizeMutedUsers, isTrue);
+
+    const settings = GeneralSettings(
+      nicknameEnabled: false,
+      nicknameMap: {'misskey.tld/user1': 'nickname'},
+      anonymizeMutedUsers: false,
+    );
+    final restored = GeneralSettings.fromJson(settings.toJson());
+
+    expect(restored.nicknameEnabled, isFalse);
+    expect(restored.nicknameMap, {'misskey.tld/user1': 'nickname'});
+    expect(restored.anonymizeMutedUsers, isFalse);
+  });
 }

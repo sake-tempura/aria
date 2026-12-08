@@ -535,14 +535,14 @@ class const _AddReactionButton({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showReactionsCount = ref.watch(
+    final (showReactionsCount, hideReactionUsers) = ref.watch(
       generalSettingsNotifierProvider.select(
-        (settings) => settings.showReactionsCount,
+        (settings) => (settings.showReactionsCount, settings.hideReactionUsers),
       ),
     );
 
     return GestureDetector(
-      onLongPress: (note.reactionCount ?? 0) > 0
+      onLongPress: (note.reactionCount ?? 0) > 0 && !hideReactionUsers
           ? () {
               if (note.id.isEmpty) return;
               HapticFeedback.lightImpact();
@@ -649,9 +649,9 @@ class const _RemoveReactionButton({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showReactionsCount = ref.watch(
+    final (showReactionsCount, hideReactionUsers) = ref.watch(
       generalSettingsNotifierProvider.select(
-        (settings) => settings.showReactionsCount,
+        (settings) => (settings.showReactionsCount, settings.hideReactionUsers),
       ),
     );
     final colors = ref.watch(
@@ -659,23 +659,25 @@ class const _RemoveReactionButton({
     );
 
     return GestureDetector(
-      onLongPress: () {
-        if (note.id.isEmpty) return;
-        HapticFeedback.lightImpact();
-        showModalBottomSheet<void>(
-          context: context,
-          builder: (context) => ReactionUsersSheet(
-            account: account,
-            noteId: note.id,
-            initialReaction: note.reactions.entries.fold<(String?, int)>((
-              null,
-              0,
-            ), (acc, e) => acc.$2 < e.value ? (e.key, e.value) : acc).$1,
-          ),
-          clipBehavior: Clip.antiAlias,
-          isScrollControlled: true,
-        );
-      },
+      onLongPress: hideReactionUsers
+          ? null
+          : () {
+              if (note.id.isEmpty) return;
+              HapticFeedback.lightImpact();
+              showModalBottomSheet<void>(
+                context: context,
+                builder: (context) => ReactionUsersSheet(
+                  account: account,
+                  noteId: note.id,
+                  initialReaction: note.reactions.entries.fold<(String?, int)>((
+                    null,
+                    0,
+                  ), (acc, e) => acc.$2 < e.value ? (e.key, e.value) : acc).$1,
+                ),
+                clipBehavior: Clip.antiAlias,
+                isScrollControlled: true,
+              );
+            },
       child: IconButton(
         onPressed: () async {
           if (note.id.isEmpty) return;

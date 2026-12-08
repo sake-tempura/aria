@@ -144,6 +144,34 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
                 child: SwitchListTile(
+                  title: Text(t.aria.enableNicknames),
+                  subtitle: Text(t.aria.enableNicknamesDescription),
+                  value: settings.nicknameEnabled,
+                  onChanged: (value) => ref
+                      .read(generalSettingsNotifierProvider.notifier)
+                      .setNicknameEnabled(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: SwitchListTile(
+                  title: Text(t.aria.anonymizeMutedUsers),
+                  subtitle: Text(t.aria.anonymizeMutedUsersDescription),
+                  value: settings.anonymizeMutedUsers,
+                  onChanged: (value) => ref
+                      .read(generalSettingsNotifierProvider.notifier)
+                      .setAnonymizeMutedUsers(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: SwitchListTile(
                   title: Text(t.misskey.keepScreenOn),
                   value: settings.keepScreenOn,
                   onChanged: (value) {

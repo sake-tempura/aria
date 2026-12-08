@@ -58,6 +58,8 @@ class const GeneralSettings({
   final bool showRenotesCount = true,
   final bool showReactionsCount = false,
   final bool showReactionsCountInReactionButton = true,
+  final bool hideReactionUsers = false,
+  final HideReactionCount hideReactionCount = HideReactionCount.none,
   final bool showGapBetweenNotesInTimeline = false,
   final bool loadRawImages = false,
   final InstanceTicker instanceTicker = InstanceTicker.remote,
@@ -83,6 +85,9 @@ class const GeneralSettings({
   final bool mergeReactionsByName = false,
   final bool alwaysShowAllReactions = false,
   final bool showSoftWordMutedWord = false,
+  final bool nicknameEnabled = true,
+  final Map<String, String> nicknameMap = const {},
+  final bool anonymizeMutedUsers = true,
   final MediaListWithOneImageAppearance? mediaListWithOneImageAppearance,
   final BoxFit thumbnailBoxFit = BoxFit.contain,
   final String? fontFamily,
@@ -198,6 +203,8 @@ class const GeneralSettings({
 }
 
 enum SensitiveMediaDisplay { respect, ignore, force }
+
+enum HideReactionCount { none, self, others, all }
 
 enum InstanceTicker { none, remote, always }
 

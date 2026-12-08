@@ -8,6 +8,7 @@ import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/general_settings.dart';
 import '../../model/sound_settings.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/emoji_provider.dart';
@@ -36,16 +37,23 @@ class const ReactionButton({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(iNotifierProvider(account)).value;
-    final (showReactionsCount, reduceAnimation, reactionsDisplayScale) = ref
-        .watch(
-          generalSettingsNotifierProvider.select(
-            (settings) => (
-              settings.showReactionsCountInReactionButton,
-              settings.reduceAnimation,
-              settings.reactionsDisplayScale,
-            ),
-          ),
-        );
+    final (
+      showReactionsCount,
+      reduceAnimation,
+      reactionsDisplayScale,
+      hideReactionUsers,
+      hideReactionCountSetting,
+    ) = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => (
+          settings.showReactionsCountInReactionButton,
+          settings.reduceAnimation,
+          settings.reactionsDisplayScale,
+          settings.hideReactionUsers,
+          settings.hideReactionCount,
+        ),
+      ),
+    );
     final isCustomEmoji = emoji.startsWith(':');
     final (name, host) = decodeCustomEmoji(emoji);
     final data = isCustomEmoji
@@ -63,6 +71,17 @@ class const ReactionButton({
     final isMyReaction = myReactions.contains(emoji);
     // In v12, `note.emojis` contains emoji urls for both text and reactions.
     final emojis = {...note.emojis, ...note.reactionEmojis};
+    final isMyNote =
+        note.userId == i?.id ||
+        (i == null &&
+            note.user.username == account.username &&
+            note.user.host == null);
+    final hideReactionCount = switch (hideReactionCountSetting) {
+      HideReactionCount.none => false,
+      HideReactionCount.self => isMyNote,
+      HideReactionCount.others => !isMyNote,
+      HideReactionCount.all => true,
+    };
     final scale = this.scale ?? reactionsDisplayScale;
     final colors = ref.watch(
       misskeyColorsProvider(Theme.of(context).brightness),
@@ -182,7 +201,7 @@ class const ReactionButton({
               }
             }
           : null,
-      onLongPress: note.id.isNotEmpty
+      onLongPress: note.id.isNotEmpty && !hideReactionUsers
           ? () => showModalBottomSheet<void>(
               context: context,
               builder: (context) => ReactionUsersSheet(
@@ -243,7 +262,7 @@ class const ReactionButton({
                     count: count,
                     isNewReaction: isNewReaction,
                   ),
-                if (showReactionsCount) ...[
+                if (showReactionsCount && !hideReactionCount) ...[
                   SizedBox(width: 4.0 * scale),
                   Text(count.toString(), style: style),
                 ],

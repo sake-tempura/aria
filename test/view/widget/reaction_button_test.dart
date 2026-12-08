@@ -194,6 +194,82 @@ void main() {
       );
       expect(find.text('1'), findsOne);
     });
+
+    testWidgets('should hide a reaction count for all notes', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote,
+        emoji: ':emoji:',
+        count: 1,
+        generalSettings: const GeneralSettings(
+          hideReactionCount: HideReactionCount.all,
+        ),
+      );
+      expect(find.text('1'), findsNothing);
+    });
+
+    testWidgets('should hide a reaction count for own notes only', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final ownNote = dummyNote.copyWith(
+        user: dummyUserLite.copyWith(username: 'testuser'),
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: ownNote,
+        emoji: ':emoji:',
+        count: 1,
+        generalSettings: const GeneralSettings(
+          hideReactionCount: HideReactionCount.self,
+        ),
+      );
+      expect(find.text('1'), findsNothing);
+    });
+
+    testWidgets(
+      'should not hide a reaction count for other users in self mode',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final otherNote = dummyNote.copyWith(
+          user: dummyUserLite.copyWith(username: 'otheruser'),
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: otherNote,
+          emoji: ':emoji:',
+          count: 1,
+          generalSettings: const GeneralSettings(
+            hideReactionCount: HideReactionCount.self,
+          ),
+        );
+        expect(find.text('1'), findsOne);
+      },
+    );
+
+    testWidgets('should hide a reaction count for other users in others mode', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final otherNote = dummyNote.copyWith(
+        user: dummyUserLite.copyWith(username: 'otheruser'),
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: otherNote,
+        emoji: ':emoji:',
+        count: 1,
+        generalSettings: const GeneralSettings(
+          hideReactionCount: HideReactionCount.others,
+        ),
+      );
+      expect(find.text('1'), findsNothing);
+    });
   });
 
   group('on tap', () {
@@ -470,6 +546,24 @@ void main() {
       await tester.longPress(find.byType(ElevatedButton));
       await tester.pumpAndSettle();
       expect(find.byType(ReactionUsersSheet), findsOne);
+    });
+
+    testWidgets('should not show reaction users sheet when users are hidden', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld');
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote.copyWith(id: 'test'),
+        emoji: ':emoji:',
+        count: 1,
+        generalSettings: const GeneralSettings(hideReactionUsers: true),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReactionUsersSheet), findsNothing);
     });
   });
 }
