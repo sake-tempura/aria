@@ -19,7 +19,18 @@ class const ServerRecommendedPreference({
   required final Object? value,
   required final Object? currentValue,
 }) {
-  bool get differs => value != currentValue;
+  bool get differs {
+    if (key == 'defaultFxTwitterEmbedProvider') {
+      final recommended = value is String
+          ? normalizeFxTwitterEmbedProvider(value as String)
+          : null;
+      final current = currentValue is String
+          ? normalizeFxTwitterEmbedProvider(currentValue as String)
+          : null;
+      return recommended != current;
+    }
+    return value != currentValue;
+  }
 }
 
 class const ServerRecommendedPreferencesState({

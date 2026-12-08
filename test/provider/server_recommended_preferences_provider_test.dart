@@ -240,6 +240,16 @@ void main() {
     expect(result.entries.first.value, isNull);
   });
 
+  test('compares FxTwitter providers after normalization', () {
+    const entry = ServerRecommendedPreference(
+      key: 'defaultFxTwitterEmbedProvider',
+      value: 'Fx.Example.COM.',
+      currentValue: 'fx.example.com',
+    );
+
+    expect(entry.differs, isFalse);
+  });
+
   test('supports hidden timeline preferences', () {
     final container = createContainer(
       preferences: const [
