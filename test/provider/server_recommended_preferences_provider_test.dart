@@ -61,9 +61,10 @@ void main() {
       expect(result!.entries.map((entry) => entry.key), [
         'collapseRenotes',
         'instanceTicker',
+        'directRenote',
       ]);
       expect(result.entries.every((entry) => entry.differs), isTrue);
-      expect(result.hash, 'c2760d');
+      expect(result.hash, '70i06r');
       expect(result.shouldPrompt, isTrue);
     },
   );
@@ -71,7 +72,7 @@ void main() {
   test('does not prompt if the same hash is dismissed', () {
     final container = createContainer(
       accountSettings: const AccountSettings(
-        serverRecommendedPreferencesDismissedHash: 'c2760d',
+        serverRecommendedPreferencesDismissedHash: '70i06r',
       ),
     );
     addTearDown(container.dispose);

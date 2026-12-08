@@ -39,6 +39,7 @@ const _booleanKeys = {
   'useGroupedNotifications',
   'defaultNoteLocalOnly',
   'rememberNoteVisibility',
+  'directRenote',
 };
 
 const _supportedKeys = {
@@ -75,6 +76,7 @@ Object? _currentWireValue(
     'collapseRenotes' => generalSettings.collapseRenotes,
     'highlightSensitiveMedia' => generalSettings.highlightSensitiveMedia,
     'useGroupedNotifications' => generalSettings.useGroupedNotifications,
+    'directRenote' => generalSettings.directRenote,
     'instanceTicker' => generalSettings.instanceTicker.name,
     'defaultNoteVisibility' => _visibilityToWireValue(
       accountSettings.defaultNoteVisibility,
@@ -173,6 +175,8 @@ Future<void> applyServerRecommendedPreferences({
         await generalSettings.setHighlightSensitiveMedia(value as bool);
       case 'useGroupedNotifications':
         await generalSettings.setUseGroupedNotifications(value as bool);
+      case 'directRenote':
+        await generalSettings.setDirectRenote(value as bool);
       case 'instanceTicker':
         await generalSettings.setInstanceTicker(
           InstanceTicker.values.asNameMap()[value]!,
