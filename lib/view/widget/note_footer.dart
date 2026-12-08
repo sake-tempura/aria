@@ -174,8 +174,8 @@ class const NoteFooter({
           child: FittedBox(
             child: SizedBox(
               width: maxContentWidth,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Wrap(
+                alignment: WrapAlignment.spaceAround,
                 children: [
                   for (final action in visibleFooterActions)
                     switch (action) {
