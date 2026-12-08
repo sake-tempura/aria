@@ -42,6 +42,9 @@ class const AccountSettings({
   // UserSelectDialog
   final List<String> recentlyUsedUsers = const [],
 
+  // Server recommended preferences
+  final String? serverRecommendedPreferencesDismissedHash,
+
   // PostForm
   final List<String> hashtags = const [],
   final List<String> postFormHashtags = const [],

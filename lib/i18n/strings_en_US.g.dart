@@ -95,6 +95,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Always show tab info'
 	String get alwaysShowTabHeader => 'Always show tab info';
 
+	/// en-US: 'copy'
+	String get antennaCopySuffix => 'copy';
+
 	/// en-US: 'Keyword mode'
 	String get antennaKeywordMode => 'Keyword mode';
 
@@ -305,6 +308,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Double tap to show'
 	String get doubleTapToShow => 'Double tap to show';
+
+	/// en-US: 'Sensitive files filter'
+	String get driveSensitiveFilter => 'Sensitive files filter';
 
 	/// en-US: 'Draw'
 	String get draw => 'Draw';
@@ -725,6 +731,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Nobody'
 	String get nobody => 'Nobody';
 
+	/// en-US: 'Non-sensitive only'
+	String get nonSensitiveOnly => 'Non-sensitive only';
+
 	/// en-US: 'Note double tap action'
 	String get noteDoubleTapAction => 'Note double tap action';
 
@@ -1007,6 +1016,9 @@ class Translations$aria$en_US {
 		user,
 	]);
 
+	/// en-US: 'Sensitive only'
+	String get sensitiveOnly => 'Sensitive only';
+
 	/// en-US: 'Are you sure you want to send this message?'
 	String get sendMessageConfirm => 'Are you sure you want to send this message?';
 
@@ -1015,6 +1027,36 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Server URL'
 	String get serverUrl => 'Server URL';
+
+	/// en-US: 'Server recommended settings'
+	String get serverRecommendedPreferences => 'Server recommended settings';
+
+	/// en-US: 'Review settings recommended by this server and apply only the ones you want.'
+	String get serverRecommendedPreferencesDescription => 'Review settings recommended by this server and apply only the ones you want.';
+
+	/// en-US: 'Server recommended settings are available'
+	String get serverRecommendedPreferencesUpdateAvailableTitle => 'Server recommended settings are available';
+
+	/// en-US: 'This server recommends client settings that differ from your current settings.'
+	String get serverRecommendedPreferencesUpdateAvailableDescription => 'This server recommends client settings that differ from your current settings.';
+
+	/// en-US: 'This server does not provide supported recommended settings.'
+	String get serverRecommendedPreferencesNoItems => 'This server does not provide supported recommended settings.';
+
+	/// en-US: 'All supported recommended settings already match your current settings.'
+	String get serverRecommendedPreferencesUnchanged => 'All supported recommended settings already match your current settings.';
+
+	/// en-US: 'Apply selected'
+	String get serverRecommendedPreferencesApplySelected => 'Apply selected';
+
+	/// en-US: 'Applied the selected settings'
+	String get serverRecommendedPreferencesApplied => 'Applied the selected settings';
+
+	/// en-US: 'Don't show again for these settings'
+	String get serverRecommendedPreferencesNeverShow => 'Don\'t show again for these settings';
+
+	/// en-US: 'Current'
+	String get serverRecommendedPreferencesCurrentValue => 'Current';
 
 	/// en-US: 'Settings file for Aria'
 	String get settingsFileForAria => 'Settings file for Aria';

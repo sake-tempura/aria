@@ -19,6 +19,7 @@ class const AntennaSettings({
   final bool? localOnly,
   final bool? caseSensitive,
   final bool? withFile,
+  final bool? notify,
   final bool? excludeBots,
   final bool? excludeNotesInSensitiveChannel,
 }) with _$AntennaSettings {
@@ -38,6 +39,7 @@ class const AntennaSettings({
       localOnly: antenna.localOnly,
       caseSensitive: antenna.caseSensitive,
       withFile: antenna.withFile,
+      notify: antenna.notify,
       excludeBots: antenna.excludeBots,
       excludeNotesInSensitiveChannel: antenna.excludeNotesInSensitiveChannel,
     );

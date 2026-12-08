@@ -67,6 +67,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get alwaysExpandMediaInSubNote => 'サブノート中のメディアを常に展開する';
 	@override String get alwaysShowAllReactions => '全てのリアクションを常に表示する';
 	@override String get alwaysShowTabHeader => 'タブの情報を常に表示する';
+	@override String get antennaCopySuffix => 'コピー';
 	@override String get antennaKeywordMode => 'キーワードモード';
 	@override String get antennaKeywordModeLiteral => '通常一致';
 	@override String get antennaKeywordModeRegex => '正規表現 (RE2)';
@@ -143,6 +144,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get discardChangesConfirm => '変更せずに戻りますか？';
 	@override String get displayOfThumbnail => 'サムネイルの表示';
 	@override String get doubleTapToShow => 'ダブルタップして表示';
+	@override String get driveSensitiveFilter => 'センシティブファイルの絞り込み';
 	@override String get draw => '手描き';
 	@override String get editImage => '画像を編集';
 	@override String get email => 'メールアドレス';
@@ -293,6 +295,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get noTabs => 'タブがありません';
 	@override String get noThemes => 'テーマがありません';
 	@override String get nobody => '誰からも受け取らない';
+	@override String get nonSensitiveOnly => 'センシティブ以外のみ';
 	@override String get noteDoubleTapAction => 'ノートをダブルタップしたときの動作';
 	@override String get noteFooterSize => 'アクションボタンのサイズ';
 	@override String get noteLongPressAction => 'ノートを長押ししたときの動作';
@@ -400,9 +403,20 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		user,
 		const TextSpan(text: 'がセルフリノート'),
 	]);
+	@override String get sensitiveOnly => 'センシティブのみ';
 	@override String get sendMessageConfirm => 'このメッセージを送信しますか？';
 	@override String get server => 'サーバー';
 	@override String get serverUrl => 'サーバーのURL';
+	@override String get serverRecommendedPreferences => 'サーバー推奨設定';
+	@override String get serverRecommendedPreferencesDescription => 'サーバーが推奨する設定を確認し、必要なものだけを適用できます。';
+	@override String get serverRecommendedPreferencesUpdateAvailableTitle => 'サーバー推奨設定があります';
+	@override String get serverRecommendedPreferencesUpdateAvailableDescription => '現在の設定と異なるサーバー推奨設定があります。';
+	@override String get serverRecommendedPreferencesNoItems => 'このサーバーが提供する対応済みの推奨設定はありません。';
+	@override String get serverRecommendedPreferencesUnchanged => '対応済みの推奨設定はすべて現在の設定と一致しています。';
+	@override String get serverRecommendedPreferencesApplySelected => '選択した設定を適用';
+	@override String get serverRecommendedPreferencesApplied => '選択した設定を適用しました';
+	@override String get serverRecommendedPreferencesNeverShow => 'この設定内容では再表示しない';
+	@override String get serverRecommendedPreferencesCurrentValue => '現在';
 	@override String get settingsFileForAria => 'Ariaの設定ファイル';
 	@override TextSpan settingsForUser({required InlineSpan user}) => TextSpan(children: [
 		user,

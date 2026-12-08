@@ -156,6 +156,13 @@ class AccountSettingsNotifier extends _$AccountSettingsNotifier {
     await _save();
   }
 
+  Future<void> setServerRecommendedPreferencesDismissedHash(
+    String? hash,
+  ) async {
+    state = state.copyWith(serverRecommendedPreferencesDismissedHash: hash);
+    await _save();
+  }
+
   Future<void> setRecentlyUsedUsers(List<String> recentlyUsedUsers) async {
     state = state.copyWith(recentlyUsedUsers: recentlyUsedUsers);
     await _save();

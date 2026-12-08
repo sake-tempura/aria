@@ -27,20 +27,20 @@ $AntennaSettingsCopyWith<AntennaSettings> get copyWith => _$AntennaSettingsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as AntennaSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaSettings&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.src, _this.src) || other.src == _this.src)&&(identical(other.userListId, _this.userListId) || other.userListId == _this.userListId)&&const DeepCollectionEquality().equals(other.users, _this.users)&&(identical(other.withReplies, _this.withReplies) || other.withReplies == _this.withReplies)&&const DeepCollectionEquality().equals(other.keywords, _this.keywords)&&const DeepCollectionEquality().equals(other.excludeKeywords, _this.excludeKeywords)&&const DeepCollectionEquality().equals(other.mustExcludeKeywords, _this.mustExcludeKeywords)&&(identical(other.expression, _this.expression) || other.expression == _this.expression)&&(identical(other.keywordMode, _this.keywordMode) || other.keywordMode == _this.keywordMode)&&(identical(other.onlyFollowers, _this.onlyFollowers) || other.onlyFollowers == _this.onlyFollowers)&&(identical(other.localOnly, _this.localOnly) || other.localOnly == _this.localOnly)&&(identical(other.caseSensitive, _this.caseSensitive) || other.caseSensitive == _this.caseSensitive)&&(identical(other.withFile, _this.withFile) || other.withFile == _this.withFile)&&(identical(other.excludeBots, _this.excludeBots) || other.excludeBots == _this.excludeBots)&&(identical(other.excludeNotesInSensitiveChannel, _this.excludeNotesInSensitiveChannel) || other.excludeNotesInSensitiveChannel == _this.excludeNotesInSensitiveChannel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaSettings&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.src, _this.src) || other.src == _this.src)&&(identical(other.userListId, _this.userListId) || other.userListId == _this.userListId)&&const DeepCollectionEquality().equals(other.users, _this.users)&&(identical(other.withReplies, _this.withReplies) || other.withReplies == _this.withReplies)&&const DeepCollectionEquality().equals(other.keywords, _this.keywords)&&const DeepCollectionEquality().equals(other.excludeKeywords, _this.excludeKeywords)&&const DeepCollectionEquality().equals(other.mustExcludeKeywords, _this.mustExcludeKeywords)&&(identical(other.expression, _this.expression) || other.expression == _this.expression)&&(identical(other.keywordMode, _this.keywordMode) || other.keywordMode == _this.keywordMode)&&(identical(other.onlyFollowers, _this.onlyFollowers) || other.onlyFollowers == _this.onlyFollowers)&&(identical(other.localOnly, _this.localOnly) || other.localOnly == _this.localOnly)&&(identical(other.caseSensitive, _this.caseSensitive) || other.caseSensitive == _this.caseSensitive)&&(identical(other.withFile, _this.withFile) || other.withFile == _this.withFile)&&(identical(other.notify, _this.notify) || other.notify == _this.notify)&&(identical(other.excludeBots, _this.excludeBots) || other.excludeBots == _this.excludeBots)&&(identical(other.excludeNotesInSensitiveChannel, _this.excludeNotesInSensitiveChannel) || other.excludeNotesInSensitiveChannel == _this.excludeNotesInSensitiveChannel));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AntennaSettings;
-  return Object.hash(runtimeType,_this.name,_this.src,_this.userListId,const DeepCollectionEquality().hash(_this.users),_this.withReplies,const DeepCollectionEquality().hash(_this.keywords),const DeepCollectionEquality().hash(_this.excludeKeywords),const DeepCollectionEquality().hash(_this.mustExcludeKeywords),_this.expression,_this.keywordMode,_this.onlyFollowers,_this.localOnly,_this.caseSensitive,_this.withFile,_this.excludeBots,_this.excludeNotesInSensitiveChannel);
+  return Object.hash(runtimeType,_this.name,_this.src,_this.userListId,const DeepCollectionEquality().hash(_this.users),_this.withReplies,const DeepCollectionEquality().hash(_this.keywords),const DeepCollectionEquality().hash(_this.excludeKeywords),const DeepCollectionEquality().hash(_this.mustExcludeKeywords),_this.expression,_this.keywordMode,_this.onlyFollowers,_this.localOnly,_this.caseSensitive,_this.withFile,_this.notify,_this.excludeBots,_this.excludeNotesInSensitiveChannel);
 }
 
 @override
 String toString() {
   final _this = this as AntennaSettings;
-  return 'AntennaSettings(name: ${_this.name}, src: ${_this.src}, userListId: ${_this.userListId}, users: ${_this.users}, withReplies: ${_this.withReplies}, keywords: ${_this.keywords}, excludeKeywords: ${_this.excludeKeywords}, mustExcludeKeywords: ${_this.mustExcludeKeywords}, expression: ${_this.expression}, keywordMode: ${_this.keywordMode}, onlyFollowers: ${_this.onlyFollowers}, localOnly: ${_this.localOnly}, caseSensitive: ${_this.caseSensitive}, withFile: ${_this.withFile}, excludeBots: ${_this.excludeBots}, excludeNotesInSensitiveChannel: ${_this.excludeNotesInSensitiveChannel})';
+  return 'AntennaSettings(name: ${_this.name}, src: ${_this.src}, userListId: ${_this.userListId}, users: ${_this.users}, withReplies: ${_this.withReplies}, keywords: ${_this.keywords}, excludeKeywords: ${_this.excludeKeywords}, mustExcludeKeywords: ${_this.mustExcludeKeywords}, expression: ${_this.expression}, keywordMode: ${_this.keywordMode}, onlyFollowers: ${_this.onlyFollowers}, localOnly: ${_this.localOnly}, caseSensitive: ${_this.caseSensitive}, withFile: ${_this.withFile}, notify: ${_this.notify}, excludeBots: ${_this.excludeBots}, excludeNotesInSensitiveChannel: ${_this.excludeNotesInSensitiveChannel})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AntennaSettingsCopyWith<$Res>  {
   factory $AntennaSettingsCopyWith(AntennaSettings value, $Res Function(AntennaSettings) _then) = _$AntennaSettingsCopyWithImpl;
 @useResult
 $Res call({
- String? name, AntennaSource? src, String? userListId, List<String>? users, bool? withReplies, List<List<String>>? keywords, List<List<String>>? excludeKeywords, List<List<String>>? mustExcludeKeywords, String? expression, AntennaKeywordMode? keywordMode, bool? onlyFollowers, bool? localOnly, bool? caseSensitive, bool? withFile, bool? excludeBots, bool? excludeNotesInSensitiveChannel
+ String? name, AntennaSource? src, String? userListId, List<String>? users, bool? withReplies, List<List<String>>? keywords, List<List<String>>? excludeKeywords, List<List<String>>? mustExcludeKeywords, String? expression, AntennaKeywordMode? keywordMode, bool? onlyFollowers, bool? localOnly, bool? caseSensitive, bool? withFile, bool? notify, bool? excludeBots, bool? excludeNotesInSensitiveChannel
 });
 
 
@@ -68,7 +68,7 @@ class _$AntennaSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AntennaSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? src = freezed,Object? userListId = freezed,Object? users = freezed,Object? withReplies = freezed,Object? keywords = freezed,Object? excludeKeywords = freezed,Object? mustExcludeKeywords = freezed,Object? expression = freezed,Object? keywordMode = freezed,Object? onlyFollowers = freezed,Object? localOnly = freezed,Object? caseSensitive = freezed,Object? withFile = freezed,Object? excludeBots = freezed,Object? excludeNotesInSensitiveChannel = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? src = freezed,Object? userListId = freezed,Object? users = freezed,Object? withReplies = freezed,Object? keywords = freezed,Object? excludeKeywords = freezed,Object? mustExcludeKeywords = freezed,Object? expression = freezed,Object? keywordMode = freezed,Object? onlyFollowers = freezed,Object? localOnly = freezed,Object? caseSensitive = freezed,Object? withFile = freezed,Object? notify = freezed,Object? excludeBots = freezed,Object? excludeNotesInSensitiveChannel = freezed,}) {
   return _then(AntennaSettings(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,src: freezed == src ? _self.src : src // ignore: cast_nullable_to_non_nullable
@@ -84,6 +84,7 @@ as AntennaKeywordMode?,onlyFollowers: freezed == onlyFollowers ? _self.onlyFollo
 as bool?,localOnly: freezed == localOnly ? _self.localOnly : localOnly // ignore: cast_nullable_to_non_nullable
 as bool?,caseSensitive: freezed == caseSensitive ? _self.caseSensitive : caseSensitive // ignore: cast_nullable_to_non_nullable
 as bool?,withFile: freezed == withFile ? _self.withFile : withFile // ignore: cast_nullable_to_non_nullable
+as bool?,notify: freezed == notify ? _self.notify : notify // ignore: cast_nullable_to_non_nullable
 as bool?,excludeBots: freezed == excludeBots ? _self.excludeBots : excludeBots // ignore: cast_nullable_to_non_nullable
 as bool?,excludeNotesInSensitiveChannel: freezed == excludeNotesInSensitiveChannel ? _self.excludeNotesInSensitiveChannel : excludeNotesInSensitiveChannel // ignore: cast_nullable_to_non_nullable
 as bool?,

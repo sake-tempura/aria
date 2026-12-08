@@ -77,6 +77,8 @@ AccountSettings _$AccountSettingsFromJson(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  serverRecommendedPreferencesDismissedHash:
+      json['serverRecommendedPreferencesDismissedHash'] as String?,
   hashtags:
       (json['hashtags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -115,6 +117,8 @@ Map<String, dynamic> _$AccountSettingsToJson(AccountSettings instance) =>
       'hardMutedWords': instance.hardMutedWords.map((e) => e.toJson()).toList(),
       'mutedEmojis': instance.mutedEmojis,
       'recentlyUsedUsers': instance.recentlyUsedUsers,
+      'serverRecommendedPreferencesDismissedHash':
+          ?instance.serverRecommendedPreferencesDismissedHash,
       'hashtags': instance.hashtags,
       'postFormHashtags': instance.postFormHashtags,
     };
