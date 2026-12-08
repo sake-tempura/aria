@@ -102,6 +102,15 @@ String? processPlainFxTweetText(String? text) {
   return processed;
 }
 
+String _unescapeFxTweetText(String text) {
+  return text
+      .replaceAll('&#34;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&');
+}
+
 int _clampedIndex(int value, int length) => value.clamp(0, length);
 
 int _utf16IndexFromUnicodeScalarOffset(String text, int unicodeOffset) {
@@ -169,7 +178,7 @@ String? processFxTweetText(FxTweet? tweet) {
         '${processed.substring(to)}';
   }
 
-  final result = processed.trim();
+  final result = _unescapeFxTweetText(processed.trim());
   return result.isNotEmpty ? result : tweet.text;
 }
 

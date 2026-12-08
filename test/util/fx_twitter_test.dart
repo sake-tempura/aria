@@ -178,6 +178,25 @@ void main() {
     );
   });
 
+  test('unescapes HTML entities in raw tweet text once', () {
+    const tweet = FxTweet(
+      text: 'A & B <tag> "quote" \'single\'',
+      author: FxTweetAuthor(
+        name: 'Author',
+        screenName: 'author',
+        avatarUrl: '',
+      ),
+      createdAt: null,
+      lang: 'en',
+      url: '',
+      rawText: FxTweetRawText(
+        text: 'A &amp; B &lt;tag&gt; &#34;quote&#34; &#39;single&#39;',
+      ),
+    );
+
+    expect(processFxTweetText(tweet), 'A & B <tag> "quote" \'single\'');
+  });
+
   test('processes community note entity links', () {
     const note = FxCommunityNote(
       text: 'read https://example.com/evidence now',
