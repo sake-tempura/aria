@@ -67,6 +67,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get alwaysExpandMediaInSubNote => 'サブノート中のメディアを常に展開する';
 	@override String get alwaysShowAllReactions => '全てのリアクションを常に表示する';
 	@override String get alwaysShowTabHeader => 'タブの情報を常に表示する';
+	@override String get antennaCopySuffix => 'コピー';
 	@override String get antennaKeywordMode => 'キーワードモード';
 	@override String get antennaKeywordModeLiteral => '通常一致';
 	@override String get antennaKeywordModeRegex => '正規表現 (RE2)';

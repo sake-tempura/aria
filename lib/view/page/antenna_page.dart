@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -63,6 +65,50 @@ class const AntennaPage({
     }
   }
 
+  Future<void> _duplicate(WidgetRef ref, Antenna antenna) async {
+    final suffix = ' - ${t.aria.antennaCopySuffix}';
+    final name =
+        antenna.name.substring(
+          0,
+          min(antenna.name.length, max(0, 100 - suffix.length)),
+        ) +
+        suffix;
+    final result = await showDialog<AntennaSettings>(
+      context: ref.context,
+      builder: (context) => AntennaSettingsDialog(
+        account: account,
+        settings: AntennaSettings.fromAntenna(antenna).copyWith(name: name),
+      ),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      await futureWithDialog(
+        ref.context,
+        ref
+            .read(antennasNotifierProvider(account).notifier)
+            .create(
+              name: result.name ?? '',
+              src: result.src,
+              userListId: result.userListId,
+              keywords: result.keywords,
+              excludeKeywords: result.excludeKeywords,
+              mustExcludeKeywords: result.mustExcludeKeywords,
+              expression: result.expression,
+              keywordMode: result.keywordMode,
+              onlyFollowers: result.onlyFollowers,
+              users: result.users,
+              caseSensitive: result.caseSensitive,
+              withReplies: result.withReplies,
+              withFile: result.withFile,
+              localOnly: result.localOnly,
+              excludeBots: result.excludeBots,
+              excludeNotesInSensitiveChannel:
+                  result.excludeNotesInSensitiveChannel,
+            ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final antenna = ref
@@ -101,6 +147,11 @@ class const AntennaPage({
                     ),
                   ),
                   child: Text(t.aria.antennaMatchInfo),
+                ),
+              if (antenna != null)
+                PopupMenuItem(
+                  onTap: () => _duplicate(ref, antenna),
+                  child: Text(t.misskey.duplicate),
                 ),
               if (antenna != null)
                 PopupMenuItem(

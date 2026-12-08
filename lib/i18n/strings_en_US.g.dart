@@ -95,6 +95,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Always show tab info'
 	String get alwaysShowTabHeader => 'Always show tab info';
 
+	/// en-US: 'copy'
+	String get antennaCopySuffix => 'copy';
+
 	/// en-US: 'Keyword mode'
 	String get antennaKeywordMode => 'Keyword mode';
 
