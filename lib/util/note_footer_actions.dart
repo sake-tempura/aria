@@ -53,9 +53,6 @@ List<NoteFooterAction> getConfigurableNoteFooterActionsFor({
   if (showQuoteButton) {
     _insertQuoteAction(actions);
   }
-  if (showLikeButton) {
-    _insertBefore(actions, NoteFooterAction.like, NoteFooterAction.reaction);
-  }
   if (showClipButton) {
     _insertBefore(actions, NoteFooterAction.clip, NoteFooterAction.menu);
   }
@@ -95,8 +92,6 @@ List<NoteFooterAction> getEffectiveNoteFooterActionsFor({
 
   if (!showLikeButton) {
     actions.remove(NoteFooterAction.like);
-  } else {
-    _insertBefore(actions, NoteFooterAction.like, NoteFooterAction.reaction);
   }
 
   if (!showClipButton) {

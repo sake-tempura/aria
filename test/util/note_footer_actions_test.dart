@@ -54,12 +54,32 @@ void main() {
           NoteFooterAction.reply,
           NoteFooterAction.renote,
           NoteFooterAction.quote,
-          NoteFooterAction.like,
           NoteFooterAction.reaction,
           NoteFooterAction.clip,
           NoteFooterAction.translate,
           NoteFooterAction.menu,
         ],
+      );
+    });
+
+    test('does not insert like when it was removed from the list', () {
+      expect(
+        getConfigurableNoteFooterActions(
+          const GeneralSettings(
+            showLikeButtonInNoteFooter: true,
+            noteFooterActions: ['reply', 'menu'],
+          ),
+        ),
+        [NoteFooterAction.reply, NoteFooterAction.quote, NoteFooterAction.menu],
+      );
+      expect(
+        getEffectiveNoteFooterActions(
+          const GeneralSettings(
+            showLikeButtonInNoteFooter: true,
+            noteFooterActions: ['reply', 'menu'],
+          ),
+        ),
+        [NoteFooterAction.reply, NoteFooterAction.quote, NoteFooterAction.menu],
       );
     });
   });
