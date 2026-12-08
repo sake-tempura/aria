@@ -213,6 +213,43 @@ void main() {
     expect(result.entries.single.differs, isTrue);
   });
 
+  test('supports FxTwitter and post form preferences', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(key: 'defaultFxTwitterEmbedProvider'),
+        MetaRecommendedClientPreference(
+          key: 'useTextAreaAutoSize',
+          value: true,
+        ),
+        MetaRecommendedClientPreference(key: 'chooseFileFrom', value: 'old'),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.map((entry) => entry.key), [
+      'defaultFxTwitterEmbedProvider',
+      'useTextAreaAutoSize',
+      'chooseFileFrom',
+    ]);
+    expect(result.entries.every((entry) => entry.differs), isTrue);
+    expect(result.entries.first.value, isNull);
+  });
+
+  test('compares FxTwitter providers after normalization', () {
+    const entry = ServerRecommendedPreference(
+      key: 'defaultFxTwitterEmbedProvider',
+      value: 'Fx.Example.COM.',
+      currentValue: 'fx.example.com',
+    );
+
+    expect(entry.differs, isFalse);
+  });
+
   test('supports hidden timeline preferences', () {
     final container = createContainer(
       preferences: const [

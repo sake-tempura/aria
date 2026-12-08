@@ -52,6 +52,28 @@ void main() {
     expect(restored.reactionChecksMuting, isFalse);
   });
 
+  test('FxTwitter and post form settings round-trip through JSON', () {
+    final defaultSettings = GeneralSettings.fromJson(const {});
+
+    expect(defaultSettings.enableFxTwitterEmbed, isTrue);
+    expect(defaultSettings.defaultFxTwitterEmbedProvider, 'fxtwitter.com');
+    expect(defaultSettings.useTextAreaAutoSize, isFalse);
+    expect(defaultSettings.chooseFileFrom, ChooseFileFrom.newDialog);
+
+    const settings = GeneralSettings(
+      enableFxTwitterEmbed: false,
+      defaultFxTwitterEmbedProvider: 'fx.example.com',
+      useTextAreaAutoSize: true,
+      chooseFileFrom: ChooseFileFrom.oldDialog,
+    );
+    final restored = GeneralSettings.fromJson(settings.toJson());
+
+    expect(restored.enableFxTwitterEmbed, isFalse);
+    expect(restored.defaultFxTwitterEmbedProvider, 'fx.example.com');
+    expect(restored.useTextAreaAutoSize, isTrue);
+    expect(restored.chooseFileFrom, ChooseFileFrom.oldDialog);
+  });
+
   test('user display settings default and round-trip through JSON', () {
     final defaultSettings = GeneralSettings.fromJson(const {});
 

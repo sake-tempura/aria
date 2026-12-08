@@ -591,7 +591,7 @@ class const _NoteDetailedContent({
           if (urls != null)
             for (final (index, url) in urls.indexed) ...[
               const SizedBox(height: 4.0),
-              UrlPreview(account: account, link: url),
+              UrlPreview(account: account, link: url, detail: true),
               if (index < urls.length - 1 || appearNote.renoteId != null)
                 const SizedBox(height: 4.0),
             ],

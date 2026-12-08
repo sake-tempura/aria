@@ -201,6 +201,21 @@ class Translations$aria$en_US {
 	/// en-US: 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.'
 	String get clientMediaProxyDescription => 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.';
 
+	/// en-US: 'Upload button behavior'
+	String get chooseFileFrom => 'Upload button behavior';
+
+	/// en-US: 'Choose whether the attach button opens the OS file picker directly or shows the file source menu.'
+	String get chooseFileFromDescription => 'Choose whether the attach button opens the OS file picker directly or shows the file source menu.';
+
+	/// en-US: 'OS file picker'
+	String get chooseFileFromNew => 'OS file picker';
+
+	/// en-US: 'File source menu'
+	String get chooseFileFromOld => 'File source menu';
+
+	/// en-US: 'Community Note'
+	String get communityNote => 'Community Note';
+
 	/// en-US: 'Confirm before follow'
 	String get confirmBeforeFollow => 'Confirm before follow';
 
@@ -246,11 +261,26 @@ class Translations$aria$en_US {
 	/// en-US: 'Custom'
 	String get custom => 'Custom';
 
+	/// en-US: 'Custom FxTwitter provider'
+	String get customFxTwitterEmbedProvider => 'Custom FxTwitter provider';
+
 	/// en-US: 'Custom timeline'
 	String get customTimeline => 'Custom timeline';
 
 	/// en-US: 'CW filter'
 	String get cwFilter => 'CW filter';
+
+	/// en-US: 'X (Twitter) embed provider'
+	String get defaultFxTwitterEmbedProvider => 'X (Twitter) embed provider';
+
+	/// en-US: 'Custom'
+	String get defaultFxTwitterEmbedProviderCustom => 'Custom';
+
+	/// en-US: 'FxTwitter'
+	String get defaultFxTwitterEmbedProviderDefault => 'FxTwitter';
+
+	/// en-US: 'Disabled'
+	String get defaultFxTwitterEmbedProviderDisabled => 'Disabled';
 
 	/// en-US: 'Default reaction'
 	String get defaultReaction => 'Default reaction';
@@ -300,6 +330,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Disable nyaize'
 	String get disableNoteNyaize => 'Disable nyaize';
 
+	/// en-US: 'Failed to load the tweet'
+	String get failedToLoadTweet => 'Failed to load the tweet';
+
+	/// en-US: 'To load this embed, the tweet author and ID are sent to api.{provider}. Media may also be loaded from external image and video servers. Continue?'
+	String fxTwitterExternalRequestDescription({required Object provider}) => 'To load this embed, the tweet author and ID are sent to api.${provider}. Media may also be loaded from external image and video servers. Continue?';
+
+	/// en-US: 'Load external tweet embed?'
+	String get fxTwitterExternalRequestTitle => 'Load external tweet embed?';
+
+	/// en-US: 'Enter a valid domain name, such as fxtwitter.com.'
+	String get invalidFxTwitterEmbedProvider => 'Enter a valid domain name, such as fxtwitter.com.';
+
 	/// en-US: 'Color notes by visibility'
 	String get noteVisibilityColoring => 'Color notes by visibility';
 
@@ -326,6 +368,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Double tap to show'
 	String get doubleTapToShow => 'Double tap to show';
+
+	/// en-US: 'Text area auto resize'
+	String get textAreaAutoResize => 'Text area auto resize';
+
+	/// en-US: 'Automatically resize the post text area up to 70% of the screen height.'
+	String get textAreaAutoResizeDescription => 'Automatically resize the post text area up to 70% of the screen height.';
 
 	/// en-US: 'Sensitive files filter'
 	String get driveSensitiveFilter => 'Sensitive files filter';

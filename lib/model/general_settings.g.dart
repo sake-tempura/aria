@@ -166,6 +166,11 @@ GeneralSettings _$GeneralSettingsFromJson(
   dataSaverAvatar: json['dataSaverAvatar'] as bool? ?? false,
   dataSaverUrlPreview: json['dataSaverUrlPreview'] as bool? ?? false,
   clientMediaProxyUrl: json['clientMediaProxyUrl'] as String? ?? '',
+  enableFxTwitterEmbed: json['enableFxTwitterEmbed'] as bool? ?? true,
+  defaultFxTwitterEmbedProvider:
+      json['defaultFxTwitterEmbedProvider'] as String? ?? 'fxtwitter.com',
+  fxTwitterEmbedWarningConfirmedProvider:
+      json['fxTwitterEmbedWarningConfirmedProvider'] as String?,
   disableDataSaverWhenOnWifi:
       json['disableDataSaverWhenOnWifi'] as bool? ?? false,
   reduceAnimation: json['reduceAnimation'] as bool? ?? false,
@@ -231,6 +236,10 @@ GeneralSettings _$GeneralSettingsFromJson(
   confirmWhenRevealingSensitiveMedia:
       json['confirmWhenRevealingSensitiveMedia'] as bool? ?? false,
   hidePostFormAfterPost: json['hidePostFormAfterPost'] as bool? ?? false,
+  useTextAreaAutoSize: json['useTextAreaAutoSize'] as bool? ?? false,
+  chooseFileFrom:
+      $enumDecodeNullable(_$ChooseFileFromEnumMap, json['chooseFileFrom']) ??
+      ChooseFileFrom.newDialog,
   launchMode:
       $enumDecodeNullable(_$LaunchModeEnumMap, json['launchMode']) ??
       LaunchMode.externalApplication,
@@ -365,6 +374,10 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'dataSaverAvatar': instance.dataSaverAvatar,
   'dataSaverUrlPreview': instance.dataSaverUrlPreview,
   'clientMediaProxyUrl': instance.clientMediaProxyUrl,
+  'enableFxTwitterEmbed': instance.enableFxTwitterEmbed,
+  'defaultFxTwitterEmbedProvider': instance.defaultFxTwitterEmbedProvider,
+  'fxTwitterEmbedWarningConfirmedProvider':
+      ?instance.fxTwitterEmbedWarningConfirmedProvider,
   'disableDataSaverWhenOnWifi': instance.disableDataSaverWhenOnWifi,
   'reduceAnimation': instance.reduceAnimation,
   'disableShowingAnimatedImages': instance.disableShowingAnimatedImages,
@@ -409,6 +422,8 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'confirmWhenRevealingSensitiveMedia':
       instance.confirmWhenRevealingSensitiveMedia,
   'hidePostFormAfterPost': instance.hidePostFormAfterPost,
+  'useTextAreaAutoSize': instance.useTextAreaAutoSize,
+  'chooseFileFrom': _$ChooseFileFromEnumMap[instance.chooseFileFrom]!,
   'launchMode': _$LaunchModeEnumMap[instance.launchMode]!,
   'mediaSaveLocation': ?instance.mediaSaveLocation,
   'enablePredictiveBack': instance.enablePredictiveBack,
@@ -534,6 +549,11 @@ const _$NoteActionTypeEnumMap = {
   NoteActionType.expand: 'expand',
   NoteActionType.menu: 'menu',
   NoteActionType.reaction: 'reaction',
+};
+
+const _$ChooseFileFromEnumMap = {
+  ChooseFileFrom.newDialog: 'new',
+  ChooseFileFrom.oldDialog: 'old',
 };
 
 const _$LaunchModeEnumMap = {

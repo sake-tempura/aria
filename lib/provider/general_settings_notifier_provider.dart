@@ -34,7 +34,11 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
   }
 
   Future<void> import(GeneralSettings generalSettings) async {
-    state = generalSettings.copyWith(viewedRenotes: state.viewedRenotes);
+    state = generalSettings.copyWith(
+      viewedRenotes: state.viewedRenotes,
+      fxTwitterEmbedWarningConfirmedProvider:
+          state.fxTwitterEmbedWarningConfirmedProvider,
+    );
     await _save();
   }
 
@@ -841,6 +845,33 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
 
   Future<void> setClientMediaProxyUrl(String clientMediaProxyUrl) async {
     state = state.copyWith(clientMediaProxyUrl: clientMediaProxyUrl);
+    await _save();
+  }
+
+  Future<void> setEnableFxTwitterEmbed(bool enableFxTwitterEmbed) async {
+    state = state.copyWith(enableFxTwitterEmbed: enableFxTwitterEmbed);
+    await _save();
+  }
+
+  Future<void> setDefaultFxTwitterEmbedProvider(String provider) async {
+    state = state.copyWith(defaultFxTwitterEmbedProvider: provider);
+    await _save();
+  }
+
+  Future<void> setFxTwitterEmbedWarningConfirmedProvider(
+    String? provider,
+  ) async {
+    state = state.copyWith(fxTwitterEmbedWarningConfirmedProvider: provider);
+    await _save();
+  }
+
+  Future<void> setUseTextAreaAutoSize(bool useTextAreaAutoSize) async {
+    state = state.copyWith(useTextAreaAutoSize: useTextAreaAutoSize);
+    await _save();
+  }
+
+  Future<void> setChooseFileFrom(ChooseFileFrom chooseFileFrom) async {
+    state = state.copyWith(chooseFileFrom: chooseFileFrom);
     await _save();
   }
 }

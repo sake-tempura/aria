@@ -63,23 +63,26 @@ void main() {
     expect(viewedRenotes.last, 'note1000');
   });
 
-  test('import preserves local viewed renotes', () async {
+  test('import preserves local viewed renotes and FxTwitter consent', () async {
     final container = createContainer();
     addTearDown(container.dispose);
     final notifier = container.read(generalSettingsNotifierProvider.notifier);
 
     await notifier.setEnableViewedRenotes(true);
     await notifier.addViewedRenote('local');
+    await notifier.setFxTwitterEmbedWarningConfirmedProvider('fxtwitter.com');
     await notifier.import(
       const GeneralSettings(
         collapseRenotes: false,
         enableViewedRenotes: true,
         viewedRenotes: ['imported'],
+        fxTwitterEmbedWarningConfirmedProvider: 'malicious.example.com',
       ),
     );
 
     final settings = container.read(generalSettingsNotifierProvider);
     expect(settings.collapseRenotes, isFalse);
     expect(settings.viewedRenotes, ['local']);
+    expect(settings.fxTwitterEmbedWarningConfirmedProvider, 'fxtwitter.com');
   });
 }
