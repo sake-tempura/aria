@@ -494,7 +494,7 @@ class const _LikeButton({
                   .defaultReaction;
               final emoji = defaultReaction ?? '❤';
               final settings = ref.read(generalSettingsNotifierProvider);
-              if (settings.confirmBeforeReact || settings.confirmBeforeLike) {
+              if (settings.confirmBeforeLike) {
                 final confirmed = await confirmReaction(
                   ref.context,
                   account: account,
@@ -572,9 +572,9 @@ class const _AddReactionButton({
                 if (note.id.isEmpty) return;
                 final settings = ref.read(generalSettingsNotifierProvider);
                 final confirmBeforeReact =
-                    settings.confirmBeforeReact ||
-                    (note.reactionAcceptance == ReactionAcceptance.likeOnly &&
-                        settings.confirmBeforeLike);
+                    note.reactionAcceptance == ReactionAcceptance.likeOnly
+                    ? settings.confirmBeforeLike
+                    : settings.confirmBeforeReact;
                 final notifier = ref.read(
                   notesNotifierProvider(account).notifier,
                 );
