@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:mfm_parser/mfm_parser.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../model/fx_twitter.dart';
@@ -180,6 +181,37 @@ String? processFxTweetText(FxTweet? tweet) {
 
   final result = _unescapeFxTweetText(processed.trim());
   return result.isNotEmpty ? result : tweet.text;
+}
+
+List<MfmNode>? fxTweetTextMfmNodes(String? text) {
+  if (text == null || text.isEmpty) return null;
+
+  final linkPattern = RegExp(r'\[([^\]\n]+)\]\((https?://[^\s)]+)\)');
+  final nodes = <MfmNode>[];
+  var cursor = 0;
+
+  for (final match in linkPattern.allMatches(text)) {
+    if (match.start > cursor) {
+      nodes.add(MfmText(text: text.substring(cursor, match.start)));
+    }
+    final label = match[1];
+    final url = match[2];
+    if (label != null && url != null) {
+      nodes.add(
+        MfmLink(
+          silent: false,
+          url: url,
+          children: [MfmText(text: label)],
+        ),
+      );
+    }
+    cursor = match.end;
+  }
+
+  if (cursor < text.length) {
+    nodes.add(MfmText(text: text.substring(cursor)));
+  }
+  return nodes.isEmpty ? null : nodes;
 }
 
 String? processFxCommunityNoteText(FxCommunityNote? note) {

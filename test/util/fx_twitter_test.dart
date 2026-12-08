@@ -1,6 +1,7 @@
 import 'package:aria/model/fx_twitter.dart';
 import 'package:aria/util/fx_twitter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mfm_parser/mfm_parser.dart';
 
 void main() {
   test('normalizes FxTwitter providers', () {
@@ -177,6 +178,24 @@ void main() {
       'hi 😀 [#tag](https://twitter.com/hashtag/tag)',
     );
   });
+
+  test(
+    'keeps HTML-like tweet text literal while preserving generated links',
+    () {
+      final nodes = fxTweetTextMfmNodes(
+        '<small>literal</small> [@alice](https://twitter.com/alice)',
+      );
+
+      expect(nodes, [
+        const MfmText(text: '<small>literal</small> '),
+        const MfmLink(
+          silent: false,
+          url: 'https://twitter.com/alice',
+          children: [MfmText(text: '@alice')],
+        ),
+      ]);
+    },
+  );
 
   test('unescapes HTML entities in raw tweet text once', () {
     const tweet = FxTweet(

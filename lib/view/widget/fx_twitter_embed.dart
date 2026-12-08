@@ -252,10 +252,10 @@ class const _FxTweetContent({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (processFxTweetText(tweet) case final text?)
+        if (fxTweetTextMfmNodes(processFxTweetText(tweet)) case final nodes?)
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
-            child: Mfm(account: account, text: text),
+            child: Mfm(account: account, nodes: nodes),
           ),
         if (media.isNotEmpty)
           Padding(
@@ -329,7 +329,7 @@ class const _FxCommunityNote({
             ],
           ),
           const SizedBox(height: 4.0),
-          Mfm(account: account, text: text),
+          Mfm(account: account, nodes: fxTweetTextMfmNodes(text)),
         ],
       ),
     );
