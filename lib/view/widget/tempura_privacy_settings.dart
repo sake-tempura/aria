@@ -10,6 +10,8 @@ import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../dialog/confirmation_dialog.dart';
+import '../dialog/profile_counts_dialog.dart';
 import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 
@@ -35,6 +37,13 @@ class const TempuraPrivacySettings({super.key, required final Account account})
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(iNotifierProvider(account)).value;
     if (i == null) return const SizedBox.shrink();
+    final hasProfileCountsControl =
+        ref
+            .watch(endpointsNotifierProvider(account.host))
+            .value
+            ?.contains('i/profile-counts-control') ??
+        false;
+    final canUpdateCounters = i.policies?.canUpdateCounters ?? false;
     Future<void> update(Future<void> future) =>
         futureWithDialog(context, future);
 
@@ -255,99 +264,43 @@ class const TempuraPrivacySettings({super.key, required final Account account})
               }
             },
           ),
-        if ((ref
-                    .watch(endpointsNotifierProvider(account.host))
-                    .value
-                    ?.contains('i/profile-counts-control') ??
-                false) &&
-            (i.policies?.canUpdateCounters ?? false))
+        if (hasProfileCountsControl)
           ListTile(
             leading: const Icon(Icons.pin),
             title: Text(t.aria.profileCountsControl),
-            subtitle: Text(t.aria.profileCountsControlDescription),
+            subtitle: Text(
+              canUpdateCounters
+                  ? t.aria.profileCountsControlDescription
+                  : t.aria.profileCountsControlUnavailable,
+            ),
             trailing: const Icon(Icons.navigate_next),
-            onTap: () async {
-              final followersController = TextEditingController();
-              final followingController = TextEditingController();
-              final notesController = TextEditingController();
-              final result = await showDialog<IProfileCountsControlRequest>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(t.aria.profileCountsControl),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextField(
-                        controller: followersController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: t.misskey.followers,
-                        ),
-                      ),
-                      TextField(
-                        controller: followingController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: t.misskey.following,
-                        ),
-                      ),
-                      TextField(
-                        controller: notesController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: t.misskey.notes),
-                      ),
-                    ],
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => context.pop(),
-                      child: Text(t.misskey.cancel),
-                    ),
-                    FilledButton(
-                      onPressed: () {
-                        int? parse(String value) {
-                          final parsed = int.tryParse(value.trim());
-                          return parsed != null && parsed >= 0 ? parsed : null;
-                        }
-
-                        final followers = parse(followersController.text);
-                        final following = parse(followingController.text);
-                        final notes = parse(notesController.text);
-                        final invalid =
-                            (followersController.text.trim().isNotEmpty &&
-                                followers == null) ||
-                            (followingController.text.trim().isNotEmpty &&
-                                following == null) ||
-                            (notesController.text.trim().isNotEmpty &&
-                                notes == null);
-                        if (invalid ||
-                            (followers == null &&
-                                following == null &&
-                                notes == null)) {
-                          return;
-                        }
-                        context.pop(
-                          IProfileCountsControlRequest(
-                            followersCount: followers,
-                            followingCount: following,
-                            notesCount: notes,
+            enabled: canUpdateCounters,
+            onTap: canUpdateCounters
+                ? () async {
+                    final result =
+                        await showDialog<IProfileCountsControlRequest>(
+                          context: context,
+                          builder: (context) => ProfileCountsDialog(
+                            initialFollowersCount: i.followersCount,
+                            initialFollowingCount: i.followingCount,
+                            initialNotesCount: i.notesCount,
                           ),
                         );
-                      },
-                      child: Text(t.misskey.save),
-                    ),
-                  ],
-                ),
-              );
-              if (!context.mounted || result == null) return;
-              await update(
-                ref
-                    .read(misskeyProvider(account))
-                    .i
-                    .profileCountsControl(result),
-              );
-              ref.invalidate(iNotifierProvider(account));
-            },
+                    if (!context.mounted || result == null) return;
+                    final confirmed = await confirm(
+                      context,
+                      message: t.aria.profileCountsControlConfirm,
+                    );
+                    if (!context.mounted || !confirmed) return;
+                    await update(
+                      ref
+                          .read(misskeyProvider(account))
+                          .i
+                          .profileCountsControl(result),
+                    );
+                    ref.invalidate(iNotifierProvider(account));
+                  }
+                : null,
           ),
         if (_hasParameter(ref, 'blockedInstances'))
           ListTile(
