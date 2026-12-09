@@ -11,11 +11,13 @@ class PreparedNotificationDigest {
     required this.promptInput,
     required this.count,
     required this.includesHomeContent,
+    required this.includesFollowersOnlyContent,
   });
 
   final String promptInput;
   final int count;
   final bool includesHomeContent;
+  final bool includesFollowersOnlyContent;
 }
 
 String _clean(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -48,6 +50,7 @@ PreparedNotificationDigest prepareNotificationsForDigest(
 ) {
   final lines = <String>[];
   var includesHomeContent = false;
+  var includesFollowersOnlyContent = false;
 
   for (final notification in notifications) {
     final note = notification.note;
@@ -78,6 +81,7 @@ PreparedNotificationDigest prepareNotificationsForDigest(
         ].join(' ');
         if (content.isNotEmpty) parts.add('note: $content');
       } else if (visibility == NoteVisibility.followers) {
+        includesFollowersOnlyContent = true;
         parts.add('note: (followers-only content omitted)');
       }
     }
@@ -88,5 +92,6 @@ PreparedNotificationDigest prepareNotificationsForDigest(
     promptInput: lines.join('\n'),
     count: lines.length,
     includesHomeContent: includesHomeContent,
+    includesFollowersOnlyContent: includesFollowersOnlyContent,
   );
 }

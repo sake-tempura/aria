@@ -34,6 +34,7 @@ void main() {
     expect(prepared.promptInput, isNot(contains('direct secret')));
     expect(prepared.promptInput, isNot(contains('local secret')));
     expect(prepared.promptInput, isNot(contains('n2')));
+    expect(prepared.includesFollowersOnlyContent, isFalse);
   });
 
   test('notification digest omits followers-only bodies', () {
@@ -50,6 +51,7 @@ void main() {
     expect(prepared.promptInput, contains('followers-only content omitted'));
     expect(prepared.promptInput, isNot(contains('followers secret')));
     expect(prepared.includesHomeContent, isFalse);
+    expect(prepared.includesFollowersOnlyContent, isTrue);
   });
 
   test(
@@ -67,6 +69,7 @@ void main() {
 
       expect(prepared.promptInput, contains('[CW: cw text] home text'));
       expect(prepared.includesHomeContent, isTrue);
+      expect(prepared.includesFollowersOnlyContent, isFalse);
     },
   );
 

@@ -60,10 +60,13 @@ class const NotificationsPage({super.key, required final Account account})
                     );
                     return;
                   }
-                  if (prepared.includesHomeContent) {
+                  if (prepared.includesHomeContent ||
+                      prepared.includesFollowersOnlyContent) {
                     final confirmed = await confirmLlmUse(
                       context: context,
-                      visibility: NoteVisibility.home,
+                      visibility: prepared.includesHomeContent
+                          ? NoteVisibility.home
+                          : NoteVisibility.followers,
                     );
                     if (!context.mounted || !confirmed) return;
                   }
