@@ -86,6 +86,7 @@ import '../view/page/settings/pinned_emojis_editor_page.dart';
 import '../view/page/settings/privacy_page.dart';
 import '../view/page/settings/profile_page.dart';
 import '../view/page/settings/renote_muted_users_page.dart';
+import '../view/page/settings/security_page.dart';
 import '../view/page/settings/server_recommended_preferences_page.dart';
 import '../view/page/settings/settings_page.dart';
 import '../view/page/settings/sounds_page.dart';
@@ -309,6 +310,14 @@ GoRouter router(Ref ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'security',
+                    builder: (_, state) => SecurityPage(
+                      account: Account.fromString(
+                        state.pathParameters['acct']!,
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: 'profile',

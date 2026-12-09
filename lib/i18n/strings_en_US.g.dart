@@ -770,6 +770,72 @@ class Translations$aria$en_US {
 	/// en-US: 'Local-only filter'
 	String get localOnlyFilter => 'Local-only filter';
 
+	/// en-US: 'Email code required'
+	String get loginRiskChallengeEmailCode => 'Email code required';
+
+	/// en-US: 'Email code failed'
+	String get loginRiskChallengeFailed => 'Email code failed';
+
+	/// en-US: 'Email code passed'
+	String get loginRiskChallengePassed => 'Email code passed';
+
+	/// en-US: 'Sign-ins judged above the notification threshold or asked for an email code are shown here.'
+	String get loginRiskFootprintsDescription => 'Sign-ins judged above the notification threshold or asked for an email code are shown here.';
+
+	/// en-US: 'No suspicious sign-in records.'
+	String get loginRiskFootprintsEmpty => 'No suspicious sign-in records.';
+
+	/// en-US: 'This server does not show login risk details.'
+	String get loginRiskFootprintsUnavailable => 'This server does not show login risk details.';
+
+	/// en-US: 'Many account login failures'
+	String get loginRiskReasonAccountFailures => 'Many account login failures';
+
+	/// en-US: 'Datacenter'
+	String get loginRiskReasonDatacenter => 'Datacenter';
+
+	/// en-US: 'Long time since last sign-in'
+	String get loginRiskReasonDormant => 'Long time since last sign-in';
+
+	/// en-US: 'Failures across multiple accounts from this IP'
+	String get loginRiskReasonIpSpray => 'Failures across multiple accounts from this IP';
+
+	/// en-US: 'Learning period'
+	String get loginRiskReasonLearning => 'Learning period';
+
+	/// en-US: 'New network provider'
+	String get loginRiskReasonNewAsn => 'New network provider';
+
+	/// en-US: 'New country'
+	String get loginRiskReasonNewCountry => 'New country';
+
+	/// en-US: 'New device'
+	String get loginRiskReasonNewDevice => 'New device';
+
+	/// en-US: 'New IP address range'
+	String get loginRiskReasonNewPrefix => 'New IP address range';
+
+	/// en-US: 'Recent sign-in from another country'
+	String get loginRiskReasonRecentOtherCountry => 'Recent sign-in from another country';
+
+	/// en-US: 'Spamhaus DROP'
+	String get loginRiskReasonSpamhausDrop => 'Spamhaus DROP';
+
+	/// en-US: 'Tor'
+	String get loginRiskReasonTor => 'Tor';
+
+	/// en-US: 'Could not determine source IP'
+	String get loginRiskReasonUntrustedIp => 'Could not determine source IP';
+
+	/// en-US: 'VPN'
+	String get loginRiskReasonVpn => 'VPN';
+
+	/// en-US: 'Reasons'
+	String get loginRiskReasons => 'Reasons';
+
+	/// en-US: 'Risk score'
+	String get loginRiskScore => 'Risk score';
+
 	/// en-US: 'Sign in with an access token'
 	String get loginWithAccessToken => 'Sign in with an access token';
 
@@ -1030,8 +1096,20 @@ class Translations$aria$en_US {
 	/// en-US: 'Profile count overrides'
 	String get profileCountsControl => 'Profile count overrides';
 
-	/// en-US: 'Manually overwrite follower, following, or note counts'
-	String get profileCountsControlDescription => 'Manually overwrite follower, following, or note counts';
+	/// en-US: 'Manually overwrite follower, following, or note counts (up to once per hour)'
+	String get profileCountsControlDescription => 'Manually overwrite follower, following, or note counts (up to once per hour)';
+
+	/// en-US: 'Your role does not allow profile count overrides.'
+	String get profileCountsControlUnavailable => 'Your role does not allow profile count overrides.';
+
+	/// en-US: 'Update profile counts? The displayed counts will be manually overwritten.'
+	String get profileCountsControlConfirm => 'Update profile counts? The displayed counts will be manually overwritten.';
+
+	/// en-US: 'Enter all counts as non-negative integers.'
+	String get profileCountsInvalid => 'Enter all counts as non-negative integers.';
+
+	/// en-US: 'Change at least one count.'
+	String get profileCountsUnchanged => 'Change at least one count.';
 
 	/// en-US: 'Semi-public'
 	String get publicNonLtl => 'Semi-public';

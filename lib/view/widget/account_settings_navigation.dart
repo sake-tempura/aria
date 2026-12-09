@@ -14,6 +14,7 @@ import '../dialog/confirmation_dialog.dart';
 enum AccountSettingsDestination {
   profile,
   privacy,
+  security,
   emojiPicker,
   drive,
   notifications,
@@ -35,6 +36,7 @@ class const AccountSettingsNavigation({
     return switch (destination) {
       AccountSettingsDestination.profile => const Icon(Icons.person),
       AccountSettingsDestination.privacy => const Icon(Icons.lock),
+      AccountSettingsDestination.security => const Icon(Icons.shield),
       AccountSettingsDestination.emojiPicker => const Icon(Icons.emoji_symbols),
       AccountSettingsDestination.drive => const Icon(Icons.cloud),
       AccountSettingsDestination.notifications => const Icon(
@@ -53,6 +55,7 @@ class const AccountSettingsNavigation({
     return switch (destination) {
       AccountSettingsDestination.profile => t.misskey.profile,
       AccountSettingsDestination.privacy => t.misskey.privacy,
+      AccountSettingsDestination.security => t.misskey.security,
       AccountSettingsDestination.emojiPicker => t.misskey.emojiPicker,
       AccountSettingsDestination.drive => t.misskey.drive,
       AccountSettingsDestination.notifications => t.misskey.notifications,
@@ -109,6 +112,8 @@ class const AccountSettingsNavigation({
           '/settings/accounts/$account/profile',
         AccountSettingsDestination.privacy =>
           '/settings/accounts/$account/privacy',
+        AccountSettingsDestination.security =>
+          '/settings/accounts/$account/security',
         AccountSettingsDestination.emojiPicker =>
           '/settings/accounts/$account/emoji-picker',
         AccountSettingsDestination.drive => '/settings/accounts/$account/drive',
