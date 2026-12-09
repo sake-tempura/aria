@@ -20,6 +20,8 @@ class const TempuraCapabilities({
   required final bool inviteCheck,
   required final bool avatarDecorationSearch,
   required final bool antennaExtensions,
+  required final bool antennaTimelineSearch,
+  required final bool antennaRemoveNote,
   required final String? serverOpenAIDestinationId,
 }) {
   bool get isTempuraServer =>
@@ -47,6 +49,8 @@ class const TempuraCapabilities({
     inviteCheck: false,
     avatarDecorationSearch: false,
     antennaExtensions: false,
+    antennaTimelineSearch: false,
+    antennaRemoveNote: false,
     serverOpenAIDestinationId: null,
   );
 }

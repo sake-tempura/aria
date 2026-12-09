@@ -21,6 +21,7 @@ void Function(WidgetRef ref)? getNoteAction({
   required Note note,
   required Note appearNote,
   String? clipId,
+  String? antennaId,
   bool disableHeader = false,
 }) {
   if (note.id.isEmpty) {
@@ -36,6 +37,7 @@ void Function(WidgetRef ref)? getNoteAction({
       account: account,
       noteId: note.id,
       clipId: clipId,
+      antennaId: antennaId,
       disableHeader: disableHeader,
     ),
     NoteActionType.reaction =>

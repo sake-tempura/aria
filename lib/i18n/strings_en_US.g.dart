@@ -1265,6 +1265,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Search operator'
 	String get searchOperator => 'Search operator';
 
+	/// en-US: 'Search this antenna'
+	String get searchThisAntenna => 'Search this antenna';
+
 	/// en-US: 'Visibility'
 	String get searchVisibility => 'Visibility';
 

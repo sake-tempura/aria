@@ -56,6 +56,7 @@ class const NoteFooter({
   required final Note note,
   required final Note appearNote,
   final String? clipId,
+  final String? antennaId,
   final bool disableHeader = false,
   final void Function()? focusPostForm,
   final GlobalKey? listViewKey,
@@ -243,6 +244,7 @@ class const NoteFooter({
                         account: account,
                         note: note,
                         clipId: clipId,
+                        antennaId: antennaId,
                         disableHeader: disableHeader,
                         focusPostForm: focusPostForm,
                       ),
@@ -900,6 +902,7 @@ class const _MenuButton({
   required final bool disableHeader,
   required final void Function()? focusPostForm,
   required final String? clipId,
+  required final String? antennaId,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -912,6 +915,7 @@ class const _MenuButton({
           account: account,
           noteId: note.id,
           clipId: clipId,
+          antennaId: antennaId,
           disableHeader: disableHeader,
         );
       },

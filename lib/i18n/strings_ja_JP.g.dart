@@ -484,6 +484,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get searchHasPoll => '投票';
 	@override String get searchHasReply => '返信';
 	@override String get searchOperator => '検索演算子';
+	@override String get searchThisAntenna => 'このアンテナ内を検索';
 	@override String get searchVisibility => '公開範囲';
 	@override String get selectIcon => 'アイコンを選択';
 	@override TextSpan selfRenotedBy({required InlineSpan user}) => TextSpan(children: [

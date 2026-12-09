@@ -1,0 +1,87 @@
+import 'package:aria/model/account.dart';
+import 'package:aria/provider/api/endpoints_notifier_provider.dart';
+import 'package:aria/provider/api/i_notifier_provider.dart';
+import 'package:aria/provider/api/meta_notifier_provider.dart';
+import 'package:aria/provider/api/misskey_provider.dart';
+import 'package:aria/provider/tempura_capabilities_provider.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+import 'package:misskey_dart/misskey_dart.dart';
+
+import '../test_util/dummy_me_detailed.dart';
+
+void main() {
+  const account = Account(host: 'misskey.tld', username: 'testuser');
+
+  test('detects antenna timeline search and note removal support', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'endpoint',
+      (server) => server.reply(200, {
+        'params': [
+          {'name': 'antennaId', 'type': 'string'},
+          {'name': 'query', 'type': 'string'},
+        ],
+      }),
+      data: {'endpoint': 'antennas/notes'},
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        endpointsNotifierProvider(account.host).overrideWithBuild(
+          (_, _) => ['antennas/notes', 'antennas/remove-note'],
+        ),
+        metaNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => const MetaResponse()),
+        iNotifierProvider(account).overrideWithBuild((_, _) => dummyMeDetailed),
+        misskeyProvider(account).overrideWithValue(
+          Misskey(serverUrl: Uri.https(account.host), dio: dio),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final capabilities = await container.read(
+      tempuraCapabilitiesProvider(account).future,
+    );
+
+    expect(capabilities.antennaTimelineSearch, isTrue);
+    expect(capabilities.antennaRemoveNote, isTrue);
+  });
+
+  test('does not enable antenna search without the query parameter', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'endpoint',
+      (server) => server.reply(200, {
+        'params': [
+          {'name': 'antennaId', 'type': 'string'},
+        ],
+      }),
+      data: {'endpoint': 'antennas/notes'},
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        endpointsNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => ['antennas/notes']),
+        metaNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => const MetaResponse()),
+        iNotifierProvider(account).overrideWithBuild((_, _) => dummyMeDetailed),
+        misskeyProvider(account).overrideWithValue(
+          Misskey(serverUrl: Uri.https(account.host), dio: dio),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final capabilities = await container.read(
+      tempuraCapabilitiesProvider(account).future,
+    );
+
+    expect(capabilities.antennaTimelineSearch, isFalse);
+    expect(capabilities.antennaRemoveNote, isFalse);
+  });
+}

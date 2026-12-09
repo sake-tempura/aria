@@ -30,6 +30,7 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
 
   var supportsDeliveryTargets = false;
   var supportsScheduledDelete = false;
+  var supportsAntennaTimelineSearch = false;
   if (hasEndpoint('notes/create')) {
     try {
       final endpoint = await ref
@@ -40,6 +41,16 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
           params.contains('deliveryTargets') &&
           hasEndpoint('i/followers-servers');
       supportsScheduledDelete = params.contains('scheduledDelete');
+    } catch (_) {}
+  }
+  if (hasEndpoint('antennas/notes')) {
+    try {
+      final endpoint = await ref
+          .read(misskeyProvider(account))
+          .endpoint(const EndpointRequest(endpoint: 'antennas/notes'));
+      supportsAntennaTimelineSearch = endpoint.params
+          .map((param) => param.name)
+          .contains('query');
     } catch (_) {}
   }
 
@@ -75,6 +86,8 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
     inviteCheck: hasEndpoint('invite/check'),
     avatarDecorationSearch: hasEndpoint('search-avatar-decorations'),
     antennaExtensions: hasEndpoint('antennas/match-info'),
+    antennaTimelineSearch: supportsAntennaTimelineSearch,
+    antennaRemoveNote: hasEndpoint('antennas/remove-note'),
     serverOpenAIDestinationId: destinationId,
   );
 }

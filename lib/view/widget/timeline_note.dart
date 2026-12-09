@@ -6,6 +6,7 @@ import '../../extension/note_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/streaming/note_update_event.dart';
 import '../../model/tab_settings.dart';
+import '../../model/tab_type.dart';
 import '../../provider/appear_note_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/note_is_deleted_notifier_provider.dart';
@@ -50,6 +51,9 @@ class const TimelineNote({
       return NoteWidget(
         account: account,
         noteId: noteId,
+        antennaId: tabSettings.tabType == TabType.antenna
+            ? tabSettings.antennaId
+            : null,
         focusPostForm: focusPostForm,
         margin: margin,
         borderRadius: borderRadius,
@@ -136,6 +140,9 @@ class const TimelineNote({
     return NoteWidget(
       account: account,
       noteId: noteId,
+      antennaId: tabSettings.tabType == TabType.antenna
+          ? tabSettings.antennaId
+          : null,
       focusPostForm: focusPostForm,
       margin: margin,
       borderRadius: borderRadius,

@@ -5,6 +5,9 @@ import 'package:aria/i18n/strings.g.dart';
 import 'package:aria/model/account.dart';
 import 'package:aria/model/general_settings.dart';
 import 'package:aria/model/tempura/llm_settings.dart';
+import 'package:aria/model/tempura_capabilities.dart';
+import 'package:aria/provider/antenna_removed_note_ids_notifier_provider.dart';
+import 'package:aria/provider/api/antennas_notifier_provider.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
 import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
@@ -16,6 +19,7 @@ import 'package:aria/provider/note_draft_repository_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
 import 'package:aria/provider/post_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
+import 'package:aria/provider/tempura_capabilities_provider.dart';
 import 'package:aria/view/dialog/clip_dialog.dart';
 import 'package:aria/view/dialog/reaction_confirmation_dialog.dart';
 import 'package:aria/view/widget/emoji_picker.dart';
@@ -53,6 +57,7 @@ Future<void> setupWidget(
   MeDetailed? i,
   MetaResponse meta = const MetaResponse(),
   GeneralSettings generalSettings = const GeneralSettings(),
+  String? antennaId,
   double? width,
   Dio? dio,
   List<Override> overrides = const [],
@@ -98,6 +103,7 @@ Future<void> setupWidget(
                     account: account,
                     note: note,
                     appearNote: appearNote,
+                    antennaId: antennaId,
                     focusPostForm: focusPostForm,
                   ),
                 ),
@@ -2035,5 +2041,100 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<NoteSheet>(find.byType(NoteSheet)).noteId, 'test');
     });
+
+    testWidgets(
+      'should remove a note from the current antenna after confirmation',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(id: 'test');
+        final antenna = Antenna(
+          id: 'antenna',
+          createdAt: DateTime(2025),
+          name: 'antenna name',
+          keywords: const [],
+          excludeKeywords: const [],
+        );
+        const capabilities = TempuraCapabilities(
+          customTimeline: false,
+          llmEndpoint: false,
+          serverLlm: false,
+          relayedUserLlm: false,
+          directUserLlm: true,
+          publicNonLtlNote: false,
+          makePrivate: false,
+          quoteMute: false,
+          avatarDecorationMuting: false,
+          followHistory: false,
+          followRequestHistory: false,
+          relays: false,
+          multipartUpload: false,
+          quotes: false,
+          deliveryTargets: false,
+          scheduledDelete: false,
+          reactionStats: false,
+          contactForm: false,
+          inviteCheck: false,
+          avatarDecorationSearch: false,
+          antennaExtensions: false,
+          antennaTimelineSearch: false,
+          antennaRemoveNote: true,
+          serverOpenAIDestinationId: null,
+        );
+        final dio = Dio();
+        final dioAdapter = DioAdapter(dio: dio);
+        var removeNoteRequests = 0;
+        dioAdapter.onPost(
+          'antennas/remove-note',
+          (server) => server.replyCallback(200, (_) {
+            removeNoteRequests++;
+            return null;
+          }),
+          data: {'antennaId': 'antenna', 'noteId': 'test'},
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          antennaId: 'antenna',
+          dio: dio,
+          overrides: [
+            tempuraCapabilitiesProvider(account)
+                .overrideWithValue(const AsyncValue.data(capabilities)),
+            antennasNotifierProvider(account)
+                .overrideWithBuild((_, _) => [antenna]),
+          ],
+        );
+
+        final removedSubscription = tester.container().listen(
+          antennaRemovedNoteIdsNotifierProvider(account, 'antenna'),
+          (_, _) {},
+        );
+        addTearDown(removedSubscription.close);
+
+        await tester.tap(find.byIcon(Icons.more_horiz));
+        await tester.pumpAndSettle();
+        expect(find.text(t.misskey.removeFromAntenna), findsOneWidget);
+
+        await tester.tap(find.text(t.misskey.removeFromAntenna));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            t.misskey.removeNoteFromAntennaConfirm(name: 'antenna name'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text(t.misskey.ok));
+        await tester.pumpAndSettle();
+
+        expect(removeNoteRequests, 1);
+        expect(
+          tester.container().read(
+            antennaRemovedNoteIdsNotifierProvider(account, 'antenna'),
+          ),
+          contains('test'),
+        );
+      },
+    );
   });
 }

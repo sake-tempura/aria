@@ -50,6 +50,7 @@ class const NoteWidget({
   required final Account account,
   required final String noteId,
   final String? clipId,
+  final String? antennaId,
   final bool withHardMute = true,
   final void Function()? focusPostForm,
   final Note? note,
@@ -180,8 +181,9 @@ class const NoteWidget({
         note: note,
         appearNote: appearNote,
         clipId: clipId,
+        antennaId: antennaId,
       ),
-      [account, tapAction, noteId, clipId],
+      [account, tapAction, noteId, clipId, antennaId],
     );
     final onDoubleTap = useMemoized(
       () => getNoteAction(
@@ -190,8 +192,9 @@ class const NoteWidget({
         note: note,
         appearNote: appearNote,
         clipId: clipId,
+        antennaId: antennaId,
       ),
-      [account, doubleTapAction, noteId, clipId],
+      [account, doubleTapAction, noteId, clipId, antennaId],
     );
     final onLongPress = useMemoized(
       () => getNoteAction(
@@ -200,8 +203,9 @@ class const NoteWidget({
         note: note,
         appearNote: appearNote,
         clipId: clipId,
+        antennaId: antennaId,
       ),
-      [account, longPressAction, noteId, clipId],
+      [account, longPressAction, noteId, clipId, antennaId],
     );
     final style = DefaultTextStyle.of(context).style;
 
@@ -355,6 +359,7 @@ class const NoteWidget({
                               note: note,
                               appearNote: appearNote,
                               clipId: clipId,
+                              antennaId: antennaId,
                               style: style,
                               showFooter: showFooter,
                               expandLongNote: expandLongNote,
@@ -381,6 +386,7 @@ class const _NoteContent({
   required final Note note,
   required final Note appearNote,
   required final String? clipId,
+  required final String? antennaId,
   required final TextStyle style,
   required final bool? showFooter,
   required final bool? expandLongNote,
@@ -663,6 +669,7 @@ class const _NoteContent({
             note: note,
             appearNote: appearNote,
             clipId: clipId,
+            antennaId: antennaId,
             focusPostForm: focusPostForm,
             listViewKey: listViewKey,
           ),
