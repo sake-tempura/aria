@@ -53,6 +53,11 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	]);
 	@override String get accessTokenUpdated => 'アクセストークンを更新しました';
 	@override String get accountAdded => 'アカウントを追加しました';
+	@override String get accountTruncate => 'アカウント整理';
+	@override String get accountTruncateConfirm => 'ダイレクトとピン留めされたノート、関連ドライブのファイルを除くすべてのノートとドライブのファイルが削除されます。続行しますか？';
+	@override String get accountTruncateDescription => 'ダイレクトとピン留めされたノート、関連ドライブのファイルを除くノートとドライブファイルを削除します。完了まで時間がかかることがあります。';
+	@override String get accountTruncateInProgress => '整理が進行中';
+	@override String get accountTruncateStarted => '整理処理が開始されました。';
 	@override TextSpan acknowledgements({required InlineSpan miria, required InlineSpan misskey}) => TextSpan(children: [
 		const TextSpan(text: 'Ariaは'),
 		miria,
@@ -173,6 +178,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get email => 'メールアドレス';
 	@override String get enableViewedRenotes => '閲覧したリノートを記録';
 	@override String get enableViewedRenotesDescription => '一度表示した純リノートを次回から自動で折りたたみます。直近1,000件がこの端末にだけ保存されます。';
+	@override String get emailLoginCode => 'メールのログイン確認コード';
+	@override String get emailLoginCodeDescription => 'ログインを完了するためにメールアドレスに送信されたコードを入力してください。';
 	@override String get emojiPickerAutofocus => '絵文字ピッカーでキーボードを自動で開く';
 	@override String get emojiPickerScale => '絵文字ピッカーのサイズ';
 	@override String get emojiPickerUseDialog => '絵文字ピッカーをダイアログにする';
@@ -487,6 +494,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get sendMessageConfirm => 'このメッセージを送信しますか？';
 	@override String get server => 'サーバー';
 	@override String get serverUrl => 'サーバーのURL';
+	@override String get secureAuthenticationFailed => 'パスワードまたは認証コードが正しくありません。';
 	@override String get serverRecommendedPreferences => 'サーバー推奨設定';
 	@override String get serverRecommendedPreferencesDescription => 'サーバーが推奨する設定を確認し、必要なものだけを適用できます。';
 	@override String get serverRecommendedPreferencesUpdateAvailableTitle => 'サーバー推奨設定があります';
@@ -572,6 +580,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		const TextSpan(text: 'のフォローを解除しますか？'),
 	]);
 	@override String get unfollowedYou => 'フォローを解除しました';
+	@override String get unsupportedSecureSigninFlow => 'このログイン方法ではAriaでアカウント整理を実行できません。サーバーのWeb UIを使用してください。';
 	@override String get untilDate => 'この日まで';
 	@override String get uploaded => 'アップロードしました';
 	@override String get useThisEmoji => 'この絵文字を使う';
