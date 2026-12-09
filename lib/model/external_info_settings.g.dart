@@ -79,6 +79,13 @@ ExternalInfoSettings _$ExternalInfoSettingsFromJson(
   earthquakeWarningReportFilterMode:
       json['earthquakeWarningReportFilterMode'] as String? ??
       defaultEarthquakeWarningReportFilterMode,
+  enableTsunamiWarning: json['enableTsunamiWarning'] as bool? ?? true,
+  enableTsunamiForecastNotification:
+      json['enableTsunamiForecastNotification'] as bool? ?? false,
+  enableEarthquakeInfoNotification:
+      json['enableEarthquakeInfoNotification'] as bool? ?? false,
+  enableSpecialEqNotification:
+      json['enableSpecialEqNotification'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$ExternalInfoSettingsToJson(
@@ -117,4 +124,9 @@ Map<String, dynamic> _$ExternalInfoSettingsToJson(
   'earthquakeWarningFinalOnly': instance.earthquakeWarningFinalOnly,
   'earthquakeWarningReportFilterMode':
       instance.earthquakeWarningReportFilterMode,
+  'enableTsunamiWarning': instance.enableTsunamiWarning,
+  'enableTsunamiForecastNotification':
+      instance.enableTsunamiForecastNotification,
+  'enableEarthquakeInfoNotification': instance.enableEarthquakeInfoNotification,
+  'enableSpecialEqNotification': instance.enableSpecialEqNotification,
 };

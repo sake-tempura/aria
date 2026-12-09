@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/account_settings_notifier_provider.dart';
+import '../../provider/external_info_settings_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_recommended_preferences_provider.dart';
@@ -46,6 +47,12 @@ class const ServerRecommendedPreferencesEditor({
       'defaultFxTwitterEmbedProvider' => t.aria.defaultFxTwitterEmbedProvider,
       'useTextAreaAutoSize' => t.aria.textAreaAutoResize,
       'chooseFileFrom' => t.aria.chooseFileFrom,
+      'earthquakeWarningNotificationStyle' =>
+        t.aria.earthquakeWarningNotificationStyle,
+      'enableEarthquakeWarningTts' => t.aria.earthquakeWarningEnableTts,
+      'enableTsunamiWarning' => t.aria.earthquakeWarningTsunamiWarning,
+      'enableEarthquakeInfoNotification' =>
+        t.aria.earthquakeWarningEarthquakeInfoNotification,
       _ => key,
     };
   }
@@ -64,6 +71,13 @@ class const ServerRecommendedPreferencesEditor({
         'new' => t.aria.chooseFileFromNew,
         'old' => t.aria.chooseFileFromOld,
         _ => value.toString(),
+      };
+    }
+    if (key == 'earthquakeWarningNotificationStyle') {
+      return switch (value) {
+        'simple' => t.aria.earthquakeWarningNotificationStyleSimple,
+        'detailed' => t.aria.earthquakeWarningNotificationStyleDetailed,
+        _ => t.aria.earthquakeWarningNotificationStyleStandard,
       };
     }
     if (key == 'instanceTicker') {
@@ -124,6 +138,9 @@ class const ServerRecommendedPreferencesEditor({
           generalSettings: ref.read(generalSettingsNotifierProvider.notifier),
           accountSettings: ref.read(
             accountSettingsNotifierProvider(account).notifier,
+          ),
+          externalInfoSettings: ref.read(
+            externalInfoSettingsNotifierProvider.notifier,
           ),
           entries: selectedEntries,
         );

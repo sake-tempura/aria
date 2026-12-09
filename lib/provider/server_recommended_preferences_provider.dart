@@ -5,11 +5,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../model/account.dart';
 import '../model/account_settings.dart';
+import '../model/external_info_settings.dart';
 import '../model/general_settings.dart';
 import '../util/fx_twitter.dart';
 import 'account_settings_notifier_provider.dart';
 import 'api/i_notifier_provider.dart';
 import 'api/meta_notifier_provider.dart';
+import 'external_info_settings_notifier_provider.dart';
 import 'general_settings_notifier_provider.dart';
 
 part 'server_recommended_preferences_provider.g.dart';
@@ -70,6 +72,9 @@ const _booleanKeys = {
   'reactionChecksMuting',
   'defaultScheduledNoteDelete',
   'useTextAreaAutoSize',
+  'enableEarthquakeWarningTts',
+  'enableTsunamiWarning',
+  'enableEarthquakeInfoNotification',
 };
 
 const _supportedKeys = {
@@ -79,6 +84,14 @@ const _supportedKeys = {
   'defaultScheduledNoteDeleteTime',
   'defaultFxTwitterEmbedProvider',
   'chooseFileFrom',
+  'earthquakeWarningNotificationStyle',
+};
+
+const _externalInfoPreferenceKeys = {
+  'earthquakeWarningNotificationStyle',
+  'enableEarthquakeWarningTts',
+  'enableTsunamiWarning',
+  'enableEarthquakeInfoNotification',
 };
 
 String _visibilityToWireValue(NoteVisibility visibility) {
@@ -103,6 +116,7 @@ Object? _currentWireValue(
   String key,
   GeneralSettings generalSettings,
   AccountSettings accountSettings,
+  ExternalInfoSettings? externalInfoSettings,
 ) {
   return switch (key) {
     'enableReactionConfirm' => generalSettings.confirmBeforeReact,
@@ -143,6 +157,13 @@ Object? _currentWireValue(
       generalSettings.enableFxTwitterEmbed
           ? generalSettings.defaultFxTwitterEmbedProvider
           : null,
+    'earthquakeWarningNotificationStyle' =>
+      externalInfoSettings?.earthquakeWarningNotificationStyle,
+    'enableEarthquakeWarningTts' =>
+      externalInfoSettings?.enableEarthquakeWarningTts,
+    'enableTsunamiWarning' => externalInfoSettings?.enableTsunamiWarning,
+    'enableEarthquakeInfoNotification' =>
+      externalInfoSettings?.enableEarthquakeInfoNotification,
     _ => null,
   };
 }
@@ -164,6 +185,8 @@ bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
     'defaultScheduledNoteDeleteTime' =>
       value is num && value >= 1 && value % 1 == 0,
     'chooseFileFrom' => value == 'new' || value == 'old',
+    'earthquakeWarningNotificationStyle' =>
+      value == 'simple' || value == 'standard' || value == 'detailed',
     _ => false,
   };
 }
@@ -191,6 +214,12 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
   if (meta == null || meta.recommendedClientPreferences.isEmpty) return null;
   final generalSettings = ref.watch(generalSettingsNotifierProvider);
   final accountSettings = ref.watch(accountSettingsNotifierProvider(account));
+  final externalInfoSettings =
+      meta.recommendedClientPreferences.any(
+        (item) => _externalInfoPreferenceKeys.contains(item.key),
+      )
+      ? ref.watch(externalInfoSettingsNotifierProvider)
+      : null;
   final i = ref.watch(iNotifierProvider(account));
   if (!i.hasValue &&
       !i.hasError &&
@@ -217,6 +246,7 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
           item.key,
           generalSettings,
           accountSettings,
+          externalInfoSettings,
         ),
       ),
     );
@@ -232,6 +262,7 @@ ServerRecommendedPreferencesState? serverRecommendedPreferences(
 Future<void> applyServerRecommendedPreferences({
   required GeneralSettingsNotifier generalSettings,
   required AccountSettingsNotifier accountSettings,
+  required ExternalInfoSettingsNotifier externalInfoSettings,
   required Iterable<ServerRecommendedPreference> entries,
 }) async {
   for (final entry in entries) {
@@ -310,6 +341,27 @@ Future<void> applyServerRecommendedPreferences({
       case 'defaultScheduledNoteDeleteTime':
         await accountSettings.setDefaultScheduledNoteDeleteTime(
           (value as num).toInt(),
+        );
+      case 'earthquakeWarningNotificationStyle':
+        await externalInfoSettings.update(
+          (settings) => settings.copyWith(
+            earthquakeWarningNotificationStyle: value as String,
+          ),
+        );
+      case 'enableEarthquakeWarningTts':
+        await externalInfoSettings.update(
+          (settings) =>
+              settings.copyWith(enableEarthquakeWarningTts: value as bool),
+        );
+      case 'enableTsunamiWarning':
+        await externalInfoSettings.update(
+          (settings) => settings.copyWith(enableTsunamiWarning: value as bool),
+        );
+      case 'enableEarthquakeInfoNotification':
+        await externalInfoSettings.update(
+          (settings) => settings.copyWith(
+            enableEarthquakeInfoNotification: value as bool,
+          ),
         );
     }
   }
