@@ -86,6 +86,16 @@ class INotifier extends _$INotifier {
     state = AsyncValue.data(MeDetailed.fromJson(response));
   }
 
+  Future<void> setListenbrainz(String? listenbrainz) async {
+    final i = await _misskey.i.update(
+      IUpdateRequest(
+        listenbrainz: listenbrainz,
+        clearListenbrainz: listenbrainz == null,
+      ),
+    );
+    state = AsyncValue.data(i);
+  }
+
   Future<void> setBirthday(DateTime? birthday) async {
     final response = await _misskey.apiService.post<Map<String, dynamic>>(
       'i/update',

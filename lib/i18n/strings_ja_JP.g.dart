@@ -124,6 +124,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get captcha => 'CAPTCHA';
 	@override String get testcaptchaPassed => 'テストCAPTCHAに合格しました';
 	@override String get testcaptchaPrompt => 'ai-chan-kawaii と入力してください';
+	@override String get listenbrainzUsername => 'ListenBrainzユーザー名';
+	@override String get listenBrainzProfileTitle => 'Music';
+	@override String get listenBrainzNowPlaying => 'Now Playing';
 	@override String get contactForm => 'お問い合わせ';
 	@override String get contactFormContentHelp => '20文字以上で入力してください。';
 	@override String get content => '内容';

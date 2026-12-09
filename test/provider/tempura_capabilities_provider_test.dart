@@ -84,4 +84,36 @@ void main() {
     expect(capabilities.antennaTimelineSearch, isFalse);
     expect(capabilities.antennaRemoveNote, isFalse);
   });
+  test('detects listenbrainz profile support from i/update schema', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'endpoint',
+      (server) => server.reply(200, {
+        'params': [
+          {'name': 'listenbrainz', 'type': 'string'},
+        ],
+      }),
+      data: {'endpoint': 'i/update'},
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        endpointsNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => ['i/update']),
+        metaNotifierProvider(account.host)
+            .overrideWithBuild((_, _) => const MetaResponse()),
+        iNotifierProvider(account).overrideWithBuild((_, _) => dummyMeDetailed),
+        misskeyProvider(account).overrideWithValue(
+          Misskey(serverUrl: Uri.https(account.host), dio: dio),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final capabilities = await container.read(
+      tempuraCapabilitiesProvider(account).future,
+    );
+
+    expect(capabilities.listenbrainzProfile, isTrue);
+  });
 }

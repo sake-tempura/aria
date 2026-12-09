@@ -27,6 +27,7 @@ import '../../dialog/text_field_dialog.dart';
 import '../../widget/error_message.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/image_widget.dart';
+import '../../widget/listenbrainz_card.dart';
 import '../../widget/mfm.dart';
 import '../../widget/note_widget.dart';
 import '../../widget/role_chip.dart';
@@ -142,6 +143,10 @@ class const _UserHome({
       account.host,
     ]);
     final remoteUrl = user.uri ?? user.url;
+    final isBlocked = switch (user) {
+      UserDetailedNotMeWithRelations(:final isBlocked) => isBlocked,
+      _ => false,
+    };
     final birthday = switch (user.birthday) {
       final birthday? => switch (DateTime.tryParse(birthday)) {
         final date? when DateFormat('yyyy-MM-dd').format(date) == birthday =>
@@ -883,6 +888,20 @@ class const _UserHome({
             ),
           ),
         ),
+        if (user.listenbrainz case final listenbrainzUsername?
+            when listenbrainzUsername.isNotEmpty && !isBlocked)
+          SliverToBoxAdapter(
+            child: Center(
+              child: Container(
+                width: maxContentWidth,
+                margin: const EdgeInsets.symmetric(
+                  vertical: 4.0,
+                  horizontal: 8.0,
+                ),
+                child: ListenBrainzCard(username: listenbrainzUsername),
+              ),
+            ),
+          ),
         if (user.pinnedNoteIds case final pinnedNoteIds?)
           SliverList.builder(
             itemBuilder: (context, index) => Center(

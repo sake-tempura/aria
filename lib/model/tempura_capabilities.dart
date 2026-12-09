@@ -23,6 +23,7 @@ class const TempuraCapabilities({
   required final bool antennaTimelineSearch,
   required final bool antennaRemoveNote,
   required final String? serverOpenAIDestinationId,
+  final bool listenbrainzProfile = false,
 }) {
   bool get isTempuraServer =>
       customTimeline || llmEndpoint || makePrivate || quoteMute;
