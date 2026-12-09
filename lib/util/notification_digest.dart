@@ -381,9 +381,12 @@ String _unwrapWholeFence(String trimmed) {
 
   if (!trimmed.contains('\n')) {
     if (!trimmed.endsWith('```') || trimmed.length < 6) return trimmed;
-    return _stripFenceInfoString(
-      trimmed.substring(3, trimmed.length - 3).trim(),
-    );
+    final inner = trimmed.substring(3, trimmed.length - 3).trim();
+    if (RegExp(r'^[A-Za-z][\w+#.-]*$').hasMatch(inner) &&
+        !_knownFenceLanguages.contains(inner.toLowerCase())) {
+      return inner;
+    }
+    return _stripFenceInfoString(inner);
   }
 
   final lines = trimmed.split('\n');

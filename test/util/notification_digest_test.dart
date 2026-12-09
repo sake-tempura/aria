@@ -156,6 +156,13 @@ void main() {
     }
   });
 
+  test('notification digest parser keeps single-line fenced prose', () {
+    final parsed = parseNotificationDigestResponse('```None.```', digestRefs());
+
+    expect(parsed?.topics, isEmpty);
+    expect(parsed?.fallbackText, 'None.');
+  });
+
   test('notification digest parser rejects malformed digest schema', () {
     expect(
       parseNotificationDigestResponse('{"topics":"invalid"}', digestRefs()),
