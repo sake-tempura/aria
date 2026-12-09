@@ -6,6 +6,8 @@ class const ListenBrainzPlayingNow({
   required final String title,
   required final String artist,
   final Uri? originUrl,
+  final String? recordingMbid,
+  final String? releaseMbid,
 });
 
 class const ListenBrainzProfileTrack({
@@ -66,6 +68,12 @@ ListenBrainzPlayingNow? normalizeListenBrainzPlayingNowResponse(Object? data) {
     originUrl: additionalInfo is Map
         ? safeListenBrainzHttpUrl(additionalInfo['origin_url'])
         : null,
+    recordingMbid: additionalInfo is Map
+        ? _stringValue(additionalInfo['recording_mbid'])
+        : null,
+    releaseMbid: additionalInfo is Map
+        ? _stringValue(additionalInfo['release_mbid'])
+        : null,
   );
 }
 
@@ -104,11 +112,21 @@ ListenBrainzProfileTrack? normalizeListenBrainzMetadataLookupResponse(
 ListenBrainzProfileTrack fallbackListenBrainzProfileTrack(
   ListenBrainzPlayingNow playingNow,
 ) {
+  final recordingMbid = playingNow.recordingMbid;
+  final releaseMbid = playingNow.releaseMbid;
   return ListenBrainzProfileTrack(
     title: playingNow.title,
     artist: playingNow.artist,
-    imageUrl: Uri.parse(listenBrainzFallbackImageUrl),
-    musicbrainzUrl: playingNow.originUrl,
-    listenbrainzUrl: playingNow.originUrl,
+    imageUrl: releaseMbid != null
+        ? Uri.https('coverartarchive.org', '/release/$releaseMbid/front-250')
+        : Uri.parse(listenBrainzFallbackImageUrl),
+    musicbrainzUrl: recordingMbid != null
+        ? Uri.https('musicbrainz.org', '/recording/$recordingMbid')
+        : playingNow.originUrl,
+    listenbrainzUrl: recordingMbid != null
+        ? Uri.https('listenbrainz.org', '/player', {
+            'recording_mbids': recordingMbid,
+          })
+        : playingNow.originUrl,
   );
 }

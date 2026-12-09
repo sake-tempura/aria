@@ -63,7 +63,11 @@ void main() {
               'track_metadata': {
                 'track_name': 'Song',
                 'artist_name': 'Artist',
-                'additional_info': {'origin_url': 'https://example.com/track'},
+                'additional_info': {
+                  'origin_url': 'https://example.com/track',
+                  'recording_mbid': 'recording-id',
+                  'release_mbid': 'release-id',
+                },
               },
             },
           ],
@@ -84,8 +88,18 @@ void main() {
     );
 
     expect(track, isNotNull);
-    expect(track!.imageUrl, Uri.parse(listenBrainzFallbackImageUrl));
-    expect(track.musicbrainzUrl, Uri.parse('https://example.com/track'));
+    expect(
+      track!.imageUrl,
+      Uri.parse('https://coverartarchive.org/release/release-id/front-250'),
+    );
+    expect(
+      track.musicbrainzUrl,
+      Uri.parse('https://musicbrainz.org/recording/recording-id'),
+    );
+    expect(
+      track.listenbrainzUrl,
+      Uri.parse('https://listenbrainz.org/player?recording_mbids=recording-id'),
+    );
   });
 
   test('hides profile when there is no listen', () async {

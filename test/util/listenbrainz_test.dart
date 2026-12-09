@@ -23,6 +23,8 @@ void main() {
     expect(result.title, 'Song');
     expect(result.artist, 'Artist');
     expect(result.originUrl, Uri.parse('https://example.com/track'));
+    expect(result.recordingMbid, isNull);
+    expect(result.releaseMbid, isNull);
   });
 
   test('rejects malformed playing-now response and unsafe origin urls', () {
@@ -77,5 +79,29 @@ void main() {
     expect(result!.imageUrl, Uri.parse(listenBrainzFallbackImageUrl));
     expect(result.musicbrainzUrl, Uri.parse('https://example.com/origin'));
     expect(result.listenbrainzUrl, Uri.parse('https://example.com/origin'));
+  });
+  test('fallback uses playing-now mbids for cover art and links', () {
+    final result = fallbackListenBrainzProfileTrack(
+      const ListenBrainzPlayingNow(
+        playingNow: true,
+        title: 'Song',
+        artist: 'Artist',
+        recordingMbid: 'recording-id',
+        releaseMbid: 'release-id',
+      ),
+    );
+
+    expect(
+      result.imageUrl,
+      Uri.parse('https://coverartarchive.org/release/release-id/front-250'),
+    );
+    expect(
+      result.musicbrainzUrl,
+      Uri.parse('https://musicbrainz.org/recording/recording-id'),
+    );
+    expect(
+      result.listenbrainzUrl,
+      Uri.parse('https://listenbrainz.org/player?recording_mbids=recording-id'),
+    );
   });
 }
