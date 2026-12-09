@@ -64,42 +64,48 @@ class const EarthquakeWarningSettingsPage({super.key})
         content: SizedBox(
           width: 600,
           height: 500,
-          child: ListView(
-            children: [
-              Text(
-                t.aria.earthquakeWarningConnectionLogs,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              if (service.connectionLogs.value.isEmpty)
-                Text(t.aria.earthquakeWarningNoLogs)
-              else
-                for (final entry in service.connectionLogs.value)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4.0),
-                    child: Text(
-                      '${entry.timestamp.toIso8601String()} [${entry.type}] ${entry.message}',
-                      style: Theme.of(context).textTheme.bodySmall,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              service.connectionLogs,
+              service.dataLogs,
+            ]),
+            builder: (context, _) => ListView(
+              children: [
+                Text(
+                  t.aria.earthquakeWarningConnectionLogs,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (service.connectionLogs.value.isEmpty)
+                  Text(t.aria.earthquakeWarningNoLogs)
+                else
+                  for (final entry in service.connectionLogs.value)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Text(
+                        '${entry.timestamp.toIso8601String()} [${entry.type}] ${entry.message}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
-                  ),
-              const Divider(),
-              Text(
-                t.aria.earthquakeWarningDataLogs,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              if (service.dataLogs.value.isEmpty)
-                Text(t.aria.earthquakeWarningNoLogs)
-              else
-                for (final entry in service.dataLogs.value)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4.0),
-                    child: Text(
-                      '${entry.timestamp.toIso8601String()} [${entry.type}] ${jsonEncode(entry.data)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
+                const Divider(),
+                Text(
+                  t.aria.earthquakeWarningDataLogs,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (service.dataLogs.value.isEmpty)
+                  Text(t.aria.earthquakeWarningNoLogs)
+                else
+                  for (final entry in service.dataLogs.value)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Text(
+                        '${entry.timestamp.toIso8601String()} [${entry.type}] ${jsonEncode(entry.data)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
