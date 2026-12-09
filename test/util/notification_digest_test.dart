@@ -198,6 +198,15 @@ void main() {
     expect(naturalLanguage?.fallbackText, 'GPU was the main topic');
   });
 
+  test('notification digest parser strips custom labels from multiline digest json', () {
+    final parsed = parseNotificationDigestResponse(
+      '```response{\n"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]\n}\n```',
+      digestRefs(),
+    );
+
+    expect(parsed?.topics.single.refs.single.noteId, 'note2');
+  });
+
   test(
     'notification digest parser uses a digest block after an unrelated block',
     () {

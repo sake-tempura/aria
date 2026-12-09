@@ -416,6 +416,9 @@ String _stripFenceInfoString(String rest, [String continuation = '']) {
   final multilineJsonText = continuation.isEmpty
       ? tail
       : '$tail\n$continuation';
+  if (_startsWithParsableDigestJson(multilineJsonText)) {
+    return tail;
+  }
   if (_startsWithParsableJson(multilineJsonText) &&
       _knownFenceLanguages.contains(token.toLowerCase())) {
     return tail;
