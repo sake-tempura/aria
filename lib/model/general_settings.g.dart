@@ -65,6 +65,11 @@ GeneralSettings _$GeneralSettingsFromJson(
       json['showClipButtonInNoteFooter'] as bool? ?? false,
   showTranslateButtonInNoteFooter:
       json['showTranslateButtonInNoteFooter'] as bool? ?? false,
+  noteFooterActions:
+      (json['noteFooterActions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      defaultNoteFooterActions,
   showNoteReactionsViewer: json['showNoteReactionsViewer'] as bool? ?? true,
   showSubNoteReactionsViewer:
       json['showSubNoteReactionsViewer'] as bool? ?? false,
@@ -301,6 +306,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'showLikeButtonInNoteFooter': instance.showLikeButtonInNoteFooter,
   'showClipButtonInNoteFooter': instance.showClipButtonInNoteFooter,
   'showTranslateButtonInNoteFooter': instance.showTranslateButtonInNoteFooter,
+  'noteFooterActions': instance.noteFooterActions,
   'showNoteReactionsViewer': instance.showNoteReactionsViewer,
   'showSubNoteReactionsViewer': instance.showSubNoteReactionsViewer,
   'showNoteFooter': instance.showNoteFooter,

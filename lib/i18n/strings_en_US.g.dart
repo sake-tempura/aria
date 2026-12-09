@@ -854,6 +854,15 @@ class Translations$aria$en_US {
 	/// en-US: 'Note has been scheduled'
 	String get noteScheduled => 'Note has been scheduled';
 
+	/// en-US: 'Note footer buttons'
+	String get noteFooterActions => 'Note footer buttons';
+
+	/// en-US: 'Choose, remove, and reorder buttons shown below notes.'
+	String get noteFooterActionsDescription => 'Choose, remove, and reorder buttons shown below notes.';
+
+	/// en-US: 'Removing the menu button hides additional note operations. Remove it?'
+	String get noteFooterMenuRemoveConfirm => 'Removing the menu button hides additional note operations. Remove it?';
+
 	/// en-US: 'Note tap action'
 	String get noteTapAction => 'Note tap action';
 

@@ -74,6 +74,19 @@ void main() {
     expect(restored.chooseFileFrom, ChooseFileFrom.oldDialog);
   });
 
+  test('note footer actions default and round-trip through JSON', () {
+    final defaultSettings = GeneralSettings.fromJson(const {});
+
+    expect(defaultSettings.noteFooterActions, defaultNoteFooterActions);
+
+    const settings = GeneralSettings(
+      noteFooterActions: ['copyLink', 'reply', 'menu'],
+    );
+    final restored = GeneralSettings.fromJson(settings.toJson());
+
+    expect(restored.noteFooterActions, ['copyLink', 'reply', 'menu']);
+  });
+
   test('user display settings default and round-trip through JSON', () {
     final defaultSettings = GeneralSettings.fromJson(const {});
 

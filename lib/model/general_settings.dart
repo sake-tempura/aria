@@ -26,6 +26,13 @@ const maxNoteVerticalPadding = 36.0;
 const minNoteHorizontalPadding = 8.0;
 const defaultNoteHorizontalPadding = 12.0;
 const maxNoteHorizontalPadding = 36.0;
+const defaultNoteFooterActions = [
+  'reply',
+  'renote',
+  'like',
+  'reaction',
+  'menu',
+];
 const minEmojiPickerScale = 0.1;
 const maxEmojiPickerScale = 3.0;
 const defaultTimelinesPageButtonTypes = [
@@ -78,6 +85,7 @@ class const GeneralSettings({
   final bool showLikeButtonInNoteFooter = false,
   final bool showClipButtonInNoteFooter = false,
   final bool showTranslateButtonInNoteFooter = false,
+  final List<String> noteFooterActions = defaultNoteFooterActions,
   final bool showNoteReactionsViewer = true,
   final bool showSubNoteReactionsViewer = false,
   final bool showNoteFooter = true,
@@ -221,6 +229,33 @@ enum MediaListWithOneImageAppearance { r16_9, r1_1, r2_3 }
 enum EmojiStyle { native, twemoji }
 
 enum NoteActionType { none, expand, menu, reaction }
+
+enum NoteFooterAction {
+  reply,
+  renote,
+  like,
+  reaction,
+  clip,
+  menu,
+  details,
+  quote,
+  copyContent,
+  copyLink,
+  copyRemoteLink,
+  showOnRemote,
+  embed,
+  translate,
+  summarizeNote,
+  favorite,
+  muteThread,
+  pin,
+  reportAbuse,
+  deleteAndEdit,
+  makePrivate,
+  delete,
+  deleteWithFiles,
+  copyNoteId,
+}
 
 enum ChooseFileFrom {
   @JsonValue('new')

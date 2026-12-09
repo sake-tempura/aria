@@ -20,6 +20,7 @@ import '../../dialog/color_picker_dialog.dart';
 import '../../dialog/font_picker_dialog.dart';
 import '../../dialog/radio_dialog.dart';
 import '../../widget/general_settings_scaffold.dart';
+import '../../widget/note_footer_actions_editor.dart';
 import '../../widget/note_widget.dart';
 
 enum _NoteDisplayArea { settings, preview }
@@ -524,17 +525,30 @@ class const NoteDisplayPage({super.key}) extends HookConsumerWidget {
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8.0),
                       width: maxContentWidth,
+                      child: ListTile(
+                        title: Text(t.aria.noteFooterActions),
+                        subtitle: Text(t.aria.noteFooterActionsDescription),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () =>
+                            showNoteFooterActionsEditor(context: context),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(8.0),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
                       child: SwitchListTile(
                         title: Text(t.aria.showQuoteButtonInNoteFooter),
                         value: settings.showQuoteButtonInNoteFooter,
                         onChanged: (value) => ref
                             .read(generalSettingsNotifierProvider.notifier)
                             .setShowQuoteButtonInNoteFooter(value),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(8.0),
-                          ),
-                        ),
                       ),
                     ),
                   ),

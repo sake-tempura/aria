@@ -4,11 +4,13 @@ import 'package:aria/extension/note_extension.dart';
 import 'package:aria/i18n/strings.g.dart';
 import 'package:aria/model/account.dart';
 import 'package:aria/model/general_settings.dart';
+import 'package:aria/model/tempura/llm_settings.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
 import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
 import 'package:aria/provider/api/translated_note_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
+import 'package:aria/provider/llm/llm_settings_notifier_provider.dart';
 import 'package:aria/provider/misskey_colors_provider.dart';
 import 'package:aria/provider/note_draft_repository_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
@@ -24,6 +26,7 @@ import 'package:aria/view/widget/renote_sheet.dart';
 import 'package:aria/view/widget/renote_users_sheet.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -50,6 +53,7 @@ Future<void> setupWidget(
   MeDetailed? i,
   MetaResponse meta = const MetaResponse(),
   GeneralSettings generalSettings = const GeneralSettings(),
+  double? width,
   Dio? dio,
   List<Override> overrides = const [],
 }) async {
@@ -88,11 +92,14 @@ Future<void> setupWidget(
             GoRoute(
               path: '/',
               builder: (_, _) => Scaffold(
-                body: NoteFooter(
-                  account: account,
-                  note: note,
-                  appearNote: appearNote,
-                  focusPostForm: focusPostForm,
+                body: SizedBox(
+                  width: width,
+                  child: NoteFooter(
+                    account: account,
+                    note: note,
+                    appearNote: appearNote,
+                    focusPostForm: focusPostForm,
+                  ),
                 ),
               ),
             ),
@@ -118,6 +125,153 @@ void main() {
       final note = dummyNote.copyWith(visibility: NoteVisibility.followers);
       await setupWidget(tester, account: account, note: note);
       expect(find.byType(Icon), findsExactly(4));
+    });
+  });
+
+  group('custom actions', () {
+    testWidgets('should show custom actions in order', (tester) async {
+      const account = Account(host: 'misskey.tld');
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['copyLink', 'favorite', 'reply'],
+        ),
+      );
+
+      final icons = tester
+          .widgetList<Icon>(find.byType(Icon))
+          .map((icon) => icon.icon)
+          .toList();
+      expect(icons, [Icons.link, Icons.reply]);
+      final footerButtons = tester.widget<Wrap>(
+        find
+            .descendant(
+              of: find.byType(NoteFooter),
+              matching: find.byType(Wrap),
+            )
+            .first,
+      );
+      expect(footerButtons.children, hasLength(2));
+    });
+
+    testWidgets(
+      'should keep overflowing custom actions inside a narrow footer',
+      (tester) async {
+        const account = Account(host: 'misskey.tld');
+        final note = dummyNote.copyWith(id: 'test');
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          width: 240,
+          generalSettings: const GeneralSettings(
+            showQuoteButtonInNoteFooter: false,
+            noteFooterActions: [
+              'reply',
+              'renote',
+              'reaction',
+              'menu',
+              'details',
+              'copyContent',
+              'copyLink',
+              'embed',
+              'copyNoteId',
+            ],
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        final rect = tester.getRect(find.byIcon(Icons.tag));
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(240));
+      },
+    );
+
+    testWidgets('should show summarize for a text note in direct LLM mode', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(id: 'test', text: 'text');
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['summarizeNote'],
+        ),
+        overrides: [
+          tempuraLlmSettingsNotifierProvider(account).overrideWithValue(
+            const TempuraLlmSettings(mode: TempuraLlmMode.direct),
+          ),
+        ],
+      );
+
+      expect(find.byIcon(Icons.smart_toy), findsOneWidget);
+    });
+
+    testWidgets('should not show summarize for an empty note', (tester) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(id: 'test');
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['summarizeNote'],
+        ),
+        overrides: [
+          tempuraLlmSettingsNotifierProvider(account).overrideWithValue(
+            const TempuraLlmSettings(mode: TempuraLlmMode.direct),
+          ),
+        ],
+      );
+
+      expect(find.byIcon(Icons.smart_toy), findsNothing);
+    });
+
+    testWidgets('should copy a local note link from a direct action', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld');
+      final clipboardTexts = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final text =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+            if (text != null) {
+              clipboardTexts.add(text);
+            }
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: dummyNote.copyWith(id: 'test'),
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['copyLink'],
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pumpAndSettle();
+
+      expect(clipboardTexts, ['https://misskey.tld/notes/test']);
     });
   });
 
@@ -327,6 +481,9 @@ void main() {
       await setupWidget(tester, account: account, note: note, dio: dio);
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pumpAndSettle();
+      expect(find.text(t.misskey.quote), findsOne);
+      await tester.tap(find.text(t.misskey.renote));
+      await tester.pumpAndSettle();
       expect(find.byType(RenoteSheet), findsOne);
       await tester.tap(find.text(t.misskey.renote));
       await tester.pumpAndSettle();
@@ -366,6 +523,8 @@ void main() {
         await setupWidget(tester, account: account, note: note);
         expect(find.byIcon(Icons.block), findsNothing);
         await tester.tap(find.byIcon(Icons.repeat_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.misskey.renote));
         await tester.pumpAndSettle();
         expect(find.byType(RenoteSheet), findsOne);
       },
@@ -434,10 +593,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.misskey.renote));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(t.misskey.renote));
+      await tester.pumpAndSettle();
       expect(find.byType(RenoteSheet), findsOne);
     });
 
-    testWidgets('should open a post page on tap if a quote button is hidden', (
+    testWidgets('should show a renote sheet even if a quote button is hidden', (
       tester,
     ) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');
@@ -452,11 +613,42 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pumpAndSettle();
-      expect(find.textContaining('/$account/post'), findsOne);
-      await tester.pump(const Duration(seconds: 3));
+      expect(find.text(t.misskey.quote), findsOne);
+      await tester.tap(find.text(t.misskey.renote));
+      await tester.pumpAndSettle();
+      expect(find.byType(RenoteSheet), findsOne);
+      expect(find.textContaining('/$account/post'), findsNothing);
     });
 
-    testWidgets('should call a callback on tap if a quote button is hidden', (
+    testWidgets(
+      'should not open a post form when tapping renote with a hidden quote button',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(id: 'test');
+        bool tapped = false;
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          focusPostForm: () => tapped = true,
+          generalSettings: const GeneralSettings(
+            showQuoteButtonInNoteFooter: false,
+          ),
+        );
+        await tester.tap(find.byIcon(Icons.repeat_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.misskey.renote));
+        await tester.pumpAndSettle();
+        expect(find.byType(RenoteSheet), findsOne);
+        expect(tapped, isFalse);
+        expect(
+          tester.container().read(postNotifierProvider(account)).renoteId,
+          isNull,
+        );
+      },
+    );
+
+    testWidgets('should open a quote post form from the renote menu', (
       tester,
     ) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');
@@ -473,61 +665,9 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(t.misskey.quote));
+      await tester.pumpAndSettle();
       expect(tapped, isTrue);
-      expect(
-        tester.container().read(postNotifierProvider(account)).renoteId,
-        same(note.id),
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('should renote a renoted note', (tester) async {
-      const account = Account(host: 'misskey.tld', username: 'testuser');
-      final renote = dummyNote.copyWith(id: 'renote');
-      final note = dummyNote.copyWith(
-        id: 'test',
-        renoteId: renote.id,
-        renote: renote,
-      );
-      await setupWidget(
-        tester,
-        account: account,
-        note: note,
-        focusPostForm: () {},
-        generalSettings: const GeneralSettings(
-          showQuoteButtonInNoteFooter: false,
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.repeat_rounded));
-      await tester.pumpAndSettle();
-      expect(
-        tester.container().read(postNotifierProvider(account)).renoteId,
-        same(renote.id),
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('should renote a quote note', (tester) async {
-      const account = Account(host: 'misskey.tld', username: 'testuser');
-      final renote = dummyNote.copyWith(id: 'renote');
-      final note = dummyNote.copyWith(
-        id: 'test',
-        text: 'quote',
-        renoteId: renote.id,
-        renote: renote,
-      );
-      await setupWidget(
-        tester,
-        account: account,
-        note: note,
-        focusPostForm: () {},
-        generalSettings: const GeneralSettings(
-          showQuoteButtonInNoteFooter: false,
-        ),
-      );
-      await tester.tap(find.byIcon(Icons.repeat_rounded));
-      await tester.pumpAndSettle();
       expect(
         tester.container().read(postNotifierProvider(account)).renoteId,
         same(note.id),

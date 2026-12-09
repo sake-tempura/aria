@@ -336,6 +336,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get noteFooterSize => 'アクションボタンのサイズ';
 	@override String get noteLongPressAction => 'ノートを長押ししたときの動作';
 	@override String get noteScheduled => 'ノートが予約されました';
+	@override String get noteFooterActions => 'ノート下部ボタン';
+	@override String get noteFooterActionsDescription => 'ノート下部に表示するボタンを選択・削除・並べ替えます。';
+	@override String get noteFooterMenuRemoveConfirm => 'メニューボタンを削除すると追加のノート操作が表示できなくなります。削除しますか？';
 	@override String get noteTapAction => 'ノートをタップしたときの動作';
 	@override String get notesAfterRenotes => 'リノート直後のノート';
 	@override String get notificationBlocked => 'ブロックされました';
