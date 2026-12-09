@@ -178,6 +178,16 @@ String weatherIconUrl(int weatherCode) {
   return '$weatherIconBaseUrl/${weatherIconName(weatherCode)}.svg';
 }
 
+final _svgAnimationElementPattern = RegExp(
+  r'<(animate|animateTransform|animateMotion|set)\b[^>]*(?:/>|>[\s\S]*?</\1>)',
+);
+
+String normalizeMeteoconsSvg(String svg) {
+  return svg
+      .replaceAll(_svgAnimationElementPattern, '')
+      .replaceAll('stroke="#e6effc"', 'stroke="#94a3b8"');
+}
+
 DateTime? parseWeatherDate(String value) {
   final parts = value.split('-');
   if (parts.length != 3) return null;

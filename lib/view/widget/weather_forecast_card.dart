@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +17,6 @@ import '../../util/open_meteo.dart';
 import '../dialog/message_dialog.dart';
 import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
-import 'image_widget.dart';
 
 class const WeatherForecastCard({super.key}) extends HookConsumerWidget {
   String _summary(int weatherCode) {
@@ -186,6 +187,45 @@ class const WeatherForecastCard({super.key}) extends HookConsumerWidget {
   }
 }
 
+class const _MeteoconsIcon({
+  required final String url,
+  required final double width,
+  required final double height,
+  required final String semanticLabel,
+}) extends HookConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dio = ref.watch(dioProvider);
+    final snapshot = useFuture(
+      useMemoized(() async {
+        final response = await dio.get<String>(
+          url,
+          options: Options(responseType: ResponseType.plain),
+        );
+        return normalizeMeteoconsSvg(response.data ?? '');
+      }, [url]),
+    );
+    final svg = snapshot.data;
+
+    if (svg != null && svg.isNotEmpty) {
+      return SvgPicture.string(
+        svg,
+        width: width,
+        height: height,
+        semanticsLabel: semanticLabel,
+      );
+    }
+    if (snapshot.hasError) {
+      return Icon(
+        Icons.cloud_outlined,
+        size: width,
+        semanticLabel: semanticLabel,
+      );
+    }
+    return SizedBox(width: width, height: height);
+  }
+}
+
 class const _WeatherContent({
   required final OpenMeteoWeatherResult result,
   required final String locale,
@@ -225,7 +265,7 @@ class const _WeatherContent({
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4.0),
-                    ImageWidget(
+                    _MeteoconsIcon(
                       url: weatherIconUrl(forecast.weatherCode),
                       width: 40.0,
                       height: 40.0,

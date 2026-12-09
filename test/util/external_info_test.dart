@@ -66,6 +66,19 @@ void main() {
       );
     });
 
+    test('normalizes meteocons svg for flutter rendering', () {
+      const input =
+          '<svg><g><animateTransform attributeName="transform" type="rotate"/>' +
+          '<animate attributeName="opacity"></animate>' +
+          '<path stroke="#e6effc" fill="#f3f7fe"/></g></svg>';
+
+      final normalized = normalizeMeteoconsSvg(input);
+
+      expect(normalized.contains('<animate'), isFalse);
+      expect(normalized.contains('stroke="#94a3b8"'), isTrue);
+      expect(normalized.contains('fill="#f3f7fe"'), isTrue);
+    });
+
     test('parses and labels geocoding results', () {
       final locations = parseOpenMeteoLocations({
         'results': [
