@@ -6,6 +6,7 @@ import '../extension/note_visibility_extension.dart';
 import '../i18n/strings.g.dart';
 import '../model/account.dart';
 import '../provider/llm/llm_service_provider.dart';
+import '../provider/notes_notifier_provider.dart';
 import '../view/dialog/confirmation_dialog.dart';
 import 'future_with_dialog.dart';
 
@@ -67,18 +68,57 @@ Future<void> showNoteLlmSummary({
   required Account account,
   required Note note,
 }) async {
-  final text = [
+  final ancestorTexts = <String>[];
+  var includesHomeContent = note.effectiveVisibility == NoteVisibility.home;
+  var replyId = note.replyId;
+  var reply = note.reply;
+  for (var depth = 0; depth < 5 && replyId != null; depth++) {
+    Note? parent = reply?.id == replyId ? reply : null;
+    try {
+      parent ??= await ref
+          .read(notesNotifierProvider(account).notifier)
+          .show(replyId);
+    } catch (_) {
+      break;
+    }
+    final visibility = parent.effectiveVisibility;
+    final canIncludeBody =
+        !parent.localOnly &&
+        (visibility == NoteVisibility.public ||
+            visibility == NoteVisibility.publicNonLtl ||
+            visibility == NoteVisibility.home);
+    if (canIncludeBody && (parent.text?.isNotEmpty ?? false)) {
+      ancestorTexts.insert(0, parent.text!);
+      includesHomeContent =
+          includesHomeContent || visibility == NoteVisibility.home;
+    }
+    replyId = parent.replyId;
+    reply = parent.reply;
+  }
+  final targetText = [
     if (note.cw case final cw?) 'CW: $cw',
     note.text ?? '',
   ].join('\n');
+  final text = [
+    if (ancestorTexts.isNotEmpty)
+      '会話の文脈 (参考データ。要約対象ではない):\n${ancestorTexts.join('\n\n')}',
+    '要約対象の投稿:\n${targetText.isEmpty ? '(本文なし)' : targetText}',
+  ].join('\n\n');
   final fileUris = note.files
-      .where((file) => file.type.startsWith('image/'))
+      .where(
+        (file) =>
+            file.type.startsWith('image/') &&
+            !file.type.toLowerCase().contains('gif'),
+      )
       .map((file) => file.url)
       .take(4)
       .toList();
+  if (!context.mounted) return;
   final confirmed = await confirmLlmUse(
     context: context,
-    visibility: note.effectiveVisibility,
+    visibility: includesHomeContent
+        ? NoteVisibility.home
+        : note.effectiveVisibility,
     localOnly: note.localOnly,
   );
   if (!context.mounted || !confirmed) return;

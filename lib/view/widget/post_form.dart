@@ -49,6 +49,7 @@ import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
 import '../../util/pick_date_time.dart';
 import '../../util/post_form_actions.dart';
+import '../../util/post_review.dart';
 import '../../util/punycode.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/missing_file_comment_dialog.dart';
@@ -71,6 +72,7 @@ import 'note_visibility_sheet.dart';
 import 'poll_editor.dart';
 import 'post_delivery_targets_sheet.dart';
 import 'post_form_attaches.dart';
+import 'post_review_sheet.dart';
 import 'post_scheduled_delete_sheet.dart';
 import 'reaction_acceptance_icon.dart';
 import 'reaction_acceptance_widget.dart';
@@ -1162,33 +1164,123 @@ Future<void> reviewPostDraftWithLlm({
   required BuildContext context,
   required WidgetRef ref,
   required Account account,
+  required String? noteId,
   required NoteDraft draft,
+  required ValueNotifier<bool> useCw,
 }) async {
-  final text = draft.text;
-  if (text == null || text.isEmpty) return;
+  final attachesProvider = attachesNotifierProvider(account, noteId: noteId);
+  final attaches = ref.read(attachesProvider);
+  if (!hasPostReviewableDraftContent(
+    text: draft.text,
+    cw: draft.cw,
+    files: attaches,
+  )) {
+    return;
+  }
+  var files = <DriveFile>[];
+  if (attaches.isNotEmpty) {
+    final uploadedFiles = await futureWithDialog(
+      context,
+      ref.read(attachesProvider.notifier).uploadAll(),
+    );
+    if (!context.mounted || uploadedFiles == null) return;
+    files = uploadedFiles;
+  }
+  if (!hasPostReviewableContent(
+    text: draft.text ?? '',
+    cw: draft.cw,
+    files: files,
+  )) {
+    return;
+  }
   final confirmed = await confirmLlmUse(
     context: context,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
   if (!context.mounted || !confirmed) return;
-  final result = await futureWithDialog(
+  final mediaFiles = selectPostReviewMediaFiles(files);
+  final review = await futureWithDialog(
     context,
-    ref
-        .read(tempuraLlmServiceProvider(account))
-        .generate(
-          text: [if (draft.cw case final cw?) 'CW: $cw', text].join('\n'),
-          prompt: 'Review this Misskey post before publication. Report possible improvements, whether a content warning is needed, and missing alt text concerns. Do not rewrite unless useful.',
-          purpose: 'post-review',
-        ),
+    Future(() async {
+      final response = await ref
+          .read(tempuraLlmServiceProvider(account))
+          .generate(
+            text: buildPostReviewUserContent(
+              text: draft.text ?? '',
+              cw: draft.cw,
+              files: mediaFiles,
+            ),
+            prompt: buildPostReviewPrompt(),
+            purpose: 'post-review',
+            fileUris: mediaFiles.map((media) => media.file.url).toList(),
+          );
+      final parsed = parsePostReviewResponse(response);
+      if (parsed == null) {
+        throw const TempuraLlmException('invalid post review response');
+      }
+      final altTargetIndexes = mediaFiles
+          .where(
+            (media) =>
+                (media.file.comment?.trim().isNotEmpty ?? false) == false,
+          )
+          .map((media) => media.fileIndex)
+          .toSet();
+      return PostReviewResult(
+        summary: parsed.summary,
+        suggestions: parsed.suggestions,
+        cw: parsed.cw,
+        altTexts: parsed.altTexts
+            .where((alt) => altTargetIndexes.contains(alt.fileIndex))
+            .toList(),
+      );
+    }),
   );
-  if (!context.mounted || result == null || result.isEmpty) {
+  if (!context.mounted || review == null) {
     return;
   }
-  await showLlmTextResult(
+  await showPostReviewSheet(
     context: context,
-    title: t.aria.llmReviewDraft,
-    result: result,
+    review: review,
+    files: files,
+    onApplyCw: (value) async {
+      ref
+          .read(postNotifierProvider(account, noteId: noteId).notifier)
+          .setCw(value);
+      useCw.value = true;
+      return true;
+    },
+    onApplyAlt: (fileIndex, value) async {
+      final currentFiles = ref.read(attachesProvider);
+      if (fileIndex <= 0 || fileIndex > currentFiles.length) return false;
+      final index = fileIndex - 1;
+      switch (currentFiles[index]) {
+        case DrivePostFile(:final file):
+          final updatedFile = await futureWithDialog(
+            context,
+            ref
+                .read(misskeyProvider(account))
+                .apiService
+                .post<Map<String, dynamic>>('drive/files/update', {
+                  'fileId': file.id,
+                  'comment': value,
+                })
+                .then((response) => DriveFile.fromJson(response)),
+          );
+          if (updatedFile == null) return false;
+          ref
+              .read(attachesProvider.notifier)
+              .replace(index, DrivePostFile.fromDriveFile(updatedFile));
+          return true;
+        case LocalPostFile(:final comment):
+          if (comment == value) return true;
+          final file = currentFiles[index] as LocalPostFile;
+          ref
+              .read(attachesProvider.notifier)
+              .replace(index, file.copyWith(comment: value));
+          return true;
+      }
+    },
   );
 }
 
@@ -1220,6 +1312,12 @@ class const _PostFormHeader({
     final canPost =
         !account.isGuest &&
         (draft.copyWith(fileIds: null).canPost || attaches.isNotEmpty);
+    final hasText = draft.text?.isNotEmpty ?? false;
+    final hasReviewableContent = hasPostReviewableDraftContent(
+      text: draft.text,
+      cw: draft.cw,
+      files: attaches,
+    );
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
     final needsUpload = attaches.any((file) => file is LocalPostFile);
     final (buttonText, buttonIcon) = switch (draft) {
@@ -1343,7 +1441,7 @@ class const _PostFormHeader({
                 title: Text(t.misskey.reactionAcceptance),
               ),
             ),
-            if (canUseLlm && (draft.text?.isNotEmpty ?? false)) ...[
+            if (canUseLlm && hasText)
               PopupMenuItem(
                 onTap: () => improvePostDraftWithLlm(
                   context: context,
@@ -1357,19 +1455,21 @@ class const _PostFormHeader({
                   title: Text(t.aria.llmImproveDraft),
                 ),
               ),
+            if (canUseLlm && hasReviewableContent)
               PopupMenuItem(
                 onTap: () => reviewPostDraftWithLlm(
                   context: context,
                   ref: ref,
                   account: account,
+                  noteId: noteId,
                   draft: draft,
+                  useCw: useCw,
                 ),
                 child: ListTile(
                   leading: const Icon(Icons.rate_review),
                   title: Text(t.aria.llmReviewDraft),
                 ),
               ),
-            ],
             if (noteId == null && (capabilities?.deliveryTargets ?? false))
               PopupMenuItem(
                 onTap: () async {
@@ -1865,6 +1965,9 @@ class const _PostFormFooter({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(postNotifierProvider(account, noteId: noteId));
+    final attaches = ref.watch(
+      attachesNotifierProvider(account, noteId: noteId),
+    );
     final i = ref.watch(iNotifierProvider(account)).value;
     final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
@@ -1888,6 +1991,11 @@ class const _PostFormFooter({
       ),
     );
     final hasText = draft.text?.isNotEmpty ?? false;
+    final hasReviewableContent = hasPostReviewableDraftContent(
+      text: draft.text,
+      cw: draft.cw,
+      files: attaches,
+    );
     bool isAvailable(PostFormAction action) {
       return switch (action) {
         PostFormAction.scheduledNoteDelete =>
@@ -2042,12 +2150,14 @@ class const _PostFormFooter({
         ),
         PostFormAction.postReview => IconButton(
           tooltip: postFormActionLabel(action),
-          onPressed: hasText
+          onPressed: hasReviewableContent
               ? () => reviewPostDraftWithLlm(
                   context: context,
                   ref: ref,
                   account: account,
+                  noteId: noteId,
                   draft: draft,
+                  useCw: useCw,
                 )
               : null,
           icon: Icon(postFormActionIcon(action)),
