@@ -245,6 +245,11 @@ GeneralSettings _$GeneralSettingsFromJson(
   chooseFileFrom:
       $enumDecodeNullable(_$ChooseFileFromEnumMap, json['chooseFileFrom']) ??
       ChooseFileFrom.newDialog,
+  postFormActions:
+      (json['postFormActions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      defaultPostFormActions,
   launchMode:
       $enumDecodeNullable(_$LaunchModeEnumMap, json['launchMode']) ??
       LaunchMode.externalApplication,
@@ -430,6 +435,7 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'hidePostFormAfterPost': instance.hidePostFormAfterPost,
   'useTextAreaAutoSize': instance.useTextAreaAutoSize,
   'chooseFileFrom': _$ChooseFileFromEnumMap[instance.chooseFileFrom]!,
+  'postFormActions': instance.postFormActions,
   'launchMode': _$LaunchModeEnumMap[instance.launchMode]!,
   'mediaSaveLocation': ?instance.mediaSaveLocation,
   'enablePredictiveBack': instance.enablePredictiveBack,

@@ -489,6 +489,24 @@ class PostNotifier extends _$PostNotifier {
     }
   }
 
+  Future<void> clearContent() async {
+    _saveScheduled = false;
+    _timer?.cancel();
+    final draft = state;
+    state = state.copyWith(
+      text: null,
+      cw: null,
+      fileIds: null,
+      files: null,
+      poll: null,
+      renoteId: null,
+      renote: null,
+      scheduledAt: null,
+      isActuallyScheduled: false,
+    );
+    await _deleteDraft(_tabSettings, draft);
+  }
+
   Future<void> reset({bool keepHashtag = false}) async {
     _saveScheduled = false;
     _timer?.cancel();

@@ -33,6 +33,20 @@ const defaultNoteFooterActions = [
   'reaction',
   'menu',
 ];
+const defaultPostFormActions = [
+  'attachFileUpload',
+  'attachFileFromDrive',
+  'poll',
+  'scheduledNoteDelete',
+  'useCw',
+  'mention',
+  'hashtags',
+  'addMfmFunction',
+  'postReview',
+  'emoji',
+  'channel',
+  'schedulePost',
+];
 const minEmojiPickerScale = 0.1;
 const maxEmojiPickerScale = 3.0;
 const defaultTimelinesPageButtonTypes = [
@@ -192,6 +206,7 @@ class const GeneralSettings({
   final bool hidePostFormAfterPost = false,
   final bool useTextAreaAutoSize = false,
   final ChooseFileFrom chooseFileFrom = ChooseFileFrom.newDialog,
+  final List<String> postFormActions = defaultPostFormActions,
   final LaunchMode launchMode = LaunchMode.externalApplication,
   final String? mediaSaveLocation,
   final bool enablePredictiveBack = false,
@@ -255,6 +270,24 @@ enum NoteFooterAction {
   delete,
   deleteWithFiles,
   copyNoteId,
+}
+
+enum PostFormAction {
+  attachFileUpload,
+  attachFileFromDrive,
+  poll,
+  scheduledNoteDelete,
+  useCw,
+  mention,
+  hashtags,
+  addMfmFunction,
+  clearPost,
+  notesTransformation,
+  postReview,
+  deliveryTargets,
+  emoji,
+  channel,
+  schedulePost,
 }
 
 enum ChooseFileFrom {

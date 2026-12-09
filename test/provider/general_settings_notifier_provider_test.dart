@@ -163,4 +163,26 @@ void main() {
     expect(settings.showQuoteButtonInNoteFooter, isTrue);
     expect(settings.showClipButtonInNoteFooter, isFalse);
   });
+
+  test(
+    'post form action edits normalize unknown and duplicate actions',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(generalSettingsNotifierProvider.notifier);
+
+      await notifier.setPostFormActions([
+        PostFormAction.poll,
+        PostFormAction.useCw,
+        PostFormAction.poll,
+        PostFormAction.postReview,
+      ]);
+
+      expect(container.read(generalSettingsNotifierProvider).postFormActions, [
+        'poll',
+        'useCw',
+        'postReview',
+      ]);
+    },
+  );
 }

@@ -8,6 +8,7 @@ import '../i18n/strings.g.dart';
 import '../model/general_settings.dart';
 import '../model/sound_settings.dart';
 import '../util/note_footer_actions.dart';
+import '../util/post_form_actions.dart';
 import 'shared_preferences_provider.dart';
 
 part 'general_settings_notifier_provider.g.dart';
@@ -906,6 +907,15 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     String? provider,
   ) async {
     state = state.copyWith(fxTwitterEmbedWarningConfirmedProvider: provider);
+    await _save();
+  }
+
+  Future<void> setPostFormActions(List<PostFormAction> actions) async {
+    state = state.copyWith(
+      postFormActions: normalizePostFormActions(
+        actions.map((action) => action.name),
+      ).map((action) => action.name).toList(),
+    );
     await _save();
   }
 
