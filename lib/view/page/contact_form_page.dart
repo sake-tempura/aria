@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../constant/max_content_width.dart';
+import '../../constant/shortcuts.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/meta_notifier_provider.dart';
@@ -70,160 +71,168 @@ class const ContactFormPage({super.key, required final Account account})
       appBar: AppBar(title: Text(t.aria.contactForm)),
       body: (meta?.contactFormRequireAuth ?? false) && account.isGuest
           ? Center(child: Text(t.misskey.signinRequired))
-          : ListView(
-              children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.all(8.0),
-                    width: maxContentWidth,
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (captchaEnabled)
-                          Card(
-                            color: Theme.of(context).colorScheme.errorContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12.0),
-                              child: Text(t.aria.contactFormCaptchaUnsupported),
+          : Shortcuts(
+              shortcuts: disablingTextShortcuts,
+              child: ListView(
+                children: [
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.all(8.0),
+                      width: maxContentWidth,
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (captchaEnabled)
+                            Card(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .errorContainer,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Text(
+                                  t.aria.contactFormCaptchaUnsupported,
+                                ),
+                              ),
                             ),
-                          ),
-                        TextField(
-                          controller: subjectController,
-                          decoration: InputDecoration(
-                            labelText: t.aria.subject,
-                          ),
-                          maxLength: 256,
-                        ),
-                        const SizedBox(height: 12.0),
-                        if (categories.isNotEmpty)
-                          DropdownButtonFormField<String>(
-                            decoration: InputDecoration(
-                              labelText: t.aria.category,
-                            ),
-                            initialValue:
-                                category.value ?? categories.first.key,
-                            items: categories
-                                .map(
-                                  (category) => DropdownMenuItem(
-                                    value: category.key,
-                                    child: Text(category.text),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) => category.value = value,
-                          ),
-                        const SizedBox(height: 12.0),
-                        TextField(
-                          controller: nameController,
-                          decoration: InputDecoration(
-                            labelText: t.misskey.name,
-                          ),
-                          maxLength: 256,
-                        ),
-                        const SizedBox(height: 12.0),
-                        SegmentedButton<ContactFormReplyMethod>(
-                          segments: [
-                            ButtonSegment(
-                              value: ContactFormReplyMethod.misskey,
-                              label: Text(t.aria.misskey),
-                            ),
-                            ButtonSegment(
-                              value: ContactFormReplyMethod.email,
-                              label: Text(t.aria.email),
-                            ),
-                          ],
-                          selected: {replyMethod.value},
-                          onSelectionChanged: (value) =>
-                              replyMethod.value = value.first,
-                        ),
-                        const SizedBox(height: 12.0),
-                        if (replyMethod.value == ContactFormReplyMethod.email)
                           TextField(
-                            controller: emailController,
+                            controller: subjectController,
                             decoration: InputDecoration(
-                              labelText: t.aria.email,
+                              labelText: t.aria.subject,
                             ),
-                            keyboardType: TextInputType.emailAddress,
-                            maxLength: 512,
-                          )
-                        else
+                            maxLength: 256,
+                          ),
+                          const SizedBox(height: 12.0),
+                          if (categories.isNotEmpty)
+                            DropdownButtonFormField<String>(
+                              decoration: InputDecoration(
+                                labelText: t.aria.category,
+                              ),
+                              initialValue:
+                                  category.value ?? categories.first.key,
+                              items: categories
+                                  .map(
+                                    (category) => DropdownMenuItem(
+                                      value: category.key,
+                                      child: Text(category.text),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) => category.value = value,
+                            ),
+                          const SizedBox(height: 12.0),
                           TextField(
-                            controller: misskeyController,
+                            controller: nameController,
                             decoration: InputDecoration(
-                              labelText: t.aria.misskeyUser,
+                              labelText: t.misskey.name,
                             ),
-                            maxLength: 128,
+                            maxLength: 256,
                           ),
-                        const SizedBox(height: 12.0),
-                        TextField(
-                          controller: contentController,
-                          decoration: InputDecoration(
-                            labelText: t.aria.content,
-                            helperText: t.aria.contactFormContentHelp,
-                            alignLabelWithHint: true,
+                          const SizedBox(height: 12.0),
+                          SegmentedButton<ContactFormReplyMethod>(
+                            segments: [
+                              ButtonSegment(
+                                value: ContactFormReplyMethod.misskey,
+                                label: Text(t.aria.misskey),
+                              ),
+                              ButtonSegment(
+                                value: ContactFormReplyMethod.email,
+                                label: Text(t.aria.email),
+                              ),
+                            ],
+                            selected: {replyMethod.value},
+                            onSelectionChanged: (value) =>
+                                replyMethod.value = value.first,
                           ),
-                          minLines: 8,
-                          maxLines: 16,
-                          maxLength: 10000,
-                        ),
-                        const SizedBox(height: 16.0),
-                        FilledButton.icon(
-                          onPressed: captchaEnabled || !canSubmit
-                              ? null
-                              : () async {
-                                  final result = await futureWithDialog(
-                                    context,
-                                    ref
-                                        .read(misskeyProvider(account))
-                                        .contactFormSubmit(
-                                          ContactFormSubmitRequest(
-                                            subject: subjectController.text
-                                                .trim(),
-                                            content: contentController.text
-                                                .trim(),
-                                            replyMethod: replyMethod.value,
-                                            email:
-                                                replyMethod.value ==
-                                                    ContactFormReplyMethod.email
-                                                ? emailController.text.trim()
-                                                : null,
-                                            misskeyUsername:
-                                                replyMethod.value ==
-                                                    ContactFormReplyMethod
-                                                        .misskey
-                                                ? trimmedMisskeyUsername
-                                                : null,
-                                            name:
-                                                nameController.text
-                                                    .trim()
-                                                    .isEmpty
-                                                ? null
-                                                : nameController.text.trim(),
-                                            category:
-                                                category.value ??
-                                                (categories.isNotEmpty
-                                                    ? categories.first.key
-                                                    : null),
+                          const SizedBox(height: 12.0),
+                          if (replyMethod.value == ContactFormReplyMethod.email)
+                            TextField(
+                              controller: emailController,
+                              decoration: InputDecoration(
+                                labelText: t.aria.email,
+                              ),
+                              keyboardType: TextInputType.emailAddress,
+                              maxLength: 512,
+                            )
+                          else
+                            TextField(
+                              controller: misskeyController,
+                              decoration: InputDecoration(
+                                labelText: t.aria.misskeyUser,
+                              ),
+                              maxLength: 128,
+                            ),
+                          const SizedBox(height: 12.0),
+                          TextField(
+                            controller: contentController,
+                            decoration: InputDecoration(
+                              labelText: t.aria.content,
+                              helperText: t.aria.contactFormContentHelp,
+                              alignLabelWithHint: true,
+                            ),
+                            minLines: 8,
+                            maxLines: 16,
+                            maxLength: 10000,
+                          ),
+                          const SizedBox(height: 16.0),
+                          FilledButton.icon(
+                            onPressed: captchaEnabled || !canSubmit
+                                ? null
+                                : () async {
+                                    final result = await futureWithDialog(
+                                      context,
+                                      ref
+                                          .read(misskeyProvider(account))
+                                          .contactFormSubmit(
+                                            ContactFormSubmitRequest(
+                                              subject: subjectController.text
+                                                  .trim(),
+                                              content: contentController.text
+                                                  .trim(),
+                                              replyMethod: replyMethod.value,
+                                              email:
+                                                  replyMethod.value ==
+                                                      ContactFormReplyMethod
+                                                          .email
+                                                  ? emailController.text.trim()
+                                                  : null,
+                                              misskeyUsername:
+                                                  replyMethod.value ==
+                                                      ContactFormReplyMethod
+                                                          .misskey
+                                                  ? trimmedMisskeyUsername
+                                                  : null,
+                                              name:
+                                                  nameController.text
+                                                      .trim()
+                                                      .isEmpty
+                                                  ? null
+                                                  : nameController.text.trim(),
+                                              category:
+                                                  category.value ??
+                                                  (categories.isNotEmpty
+                                                      ? categories.first.key
+                                                      : null),
+                                            ),
                                           ),
-                                        ),
-                                  );
-                                  if (!context.mounted || result == null) {
-                                    return;
-                                  }
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(result.message)),
-                                  );
-                                  context.pop();
-                                },
-                          icon: const Icon(Icons.send),
-                          label: Text(t.misskey.send),
-                        ),
-                      ],
+                                    );
+                                    if (!context.mounted || result == null) {
+                                      return;
+                                    }
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(result.message)),
+                                    );
+                                    context.pop();
+                                  },
+                            icon: const Icon(Icons.send),
+                            label: Text(t.misskey.send),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
     );
   }
