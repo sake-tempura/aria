@@ -5,6 +5,7 @@ import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
 import '../../../provider/api/user_followers_notifier_provider.dart';
 import '../../widget/paginated_list_view.dart';
+import '../../widget/remote_follow_list_notice.dart';
 import '../../widget/user_info.dart';
 
 class const FollowersPage({
@@ -18,17 +19,25 @@ class const FollowersPage({
 
     return Scaffold(
       appBar: AppBar(title: Text(t.misskey.followers)),
-      body: PaginatedListView(
-        paginationState: followers,
-        itemBuilder: (context, relation) =>
-            UserInfo(account: account, user: relation.follower!),
-        onRefresh: () =>
-            ref.refresh(userFollowersNotifierProvider(account, userId).future),
-        loadMore: (skipError) => ref
-            .read(userFollowersNotifierProvider(account, userId).notifier)
-            .loadMore(skipError: skipError),
-        panel: false,
-        noItemsLabel: t.misskey.noUsers,
+      body: Column(
+        children: [
+          RemoteFollowListNotice(account: account, userId: userId),
+          Expanded(
+            child: PaginatedListView(
+              paginationState: followers,
+              itemBuilder: (context, relation) =>
+                  UserInfo(account: account, user: relation.follower!),
+              onRefresh: () => ref.refresh(
+                userFollowersNotifierProvider(account, userId).future,
+              ),
+              loadMore: (skipError) => ref
+                  .read(userFollowersNotifierProvider(account, userId).notifier)
+                  .loadMore(skipError: skipError),
+              panel: false,
+              noItemsLabel: t.misskey.noUsers,
+            ),
+          ),
+        ],
       ),
     );
   }

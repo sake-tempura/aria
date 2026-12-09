@@ -1595,6 +1595,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Your follow request was rejected'
 	String get yourFollowRequestWasRejected => 'Your follow request was rejected';
+
+	/// en-US: 'Remote relationships may be incomplete. Only the range available through this server is shown.'
+	String get remoteFollowListPartialNotice => 'Remote relationships may be incomplete. Only the range available through this server is shown.';
 }
 
 // Path: misskey

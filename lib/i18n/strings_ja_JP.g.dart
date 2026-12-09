@@ -607,6 +607,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get youWereBlocked => 'ブロックされました';
 	@override String get youWereUnblocked => 'ブロックが解除されました';
 	@override String get yourFollowRequestWasRejected => 'フォローリクエストが拒否されました';
+	@override String get remoteFollowListPartialNotice => 'リモートの一覧は、このサーバーから取得できる範囲のみ表示されます';
 }
 
 // Path: misskey
