@@ -133,7 +133,9 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                             message: t.aria.accountTruncateStarted,
                           );
                         }
-                        ref.invalidate(iNotifierProvider(account));
+                        if (context.mounted) {
+                          ref.invalidate(iNotifierProvider(account));
+                        }
                       },
               );
             },
