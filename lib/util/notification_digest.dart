@@ -372,7 +372,10 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
   String response,
   Map<String, NotificationDigestRef> refMap,
 ) {
-  final trimmed = response.trim();
+  final trimmed = response
+      .trim()
+      .replaceAll('\r\n', '\n')
+      .replaceAll('\r', '\n');
   if (trimmed.isEmpty) return null;
   final body = _unwrapWholeFence(trimmed);
   if (body.isEmpty) return null;

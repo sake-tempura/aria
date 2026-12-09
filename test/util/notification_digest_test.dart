@@ -136,6 +136,15 @@ void main() {
     expect(parsed?.topics.single.refs.single.noteId, 'note2');
   });
 
+  test('notification digest parser accepts crlf fenced json', () {
+    final parsed = parseNotificationDigestResponse(
+      '```json\r\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\r\n```',
+      digestRefs(),
+    );
+
+    expect(parsed?.topics.single.refs.single.noteId, 'note2');
+  });
+
   test('notification digest parser rejects malformed digest schema', () {
     expect(
       parseNotificationDigestResponse('{"topics":"invalid"}', digestRefs()),
