@@ -35,12 +35,12 @@ import 'instance_ticker_widget.dart';
 import 'media_list.dart';
 import 'mfm.dart';
 import 'muted_note_widget.dart';
+import 'note_detail_tab_view.dart';
 import 'note_footer.dart';
 import 'note_sheet.dart';
 import 'note_simple_widget.dart';
 import 'note_sub_widget.dart';
 import 'note_visibility_icon.dart';
-import 'pagination_bottom_widget.dart';
 import 'poll_widget.dart';
 import 'reactions_viewer.dart';
 import 'renote_header.dart';
@@ -165,7 +165,6 @@ class const NoteDetailedWidget({
           : null,
       [account, longPressAction, noteId],
     );
-    final theme = Theme.of(context);
     final style = DefaultTextStyle.of(context).style;
 
     return VisibilityColoringStack(
@@ -279,80 +278,13 @@ class const NoteDetailedWidget({
                   ),
                 ),
               ),
-              if (children.value?.items case final notes?
-                  when notes.isNotEmpty) ...[
-                const SizedBox(height: 4.0),
-                ListView.separated(
-                  padding: EdgeInsets.zero,
-                  itemBuilder: (context, index) => index < notes.length
-                      ? ChannelColorBarBox(
-                          note: notes[index],
-                          barBottomPadding: showSubNoteFooter
-                              ? index == notes.length - 1
-                                    ? min(verticalPadding, 8.0)
-                                    : 8.0
-                              : 0.0,
-                          child: Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: horizontalPadding - 4.0,
-                            ),
-                            child: ColorBarBox(
-                              color: theme.colorScheme.outlineVariant,
-                              width: 2.0,
-                              barBottomPadding:
-                                  showSubNoteFooter && index == notes.length - 1
-                                  ? min(verticalPadding, 8.0)
-                                  : 0.0,
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 6.0,
-                                ),
-                                child: NoteSubWidget(
-                                  account: account,
-                                  noteId: notes[index].id,
-                                  showReplies: true,
-                                  barBottomPadding:
-                                      showSubNoteFooter &&
-                                          index == notes.length - 1
-                                      ? min(verticalPadding, 8.0)
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : PaginationBottomWidget(
-                          paginationState: children,
-                          loadMore: () => ref
-                              .read(
-                                childrenNotesNotifierProvider(
-                                  account,
-                                  appearNote.id,
-                                ).notifier,
-                              )
-                              .loadMore(skipError: true),
-                        ),
-                  separatorBuilder: (context, index) => index < notes.length - 1
-                      ? Container(
-                          margin: EdgeInsetsDirectional.only(
-                            start: horizontalPadding - 4.0,
-                          ),
-                          decoration: BoxDecoration(
-                            border: BorderDirectional(
-                              start: BorderSide(
-                                color: theme.colorScheme.outlineVariant,
-                                width: 2.0,
-                              ),
-                            ),
-                          ),
-                          height: showSubNoteFooter ? 4.0 : 12.0,
-                        )
-                      : const SizedBox.shrink(),
-                  itemCount: notes.length + 1,
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                ),
-              ],
+              NoteDetailTabView(
+                account: account,
+                noteId: appearNote.id,
+                showSubNoteFooter: showSubNoteFooter,
+                verticalPadding: verticalPadding,
+                horizontalPadding: horizontalPadding,
+              ),
             ],
           ),
         ),
