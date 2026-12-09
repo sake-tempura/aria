@@ -247,6 +247,15 @@ bool _isJsonPrimitive(String text) {
   }
 }
 
+bool _isParsableJson(String text) {
+  try {
+    jsonDecode(text);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 _EnvelopeResult? _parseEnvelopeText(
   String text,
   Map<String, NotificationDigestRef> refMap,
@@ -386,6 +395,7 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
   if (whole?.topics case final topics?) {
     return ParsedNotificationDigest(topics: topics, fallbackText: null);
   }
+  if (whole == null && _isParsableJson(body)) return null;
 
   final scan = _scanJsonSpans(body);
   final candidates = scan.candidates;

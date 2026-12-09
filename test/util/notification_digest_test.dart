@@ -159,6 +159,12 @@ void main() {
     );
   });
 
+  test('notification digest parser rejects sole json without topics', () {
+    for (final response in ['{}', '{"unrelated":true}', '[]']) {
+      expect(parseNotificationDigestResponse(response, digestRefs()), isNull);
+    }
+  });
+
   test('notification digest parser rejects json primitives', () {
     for (final response in ['null', 'true', '42', '"要約"']) {
       expect(parseNotificationDigestResponse(response, digestRefs()), isNull);
