@@ -247,15 +247,6 @@ bool _isJsonPrimitive(String text) {
   }
 }
 
-bool _isParsableJson(String text) {
-  try {
-    jsonDecode(text);
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
 _EnvelopeResult? _parseEnvelopeText(
   String text,
   Map<String, NotificationDigestRef> refMap,
@@ -358,19 +349,70 @@ const _knownFenceLanguages = {
   'md',
   'yaml',
   'yml',
+  'html',
+  'css',
+  'scss',
   'text',
   'txt',
   'plaintext',
+  'python',
+  'py',
+  'xml',
+  'sql',
+  'sh',
+  'bash',
+  'shell',
+  'diff',
+  'csv',
 };
 
-String _stripFenceInfoString(String rest) {
+bool _isJsonEnvelopeStart(String text) {
+  final trimmed = text.trimLeft();
+  return trimmed.startsWith('{') || trimmed.startsWith('[');
+}
+
+Object? _parseJsonPrefix(String text) {
+  final candidate = text.trimLeft();
+  if (!_isJsonEnvelopeStart(candidate)) return null;
+  final end = _buildBracketMatches(candidate)[0];
+  if (end == null) return null;
+  try {
+    return jsonDecode(candidate.substring(0, end + 1));
+  } catch (_) {
+    return null;
+  }
+}
+
+bool _startsWithParsableJson(String text) {
+  return _parseJsonPrefix(text) != null;
+}
+
+bool _startsWithParsableDigestJson(String text) {
+  final parsed = _parseJsonPrefix(text);
+  return parsed != null && _findDigestEnvelope(parsed) != null;
+}
+
+String _stripFenceInfoString(String rest, [String continuation = '']) {
   if (rest.isEmpty) return '';
   final match = RegExp(r'^([A-Za-z][\w+#.-]*)([\s\S]*)$').firstMatch(rest);
   if (match == null) return rest;
-  final token = match.group(1)!.toLowerCase();
-  final tail = match.group(2)!.trim();
+  final token = match.group(1)!;
+  final after = match.group(2)!;
+  final tail = after.trim();
   if (tail.isEmpty) return '';
-  if (_knownFenceLanguages.contains(token) || tail.startsWith('{"topics"')) {
+  if (_startsWithParsableDigestJson(tail) &&
+      RegExp(r'^[A-Za-z][\w+#.-]*$').hasMatch(token)) {
+    return tail;
+  }
+  final multilineJsonText = continuation.isEmpty
+      ? tail
+      : '$tail\n$continuation';
+  if (_startsWithParsableJson(multilineJsonText) &&
+      _knownFenceLanguages.contains(token.toLowerCase())) {
+    return tail;
+  }
+  if (RegExp(r'^\s').hasMatch(after) &&
+      _knownFenceLanguages.contains(token.toLowerCase())) {
     return tail;
   }
   return rest;
@@ -443,7 +485,10 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
     ...lines.sublist(closingIndex + 1),
   ].join('\n').trim();
 
-  final firstContent = _stripFenceInfoString(openingRest.trim());
+  final firstContent = _stripFenceInfoString(
+    openingRest.trim(),
+    contentLines.join('\n'),
+  );
   return _FenceUnwrap(
     body: [
       if (firstContent.isNotEmpty) firstContent,
@@ -482,6 +527,14 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
   String response,
   Map<String, NotificationDigestRef> refMap,
 ) {
+  return _parseNotificationDigestResponse(response, refMap, 0);
+}
+
+ParsedNotificationDigest? _parseNotificationDigestResponse(
+  String response,
+  Map<String, NotificationDigestRef> refMap,
+  int depth,
+) {
   final trimmed = response
       .trim()
       .replaceAll('\r\n', '\n')
@@ -489,6 +542,23 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
   if (trimmed.isEmpty) return null;
   final fence = _unwrapWholeFence(trimmed);
   final body = fence.body;
+  Object? decodedBody;
+  var bodyIsJson = true;
+  try {
+    decodedBody = jsonDecode(body);
+  } catch (_) {
+    bodyIsJson = false;
+  }
+  final bodyIsNonDigestJson =
+      bodyIsJson && _findDigestEnvelope(decodedBody) == null;
+  if ((body.isEmpty || bodyIsNonDigestJson) && fence.trailingText.isNotEmpty) {
+    if (depth >= 8) return null;
+    return _parseNotificationDigestResponse(
+      fence.trailingText,
+      refMap,
+      depth + 1,
+    );
+  }
   if (body.isEmpty) return null;
 
   ParsedNotificationDigest withTrailingText(ParsedNotificationDigest parsed) {
@@ -510,11 +580,7 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
       ParsedNotificationDigest(topics: topics, fallbackText: null),
     );
   }
-  if (whole == null &&
-      _isParsableJson(body) &&
-      fence.trailingText.trim().isEmpty) {
-    return null;
-  }
+  if (whole == null && bodyIsJson) return null;
 
   final scan = _scanJsonSpans(body);
   final candidates = scan.candidates;

@@ -176,6 +176,40 @@ void main() {
     }
   });
 
+  test('notification digest parser strips only fence info strings', () {
+    final multiline = parseNotificationDigestResponse(
+      '```json{\n"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]\n}\n```',
+      digestRefs(),
+    );
+    expect(multiline?.topics.single.refs.single.noteId, 'note2');
+
+    expect(
+      parseNotificationDigestResponse(
+        '```response{"topics":[]}\n```',
+        digestRefs(),
+      )?.topics,
+      isEmpty,
+    );
+
+    final naturalLanguage = parseNotificationDigestResponse(
+      '```GPU was the main topic\n[]\n```',
+      digestRefs(),
+    );
+    expect(naturalLanguage?.fallbackText, 'GPU was the main topic');
+  });
+
+  test(
+    'notification digest parser uses a digest block after an unrelated block',
+    () {
+      final parsed = parseNotificationDigestResponse(
+        '```\n[]\n```\n```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n```',
+        digestRefs(),
+      );
+
+      expect(parsed?.topics.single.refs.single.noteId, 'note2');
+    },
+  );
+
   test(
     'notification digest parser allows backticks inside inline json strings',
     () {
