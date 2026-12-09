@@ -121,8 +121,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get confirmBeforePostingMediaWithoutComment => 'キャプションなしでメディアを投稿する前に確認する';
 	@override String get confirmBeforeReact => 'リアクションする前に確認する';
 	@override String get confirmBeforeRenote => 'リノートする前に確認する';
+	@override String get captcha => 'CAPTCHA';
+	@override String get testcaptchaPassed => 'テストCAPTCHAに合格しました';
+	@override String get testcaptchaPrompt => 'ai-chan-kawaii と入力してください';
 	@override String get contactForm => 'お問い合わせ';
-	@override String get contactFormCaptchaUnsupported => 'このサーバーではCAPTCHAが必要です。このクライアントではまだ送信できません。';
 	@override String get contactFormContentHelp => '20文字以上で入力してください。';
 	@override String get content => '内容';
 	@override String get copied => 'クリップボードにコピーしました';
