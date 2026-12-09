@@ -284,6 +284,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmModel => 'モデル';
 	@override String get llmModerationQueueNotification => 'LLMモデレーションキューに新しい項目があります';
 	@override String get llmNotificationDigest => '通知をLLMで要約';
+	@override String get llmNotificationDigestEmpty => '重要な通知はありません。';
 	@override String get llmPostReviewAltTexts => '代替テキスト';
 	@override String get llmPostReviewCw => '内容警告';
 	@override String get llmPostReviewNoIssues => '問題は見つかりませんでした。';

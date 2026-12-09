@@ -704,6 +704,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Digest notifications with LLM'
 	String get llmNotificationDigest => 'Digest notifications with LLM';
 
+	/// en-US: 'No important notifications.'
+	String get llmNotificationDigestEmpty => 'No important notifications.';
+
 	/// en-US: 'Alt text'
 	String get llmPostReviewAltTexts => 'Alt text';
 

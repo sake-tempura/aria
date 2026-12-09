@@ -14,6 +14,7 @@ import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
 import '../../util/notification_digest.dart';
+import '../dialog/notification_digest_dialog.dart';
 import '../widget/follow_requests_list_view.dart';
 import '../widget/notifications_list_view.dart';
 import '../widget/timeline_list_view.dart';
@@ -39,11 +40,15 @@ class const NotificationsPage({super.key, required final Account account})
               IconButton(
                 tooltip: t.aria.llmNotificationDigest,
                 onPressed: () async {
+                  final overlayState = Overlay.of(context, rootOverlay: true);
+                  final uiContext = overlayState.context;
+                  final misskey = ref.read(misskeyProvider(account));
+                  final llmService = ref.read(
+                    tempuraLlmServiceProvider(account),
+                  );
                   final notifications = await futureWithDialog(
-                    context,
-                    ref
-                        .read(misskeyProvider(account))
-                        .i
+                    uiContext,
+                    misskey.i
                         .notifications(
                           const INotificationsRequest(
                             limit: notificationDigestLimit,
@@ -51,40 +56,62 @@ class const NotificationsPage({super.key, required final Account account})
                           ),
                         )
                         .then((value) => value.toList()),
+                    overlayState: overlayState,
                   );
-                  if (!context.mounted || notifications == null) return;
+                  if (!uiContext.mounted || notifications == null) return;
                   final prepared = prepareNotificationsForDigest(notifications);
                   if (prepared.count == 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t.misskey.noNotifications)),
+                    await showDialog<void>(
+                      context: uiContext,
+                      builder: (context) => NotificationDigestDialog(
+                        account: account,
+                        digest: const ParsedNotificationDigest(
+                          topics: [],
+                          fallbackText: null,
+                        ),
+                      ),
                     );
                     return;
                   }
                   if (prepared.includesHomeContent ||
                       prepared.includesFollowersOnlyContent) {
                     final confirmed = await confirmLlmUse(
-                      context: context,
+                      context: uiContext,
                       visibility: prepared.includesHomeContent
                           ? NoteVisibility.home
                           : NoteVisibility.followers,
                     );
-                    if (!context.mounted || !confirmed) return;
+                    if (!uiContext.mounted || !confirmed) return;
                   }
-                  final result = await futureWithDialog(
-                    context,
-                    ref
-                        .read(tempuraLlmServiceProvider(account))
+                  final digest = await futureWithDialog(
+                    uiContext,
+                    llmService
                         .generate(
                           text: prepared.promptInput,
-                          prompt: 'Summarize these Misskey notifications into a concise digest. Group similar events into at most 5 topics, preserve important mentions/replies, and use the same language as the notification content. Do not invent facts, usernames, or URLs, and do not include URLs in the output.',
+                          prompt: buildNotificationDigestPrompt(),
                           purpose: 'notification-digest',
-                        ),
+                        )
+                        .then((response) {
+                          final parsed = parseNotificationDigestResponse(
+                            response,
+                            prepared.refs,
+                          );
+                          if (parsed == null) {
+                            throw const TempuraLlmException(
+                              'invalid notification digest response',
+                            );
+                          }
+                          return parsed;
+                        }),
+                    overlayState: overlayState,
                   );
-                  if (!context.mounted || result == null) return;
-                  await showLlmTextResult(
-                    context: context,
-                    title: t.aria.llmNotificationDigest,
-                    result: result,
+                  if (!uiContext.mounted || digest == null) return;
+                  await showDialog<void>(
+                    context: uiContext,
+                    builder: (context) => NotificationDigestDialog(
+                      account: account,
+                      digest: digest,
+                    ),
                   );
                 },
                 icon: const Icon(Icons.smart_toy),
