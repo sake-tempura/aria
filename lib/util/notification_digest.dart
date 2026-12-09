@@ -398,16 +398,11 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
 
   final lines = trimmed.split('\n');
   final openingRest = lines.first.trim().substring(3);
-  final inlineCloseIndex = openingRest.lastIndexOf('```');
-  if (inlineCloseIndex >= 0) {
-    final inner = openingRest.substring(0, inlineCloseIndex).trim();
-    final sameLineTrailing = openingRest.substring(inlineCloseIndex + 3).trim();
+  if (openingRest.endsWith('```')) {
+    final inner = openingRest.substring(0, openingRest.length - 3).trim();
     return _FenceUnwrap(
       body: unwrapInlineBody(inner),
-      trailingText: [
-        if (sameLineTrailing.isNotEmpty) sameLineTrailing,
-        ...lines.sublist(1),
-      ].join('\n').trim(),
+      trailingText: lines.sublist(1).join('\n').trim(),
     );
   }
 

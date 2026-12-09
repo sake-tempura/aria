@@ -177,6 +177,21 @@ void main() {
   });
 
   test(
+    'notification digest parser allows backticks inside inline json strings',
+    () {
+      for (final response in [
+        '```json {"topics":[{"title":"```","summary":"Summary","refs":["n2"]}]}\n```',
+        '```json {"topics":[{"title":"```","summary":"Summary","refs":["n2"]}]}```',
+      ]) {
+        final parsed = parseNotificationDigestResponse(response, digestRefs());
+
+        expect(parsed?.topics.single.title, '```');
+        expect(parsed?.topics.single.refs.single.noteId, 'note2');
+      }
+    },
+  );
+
+  test(
     'notification digest parser keeps prose outside multiple fenced blocks',
     () {
       final parsed = parseNotificationDigestResponse(
