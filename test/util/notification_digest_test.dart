@@ -164,14 +164,31 @@ void main() {
   });
 
   test('notification digest parser keeps text after a closing fence', () {
-    final parsed = parseNotificationDigestResponse(
+    for (final response in [
       '```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n``` 補足です',
-      digestRefs(),
-    );
+      '```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n```\n補足です',
+      '```json\r\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\r\n```\r\n補足です',
+    ]) {
+      final parsed = parseNotificationDigestResponse(response, digestRefs());
 
-    expect(parsed?.topics.single.title, 'Topic');
-    expect(parsed?.fallbackText, '補足です');
+      expect(parsed?.topics.single.title, 'Topic');
+      expect(parsed?.fallbackText, '補足です');
+    }
   });
+
+  test(
+    'notification digest parser keeps prose outside multiple fenced blocks',
+    () {
+      final parsed = parseNotificationDigestResponse(
+        '```\n[]\n```\n要約です。\n```\n(参考)\n```',
+        digestRefs(),
+      );
+
+      expect(parsed?.topics, isEmpty);
+      expect(parsed?.fallbackText, contains('要約です。'));
+      expect(parsed?.fallbackText, contains('(参考)'));
+    },
+  );
 
   test('notification digest parser rejects malformed digest schema', () {
     expect(

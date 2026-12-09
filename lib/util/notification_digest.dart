@@ -388,47 +388,67 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
     return _FenceUnwrap(body: trimmed, trailingText: '');
   }
 
-  if (!trimmed.contains('\n')) {
-    if (!trimmed.endsWith('```') || trimmed.length < 6) {
-      return _FenceUnwrap(body: trimmed, trailingText: '');
-    }
-    final inner = trimmed.substring(3, trimmed.length - 3).trim();
+  String unwrapInlineBody(String inner) {
     if (RegExp(r'^[A-Za-z][\w+#.-]*$').hasMatch(inner) &&
         !_knownFenceLanguages.contains(inner.toLowerCase())) {
-      return _FenceUnwrap(body: inner, trailingText: '');
+      return inner;
     }
-    return _FenceUnwrap(body: _stripFenceInfoString(inner), trailingText: '');
+    return _stripFenceInfoString(inner);
   }
 
   final lines = trimmed.split('\n');
+  final openingRest = lines.first.trim().substring(3);
+  final inlineCloseIndex = openingRest.lastIndexOf('```');
+  if (inlineCloseIndex >= 0) {
+    final inner = openingRest.substring(0, inlineCloseIndex).trim();
+    final sameLineTrailing = openingRest.substring(inlineCloseIndex + 3).trim();
+    return _FenceUnwrap(
+      body: unwrapInlineBody(inner),
+      trailingText: [
+        if (sameLineTrailing.isNotEmpty) sameLineTrailing,
+        ...lines.sublist(1),
+      ].join('\n').trim(),
+    );
+  }
+
   if (lines.length < 2) {
     return _FenceUnwrap(body: trimmed, trailingText: '');
   }
-  final lastLine = lines.last.trim();
-  final List<String> contentLines;
-  var trailingText = '';
-  if (lastLine == '```') {
-    contentLines = lines.sublist(1, lines.length - 1);
-  } else if (lastLine.startsWith('```') && lastLine.length > 3) {
-    trailingText = lastLine.substring(3).trim();
-    contentLines = lines.sublist(1, lines.length - 1);
-  } else if (lastLine.endsWith('```') && lastLine.length > 3) {
-    final inlineContent = lastLine.substring(0, lastLine.length - 3).trim();
-    contentLines = [
-      ...lines.sublist(1, lines.length - 1),
-      if (inlineContent.isNotEmpty) inlineContent,
-    ];
-  } else {
-    return _FenceUnwrap(body: trimmed, trailingText: '');
-  }
-  for (var index = 1; index < lines.length - 1; index++) {
-    if (lines[index].trim().startsWith('```')) {
-      return _FenceUnwrap(body: trimmed, trailingText: '');
+
+  var closingIndex = -1;
+  var closingStartsLine = false;
+  var inlineContent = '';
+  for (var index = 1; index < lines.length; index++) {
+    final line = lines[index].trim();
+    if (line.startsWith('```')) {
+      closingIndex = index;
+      closingStartsLine = true;
+      break;
+    }
+    if (line.endsWith('```') && line.length > 3) {
+      closingIndex = index;
+      inlineContent = line.substring(0, line.length - 3).trim();
+      break;
     }
   }
+  if (closingIndex < 0) {
+    return _FenceUnwrap(body: trimmed, trailingText: '');
+  }
 
-  final openingRest = lines.first.trim().substring(3).trim();
-  final firstContent = _stripFenceInfoString(openingRest);
+  final contentLines = [
+    ...lines.sublist(1, closingIndex),
+    if (inlineContent.isNotEmpty) inlineContent,
+  ];
+  final closingLine = lines[closingIndex].trim();
+  final sameLineTrailing = closingStartsLine && closingLine.length > 3
+      ? closingLine.substring(3).trim()
+      : '';
+  final trailingText = [
+    if (sameLineTrailing.isNotEmpty) sameLineTrailing,
+    ...lines.sublist(closingIndex + 1),
+  ].join('\n').trim();
+
+  final firstContent = _stripFenceInfoString(openingRest.trim());
   return _FenceUnwrap(
     body: [
       if (firstContent.isNotEmpty) firstContent,
@@ -495,7 +515,11 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
       ParsedNotificationDigest(topics: topics, fallbackText: null),
     );
   }
-  if (whole == null && _isParsableJson(body)) return null;
+  if (whole == null &&
+      _isParsableJson(body) &&
+      fence.trailingText.trim().isEmpty) {
+    return null;
+  }
 
   final scan = _scanJsonSpans(body);
   final candidates = scan.candidates;
