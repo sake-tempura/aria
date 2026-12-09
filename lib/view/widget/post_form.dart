@@ -1852,8 +1852,8 @@ class const _PostFormFooter({
     focusNode.requestFocus();
   }
 
-  void _clearPost(WidgetRef ref) {
-    ref
+  Future<void> _clearPost(WidgetRef ref) async {
+    await ref
         .read(postNotifierProvider(account, noteId: noteId).notifier)
         .clearContent();
     ref

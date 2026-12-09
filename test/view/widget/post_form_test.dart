@@ -7,19 +7,40 @@ import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/note_draft_repository_provider.dart';
+import 'package:aria/provider/note_notifier_provider.dart';
 import 'package:aria/provider/post_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:aria/provider/tempura_capabilities_provider.dart';
+import 'package:aria/repository/note_draft_repository.dart';
 import 'package:aria/view/widget/post_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../test_util/dummy_me_detailed.dart';
+import '../../test_util/dummy_note.dart';
 import '../../test_util/dummy_note_draft.dart';
 import '../../test_util/fake_note_draft_repository.dart';
 import '../../test_util/fake_shared_preferences.dart';
+
+class RecordingNoteDraftRepository extends FakeNoteDraftRepository {
+  final deletedKeys = <String>[];
+
+  @override
+  Future<void> deleteDraft({
+    required Account account,
+    String? tabId,
+    String? replyId,
+    String? renoteId,
+    String? channelId,
+  }) async {
+    deletedKeys.add(
+      'tab=$tabId,reply=$replyId,renote=$renoteId,channel=$channelId',
+    );
+  }
+}
 
 Future<void> setupPostForm(
   WidgetTester tester, {
@@ -27,6 +48,8 @@ Future<void> setupPostForm(
   TempuraCapabilities capabilities = TempuraCapabilities.unsupported,
   TextEditingController? controller,
   NoteDraft? initialDraft,
+  NoteDraftRepository? noteDraftRepository,
+  List<Override> overrides = const [],
 }) async {
   const account = Account(host: 'misskey.tld', username: 'testuser');
   await tester.pumpWidget(
@@ -41,7 +64,7 @@ Future<void> setupPostForm(
         misskeyProvider(account)
             .overrideWithValue(Misskey(serverUrl: Uri.https(account.host))),
         noteDraftRepositoryProvider.overrideWithValue(
-          AsyncValue.data(FakeNoteDraftRepository()),
+          AsyncValue.data(noteDraftRepository ?? FakeNoteDraftRepository()),
         ),
         postNotifierProvider(account)
             .overrideWithBuild((_, _) => initialDraft ?? dummyNoteDraft),
@@ -50,6 +73,7 @@ Future<void> setupPostForm(
             .overrideWithBuild((_, _) => <String>[]),
         tempuraCapabilitiesProvider(account)
             .overrideWithValue(AsyncValue.data(capabilities)),
+        ...overrides,
       ],
       child: MaterialApp(
         home: Scaffold(
@@ -210,5 +234,36 @@ void main() {
     expect(draft.hashtag, 'tag');
     expect(draft.scheduledDelete, same(scheduledDelete));
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('should delete a quote draft by its original key when cleared', (
+    tester,
+  ) async {
+    const account = Account(host: 'misskey.tld', username: 'testuser');
+    final repository = RecordingNoteDraftRepository();
+    await setupPostForm(
+      tester,
+      generalSettings: const GeneralSettings(postFormActions: ['clearPost']),
+      initialDraft: dummyNoteDraft.copyWith(
+        text: 'hello',
+        renoteId: 'quoted-note',
+        renote: dummyNote.copyWith(id: 'quoted-note'),
+      ),
+      noteDraftRepository: repository,
+      overrides: [
+        noteNotifierProvider(
+          account,
+          'quoted-note',
+        ).overrideWithBuild((_, _) => dummyNote.copyWith(id: 'quoted-note')),
+      ],
+    );
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+
+    expect(repository.deletedKeys, [
+      'tab=null,reply=null,renote=quoted-note,channel=null',
+    ]);
   });
 }

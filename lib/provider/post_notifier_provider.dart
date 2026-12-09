@@ -489,7 +489,10 @@ class PostNotifier extends _$PostNotifier {
     }
   }
 
-  void clearContent() {
+  Future<void> clearContent() async {
+    _saveScheduled = false;
+    _timer?.cancel();
+    final draft = state;
     state = state.copyWith(
       text: null,
       cw: null,
@@ -501,7 +504,7 @@ class PostNotifier extends _$PostNotifier {
       scheduledAt: null,
       isActuallyScheduled: false,
     );
-    _scheduleSave();
+    await _deleteDraft(_tabSettings, draft);
   }
 
   Future<void> reset({bool keepHashtag = false}) async {
