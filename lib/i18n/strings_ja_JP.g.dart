@@ -494,6 +494,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get sendMessageConfirm => 'このメッセージを送信しますか？';
 	@override String get server => 'サーバー';
 	@override String get serverUrl => 'サーバーのURL';
+	@override String get secureAuthenticationFailed => 'パスワードまたは認証コードが正しくありません。';
 	@override String get serverRecommendedPreferences => 'サーバー推奨設定';
 	@override String get serverRecommendedPreferencesDescription => 'サーバーが推奨する設定を確認し、必要なものだけを適用できます。';
 	@override String get serverRecommendedPreferencesUpdateAvailableTitle => 'サーバー推奨設定があります';
@@ -579,6 +580,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		const TextSpan(text: 'のフォローを解除しますか？'),
 	]);
 	@override String get unfollowedYou => 'フォローを解除しました';
+	@override String get unsupportedSecureSigninFlow => 'このログイン方法ではAriaでアカウント整理を実行できません。サーバーのWeb UIを使用してください。';
 	@override String get untilDate => 'この日まで';
 	@override String get uploaded => 'アップロードしました';
 	@override String get useThisEmoji => 'この絵文字を使う';

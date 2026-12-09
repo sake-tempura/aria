@@ -1289,6 +1289,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Server URL'
 	String get serverUrl => 'Server URL';
 
+	/// en-US: 'Incorrect password or authentication code.'
+	String get secureAuthenticationFailed => 'Incorrect password or authentication code.';
+
 	/// en-US: 'Server recommended settings'
 	String get serverRecommendedPreferences => 'Server recommended settings';
 
@@ -1532,6 +1535,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Unfollowed you'
 	String get unfollowedYou => 'Unfollowed you';
+
+	/// en-US: 'This sign-in flow is not supported for account cleanup in Aria. Use the server's web interface.'
+	String get unsupportedSecureSigninFlow => 'This sign-in flow is not supported for account cleanup in Aria. Use the server\'s web interface.';
 
 	/// en-US: 'Until'
 	String get untilDate => 'Until';
