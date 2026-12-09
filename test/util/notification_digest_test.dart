@@ -211,6 +211,19 @@ void main() {
   );
 
   test(
+    'notification digest parser keeps trailing text after an inline fence',
+    () {
+      final parsed = parseNotificationDigestResponse(
+        '```json {"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}``` 補足です',
+        digestRefs(),
+      );
+
+      expect(parsed?.topics.single.refs.single.noteId, 'note2');
+      expect(parsed?.fallbackText, '補足です');
+    },
+  );
+
+  test(
     'notification digest parser allows backticks inside inline json strings',
     () {
       for (final response in [

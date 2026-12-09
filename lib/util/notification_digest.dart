@@ -392,6 +392,15 @@ bool _startsWithParsableDigestJson(String text) {
   return parsed != null && _findDigestEnvelope(parsed) != null;
 }
 
+bool _isParsableJsonText(String text) {
+  try {
+    jsonDecode(text);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 String _stripFenceInfoString(String rest, [String continuation = '']) {
   if (rest.isEmpty) return '';
   final match = RegExp(r'^([A-Za-z][\w+#.-]*)([\s\S]*)$').firstMatch(rest);
@@ -440,12 +449,22 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
 
   final lines = trimmed.split('\n');
   final openingRest = lines.first.trim().substring(3);
-  if (openingRest.endsWith('```')) {
-    final inner = openingRest.substring(0, openingRest.length - 3).trim();
-    return _FenceUnwrap(
-      body: unwrapInlineBody(inner),
-      trailingText: lines.sublist(1).join('\n').trim(),
-    );
+  final inlineCloseIndex = openingRest.lastIndexOf('```');
+  if (inlineCloseIndex >= 0) {
+    final inner = openingRest.substring(0, inlineCloseIndex).trim();
+    final inlineBody = unwrapInlineBody(inner);
+    if (openingRest.endsWith('```') || _isParsableJsonText(inlineBody)) {
+      final sameLineTrailing = openingRest
+          .substring(inlineCloseIndex + 3)
+          .trim();
+      return _FenceUnwrap(
+        body: inlineBody,
+        trailingText: [
+          if (sameLineTrailing.isNotEmpty) sameLineTrailing,
+          ...lines.sublist(1),
+        ].join('\n').trim(),
+      );
+    }
   }
 
   if (lines.length < 2) {
