@@ -346,10 +346,71 @@ _JsonSpanScan _scanJsonSpans(String body) {
   );
 }
 
+const _knownFenceLanguages = {
+  'json',
+  'jsonc',
+  'json5',
+  'typescript',
+  'ts',
+  'javascript',
+  'js',
+  'markdown',
+  'md',
+  'yaml',
+  'yml',
+  'text',
+  'txt',
+  'plaintext',
+};
+
+String _stripFenceInfoString(String rest) {
+  if (rest.isEmpty) return '';
+  final match = RegExp(r'^([A-Za-z][\w+#.-]*)([\s\S]*)$').firstMatch(rest);
+  if (match == null) return rest;
+  final token = match.group(1)!.toLowerCase();
+  final tail = match.group(2)!.trim();
+  if (tail.isEmpty) return '';
+  if (_knownFenceLanguages.contains(token) || tail.startsWith('{"topics"')) {
+    return tail;
+  }
+  return rest;
+}
+
 String _unwrapWholeFence(String trimmed) {
-  final match = RegExp(r'^```(?:[A-Za-z][\w+#.-]*)?[ \t]*\n([\s\S]*?)\n?```$')
-      .firstMatch(trimmed);
-  return match?.group(1)?.trim() ?? trimmed;
+  if (!trimmed.startsWith('```') || trimmed.startsWith('````')) return trimmed;
+
+  if (!trimmed.contains('\n')) {
+    if (!trimmed.endsWith('```') || trimmed.length < 6) return trimmed;
+    return _stripFenceInfoString(
+      trimmed.substring(3, trimmed.length - 3).trim(),
+    );
+  }
+
+  final lines = trimmed.split('\n');
+  if (lines.length < 2) return trimmed;
+  final lastLine = lines.last.trim();
+  final List<String> contentLines;
+  if (lastLine == '```') {
+    contentLines = lines.sublist(1, lines.length - 1);
+  } else if (lastLine.endsWith('```') && lastLine.length > 3) {
+    final inlineContent = lastLine.substring(0, lastLine.length - 3).trim();
+    contentLines = [
+      ...lines.sublist(1, lines.length - 1),
+      if (inlineContent.isNotEmpty) inlineContent,
+    ];
+  } else {
+    return trimmed;
+  }
+  for (var index = 1; index < lines.length - 1; index++) {
+    if (lines[index].trim().startsWith('```')) return trimmed;
+  }
+
+  final openingRest = lines.first.trim().substring(3).trim();
+  final firstContent = _stripFenceInfoString(openingRest);
+  return [
+    if (firstContent.isNotEmpty) firstContent,
+    ...contentLines,
+  ].join('\n').trim();
 }
 
 String _cleanFallbackText(String text) {

@@ -145,6 +145,17 @@ void main() {
     expect(parsed?.topics.single.refs.single.noteId, 'note2');
   });
 
+  test('notification digest parser accepts inline fenced json', () {
+    for (final response in [
+      '```json {"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}```',
+      '```json {"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n```',
+      '```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}```',
+    ]) {
+      final parsed = parseNotificationDigestResponse(response, digestRefs());
+      expect(parsed?.topics.single.refs.single.noteId, 'note2');
+    }
+  });
+
   test('notification digest parser rejects malformed digest schema', () {
     expect(
       parseNotificationDigestResponse('{"topics":"invalid"}', digestRefs()),
