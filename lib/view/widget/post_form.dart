@@ -1131,6 +1131,10 @@ Future<void> improvePostDraftWithLlm({
 }) async {
   final overlayState = Overlay.of(context, rootOverlay: true);
   final uiContext = overlayState.context;
+  final llmService = ref.read(tempuraLlmServiceProvider(account));
+  final postNotifier = ref.read(
+    postNotifierProvider(account, noteId: noteId).notifier,
+  );
   final text = draft.text;
   if (text == null || text.isEmpty) return;
   final confirmed = await confirmLlmUse(
@@ -1141,13 +1145,11 @@ Future<void> improvePostDraftWithLlm({
   if (!uiContext.mounted || !confirmed) return;
   final result = await futureWithDialog(
     uiContext,
-    ref
-        .read(tempuraLlmServiceProvider(account))
-        .generate(
-          text: text,
-          prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
-          purpose: 'text-transform',
-        ),
+    llmService.generate(
+      text: text,
+      prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
+      purpose: 'text-transform',
+    ),
     overlayState: overlayState,
   );
   if (!uiContext.mounted || result == null || result.isEmpty) {
@@ -1157,9 +1159,7 @@ Future<void> improvePostDraftWithLlm({
     context: uiContext,
     title: t.aria.llmImproveDraft,
     result: result,
-    onApply: () => ref
-        .read(postNotifierProvider(account, noteId: noteId).notifier)
-        .setText(result),
+    onApply: () => postNotifier.setText(result),
   );
 }
 
@@ -1173,7 +1173,17 @@ Future<void> reviewPostDraftWithLlm({
 }) async {
   final overlayState = Overlay.of(context, rootOverlay: true);
   final uiContext = overlayState.context;
+  final container = ProviderScope.containerOf(context, listen: false);
   final attachesProvider = attachesNotifierProvider(account, noteId: noteId);
+  final attachesNotifier = ref.read(attachesProvider.notifier);
+  final llmService = ref.read(tempuraLlmServiceProvider(account));
+  final postNotifier = ref.read(
+    postNotifierProvider(account, noteId: noteId).notifier,
+  );
+  final misskey = ref.read(misskeyProvider(account));
+  final sendImageUris = ref
+      .read(tempuraLlmSettingsNotifierProvider(account))
+      .assumeImageInputCapable;
   final attaches = ref.read(attachesProvider);
   if (!hasPostReviewableDraftContent(
     text: draft.text,
@@ -1186,7 +1196,7 @@ Future<void> reviewPostDraftWithLlm({
   if (attaches.isNotEmpty) {
     final uploadedFiles = await futureWithDialog(
       uiContext,
-      ref.read(attachesProvider.notifier).uploadAll(),
+      attachesNotifier.uploadAll(),
       overlayState: overlayState,
     );
     if (!uiContext.mounted || uploadedFiles == null) return;
@@ -1206,26 +1216,21 @@ Future<void> reviewPostDraftWithLlm({
   );
   if (!uiContext.mounted || !confirmed) return;
   final mediaFiles = selectPostReviewMediaFiles(files);
-  final sendImageUris = ref
-      .read(tempuraLlmSettingsNotifierProvider(account))
-      .assumeImageInputCapable;
   final review = await futureWithDialog(
     uiContext,
     Future(() async {
-      final response = await ref
-          .read(tempuraLlmServiceProvider(account))
-          .generate(
-            text: buildPostReviewUserContent(
-              text: draft.text ?? '',
-              cw: draft.cw,
-              files: mediaFiles,
-            ),
-            prompt: buildPostReviewPrompt(),
-            purpose: 'post-review',
-            fileUris: sendImageUris
-                ? mediaFiles.map((media) => media.file.url).toList()
-                : null,
-          );
+      final response = await llmService.generate(
+        text: buildPostReviewUserContent(
+          text: draft.text ?? '',
+          cw: draft.cw,
+          files: mediaFiles,
+        ),
+        prompt: buildPostReviewPrompt(),
+        purpose: 'post-review',
+        fileUris: sendImageUris
+            ? mediaFiles.map((media) => media.file.url).toList()
+            : null,
+      );
       final parsed = parsePostReviewResponse(response);
       if (parsed == null) {
         throw const TempuraLlmException('invalid post review response');
@@ -1258,16 +1263,14 @@ Future<void> reviewPostDraftWithLlm({
     review: review,
     files: files,
     onApplyCw: (value) async {
-      ref
-          .read(postNotifierProvider(account, noteId: noteId).notifier)
-          .setCw(value);
+      postNotifier.setCw(value);
       useCw.value = true;
       return true;
     },
     onApplyAlt: (fileIndex, value) async {
       if (fileIndex <= 0 || fileIndex > files.length) return false;
       final targetFileId = files[fileIndex - 1].id;
-      final currentFiles = ref.read(attachesProvider);
+      final currentFiles = container.read(attachesProvider);
       final index = currentFiles.indexWhere(
         (postFile) =>
             postFile is DrivePostFile && postFile.file.id == targetFileId,
@@ -1277,9 +1280,7 @@ Future<void> reviewPostDraftWithLlm({
         case DrivePostFile(:final file):
           final updatedFile = await futureWithDialog(
             uiContext,
-            ref
-                .read(misskeyProvider(account))
-                .apiService
+            misskey.apiService
                 .post<Map<String, dynamic>>('drive/files/update', {
                   'fileId': file.id,
                   'comment': value,
@@ -1288,16 +1289,15 @@ Future<void> reviewPostDraftWithLlm({
             overlayState: overlayState,
           );
           if (updatedFile == null) return false;
-          ref
-              .read(attachesProvider.notifier)
-              .replace(index, DrivePostFile.fromDriveFile(updatedFile));
+          attachesNotifier.replace(
+            index,
+            DrivePostFile.fromDriveFile(updatedFile),
+          );
           return true;
         case LocalPostFile(:final comment):
           if (comment == value) return true;
           final file = currentFiles[index] as LocalPostFile;
-          ref
-              .read(attachesProvider.notifier)
-              .replace(index, file.copyWith(comment: value));
+          attachesNotifier.replace(index, file.copyWith(comment: value));
           return true;
       }
     },
