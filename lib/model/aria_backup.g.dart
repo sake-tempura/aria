@@ -19,6 +19,11 @@ AriaBackup _$AriaBackupFromJson(Map<String, dynamic> json) => AriaBackup(
       : GeneralSettings.fromJson(
           json['generalSettings'] as Map<String, dynamic>,
         ),
+  externalInfoSettings: json['externalInfoSettings'] == null
+      ? null
+      : ExternalInfoSettings.fromJson(
+          json['externalInfoSettings'] as Map<String, dynamic>,
+        ),
   themes: (json['themes'] as List<dynamic>?)?.map((e) => e as String).toList(),
   aiscriptStorage: (json['aiscriptStorage'] as Map<String, dynamic>?)?.map(
     (k, e) => MapEntry(k, Map<String, String>.from(e as Map)),
@@ -36,6 +41,7 @@ Map<String, dynamic> _$AriaBackupToJson(AriaBackup instance) =>
         (k, e) => MapEntry(k, e.toJson()),
       ),
       'generalSettings': ?instance.generalSettings?.toJson(),
+      'externalInfoSettings': ?instance.externalInfoSettings?.toJson(),
       'themes': ?instance.themes,
       'aiscriptStorage': ?instance.aiscriptStorage,
       'noteDrafts': ?instance.noteDrafts,

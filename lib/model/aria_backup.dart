@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'account_settings.dart';
+import 'external_info_settings.dart';
 import 'general_settings.dart';
 import 'tab_settings.dart';
 
@@ -14,6 +15,7 @@ class const AriaBackup({
   final List<TabSettings>? timelineTabs,
   final Map<String, AccountSettings>? accountSettings,
   final GeneralSettings? generalSettings,
+  final ExternalInfoSettings? externalInfoSettings,
   final List<String>? themes,
   final Map<String, Map<String, String>>? aiscriptStorage,
   final List<Map<String, dynamic>>? noteDrafts,
