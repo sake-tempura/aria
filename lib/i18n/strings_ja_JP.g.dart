@@ -273,6 +273,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get lineHeight => '行間';
 	@override String get llmAdditionalParameters => '追加パラメータ (JSON)';
 	@override String get llmApiKey => 'APIキー';
+	@override String get llmApplyAltText => '代替テキストを適用';
+	@override String get llmApplyCw => 'CWを適用';
 	@override String get llmBaseUrl => 'ベースURL';
 	@override String get llmDirectMode => 'OpenAI互換APIへ直接接続';
 	@override String get llmDirectModeDescription => '設定したAPIへこの端末から直接接続します';
@@ -282,6 +284,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmModel => 'モデル';
 	@override String get llmModerationQueueNotification => 'LLMモデレーションキューに新しい項目があります';
 	@override String get llmNotificationDigest => '通知をLLMで要約';
+	@override String get llmPostReviewAltTexts => '代替テキスト';
+	@override String get llmPostReviewCw => '内容警告';
+	@override String get llmPostReviewNoIssues => '問題は見つかりませんでした。';
+	@override String get llmPostReviewSuggestions => '改善提案';
 	@override String get llmPresencePenalty => 'Presence penalty';
 	@override String get llmPrivacy => 'LLMのプライバシー';
 	@override String get llmPrivacyAcknowledged => 'プライバシー警告を確認済み';

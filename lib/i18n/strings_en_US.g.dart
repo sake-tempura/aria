@@ -671,6 +671,12 @@ class Translations$aria$en_US {
 	/// en-US: 'API key'
 	String get llmApiKey => 'API key';
 
+	/// en-US: 'Apply alt text'
+	String get llmApplyAltText => 'Apply alt text';
+
+	/// en-US: 'Apply CW'
+	String get llmApplyCw => 'Apply CW';
+
 	/// en-US: 'Base URL'
 	String get llmBaseUrl => 'Base URL';
 
@@ -697,6 +703,18 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Digest notifications with LLM'
 	String get llmNotificationDigest => 'Digest notifications with LLM';
+
+	/// en-US: 'Alt text'
+	String get llmPostReviewAltTexts => 'Alt text';
+
+	/// en-US: 'Content warning'
+	String get llmPostReviewCw => 'Content warning';
+
+	/// en-US: 'No issues found.'
+	String get llmPostReviewNoIssues => 'No issues found.';
+
+	/// en-US: 'Suggestions'
+	String get llmPostReviewSuggestions => 'Suggestions';
 
 	/// en-US: 'Presence penalty'
 	String get llmPresencePenalty => 'Presence penalty';

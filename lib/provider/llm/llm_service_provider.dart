@@ -41,7 +41,7 @@ bool? llmModelSupportsImageInput(NotesLlmModel model) {
   return values.any(containsImage);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 TempuraLlmService tempuraLlmService(Ref ref, Account account) {
   return TempuraLlmService(ref: ref, account: account);
 }

@@ -13,6 +13,7 @@ import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
+import '../../util/notification_digest.dart';
 import '../widget/follow_requests_list_view.dart';
 import '../widget/notifications_list_view.dart';
 import '../widget/timeline_list_view.dart';
@@ -38,41 +39,44 @@ class const NotificationsPage({super.key, required final Account account})
               IconButton(
                 tooltip: t.aria.llmNotificationDigest,
                 onPressed: () async {
-                  final confirmed = await confirmLlmUse(
-                    context: context,
-                    visibility: NoteVisibility.home,
-                  );
-                  if (!context.mounted || !confirmed) return;
                   final notifications = await futureWithDialog(
                     context,
                     ref
                         .read(misskeyProvider(account))
                         .i
-                        .notifications(const INotificationsRequest(limit: 30))
+                        .notifications(
+                          const INotificationsRequest(
+                            limit: notificationDigestLimit,
+                            markAsRead: false,
+                          ),
+                        )
                         .then((value) => value.toList()),
                   );
                   if (!context.mounted || notifications == null) return;
-                  final text = notifications
-                      .map((notification) {
-                        final user = notification.user;
-                        final note = notification.note;
-                        return [
-                          'type: ${notification.type?.name ?? 'unknown'}',
-                          if (user != null) 'user: ${user.username}',
-                          if (note?.cw case final cw?) 'cw: $cw',
-                          if (note?.text case final noteText?)
-                            'text: $noteText',
-                        ].join('\n');
-                      })
-                      .join('\n---\n');
-                  if (text.isEmpty) return;
+                  final prepared = prepareNotificationsForDigest(notifications);
+                  if (prepared.count == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(t.misskey.noNotifications)),
+                    );
+                    return;
+                  }
+                  if (prepared.includesHomeContent ||
+                      prepared.includesFollowersOnlyContent) {
+                    final confirmed = await confirmLlmUse(
+                      context: context,
+                      visibility: prepared.includesHomeContent
+                          ? NoteVisibility.home
+                          : NoteVisibility.followers,
+                    );
+                    if (!context.mounted || !confirmed) return;
+                  }
                   final result = await futureWithDialog(
                     context,
                     ref
                         .read(tempuraLlmServiceProvider(account))
                         .generate(
-                          text: text,
-                          prompt: 'Summarize these Misskey notifications into a concise digest. Group similar events, preserve important mentions/replies, and use the same language as the notification content. Do not expose private note contents beyond this conversation.',
+                          text: prepared.promptInput,
+                          prompt: 'Summarize these Misskey notifications into a concise digest. Group similar events into at most 5 topics, preserve important mentions/replies, and use the same language as the notification content. Do not invent facts, usernames, or URLs, and do not include URLs in the output.',
                           purpose: 'notification-digest',
                         ),
                   );
