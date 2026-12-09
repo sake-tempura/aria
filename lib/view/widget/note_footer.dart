@@ -490,7 +490,7 @@ class const _RenoteButton({
                         .add(result);
                     myRenotingNoteId.value = result.id;
                   }
-                } else if (quoteFooterActionEnabled) {
+                } else {
                   final result = await showModalBottomSheet<Note>(
                     context: context,
                     builder: (context) =>
@@ -499,17 +499,6 @@ class const _RenoteButton({
                   );
                   if (result != null) {
                     myRenotingNoteId.value = result.id;
-                  }
-                } else {
-                  unawaited(
-                    ref
-                        .read(postNotifierProvider(account).notifier)
-                        .setRenote(note),
-                  );
-                  if (focusPostForm case final focusPostForm?) {
-                    focusPostForm();
-                  } else {
-                    await context.push('/$account/post');
                   }
                 }
               }

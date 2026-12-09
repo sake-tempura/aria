@@ -591,7 +591,7 @@ void main() {
       expect(find.byType(RenoteSheet), findsOne);
     });
 
-    testWidgets('should open a post page on tap if a quote button is hidden', (
+    testWidgets('should show a renote sheet even if a quote button is hidden', (
       tester,
     ) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');
@@ -606,88 +606,35 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pumpAndSettle();
-      expect(find.textContaining('/$account/post'), findsOne);
-      await tester.pump(const Duration(seconds: 3));
+      expect(find.byType(RenoteSheet), findsOne);
+      expect(find.textContaining('/$account/post'), findsNothing);
     });
 
-    testWidgets('should call a callback on tap if a quote button is hidden', (
-      tester,
-    ) async {
-      const account = Account(host: 'misskey.tld', username: 'testuser');
-      final note = dummyNote.copyWith(id: 'test');
-      bool tapped = false;
-      await setupWidget(
-        tester,
-        account: account,
-        note: note,
-        focusPostForm: () => tapped = true,
-        generalSettings: const GeneralSettings(
-          showQuoteButtonInNoteFooter: false,
-        ),
-      );
-      await tester.tap(find.byIcon(Icons.repeat_rounded));
-      await tester.pumpAndSettle();
-      expect(tapped, isTrue);
-      expect(
-        tester.container().read(postNotifierProvider(account)).renoteId,
-        same(note.id),
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('should renote a renoted note', (tester) async {
-      const account = Account(host: 'misskey.tld', username: 'testuser');
-      final renote = dummyNote.copyWith(id: 'renote');
-      final note = dummyNote.copyWith(
-        id: 'test',
-        renoteId: renote.id,
-        renote: renote,
-      );
-      await setupWidget(
-        tester,
-        account: account,
-        note: note,
-        focusPostForm: () {},
-        generalSettings: const GeneralSettings(
-          showQuoteButtonInNoteFooter: false,
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.repeat_rounded));
-      await tester.pumpAndSettle();
-      expect(
-        tester.container().read(postNotifierProvider(account)).renoteId,
-        same(renote.id),
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('should renote a quote note', (tester) async {
-      const account = Account(host: 'misskey.tld', username: 'testuser');
-      final renote = dummyNote.copyWith(id: 'renote');
-      final note = dummyNote.copyWith(
-        id: 'test',
-        text: 'quote',
-        renoteId: renote.id,
-        renote: renote,
-      );
-      await setupWidget(
-        tester,
-        account: account,
-        note: note,
-        focusPostForm: () {},
-        generalSettings: const GeneralSettings(
-          showQuoteButtonInNoteFooter: false,
-        ),
-      );
-      await tester.tap(find.byIcon(Icons.repeat_rounded));
-      await tester.pumpAndSettle();
-      expect(
-        tester.container().read(postNotifierProvider(account)).renoteId,
-        same(note.id),
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
+    testWidgets(
+      'should not open a post form when tapping renote with a hidden quote button',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(id: 'test');
+        bool tapped = false;
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          focusPostForm: () => tapped = true,
+          generalSettings: const GeneralSettings(
+            showQuoteButtonInNoteFooter: false,
+          ),
+        );
+        await tester.tap(find.byIcon(Icons.repeat_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(RenoteSheet), findsOne);
+        expect(tapped, isFalse);
+        expect(
+          tester.container().read(postNotifierProvider(account)).renoteId,
+          isNull,
+        );
+      },
+    );
 
     testWidgets('should not show renoted users on long press if not renoted', (
       tester,
