@@ -5,6 +5,7 @@ import '../../constant/max_content_width.dart';
 import '../../i18n/strings.g.dart';
 import '../dialog/external_info_settings_dialog.dart';
 import '../widget/earthquake_history_card.dart';
+import '../widget/earthquake_warning_card.dart';
 import '../widget/weather_forecast_card.dart';
 
 class const ExternalInfoPage({super.key}) extends ConsumerWidget {
@@ -48,6 +49,7 @@ class const ExternalInfoPage({super.key}) extends ConsumerWidget {
               ),
               const WeatherForecastCard(),
               const EarthquakeHistoryCard(),
+              const EarthquakeWarningCard(),
               const SizedBox(height: 16.0),
             ],
           ),

@@ -39,6 +39,46 @@ ExternalInfoSettings _$ExternalInfoSettingsFromJson(
   earthquakeHistoryCount:
       (json['earthquakeHistoryCount'] as num?)?.toInt() ??
       defaultEarthquakeHistoryCount,
+  enableEarthquakeWarning: json['enableEarthquakeWarning'] as bool? ?? false,
+  earthquakeWarningIntensity:
+      json['earthquakeWarningIntensity'] as String? ??
+      defaultEarthquakeWarningIntensity,
+  enableEarthquakeWarningTts:
+      json['enableEarthquakeWarningTts'] as bool? ?? false,
+  earthquakeWarningTtsVoice: json['earthquakeWarningTtsVoice'] as String?,
+  earthquakeWarningToastDurationMs:
+      (json['earthquakeWarningToastDurationMs'] as num?)?.toInt() ??
+      defaultEarthquakeWarningToastDurationMs,
+  earthquakeWarningTtsRate:
+      (json['earthquakeWarningTtsRate'] as num?)?.toDouble() ??
+      defaultEarthquakeWarningTtsRate,
+  earthquakeWarningNotificationStyle:
+      json['earthquakeWarningNotificationStyle'] as String? ??
+      defaultEarthquakeWarningNotificationStyle,
+  earthquakeWarningRegionFilter:
+      (json['earthquakeWarningRegionFilter'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  enableEarthquakeWarningRegionFilter:
+      json['enableEarthquakeWarningRegionFilter'] as bool? ?? false,
+  earthquakeWarningThrottleTimeSec:
+      (json['earthquakeWarningThrottleTimeSec'] as num?)?.toInt() ??
+      defaultEarthquakeWarningThrottleTimeSec,
+  earthquakeWarningIgnoreTraining:
+      json['earthquakeWarningIgnoreTraining'] as bool? ?? true,
+  earthquakeWarningConnectionNotify:
+      json['earthquakeWarningConnectionNotify'] as bool? ?? true,
+  earthquakeWarningLogLevel:
+      json['earthquakeWarningLogLevel'] as String? ??
+      defaultEarthquakeWarningLogLevel,
+  earthquakeWarningReportNumber: (json['earthquakeWarningReportNumber'] as num?)
+      ?.toInt(),
+  earthquakeWarningFinalOnly:
+      json['earthquakeWarningFinalOnly'] as bool? ?? false,
+  earthquakeWarningReportFilterMode:
+      json['earthquakeWarningReportFilterMode'] as String? ??
+      defaultEarthquakeWarningReportFilterMode,
 );
 
 Map<String, dynamic> _$ExternalInfoSettingsToJson(
@@ -57,4 +97,24 @@ Map<String, dynamic> _$ExternalInfoSettingsToJson(
   'earthquakeApiUrl': instance.earthquakeApiUrl,
   'earthquakeRefreshIntervalSec': instance.earthquakeRefreshIntervalSec,
   'earthquakeHistoryCount': instance.earthquakeHistoryCount,
+  'enableEarthquakeWarning': instance.enableEarthquakeWarning,
+  'earthquakeWarningIntensity': instance.earthquakeWarningIntensity,
+  'enableEarthquakeWarningTts': instance.enableEarthquakeWarningTts,
+  'earthquakeWarningTtsVoice': ?instance.earthquakeWarningTtsVoice,
+  'earthquakeWarningToastDurationMs': instance.earthquakeWarningToastDurationMs,
+  'earthquakeWarningTtsRate': instance.earthquakeWarningTtsRate,
+  'earthquakeWarningNotificationStyle':
+      instance.earthquakeWarningNotificationStyle,
+  'earthquakeWarningRegionFilter': instance.earthquakeWarningRegionFilter,
+  'enableEarthquakeWarningRegionFilter':
+      instance.enableEarthquakeWarningRegionFilter,
+  'earthquakeWarningThrottleTimeSec': instance.earthquakeWarningThrottleTimeSec,
+  'earthquakeWarningIgnoreTraining': instance.earthquakeWarningIgnoreTraining,
+  'earthquakeWarningConnectionNotify':
+      instance.earthquakeWarningConnectionNotify,
+  'earthquakeWarningLogLevel': instance.earthquakeWarningLogLevel,
+  'earthquakeWarningReportNumber': ?instance.earthquakeWarningReportNumber,
+  'earthquakeWarningFinalOnly': instance.earthquakeWarningFinalOnly,
+  'earthquakeWarningReportFilterMode':
+      instance.earthquakeWarningReportFilterMode,
 };

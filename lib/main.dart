@@ -46,6 +46,7 @@ import 'router/router.dart';
 import 'util/get_retry_delay.dart';
 import 'util/twemoji.dart';
 import 'view/dialog/error_message_dialog.dart';
+import 'view/widget/earthquake_warning_listener.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -878,6 +879,9 @@ class const Aria({super.key}) extends HookConsumerWidget {
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       scrollBehavior: const _AppScrollBehavior(),
+      builder: (context, child) => EarthquakeWarningListener(
+        child: child ?? const SizedBox.shrink(),
+      ),
       shortcuts: {
         ...WidgetsApp.defaultShortcuts,
         darkModeActivator: VoidCallbackIntent(() {

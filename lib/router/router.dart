@@ -34,6 +34,7 @@ import '../view/page/contact_form_page.dart';
 import '../view/page/crop_image_page.dart';
 import '../view/page/drive_file_page.dart';
 import '../view/page/drive_page.dart';
+import '../view/page/earthquake_warning_settings_page.dart';
 import '../view/page/emoji_page.dart';
 import '../view/page/explore/explore_page.dart';
 import '../view/page/explore/explore_users_page.dart';
@@ -148,6 +149,10 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/external-info',
         builder: (_, _) => const ExternalInfoPage(),
+      ),
+      GoRoute(
+        path: '/external-info/earthquake-warning',
+        builder: (_, _) => const EarthquakeWarningSettingsPage(),
       ),
       GoRoute(
         path: '/tempura-diff',
