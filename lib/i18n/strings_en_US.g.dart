@@ -252,11 +252,17 @@ class Translations$aria$en_US {
 	/// en-US: 'Confirm before renote'
 	String get confirmBeforeRenote => 'Confirm before renote';
 
+	/// en-US: 'CAPTCHA'
+	String get captcha => 'CAPTCHA';
+
+	/// en-US: 'Test captcha passed!'
+	String get testcaptchaPassed => 'Test captcha passed!';
+
+	/// en-US: 'Enter ai-chan-kawaii'
+	String get testcaptchaPrompt => 'Enter ai-chan-kawaii';
+
 	/// en-US: 'Contact form'
 	String get contactForm => 'Contact form';
-
-	/// en-US: 'This server requires CAPTCHA. Contact form submission is not supported in this client yet.'
-	String get contactFormCaptchaUnsupported => 'This server requires CAPTCHA. Contact form submission is not supported in this client yet.';
 
 	/// en-US: 'Please write at least 20 characters.'
 	String get contactFormContentHelp => 'Please write at least 20 characters.';

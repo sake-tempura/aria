@@ -10,8 +10,11 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/server_url_notifier_provider.dart';
+import '../../util/captcha.dart';
 import '../../util/contact_form.dart';
 import '../../util/future_with_dialog.dart';
+import '../widget/captcha_widget.dart';
 
 class const ContactFormPage({super.key, required final Account account})
     extends HookConsumerWidget {
@@ -32,11 +35,12 @@ class const ContactFormPage({super.key, required final Account account})
     final categories = enabledContactFormCategories(
       meta?.contactFormCategories ?? const <MetaContactFormCategory>[],
     );
-    final captchaEnabled =
-        (meta?.enableHcaptcha ?? false) ||
-        (meta?.enableMcaptcha ?? false) ||
-        (meta?.enableRecaptcha ?? false) ||
-        (meta?.enableTurnstile ?? false);
+    final captchaProvider = meta == null
+        ? null
+        : contactFormCaptchaProvider(meta);
+    final captchaToken = useState<String?>(null);
+    final captchaResetKey = useState(0);
+    final serverUrl = ref.watch(serverUrlNotifierProvider(account.host));
 
     useEffect(() {
       category.value ??= defaultContactFormCategory(categories);
@@ -56,8 +60,10 @@ class const ContactFormPage({super.key, required final Account account})
       misskeyController.text,
     );
     final canSubmit =
+        meta != null &&
         subjectController.text.trim().isNotEmpty &&
         contentController.text.trim().length >= 20 &&
+        (captchaProvider == null || captchaToken.value != null) &&
         switch (replyMethod.value) {
           ContactFormReplyMethod.email => isValidContactFormEmail(
             emailController.text,
@@ -83,18 +89,6 @@ class const ContactFormPage({super.key, required final Account account})
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (captchaEnabled)
-                            Card(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .errorContainer,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Text(
-                                  t.aria.contactFormCaptchaUnsupported,
-                                ),
-                              ),
-                            ),
                           TextField(
                             controller: subjectController,
                             decoration: InputDecoration(
@@ -174,49 +168,70 @@ class const ContactFormPage({super.key, required final Account account})
                             maxLines: 16,
                             maxLength: 10000,
                           ),
+                          if (meta != null && captchaProvider != null) ...[
+                            const SizedBox(height: 12.0),
+                            KeyedSubtree(
+                              key: ValueKey(captchaResetKey.value),
+                              child: TempuraCaptchaWidget(
+                                meta: meta,
+                                provider: captchaProvider,
+                                serverUrl: serverUrl,
+                                token: captchaToken.value,
+                                onTokenChanged: (token) =>
+                                    captchaToken.value = token,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 16.0),
                           FilledButton.icon(
-                            onPressed: captchaEnabled || !canSubmit
+                            onPressed: !canSubmit
                                 ? null
                                 : () async {
+                                    final baseRequest =
+                                        ContactFormSubmitRequest(
+                                          subject: subjectController.text
+                                              .trim(),
+                                          content: contentController.text
+                                              .trim(),
+                                          replyMethod: replyMethod.value,
+                                          email:
+                                              replyMethod.value ==
+                                                  ContactFormReplyMethod.email
+                                              ? emailController.text.trim()
+                                              : null,
+                                          misskeyUsername:
+                                              replyMethod.value ==
+                                                  ContactFormReplyMethod.misskey
+                                              ? trimmedMisskeyUsername
+                                              : null,
+                                          name:
+                                              nameController.text.trim().isEmpty
+                                              ? null
+                                              : nameController.text.trim(),
+                                          category:
+                                              category.value ??
+                                              (categories.isNotEmpty
+                                                  ? categories.first.key
+                                                  : null),
+                                        );
+                                    final request =
+                                        contactFormSubmitRequestWithCaptcha(
+                                          baseRequest,
+                                          captchaProvider,
+                                          captchaToken.value,
+                                        );
                                     final result = await futureWithDialog(
                                       context,
                                       ref
                                           .read(misskeyProvider(account))
-                                          .contactFormSubmit(
-                                            ContactFormSubmitRequest(
-                                              subject: subjectController.text
-                                                  .trim(),
-                                              content: contentController.text
-                                                  .trim(),
-                                              replyMethod: replyMethod.value,
-                                              email:
-                                                  replyMethod.value ==
-                                                      ContactFormReplyMethod
-                                                          .email
-                                                  ? emailController.text.trim()
-                                                  : null,
-                                              misskeyUsername:
-                                                  replyMethod.value ==
-                                                      ContactFormReplyMethod
-                                                          .misskey
-                                                  ? trimmedMisskeyUsername
-                                                  : null,
-                                              name:
-                                                  nameController.text
-                                                      .trim()
-                                                      .isEmpty
-                                                  ? null
-                                                  : nameController.text.trim(),
-                                              category:
-                                                  category.value ??
-                                                  (categories.isNotEmpty
-                                                      ? categories.first.key
-                                                      : null),
-                                            ),
-                                          ),
+                                          .contactFormSubmit(request),
                                     );
-                                    if (!context.mounted || result == null) {
+                                    if (!context.mounted) {
+                                      return;
+                                    }
+                                    if (result == null) {
+                                      captchaToken.value = null;
+                                      captchaResetKey.value++;
                                       return;
                                     }
                                     ScaffoldMessenger.of(context).showSnackBar(
