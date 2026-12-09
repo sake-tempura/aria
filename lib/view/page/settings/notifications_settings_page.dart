@@ -210,7 +210,7 @@ class const NotificationsSettingsPage({
       ref
           .read(misskeyProvider(account))
           .apiService
-          .post<void>(endpoint, const {}),
+          .post<void>(endpoint, <String, dynamic>{}),
     );
   }
 
