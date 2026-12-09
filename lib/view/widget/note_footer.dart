@@ -491,14 +491,46 @@ class const _RenoteButton({
                     myRenotingNoteId.value = result.id;
                   }
                 } else {
-                  final result = await showModalBottomSheet<Note>(
+                  final action = await showModalBottomSheet<String>(
                     context: context,
-                    builder: (context) =>
-                        RenoteSheet(account: account, note: note),
-                    clipBehavior: Clip.hardEdge,
+                    builder: (context) => ListView(
+                      shrinkWrap: true,
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.repeat_rounded),
+                          title: Text(t.misskey.renote),
+                          onTap: () => context.pop('renote'),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.format_quote),
+                          title: Text(t.misskey.quote),
+                          onTap: () => context.pop('quote'),
+                        ),
+                      ],
+                    ),
                   );
-                  if (result != null) {
-                    myRenotingNoteId.value = result.id;
+                  if (!context.mounted || action == null) return;
+                  if (action == 'quote') {
+                    unawaited(
+                      ref
+                          .read(postNotifierProvider(account).notifier)
+                          .setRenote(note),
+                    );
+                    if (focusPostForm case final focusPostForm?) {
+                      focusPostForm();
+                    } else {
+                      await context.push('/$account/post');
+                    }
+                  } else {
+                    final result = await showModalBottomSheet<Note>(
+                      context: context,
+                      builder: (context) =>
+                          RenoteSheet(account: account, note: note),
+                      clipBehavior: Clip.hardEdge,
+                    );
+                    if (result != null) {
+                      myRenotingNoteId.value = result.id;
+                    }
                   }
                 }
               }

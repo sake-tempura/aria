@@ -481,6 +481,9 @@ void main() {
       await setupWidget(tester, account: account, note: note, dio: dio);
       await tester.tap(find.byIcon(Icons.repeat_rounded));
       await tester.pumpAndSettle();
+      expect(find.text(t.misskey.quote), findsOne);
+      await tester.tap(find.text(t.misskey.renote));
+      await tester.pumpAndSettle();
       expect(find.byType(RenoteSheet), findsOne);
       await tester.tap(find.text(t.misskey.renote));
       await tester.pumpAndSettle();
@@ -520,6 +523,8 @@ void main() {
         await setupWidget(tester, account: account, note: note);
         expect(find.byIcon(Icons.block), findsNothing);
         await tester.tap(find.byIcon(Icons.repeat_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.misskey.renote));
         await tester.pumpAndSettle();
         expect(find.byType(RenoteSheet), findsOne);
       },
@@ -588,6 +593,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.misskey.renote));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(t.misskey.renote));
+      await tester.pumpAndSettle();
       expect(find.byType(RenoteSheet), findsOne);
     });
 
@@ -605,6 +612,9 @@ void main() {
         ),
       );
       await tester.tap(find.byIcon(Icons.repeat_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text(t.misskey.quote), findsOne);
+      await tester.tap(find.text(t.misskey.renote));
       await tester.pumpAndSettle();
       expect(find.byType(RenoteSheet), findsOne);
       expect(find.textContaining('/$account/post'), findsNothing);
@@ -627,6 +637,8 @@ void main() {
         );
         await tester.tap(find.byIcon(Icons.repeat_rounded));
         await tester.pumpAndSettle();
+        await tester.tap(find.text(t.misskey.renote));
+        await tester.pumpAndSettle();
         expect(find.byType(RenoteSheet), findsOne);
         expect(tapped, isFalse);
         expect(
@@ -635,6 +647,33 @@ void main() {
         );
       },
     );
+
+    testWidgets('should open a quote post form from the renote menu', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(id: 'test');
+      bool tapped = false;
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        focusPostForm: () => tapped = true,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.repeat_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.misskey.quote));
+      await tester.pumpAndSettle();
+      expect(tapped, isTrue);
+      expect(
+        tester.container().read(postNotifierProvider(account)).renoteId,
+        same(note.id),
+      );
+      await tester.pump(const Duration(seconds: 3));
+    });
 
     testWidgets('should not show renoted users on long press if not renoted', (
       tester,
