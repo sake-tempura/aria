@@ -376,24 +376,41 @@ String _stripFenceInfoString(String rest) {
   return rest;
 }
 
-String _unwrapWholeFence(String trimmed) {
-  if (!trimmed.startsWith('```') || trimmed.startsWith('````')) return trimmed;
+class _FenceUnwrap {
+  const new({required this.body, required this.trailingText});
+
+  final String body;
+  final String trailingText;
+}
+
+_FenceUnwrap _unwrapWholeFence(String trimmed) {
+  if (!trimmed.startsWith('```') || trimmed.startsWith('````')) {
+    return _FenceUnwrap(body: trimmed, trailingText: '');
+  }
 
   if (!trimmed.contains('\n')) {
-    if (!trimmed.endsWith('```') || trimmed.length < 6) return trimmed;
+    if (!trimmed.endsWith('```') || trimmed.length < 6) {
+      return _FenceUnwrap(body: trimmed, trailingText: '');
+    }
     final inner = trimmed.substring(3, trimmed.length - 3).trim();
     if (RegExp(r'^[A-Za-z][\w+#.-]*$').hasMatch(inner) &&
         !_knownFenceLanguages.contains(inner.toLowerCase())) {
-      return inner;
+      return _FenceUnwrap(body: inner, trailingText: '');
     }
-    return _stripFenceInfoString(inner);
+    return _FenceUnwrap(body: _stripFenceInfoString(inner), trailingText: '');
   }
 
   final lines = trimmed.split('\n');
-  if (lines.length < 2) return trimmed;
+  if (lines.length < 2) {
+    return _FenceUnwrap(body: trimmed, trailingText: '');
+  }
   final lastLine = lines.last.trim();
   final List<String> contentLines;
+  var trailingText = '';
   if (lastLine == '```') {
+    contentLines = lines.sublist(1, lines.length - 1);
+  } else if (lastLine.startsWith('```') && lastLine.length > 3) {
+    trailingText = lastLine.substring(3).trim();
     contentLines = lines.sublist(1, lines.length - 1);
   } else if (lastLine.endsWith('```') && lastLine.length > 3) {
     final inlineContent = lastLine.substring(0, lastLine.length - 3).trim();
@@ -402,18 +419,23 @@ String _unwrapWholeFence(String trimmed) {
       if (inlineContent.isNotEmpty) inlineContent,
     ];
   } else {
-    return trimmed;
+    return _FenceUnwrap(body: trimmed, trailingText: '');
   }
   for (var index = 1; index < lines.length - 1; index++) {
-    if (lines[index].trim().startsWith('```')) return trimmed;
+    if (lines[index].trim().startsWith('```')) {
+      return _FenceUnwrap(body: trimmed, trailingText: '');
+    }
   }
 
   final openingRest = lines.first.trim().substring(3).trim();
   final firstContent = _stripFenceInfoString(openingRest);
-  return [
-    if (firstContent.isNotEmpty) firstContent,
-    ...contentLines,
-  ].join('\n').trim();
+  return _FenceUnwrap(
+    body: [
+      if (firstContent.isNotEmpty) firstContent,
+      ...contentLines,
+    ].join('\n').trim(),
+    trailingText: trailingText,
+  );
 }
 
 String _cleanFallbackText(String text) {
@@ -450,14 +472,28 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
       .replaceAll('\r\n', '\n')
       .replaceAll('\r', '\n');
   if (trimmed.isEmpty) return null;
-  final body = _unwrapWholeFence(trimmed);
+  final fence = _unwrapWholeFence(trimmed);
+  final body = fence.body;
   if (body.isEmpty) return null;
+
+  ParsedNotificationDigest withTrailingText(ParsedNotificationDigest parsed) {
+    final trailing = _stripUrls(_cleanFallbackText(fence.trailingText));
+    if (trailing.isEmpty) return parsed;
+    return ParsedNotificationDigest(
+      topics: parsed.topics,
+      fallbackText: parsed.fallbackText == null
+          ? trailing
+          : '${parsed.fallbackText}\n$trailing',
+    );
+  }
 
   if (_isJsonPrimitive(body)) return null;
   final whole = _parseEnvelopeText(body, refMap);
   if (whole?.invalid ?? false) return null;
   if (whole?.topics case final topics?) {
-    return ParsedNotificationDigest(topics: topics, fallbackText: null);
+    return withTrailingText(
+      ParsedNotificationDigest(topics: topics, fallbackText: null),
+    );
   }
   if (whole == null && _isParsableJson(body)) return null;
 
@@ -495,19 +531,24 @@ ParsedNotificationDigest? parseNotificationDigestResponse(
   final fallbackText = _stripUrls(_cleanFallbackText(outside));
 
   if (adoptedTopics != null && !_hasOutsideProse(body, scan.topLevelSpans)) {
-    return ParsedNotificationDigest(
-      topics: adoptedTopics,
-      fallbackText: fallbackText.isEmpty ? null : fallbackText,
+    return withTrailingText(
+      ParsedNotificationDigest(
+        topics: adoptedTopics,
+        fallbackText: fallbackText.isEmpty ? null : fallbackText,
+      ),
     );
   }
   if (fallbackText.isNotEmpty) {
-    return ParsedNotificationDigest(
-      topics: const [],
-      fallbackText: fallbackText,
+    return withTrailingText(
+      ParsedNotificationDigest(topics: const [], fallbackText: fallbackText),
     );
   }
   if (adoptedTopics != null) {
-    return ParsedNotificationDigest(topics: adoptedTopics, fallbackText: null);
+    return withTrailingText(
+      ParsedNotificationDigest(topics: adoptedTopics, fallbackText: null),
+    );
   }
-  return const ParsedNotificationDigest(topics: [], fallbackText: null);
+  return withTrailingText(
+    const ParsedNotificationDigest(topics: [], fallbackText: null),
+  );
 }

@@ -163,6 +163,16 @@ void main() {
     expect(parsed?.fallbackText, 'None.');
   });
 
+  test('notification digest parser keeps text after a closing fence', () {
+    final parsed = parseNotificationDigestResponse(
+      '```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n``` 補足です',
+      digestRefs(),
+    );
+
+    expect(parsed?.topics.single.title, 'Topic');
+    expect(parsed?.fallbackText, '補足です');
+  });
+
   test('notification digest parser rejects malformed digest schema', () {
     expect(
       parseNotificationDigestResponse('{"topics":"invalid"}', digestRefs()),
