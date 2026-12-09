@@ -11,6 +11,7 @@ Future<T?> futureWithDialog<T>(
   String? message,
   bool overlay = true,
   bool throwOnError = false,
+  OverlayState? overlayState,
 }) async {
   OverlayEntry? entry;
   if (overlay) {
@@ -29,7 +30,11 @@ Future<T?> futureWithDialog<T>(
         ],
       ),
     );
-    Overlay.of(context).insert(entry);
+    if (overlayState != null) {
+      overlayState.insert(entry);
+    } else {
+      Overlay.of(context).insert(entry);
+    }
   }
   try {
     final result = await future;

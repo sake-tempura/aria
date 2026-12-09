@@ -1129,17 +1129,18 @@ Future<void> improvePostDraftWithLlm({
   required String? noteId,
   required NoteDraft draft,
 }) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  final overlayState = Overlay.of(context, rootOverlay: true);
+  final uiContext = overlayState.context;
   final text = draft.text;
   if (text == null || text.isEmpty) return;
   final confirmed = await confirmLlmUse(
-    context: rootContext,
+    context: uiContext,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
-  if (!rootContext.mounted || !confirmed) return;
+  if (!uiContext.mounted || !confirmed) return;
   final result = await futureWithDialog(
-    rootContext,
+    uiContext,
     ref
         .read(tempuraLlmServiceProvider(account))
         .generate(
@@ -1147,12 +1148,13 @@ Future<void> improvePostDraftWithLlm({
           prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
           purpose: 'text-transform',
         ),
+    overlayState: overlayState,
   );
-  if (!rootContext.mounted || result == null || result.isEmpty) {
+  if (!uiContext.mounted || result == null || result.isEmpty) {
     return;
   }
   await showLlmTextResult(
-    context: rootContext,
+    context: uiContext,
     title: t.aria.llmImproveDraft,
     result: result,
     onApply: () => ref
@@ -1169,7 +1171,8 @@ Future<void> reviewPostDraftWithLlm({
   required NoteDraft draft,
   required ValueNotifier<bool> useCw,
 }) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  final overlayState = Overlay.of(context, rootOverlay: true);
+  final uiContext = overlayState.context;
   final attachesProvider = attachesNotifierProvider(account, noteId: noteId);
   final attaches = ref.read(attachesProvider);
   if (!hasPostReviewableDraftContent(
@@ -1182,10 +1185,11 @@ Future<void> reviewPostDraftWithLlm({
   var files = <DriveFile>[];
   if (attaches.isNotEmpty) {
     final uploadedFiles = await futureWithDialog(
-      rootContext,
+      uiContext,
       ref.read(attachesProvider.notifier).uploadAll(),
+      overlayState: overlayState,
     );
-    if (!rootContext.mounted || uploadedFiles == null) return;
+    if (!uiContext.mounted || uploadedFiles == null) return;
     files = uploadedFiles;
   }
   if (!hasPostReviewableContent(
@@ -1196,17 +1200,17 @@ Future<void> reviewPostDraftWithLlm({
     return;
   }
   final confirmed = await confirmLlmUse(
-    context: rootContext,
+    context: uiContext,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
-  if (!rootContext.mounted || !confirmed) return;
+  if (!uiContext.mounted || !confirmed) return;
   final mediaFiles = selectPostReviewMediaFiles(files);
   final sendImageUris = ref
       .read(tempuraLlmSettingsNotifierProvider(account))
       .assumeImageInputCapable;
   final review = await futureWithDialog(
-    rootContext,
+    uiContext,
     Future(() async {
       final response = await ref
           .read(tempuraLlmServiceProvider(account))
@@ -1244,12 +1248,13 @@ Future<void> reviewPostDraftWithLlm({
             : const [],
       );
     }),
+    overlayState: overlayState,
   );
-  if (!rootContext.mounted || review == null) {
+  if (!uiContext.mounted || review == null) {
     return;
   }
   await showPostReviewSheet(
-    context: rootContext,
+    context: uiContext,
     review: review,
     files: files,
     onApplyCw: (value) async {
@@ -1271,7 +1276,7 @@ Future<void> reviewPostDraftWithLlm({
       switch (currentFiles[index]) {
         case DrivePostFile(:final file):
           final updatedFile = await futureWithDialog(
-            rootContext,
+            uiContext,
             ref
                 .read(misskeyProvider(account))
                 .apiService
@@ -1280,6 +1285,7 @@ Future<void> reviewPostDraftWithLlm({
                   'comment': value,
                 })
                 .then((response) => DriveFile.fromJson(response)),
+            overlayState: overlayState,
           );
           if (updatedFile == null) return false;
           ref
