@@ -1688,6 +1688,162 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Remote relationships may be incomplete. Only the range available through this server is shown.'
 	String get remoteFollowListPartialNotice => 'Remote relationships may be incomplete. Only the range available through this server is shown.';
+
+	/// en-US: 'External information'
+	String get externalInformation => 'External information';
+
+	/// en-US: 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, and the earthquake information service URL is requested periodically. No Misskey account token is sent.'
+	String get externalInfoPrivacyDescription => 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, and the earthquake information service URL is requested periodically. No Misskey account token is sent.';
+
+	/// en-US: 'External information settings'
+	String get externalInfoSettings => 'External information settings';
+
+	/// en-US: 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.'
+	String get invalidExternalInfoSettings => 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.';
+
+	/// en-US: 'Weather forecast'
+	String get weatherForecast => 'Weather forecast';
+
+	/// en-US: 'Earthquake history'
+	String get earthquakeHistory => 'Earthquake history';
+
+	/// en-US: 'Latitude'
+	String get latitude => 'Latitude';
+
+	/// en-US: 'Longitude'
+	String get longitude => 'Longitude';
+
+	/// en-US: 'Location name'
+	String get locationName => 'Location name';
+
+	/// en-US: 'Geocoding language'
+	String get geocodingLanguage => 'Geocoding language';
+
+	/// en-US: 'Search result limit'
+	String get searchResultLimit => 'Search result limit';
+
+	/// en-US: 'Weather model'
+	String get weatherModel => 'Weather model';
+
+	/// en-US: 'Forecast days'
+	String get forecastDays => 'Forecast days';
+
+	/// en-US: 'Refresh interval (seconds)'
+	String get refreshIntervalSeconds => 'Refresh interval (seconds)';
+
+	/// en-US: 'Show footer information'
+	String get showFooterInfo => 'Show footer information';
+
+	/// en-US: 'Footer format'
+	String get footerFormat => 'Footer format';
+
+	/// en-US: 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.'
+	String get footerFormatDescription => 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.';
+
+	/// en-US: 'Earthquake API URL'
+	String get earthquakeApiUrl => 'Earthquake API URL';
+
+	/// en-US: 'History count'
+	String get historyCount => 'History count';
+
+	/// en-US: 'Search location'
+	String get searchLocation => 'Search location';
+
+	/// en-US: 'Example: Tokyo, Osaka, San Francisco'
+	String get locationSearchHint => 'Example: Tokyo, Osaka, San Francisco';
+
+	/// en-US: 'No matching location was found. Try another keyword.'
+	String get locationSearchNoResults => 'No matching location was found. Try another keyword.';
+
+	/// en-US: '{count} locations found'
+	String locationSearchResults({required Object count}) => '${count} locations found';
+
+	/// en-US: 'Depth'
+	String get earthquakeDepth => 'Depth';
+
+	/// en-US: 'Clear sky'
+	String get weatherClearSky => 'Clear sky';
+
+	/// en-US: 'Mainly clear'
+	String get weatherMainlyClear => 'Mainly clear';
+
+	/// en-US: 'Partly cloudy'
+	String get weatherPartlyCloudy => 'Partly cloudy';
+
+	/// en-US: 'Overcast'
+	String get weatherOvercast => 'Overcast';
+
+	/// en-US: 'Fog'
+	String get weatherFog => 'Fog';
+
+	/// en-US: 'Rime fog'
+	String get weatherDepositingRimeFog => 'Rime fog';
+
+	/// en-US: 'Light drizzle'
+	String get weatherLightDrizzle => 'Light drizzle';
+
+	/// en-US: 'Drizzle'
+	String get weatherModerateDrizzle => 'Drizzle';
+
+	/// en-US: 'Dense drizzle'
+	String get weatherDenseDrizzle => 'Dense drizzle';
+
+	/// en-US: 'Freezing drizzle'
+	String get weatherFreezingDrizzle => 'Freezing drizzle';
+
+	/// en-US: 'Light rain'
+	String get weatherSlightRain => 'Light rain';
+
+	/// en-US: 'Rain'
+	String get weatherModerateRain => 'Rain';
+
+	/// en-US: 'Heavy rain'
+	String get weatherHeavyRain => 'Heavy rain';
+
+	/// en-US: 'Light freezing rain'
+	String get weatherLightFreezingRain => 'Light freezing rain';
+
+	/// en-US: 'Heavy freezing rain'
+	String get weatherHeavyFreezingRain => 'Heavy freezing rain';
+
+	/// en-US: 'Light snow'
+	String get weatherSlightSnowFall => 'Light snow';
+
+	/// en-US: 'Snow'
+	String get weatherModerateSnowFall => 'Snow';
+
+	/// en-US: 'Heavy snow'
+	String get weatherHeavySnowFall => 'Heavy snow';
+
+	/// en-US: 'Snow grains'
+	String get weatherSnowGrains => 'Snow grains';
+
+	/// en-US: 'Light rain showers'
+	String get weatherSlightRainShowers => 'Light rain showers';
+
+	/// en-US: 'Rain showers'
+	String get weatherModerateRainShowers => 'Rain showers';
+
+	/// en-US: 'Violent rain showers'
+	String get weatherViolentRainShowers => 'Violent rain showers';
+
+	/// en-US: 'Snow showers'
+	String get weatherSnowShowers => 'Snow showers';
+
+	/// en-US: 'Heavy snow showers'
+	String get weatherHeavySnowShowers => 'Heavy snow showers';
+
+	/// en-US: 'Thunderstorm'
+	String get weatherThunderstorm => 'Thunderstorm';
+
+	/// en-US: 'Thunderstorm with hail'
+	String get weatherThunderstormWithHail => 'Thunderstorm with hail';
+
+	/// en-US: 'Severe thunderstorm with hail'
+	String get weatherSevereThunderstormWithHail => 'Severe thunderstorm with hail';
+
+	/// en-US: 'Unknown'
+	String get weatherUnknown => 'Unknown';
 }
 
 // Path: misskey

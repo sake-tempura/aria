@@ -20,6 +20,7 @@ import '../../../provider/aiscript_storage_notifier_provider.dart';
 import '../../../provider/api/drive_files_notifier_provider.dart';
 import '../../../provider/api/misskey_provider.dart';
 import '../../../provider/cache_manager_provider.dart';
+import '../../../provider/external_info_settings_notifier_provider.dart';
 import '../../../provider/file_system_provider.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/isar_provider.dart';
@@ -63,6 +64,7 @@ class const ImportExportPage({super.key}) extends ConsumerWidget {
             viewedRenotes: const [],
             fxTwitterEmbedWarningConfirmedProvider: null,
           ),
+      externalInfoSettings: ref.read(externalInfoSettingsNotifierProvider),
       themes: ref.read(misskeyThemeCodesNotifierProvider),
       aiscriptStorage: {
         for (final account in accounts)
@@ -92,6 +94,11 @@ class const ImportExportPage({super.key}) extends ConsumerWidget {
       await ref
           .read(generalSettingsNotifierProvider.notifier)
           .import(generalSettings);
+    }
+    if (backup.externalInfoSettings case final externalInfoSettings?) {
+      await ref
+          .read(externalInfoSettingsNotifierProvider.notifier)
+          .update((_) => externalInfoSettings);
     }
     if (backup.themes case final themes?) {
       await ref.read(misskeyThemeCodesNotifierProvider.notifier).import(themes);

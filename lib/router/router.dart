@@ -37,6 +37,7 @@ import '../view/page/drive_page.dart';
 import '../view/page/emoji_page.dart';
 import '../view/page/explore/explore_page.dart';
 import '../view/page/explore/explore_users_page.dart';
+import '../view/page/external_info_page.dart';
 import '../view/page/favorites_page.dart';
 import '../view/page/gallery/gallery_edit_page.dart';
 import '../view/page/gallery/gallery_page.dart';
@@ -143,6 +144,10 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/about-tempura',
         builder: (_, _) => const AboutTempuraPage(),
+      ),
+      GoRoute(
+        path: '/external-info',
+        builder: (_, _) => const ExternalInfoPage(),
       ),
       GoRoute(
         path: '/tempura-diff',

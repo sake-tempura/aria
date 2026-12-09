@@ -28,20 +28,20 @@ $AriaBackupCopyWith<AriaBackup> get copyWith => _$AriaBackupCopyWithImpl<AriaBac
 @override
 bool operator ==(Object other) {
   final _this = this as AriaBackup;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AriaBackup&&const DeepCollectionEquality().equals(other.metadata, _this.metadata)&&const DeepCollectionEquality().equals(other.timelineTabs, _this.timelineTabs)&&const DeepCollectionEquality().equals(other.accountSettings, _this.accountSettings)&&(identical(other.generalSettings, _this.generalSettings) || other.generalSettings == _this.generalSettings)&&const DeepCollectionEquality().equals(other.themes, _this.themes)&&const DeepCollectionEquality().equals(other.aiscriptStorage, _this.aiscriptStorage)&&const DeepCollectionEquality().equals(other.noteDrafts, _this.noteDrafts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AriaBackup&&const DeepCollectionEquality().equals(other.metadata, _this.metadata)&&const DeepCollectionEquality().equals(other.timelineTabs, _this.timelineTabs)&&const DeepCollectionEquality().equals(other.accountSettings, _this.accountSettings)&&(identical(other.generalSettings, _this.generalSettings) || other.generalSettings == _this.generalSettings)&&(identical(other.externalInfoSettings, _this.externalInfoSettings) || other.externalInfoSettings == _this.externalInfoSettings)&&const DeepCollectionEquality().equals(other.themes, _this.themes)&&const DeepCollectionEquality().equals(other.aiscriptStorage, _this.aiscriptStorage)&&const DeepCollectionEquality().equals(other.noteDrafts, _this.noteDrafts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AriaBackup;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.metadata),const DeepCollectionEquality().hash(_this.timelineTabs),const DeepCollectionEquality().hash(_this.accountSettings),_this.generalSettings,const DeepCollectionEquality().hash(_this.themes),const DeepCollectionEquality().hash(_this.aiscriptStorage),const DeepCollectionEquality().hash(_this.noteDrafts));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.metadata),const DeepCollectionEquality().hash(_this.timelineTabs),const DeepCollectionEquality().hash(_this.accountSettings),_this.generalSettings,_this.externalInfoSettings,const DeepCollectionEquality().hash(_this.themes),const DeepCollectionEquality().hash(_this.aiscriptStorage),const DeepCollectionEquality().hash(_this.noteDrafts));
 }
 
 @override
 String toString() {
   final _this = this as AriaBackup;
-  return 'AriaBackup(metadata: ${_this.metadata}, timelineTabs: ${_this.timelineTabs}, accountSettings: ${_this.accountSettings}, generalSettings: ${_this.generalSettings}, themes: ${_this.themes}, aiscriptStorage: ${_this.aiscriptStorage}, noteDrafts: ${_this.noteDrafts})';
+  return 'AriaBackup(metadata: ${_this.metadata}, timelineTabs: ${_this.timelineTabs}, accountSettings: ${_this.accountSettings}, generalSettings: ${_this.generalSettings}, externalInfoSettings: ${_this.externalInfoSettings}, themes: ${_this.themes}, aiscriptStorage: ${_this.aiscriptStorage}, noteDrafts: ${_this.noteDrafts})';
 }
 
 
@@ -52,11 +52,11 @@ abstract mixin class $AriaBackupCopyWith<$Res>  {
   factory $AriaBackupCopyWith(AriaBackup value, $Res Function(AriaBackup) _then) = _$AriaBackupCopyWithImpl;
 @useResult
 $Res call({
- Map<String, dynamic>? metadata, List<TabSettings>? timelineTabs, Map<String, AccountSettings>? accountSettings, GeneralSettings? generalSettings, List<String>? themes, Map<String, Map<String, String>>? aiscriptStorage, List<Map<String, dynamic>>? noteDrafts
+ Map<String, dynamic>? metadata, List<TabSettings>? timelineTabs, Map<String, AccountSettings>? accountSettings, GeneralSettings? generalSettings, ExternalInfoSettings? externalInfoSettings, List<String>? themes, Map<String, Map<String, String>>? aiscriptStorage, List<Map<String, dynamic>>? noteDrafts
 });
 
 
-$GeneralSettingsCopyWith<$Res>? get generalSettings;
+$GeneralSettingsCopyWith<$Res>? get generalSettings;$ExternalInfoSettingsCopyWith<$Res>? get externalInfoSettings;
 
 }
 /// @nodoc
@@ -69,13 +69,14 @@ class _$AriaBackupCopyWithImpl<$Res>
 
 /// Create a copy of AriaBackup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? metadata = freezed,Object? timelineTabs = freezed,Object? accountSettings = freezed,Object? generalSettings = freezed,Object? themes = freezed,Object? aiscriptStorage = freezed,Object? noteDrafts = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? metadata = freezed,Object? timelineTabs = freezed,Object? accountSettings = freezed,Object? generalSettings = freezed,Object? externalInfoSettings = freezed,Object? themes = freezed,Object? aiscriptStorage = freezed,Object? noteDrafts = freezed,}) {
   return _then(AriaBackup(
 metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,timelineTabs: freezed == timelineTabs ? _self.timelineTabs : timelineTabs // ignore: cast_nullable_to_non_nullable
 as List<TabSettings>?,accountSettings: freezed == accountSettings ? _self.accountSettings : accountSettings // ignore: cast_nullable_to_non_nullable
 as Map<String, AccountSettings>?,generalSettings: freezed == generalSettings ? _self.generalSettings : generalSettings // ignore: cast_nullable_to_non_nullable
-as GeneralSettings?,themes: freezed == themes ? _self.themes : themes // ignore: cast_nullable_to_non_nullable
+as GeneralSettings?,externalInfoSettings: freezed == externalInfoSettings ? _self.externalInfoSettings : externalInfoSettings // ignore: cast_nullable_to_non_nullable
+as ExternalInfoSettings?,themes: freezed == themes ? _self.themes : themes // ignore: cast_nullable_to_non_nullable
 as List<String>?,aiscriptStorage: freezed == aiscriptStorage ? _self.aiscriptStorage : aiscriptStorage // ignore: cast_nullable_to_non_nullable
 as Map<String, Map<String, String>>?,noteDrafts: freezed == noteDrafts ? _self.noteDrafts : noteDrafts // ignore: cast_nullable_to_non_nullable
 as List<Map<String, dynamic>>?,
@@ -92,6 +93,18 @@ $GeneralSettingsCopyWith<$Res>? get generalSettings {
 
   return $GeneralSettingsCopyWith<$Res>(_self.generalSettings!, (value) {
     return _then(_self.copyWith(generalSettings: value));
+  });
+}/// Create a copy of AriaBackup
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ExternalInfoSettingsCopyWith<$Res>? get externalInfoSettings {
+    if (_self.externalInfoSettings == null) {
+    return null;
+  }
+
+  return $ExternalInfoSettingsCopyWith<$Res>(_self.externalInfoSettings!, (value) {
+    return _then(_self.copyWith(externalInfoSettings: value));
   });
 }
 }
