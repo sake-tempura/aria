@@ -261,6 +261,15 @@ class Translations$aria$en_US {
 	/// en-US: 'Enter ai-chan-kawaii'
 	String get testcaptchaPrompt => 'Enter ai-chan-kawaii';
 
+	/// en-US: 'ListenBrainz username'
+	String get listenbrainzUsername => 'ListenBrainz username';
+
+	/// en-US: 'Music'
+	String get listenBrainzProfileTitle => 'Music';
+
+	/// en-US: 'Now Playing'
+	String get listenBrainzNowPlaying => 'Now Playing';
+
 	/// en-US: 'Contact form'
 	String get contactForm => 'Contact form';
 

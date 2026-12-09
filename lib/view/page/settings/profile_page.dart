@@ -21,6 +21,7 @@ import '../../../provider/api/user_notifier_provider.dart';
 import '../../../provider/cache_manager_provider.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/misskey_colors_provider.dart';
+import '../../../provider/tempura_capabilities_provider.dart';
 import '../../../util/future_with_dialog.dart';
 import '../../dialog/confirmation_dialog.dart';
 import '../../dialog/field_dialog.dart';
@@ -123,11 +124,15 @@ class const ProfilePage({super.key, required final Account account})
     final followedMessageController = useTextEditingController(
       text: i.value?.followedMessage,
     );
+    final listenbrainzController = useTextEditingController(
+      text: i.value?.listenbrainz,
+    );
     final name = useState(i.value?.name);
     final description = useState(i.value?.description);
     final location = useState(i.value?.location);
     final fields = useState(i.value?.fields ?? []);
     final followedMessage = useState(i.value?.followedMessage);
+    final listenbrainz = useState(i.value?.listenbrainz);
     final showPreview = useState(false);
     ref.listen(iNotifierProvider(account), (_, i) {
       if (i case AsyncData(value: final i?)) {
@@ -140,6 +145,8 @@ class const ProfilePage({super.key, required final Account account})
         fields.value = i.fields ?? [];
         followedMessage.value = i.followedMessage;
         followedMessageController.text = i.followedMessage ?? '';
+        listenbrainz.value = i.listenbrainz;
+        listenbrainzController.text = i.listenbrainz ?? '';
       }
     });
     useEffect(() {
@@ -163,11 +170,22 @@ class const ProfilePage({super.key, required final Account account})
             ? followedMessageController.text
             : null,
       );
+      listenbrainzController.addListener(
+        () => listenbrainz.value = listenbrainzController.text.trim().isNotEmpty
+            ? listenbrainzController.text.trim()
+            : null,
+      );
       return;
     }, []);
     final colors = ref.watch(
       misskeyColorsProvider(Theme.brightnessOf(context)),
     );
+    final supportsListenbrainz =
+        ref
+            .watch(tempuraCapabilitiesProvider(account))
+            .value
+            ?.listenbrainzProfile ??
+        false;
 
     return AccountSettingsScaffold(
       account: account,
@@ -441,6 +459,46 @@ class const ProfilePage({super.key, required final Account account})
                   ),
                 ),
               ),
+              if (supportsListenbrainz) ...[
+                const SizedBox(height: 8.0),
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: Shortcuts(
+                      shortcuts: disablingTextShortcuts,
+                      child: TextField(
+                        controller: listenbrainzController,
+                        decoration: InputDecoration(
+                          labelText: t.aria.listenbrainzUsername,
+                          prefixIcon: const Icon(Icons.headphones),
+                          suffix: IconButton(
+                            style: IconButton.styleFrom(
+                              minimumSize: Size.zero,
+                              iconSize: 18.0,
+                              padding: const EdgeInsets.all(4.0),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            tooltip: t.misskey.save,
+                            onPressed: listenbrainz.value != i.listenbrainz
+                                ? () => futureWithDialog(
+                                    context,
+                                    ref
+                                        .read(
+                                          iNotifierProvider(account).notifier,
+                                        )
+                                        .setListenbrainz(listenbrainz.value),
+                                  )
+                                : null,
+                            icon: const Icon(Icons.save),
+                          ),
+                        ),
+                        onTapOutside: (_) => primaryFocus?.unfocus(),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8.0),
               Center(
                 child: Container(
