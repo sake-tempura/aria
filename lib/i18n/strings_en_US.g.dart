@@ -236,6 +236,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Background'
 	String get background => 'Background';
 
+	/// en-US: 'You are blocked'
+	String get blockedByUser => 'You are blocked';
+
+	/// en-US: 'You cannot follow @{user} or view their posts.'
+	String blockedByUserDescription({required Object user}) => 'You cannot follow @${user} or view their posts.';
+
+	/// en-US: 'You blocked this server'
+	String get blockedInstanceUserTitle => 'You blocked this server';
+
+	/// en-US: 'This user's server is blocked, so their profile cannot be shown.'
+	String get blockedInstanceUserDescription => 'This user\'s server is blocked, so their profile cannot be shown.';
+
 	/// en-US: 'Blocked you'
 	String get blockedYou => 'Blocked you';
 

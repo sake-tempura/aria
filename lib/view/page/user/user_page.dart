@@ -13,8 +13,10 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../../hook/confetti_controller_hook.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
+import '../../../util/instance_host.dart';
 import '../../widget/user_sheet.dart';
 import '../../widget/username_widget.dart';
 import 'user_clips.dart';
@@ -37,16 +39,27 @@ class const UserPage({
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref
-        .watch(
-          userNotifierProvider(
-            account,
-            userId: this.userId,
-            username: username,
-            host: host,
-          ),
-        )
-        .value;
+    final blockedInstances =
+        ref.watch(iNotifierProvider(account)).value?.blockedInstances ??
+        const <String>[];
+    final userHost = host;
+    final requestedInstanceBlocked =
+        userHost != null && isBlockedInstanceHost(blockedInstances, userHost);
+    final userAsync = requestedInstanceBlocked
+        ? null
+        : ref.watch(
+            userNotifierProvider(
+              account,
+              userId: this.userId,
+              username: username,
+              host: host,
+            ),
+          );
+    final user = userAsync?.value;
+    final userError = userAsync?.error;
+    final instanceBlockedByError =
+        userError is MisskeyException &&
+        userError.code == 'INSTANCE_BLOCKED_BY_USER';
     final userId = this.userId ?? user?.id;
     final now = DateTime.now();
     final isLocal = user != null && user.host == null;
@@ -60,7 +73,11 @@ class const UserPage({
       final birthday? => DateTime.tryParse(birthday),
       _ => null,
     };
-    final tabLength = userId != null
+    final isBlockedByUser = switch (user) {
+      UserDetailedNotMeWithRelations(:final isBlocked) => isBlocked,
+      _ => false,
+    };
+    final tabLength = userId != null && !isBlockedByUser
         ? 3 + (isLocal ? 6 : 0) + (isReactionsVisibile ? 1 : 0)
         : 1;
     final tabIndex = useRef(0);
@@ -82,6 +99,39 @@ class const UserPage({
       return () => controller.removeListener(callback);
     }, [controller]);
 
+    if (requestedInstanceBlocked || instanceBlockedByError) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.block, size: 64.0),
+                const SizedBox(height: 16.0),
+                Text(
+                  t.aria.blockedInstanceUserTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8.0),
+                Text(
+                  t.aria.blockedInstanceUserDescription,
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () =>
+                      context.push('/settings/accounts/$account/mute-block'),
+                  child: Text(t.misskey.configure),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Stack(
       children: [
         Scaffold(
@@ -93,16 +143,18 @@ class const UserPage({
                 ? TabBar(
                     tabs: [
                       Tab(text: t.misskey.overview),
-                      Tab(text: t.misskey.notes),
-                      if (isLocal) Tab(text: t.misskey.featured),
-                      Tab(text: t.misskey.files),
-                      if (isReactionsVisibile) Tab(text: t.misskey.reactions),
-                      if (isLocal) ...[
-                        Tab(text: t.misskey.clips),
-                        Tab(text: t.misskey.lists),
-                        Tab(text: t.misskey.pages),
-                        const Tab(text: 'Play'),
-                        Tab(text: t.misskey.gallery),
+                      if (!isBlockedByUser) ...[
+                        Tab(text: t.misskey.notes),
+                        if (isLocal) Tab(text: t.misskey.featured),
+                        Tab(text: t.misskey.files),
+                        if (isReactionsVisibile) Tab(text: t.misskey.reactions),
+                        if (isLocal) ...[
+                          Tab(text: t.misskey.clips),
+                          Tab(text: t.misskey.lists),
+                          Tab(text: t.misskey.pages),
+                          const Tab(text: 'Play'),
+                          Tab(text: t.misskey.gallery),
+                        ],
                       ],
                     ],
                     controller: controller,
@@ -139,7 +191,7 @@ class const UserPage({
                 username: username,
                 host: host,
               ),
-              if (userId != null) ...[
+              if (userId != null && !isBlockedByUser) ...[
                 UserNotes(account: account, userId: userId),
                 if (isLocal) UserFeatured(account: account, userId: userId),
                 UserFiles(account: account, userId: userId),
