@@ -4,11 +4,13 @@ import 'package:aria/extension/note_extension.dart';
 import 'package:aria/i18n/strings.g.dart';
 import 'package:aria/model/account.dart';
 import 'package:aria/model/general_settings.dart';
+import 'package:aria/model/tempura/llm_settings.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
 import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
 import 'package:aria/provider/api/translated_note_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
+import 'package:aria/provider/llm/llm_settings_notifier_provider.dart';
 import 'package:aria/provider/misskey_colors_provider.dart';
 import 'package:aria/provider/note_draft_repository_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
@@ -187,6 +189,50 @@ void main() {
         expect(rect.right, lessThanOrEqualTo(240));
       },
     );
+
+    testWidgets('should show summarize for a text note in direct LLM mode', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(id: 'test', text: 'text');
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['summarizeNote'],
+        ),
+        overrides: [
+          tempuraLlmSettingsNotifierProvider(account).overrideWithValue(
+            const TempuraLlmSettings(mode: TempuraLlmMode.direct),
+          ),
+        ],
+      );
+
+      expect(find.byIcon(Icons.smart_toy), findsOneWidget);
+    });
+
+    testWidgets('should not show summarize for an empty note', (tester) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(id: 'test');
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        generalSettings: const GeneralSettings(
+          showQuoteButtonInNoteFooter: false,
+          noteFooterActions: ['summarizeNote'],
+        ),
+        overrides: [
+          tempuraLlmSettingsNotifierProvider(account).overrideWithValue(
+            const TempuraLlmSettings(mode: TempuraLlmMode.direct),
+          ),
+        ],
+      );
+
+      expect(find.byIcon(Icons.smart_toy), findsNothing);
+    });
 
     testWidgets('should copy a local note link from a direct action', (
       tester,
