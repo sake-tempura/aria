@@ -56,7 +56,7 @@ final class AntennaNotesSearchNotifierProvider
 }
 
 String _$antennaNotesSearchNotifierHash() =>
-    r'b9f3b57717603a1573cbb764ea126ddd3b0545f8';
+    r'49f114730d42a9dd0fd7288ae18460a5a09d46b3';
 
 final class AntennaNotesSearchNotifierFamily extends $Family
     with

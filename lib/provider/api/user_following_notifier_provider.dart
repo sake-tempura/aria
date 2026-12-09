@@ -27,9 +27,7 @@ class UserFollowingNotifier extends _$UserFollowingNotifier {
         .users
         .following(UsersFollowingRequest(userId: userId, untilId: untilId));
     if (untilId != null) {
-      return followings.where(
-        (following) => following.id.compareTo(untilId) < 0,
-      );
+      return followings.where((following) => following.id != untilId);
     } else {
       return followings;
     }

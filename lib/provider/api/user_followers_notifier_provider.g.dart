@@ -55,7 +55,7 @@ final class UserFollowersNotifierProvider
 }
 
 String _$userFollowersNotifierHash() =>
-    r'e8fd3f07f5a94d4939279c9f9d14e43dd0697903';
+    r'4d3a5fafab8bb5aef33fe3c8c1abd0c253ece193';
 
 final class UserFollowersNotifierFamily extends $Family
     with

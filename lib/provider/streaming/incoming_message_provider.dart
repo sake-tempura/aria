@@ -33,5 +33,11 @@ Stream<IncomingMessage> incomingMessage(Ref ref, Account account) async* {
   if (kDebugMode) {
     debugPrint('webSocketChannel($account): done');
   }
-  ref.invalidate(webSocketChannelProvider(account));
+  unawaited(
+    Future(() {
+      if (ref.mounted) {
+        ref.invalidate(webSocketChannelProvider(account));
+      }
+    }),
+  );
 }
