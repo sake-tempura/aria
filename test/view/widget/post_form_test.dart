@@ -180,6 +180,8 @@ void main() {
       inviteCheck: false,
       avatarDecorationSearch: false,
       antennaExtensions: false,
+      antennaTimelineSearch: false,
+      antennaRemoveNote: false,
       serverOpenAIDestinationId: null,
     );
     await setupPostForm(

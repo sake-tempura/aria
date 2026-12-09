@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -11,6 +12,8 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/tempura/llm_settings.dart';
 import '../../provider/accounts_notifier_provider.dart';
+import '../../provider/antenna_removed_note_ids_notifier_provider.dart';
+import '../../provider/api/antennas_notifier_provider.dart';
 import '../../provider/api/clip_notes_notifier_provider.dart';
 import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
@@ -45,6 +48,7 @@ Future<void> showNoteSheet({
   required String noteId,
   bool renote = false,
   String? clipId,
+  String? antennaId,
   bool disableHeader = false,
 }) {
   return showModalBottomSheet(
@@ -54,6 +58,7 @@ Future<void> showNoteSheet({
       noteId: noteId,
       renote: renote,
       clipId: clipId,
+      antennaId: antennaId,
       disableHeader: disableHeader,
     ),
     clipBehavior: Clip.antiAlias,
@@ -67,6 +72,7 @@ class const NoteSheet({
   required final String noteId,
   final bool renote = false,
   final String? clipId,
+  final String? antennaId,
   final bool disableHeader = false,
 }) extends ConsumerWidget {
   @override
@@ -113,6 +119,16 @@ class const NoteSheet({
               ),
             ));
     final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final antenna = antennaId == null
+        ? null
+        : ref
+              .watch(antennasNotifierProvider(account))
+              .value
+              ?.firstWhereOrNull((antenna) => antenna.id == antennaId);
+    final canRemoveFromAntenna =
+        antennaId != null &&
+        !account.isGuest &&
+        (capabilities?.antennaRemoveNote ?? false);
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
     final canUseLlm =
         !account.isGuest &&
@@ -153,6 +169,57 @@ class const NoteSheet({
                 : null,
           ),
           const Divider(height: 0.0),
+          if (antennaId case final antennaId? when canRemoveFromAntenna)
+            ListTile(
+              leading: const Icon(Icons.close),
+              title: Text(t.misskey.removeFromAntenna),
+              onTap: () async {
+                final confirmed = await confirm(
+                  context,
+                  message: t.misskey.removeNoteFromAntennaConfirm(
+                    name: antenna?.name ?? '',
+                  ),
+                );
+                if (!context.mounted || !confirmed) return;
+                final removed = await futureWithDialog(
+                  context,
+                  ref
+                      .read(misskeyProvider(account))
+                      .antennas
+                      .removeNote(
+                        AntennasRemoveNoteRequest(
+                          antennaId: antennaId,
+                          noteId: appearNote.id,
+                        ),
+                      )
+                      .then((_) => true),
+                );
+                if (!context.mounted) return;
+                if (removed ?? false) {
+                  ref
+                      .read(
+                        antennaRemovedNoteIdsNotifierProvider(
+                          account,
+                          antennaId,
+                        ).notifier,
+                      )
+                      .add(appearNote.id);
+                  if (note.id != appearNote.id) {
+                    ref
+                        .read(
+                          antennaRemovedNoteIdsNotifierProvider(
+                            account,
+                            antennaId,
+                          ).notifier,
+                        )
+                        .add(note.id);
+                  }
+                  context.pop();
+                }
+              },
+              iconColor: Theme.of(context).colorScheme.error,
+              textColor: Theme.of(context).colorScheme.error,
+            ),
           if (clipId case final clipId?)
             ListTile(
               leading: const Icon(Icons.close),

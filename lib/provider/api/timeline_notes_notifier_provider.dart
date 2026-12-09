@@ -8,7 +8,9 @@ import '../../model/id.dart';
 import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/antenna_notes.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../antenna_removed_note_ids_notifier_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -21,6 +23,25 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     TabSettings tabSettings, {
     String? untilId,
   }) async* {
+    if (tabSettings.tabType == TabType.antenna) {
+      ref.listen(
+        antennaRemovedNoteIdsNotifierProvider(
+          tabSettings.account,
+          tabSettings.antennaId!,
+        ),
+        (_, removedNoteIds) {
+          final value = state.value;
+          if (value == null) return;
+          state = AsyncValue.data(
+            value.copyWith(
+              items: value.items
+                  .where((note) => !isRemovedFromAntenna(note, removedNoteIds))
+                  .toList(),
+            ),
+          );
+        },
+      );
+    }
     _customTimelineCursor = null;
     _customTimelineExhausted = false;
     final response = tabSettings.tabType == TabType.user
@@ -48,6 +69,17 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
   bool _customTimelineExhausted = false;
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
+
+  bool _isRemovedFromAntenna(Note note) {
+    if (tabSettings.tabType != TabType.antenna) return false;
+    final removedNoteIds = ref.read(
+      antennaRemovedNoteIdsNotifierProvider(
+        tabSettings.account,
+        tabSettings.antennaId!,
+      ),
+    );
+    return isRemovedFromAntenna(note, removedNoteIds);
+  }
 
   NotesCustomTimelineRequest get _customTimelineRequest =>
       tabSettings.customTimeline ??
@@ -328,7 +360,10 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           : await _fetchNotes(untilId: value.items.lastOrNull?.id);
       shouldLoadMore = response.isNotEmpty && response.length < 5;
       return PaginationState(
-        items: [...value.items, ...response],
+        items: [
+          ...value.items,
+          ...response,
+        ].where((note) => !_isRemovedFromAntenna(note)).toList(),
         isLastLoaded: _paginationState(response).isLastLoaded,
       );
     });

@@ -6,7 +6,9 @@ import '../../model/id.dart';
 import '../../model/pagination_state.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
+import '../../util/antenna_notes.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../antenna_removed_note_ids_notifier_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -19,6 +21,25 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
     TabSettings tabSettings, {
     String? sinceId,
   }) async* {
+    if (tabSettings.tabType == TabType.antenna) {
+      ref.listen(
+        antennaRemovedNoteIdsNotifierProvider(
+          tabSettings.account,
+          tabSettings.antennaId!,
+        ),
+        (_, removedNoteIds) {
+          final value = state.value;
+          if (value == null) return;
+          state = AsyncValue.data(
+            value.copyWith(
+              items: value.items
+                  .where((note) => !isRemovedFromAntenna(note, removedNoteIds))
+                  .toList(),
+            ),
+          );
+        },
+      );
+    }
     _initialSinceId = sinceId;
     _customTimelineSinceCursor = null;
     _customTimelineExhausted = false;
@@ -42,6 +63,17 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   bool _customTimelineExhausted = false;
 
   Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
+
+  bool _isRemovedFromAntenna(Note note) {
+    if (tabSettings.tabType != TabType.antenna) return false;
+    final removedNoteIds = ref.read(
+      antennaRemovedNoteIdsNotifierProvider(
+        tabSettings.account,
+        tabSettings.antennaId!,
+      ),
+    );
+    return isRemovedFromAntenna(note, removedNoteIds);
+  }
 
   NotesCustomTimelineRequest get _customTimelineRequest =>
       tabSettings.customTimeline ??
@@ -333,7 +365,10 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
             .toList();
         shouldLoadMore = response.isNotEmpty && response.length < 5;
         return PaginationState(
-          items: [...newNotes, ...?value?.items],
+          items: [
+            ...newNotes,
+            ...?value?.items,
+          ].where((note) => !_isRemovedFromAntenna(note)).toList(),
           isLastLoaded: _paginationState(response).isLastLoaded,
         );
       } else {
@@ -347,6 +382,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   }
 
   void addNote(Note note) {
+    if (_isRemovedFromAntenna(note)) return;
     final value = state.value;
     if (value?.items.firstOrNull?.id != note.id) {
       state = AsyncValue.data(
@@ -359,14 +395,19 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   }
 
   void addNotes(Iterable<Note> notes) {
+    final filteredNotes = notes
+        .where((note) => !_isRemovedFromAntenna(note))
+        .toList();
     final value = state.value;
     state = AsyncValue.data(
       PaginationState(
         items: [
           if (value?.items.firstOrNull?.id case final latestNoteId?)
-            ...notes.where((note) => latestNoteId.compareTo(note.id) < 0)
+            ...filteredNotes.where(
+              (note) => latestNoteId.compareTo(note.id) < 0,
+            )
           else
-            ...notes,
+            ...filteredNotes,
           ...?value?.items,
         ],
         isLastLoaded: value?.isLastLoaded ?? true,
