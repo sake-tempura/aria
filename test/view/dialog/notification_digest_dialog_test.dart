@@ -37,6 +37,31 @@ void main() {
     expect(find.text('@alice'), findsOneWidget);
   });
 
+  testWidgets('notification digest dialog shows fallback below topics', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: NotificationDigestDialog(
+          account: Account(host: 'example.com', username: 'me'),
+          digest: ParsedNotificationDigest(
+            topics: [
+              NotificationDigestTopic(
+                title: 'Mentions',
+                summary: 'Alice mentioned you',
+                refs: [],
+              ),
+            ],
+            fallbackText: 'Additional note',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Mentions'), findsOneWidget);
+    expect(find.text('Additional note'), findsOneWidget);
+  });
+
   testWidgets('notification digest dialog shows fallback and empty states', (
     tester,
   ) async {

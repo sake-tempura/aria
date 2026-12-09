@@ -49,10 +49,11 @@ class NotificationDigestDialog extends StatelessWidget {
                       ],
                     ),
                   ],
-                ]
-              else if (digest.fallbackText case final fallbackText?)
-                SelectableText(fallbackText)
-              else
+                ],
+              if (digest.fallbackText case final fallbackText?) ...[
+                if (digest.topics.isNotEmpty) const Divider(height: 24.0),
+                SelectableText(fallbackText),
+              ] else if (digest.topics.isEmpty)
                 Text(t.aria.llmNotificationDigestEmpty),
             ],
           ),
