@@ -6,6 +6,21 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../test_util/dummy_note.dart';
 import '../test_util/dummy_user_lite.dart';
 
+Map<String, NotificationDigestRef> digestRefs() {
+  return {
+    'n1': const NotificationDigestRef(
+      seqId: 'n1',
+      noteId: 'note1',
+      username: '@alice',
+    ),
+    'n2': const NotificationDigestRef(
+      seqId: 'n2',
+      noteId: 'note2',
+      username: '@bob',
+    ),
+  };
+}
+
 INotificationsResponse notification(Note? note) {
   return INotificationsResponse(
     id: 'notification',
@@ -88,5 +103,90 @@ void main() {
       lessThan(notificationDigestMaxTextChars + 100),
     );
     expect(prepared.promptInput, contains('…'));
+  });
+
+  test('notification digest maps sequence ids to note refs', () {
+    final prepared = prepareNotificationsForDigest([
+      notification(dummyNote.copyWith(id: 'note1', text: 'public text')),
+    ]);
+
+    expect(prepared.refs['n1']?.noteId, 'note1');
+    expect(prepared.refs['n1']?.username, contains('@'));
+  });
+
+  test('notification digest parser resolves structured topics', () {
+    final parsed = parseNotificationDigestResponse(
+      '{"topics":[{"title":"Mentions https://example.com","summary":"Alice mentioned you","refs":["n1",1,"missing","n1"]}]}',
+      digestRefs(),
+    );
+
+    expect(parsed, isNotNull);
+    expect(parsed!.topics, hasLength(1));
+    expect(parsed.topics.single.title, 'Mentions [URL]');
+    expect(parsed.topics.single.refs.map((ref) => ref.noteId), ['note1']);
+    expect(parsed.fallbackText, isNull);
+  });
+
+  test('notification digest parser accepts fenced json', () {
+    final parsed = parseNotificationDigestResponse(
+      '```json\n{"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}\n```',
+      digestRefs(),
+    );
+
+    expect(parsed?.topics.single.refs.single.noteId, 'note2');
+  });
+
+  test('notification digest parser rejects malformed digest schema', () {
+    expect(
+      parseNotificationDigestResponse('{"topics":"invalid"}', digestRefs()),
+      isNull,
+    );
+    expect(
+      parseNotificationDigestResponse(
+        '{"topics":[{"title":"","summary":"","refs":[]}]}',
+        digestRefs(),
+      ),
+      isNull,
+    );
+  });
+
+  test('notification digest parser rejects json primitives', () {
+    for (final response in ['null', 'true', '42', '"要約"']) {
+      expect(parseNotificationDigestResponse(response, digestRefs()), isNull);
+    }
+  });
+
+  test('notification digest parser keeps prose as fallback text', () {
+    final parsed = parseNotificationDigestResponse(
+      '通知は特にありません https://example.com',
+      digestRefs(),
+    );
+
+    expect(parsed, isNotNull);
+    expect(parsed!.topics, isEmpty);
+    expect(parsed.fallbackText, '通知は特にありません [URL]');
+  });
+
+  test(
+    'notification digest parser ignores unrelated json beside a valid envelope',
+    () {
+      final parsed = parseNotificationDigestResponse(
+        '{"topics":[{"title":"Topic","summary":"Summary","refs":["n1"]}]} {"unrelated":true}',
+        digestRefs(),
+      );
+
+      expect(parsed?.topics.single.title, 'Topic');
+    },
+  );
+
+  test('notification digest parser prefers prose over embedded json', () {
+    final parsed = parseNotificationDigestResponse(
+      '結果です: {"topics":[{"title":"Topic","summary":"Summary","refs":["n1"]}]}',
+      digestRefs(),
+    );
+
+    expect(parsed, isNotNull);
+    expect(parsed!.topics, isEmpty);
+    expect(parsed.fallbackText, contains('結果です'));
   });
 }
