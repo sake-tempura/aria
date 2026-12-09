@@ -89,6 +89,39 @@ class DriveFilesNotifier extends _$DriveFilesNotifier {
     state = AsyncValue.data(value.copyWith(items: [response, ...value.items]));
   }
 
+  Future<void> uploadFile(
+    File file, {
+    String? name,
+    String? comment,
+    bool? isSensitive,
+  }) async {
+    final request = DriveFilesCreateRequest(
+      folderId: folderId,
+      name: name ?? file.basename,
+      comment: comment,
+      isSensitive: isSensitive,
+      force: true,
+    );
+    final totalSize = await file.length();
+    final supportsMultipart =
+        totalSize > multipartUploadThresholdBytes &&
+        (ref
+                .read(endpointsNotifierProvider(account.host))
+                .value
+                ?.contains('drive/files/create-multipart-upload') ??
+            false);
+    final response = supportsMultipart
+        ? await uploadDriveFileWithMultipart(
+            misskey: _misskey,
+            request: request,
+            totalSize: totalSize,
+            readChunk: (start, end) => readMultipartFileChunk(file, start, end),
+          )
+        : await _misskey.drive.files.create(request, file);
+    final value = state.value ?? const PaginationState();
+    state = AsyncValue.data(value.copyWith(items: [response, ...value.items]));
+  }
+
   Future<void> uploadBinary(
     Uint8List data, {
     String? name,
@@ -103,7 +136,7 @@ class DriveFilesNotifier extends _$DriveFilesNotifier {
       force: true,
     );
     final supportsMultipart =
-        data.length > 32 * 1024 * 1024 &&
+        data.length > multipartUploadThresholdBytes &&
         (ref
                 .read(endpointsNotifierProvider(account.host))
                 .value
@@ -113,7 +146,8 @@ class DriveFilesNotifier extends _$DriveFilesNotifier {
         ? await uploadDriveFileWithMultipart(
             misskey: _misskey,
             request: request,
-            data: data,
+            totalSize: data.length,
+            readChunk: multipartChunkReaderFromBytes(data),
           )
         : await _misskey.drive.files.createAsBinary(request, data);
     final value = state.value ?? const PaginationState();

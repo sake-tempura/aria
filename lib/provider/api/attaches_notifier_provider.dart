@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:misskey_dart/misskey_dart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -75,47 +77,63 @@ class AttachesNotifier extends _$AttachesNotifier {
     state = items;
   }
 
+  final _multipartCancellations = <int, MultipartUploadCancellation>{};
+
+  void cancelUpload(int index) {
+    _multipartCancellations[index]?.cancel();
+  }
+
   Future<DriveFile> upload(int index) async {
     final file = state[index];
     switch (file) {
       case LocalPostFile():
         replace(index, file.copyWith(uploading: true));
-        final data = await file.file.readAsBytes();
-        final resized =
-            ref
-                .read(accountSettingsNotifierProvider(account))
-                .keepOriginalUploading
-            ? null
-            : await compressImage(data, file.type);
-        final filename =
-            ref
-                .read(accountSettingsNotifierProvider(account))
-                .keepOriginalFilename
+        final settings = ref.read(accountSettingsNotifierProvider(account));
+        Uint8List? uploadData;
+        if (!settings.keepOriginalUploading &&
+            canCompressImageType(file.type)) {
+          final data = await file.file.readAsBytes();
+          uploadData = await compressImage(data, file.type);
+        }
+        final useOriginalFile = uploadData == null;
+        final totalSize = useOriginalFile
+            ? await file.file.length()
+            : uploadData.length;
+        final readChunk = useOriginalFile
+            ? (int start, int end) =>
+                  readMultipartFileChunk(file.file, start, end)
+            : multipartChunkReaderFromBytes(uploadData);
+        final filename = settings.keepOriginalFilename
             ? file.name
             : randomizeFilename(file.name);
+        final cancellation = MultipartUploadCancellation();
+        var usesMultipartCancellation = false;
         try {
-          final uploadData = resized ?? data;
           final request = DriveFilesCreateRequest(
-            folderId: ref
-                .read(accountSettingsNotifierProvider(account))
-                .uploadFolder,
+            folderId: settings.uploadFolder,
             name: filename,
             isSensitive: file.isSensitive,
             comment: file.comment,
             force: true,
           );
           final supportsMultipart =
-              uploadData.length > 95 * 1024 * 1024 &&
+              totalSize > multipartUploadThresholdBytes &&
               (ref
                       .read(endpointsNotifierProvider(account.host))
                       .value
                       ?.contains('drive/files/create-multipart-upload') ??
                   false);
+          if (supportsMultipart) {
+            usesMultipartCancellation = true;
+            _multipartCancellations[index] = cancellation;
+          }
           final driveFile = supportsMultipart
               ? await uploadDriveFileWithMultipart(
                   misskey: ref.read(misskeyProvider(account)),
                   request: request,
-                  data: uploadData,
+                  totalSize: totalSize,
+                  readChunk: readChunk,
+                  cancellation: cancellation,
                   onProgress: (uploadedBytes, totalBytes) {
                     if (!ref.mounted) return;
                     final current = state[index];
@@ -131,6 +149,12 @@ class AttachesNotifier extends _$AttachesNotifier {
                     }
                   },
                 )
+              : useOriginalFile
+              ? await ref
+                    .read(misskeyProvider(account))
+                    .drive
+                    .files
+                    .create(request, file.file)
               : await ref
                     .read(misskeyProvider(account))
                     .drive
@@ -141,6 +165,11 @@ class AttachesNotifier extends _$AttachesNotifier {
         } catch (_) {
           replace(index, file.copyWith(uploading: false, uploadProgress: null));
           rethrow;
+        } finally {
+          if (usesMultipartCancellation &&
+              _multipartCancellations[index] == cancellation) {
+            _multipartCancellations.remove(index);
+          }
         }
       case DrivePostFile():
         return file.file;

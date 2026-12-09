@@ -471,13 +471,33 @@ class const _PostFormAttach({
               child: PostFileThumbnail(file: file, fit: BoxFit.contain),
             ),
             if (file case LocalPostFile(uploading: true, :final uploadProgress))
-              if (uploadProgress != null)
-                SizedBox(
-                  width: 96.0,
-                  child: LinearProgressIndicator(value: uploadProgress),
-                )
-              else
-                const CircularProgressIndicator()
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (uploadProgress != null)
+                    SizedBox(
+                      width: 96.0,
+                      child: LinearProgressIndicator(value: uploadProgress),
+                    )
+                  else
+                    const CircularProgressIndicator(),
+                  IconButton.filled(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: t.misskey.cancel,
+                    onPressed: () => ref
+                        .read(
+                          attachesNotifierProvider(
+                            account,
+                            noteId: noteId,
+                            gallery: gallery,
+                            chat: chat,
+                          ).notifier,
+                        )
+                        .cancelUpload(index),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              )
             else if (file case LocalPostFile(uploading: false))
               IconButton.filled(
                 color: Theme.of(context).colorScheme.onPrimary,

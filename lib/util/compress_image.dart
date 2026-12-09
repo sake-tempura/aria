@@ -23,6 +23,12 @@ const _compressTypeMapFallback = {
   'image/heif': (quality: 85, format: CompressFormat.png),
 };
 
+bool canCompressImageType(String? type) {
+  final fileType = type?.split(';').first;
+  return _compressTypeMap.containsKey(fileType) ||
+      _compressTypeMapFallback.containsKey(fileType);
+}
+
 bool _isAnimated(Uint8List image) {
   final gifInfo = GifDecoder().startDecode(image);
   if (gifInfo != null) {

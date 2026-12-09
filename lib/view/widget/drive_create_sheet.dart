@@ -40,23 +40,32 @@ class const DriveCreateSheet({
       ref.context,
       Future.wait(
         result.map((file) async {
+          final name = keepOriginalFilename
+              ? file.name
+              : randomizeFilename(file.name);
           if (file case PlatformFile(:final path?)) {
-            final data = await ref
-                .read(fileSystemProvider)
-                .file(path)
-                .readAsBytes();
+            final localFile = ref.read(fileSystemProvider).file(path);
             final type = lookupMimeType(path);
-            final resized = keepOriginalUploading
-                ? null
-                : await compressImage(data, type);
+            if (!keepOriginalUploading && canCompressImageType(type)) {
+              final data = await localFile.readAsBytes();
+              final resized = await compressImage(data, type);
+              if (resized != null) {
+                await ref
+                    .read(
+                      driveFilesNotifierProvider(account, folder?.id).notifier,
+                    )
+                    .uploadBinary(resized, name: name);
+                return;
+              }
+            }
             await ref
                 .read(driveFilesNotifierProvider(account, folder?.id).notifier)
-                .uploadBinary(
-                  resized ?? data,
-                  name: keepOriginalFilename
-                      ? file.name
-                      : randomizeFilename(file.name),
-                );
+                .uploadFile(localFile, name: name);
+          } else {
+            final bytes = await file.readAsBytes();
+            await ref
+                .read(driveFilesNotifierProvider(account, folder?.id).notifier)
+                .uploadBinary(bytes, name: name);
           }
         }),
       ),
