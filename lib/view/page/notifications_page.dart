@@ -61,8 +61,15 @@ class const NotificationsPage({super.key, required final Account account})
                   if (!uiContext.mounted || notifications == null) return;
                   final prepared = prepareNotificationsForDigest(notifications);
                   if (prepared.count == 0) {
-                    ScaffoldMessenger.of(uiContext).showSnackBar(
-                      SnackBar(content: Text(t.misskey.noNotifications)),
+                    await showDialog<void>(
+                      context: uiContext,
+                      builder: (context) => NotificationDigestDialog(
+                        account: account,
+                        digest: const ParsedNotificationDigest(
+                          topics: [],
+                          fallbackText: null,
+                        ),
+                      ),
                     );
                     return;
                   }
