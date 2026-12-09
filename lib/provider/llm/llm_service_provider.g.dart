@@ -26,7 +26,7 @@ final class TempuraLlmServiceProvider
   }) : super(
          retry: null,
          name: r'tempuraLlmServiceProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -72,7 +72,7 @@ final class TempuraLlmServiceProvider
   }
 }
 
-String _$tempuraLlmServiceHash() => r'419cbfcb0e7827d5e472732643df3935f5c8bfe1';
+String _$tempuraLlmServiceHash() => r'4d8818823d796b63c5e6c3c23d8ea27bf30151a4';
 
 final class TempuraLlmServiceFamily extends $Family
     with $FunctionalFamilyOverride<TempuraLlmService, Account> {
@@ -82,7 +82,7 @@ final class TempuraLlmServiceFamily extends $Family
         name: r'tempuraLlmServiceProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
 
   TempuraLlmServiceProvider call(Account account) =>
