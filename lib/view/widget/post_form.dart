@@ -1129,16 +1129,17 @@ Future<void> improvePostDraftWithLlm({
   required String? noteId,
   required NoteDraft draft,
 }) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
   final text = draft.text;
   if (text == null || text.isEmpty) return;
   final confirmed = await confirmLlmUse(
-    context: context,
+    context: rootContext,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
-  if (!context.mounted || !confirmed) return;
+  if (!rootContext.mounted || !confirmed) return;
   final result = await futureWithDialog(
-    context,
+    rootContext,
     ref
         .read(tempuraLlmServiceProvider(account))
         .generate(
@@ -1147,11 +1148,11 @@ Future<void> improvePostDraftWithLlm({
           purpose: 'text-transform',
         ),
   );
-  if (!context.mounted || result == null || result.isEmpty) {
+  if (!rootContext.mounted || result == null || result.isEmpty) {
     return;
   }
   await showLlmTextResult(
-    context: context,
+    context: rootContext,
     title: t.aria.llmImproveDraft,
     result: result,
     onApply: () => ref
@@ -1168,6 +1169,7 @@ Future<void> reviewPostDraftWithLlm({
   required NoteDraft draft,
   required ValueNotifier<bool> useCw,
 }) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
   final attachesProvider = attachesNotifierProvider(account, noteId: noteId);
   final attaches = ref.read(attachesProvider);
   if (!hasPostReviewableDraftContent(
@@ -1180,10 +1182,10 @@ Future<void> reviewPostDraftWithLlm({
   var files = <DriveFile>[];
   if (attaches.isNotEmpty) {
     final uploadedFiles = await futureWithDialog(
-      context,
+      rootContext,
       ref.read(attachesProvider.notifier).uploadAll(),
     );
-    if (!context.mounted || uploadedFiles == null) return;
+    if (!rootContext.mounted || uploadedFiles == null) return;
     files = uploadedFiles;
   }
   if (!hasPostReviewableContent(
@@ -1194,17 +1196,17 @@ Future<void> reviewPostDraftWithLlm({
     return;
   }
   final confirmed = await confirmLlmUse(
-    context: context,
+    context: rootContext,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
-  if (!context.mounted || !confirmed) return;
+  if (!rootContext.mounted || !confirmed) return;
   final mediaFiles = selectPostReviewMediaFiles(files);
   final sendImageUris = ref
       .read(tempuraLlmSettingsNotifierProvider(account))
       .assumeImageInputCapable;
   final review = await futureWithDialog(
-    context,
+    rootContext,
     Future(() async {
       final response = await ref
           .read(tempuraLlmServiceProvider(account))
@@ -1243,11 +1245,11 @@ Future<void> reviewPostDraftWithLlm({
       );
     }),
   );
-  if (!context.mounted || review == null) {
+  if (!rootContext.mounted || review == null) {
     return;
   }
   await showPostReviewSheet(
-    context: context,
+    context: rootContext,
     review: review,
     files: files,
     onApplyCw: (value) async {
@@ -1269,7 +1271,7 @@ Future<void> reviewPostDraftWithLlm({
       switch (currentFiles[index]) {
         case DrivePostFile(:final file):
           final updatedFile = await futureWithDialog(
-            context,
+            rootContext,
             ref
                 .read(misskeyProvider(account))
                 .apiService

@@ -68,6 +68,7 @@ Future<void> showNoteLlmSummary({
   required Account account,
   required Note note,
 }) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
   final ancestorTexts = <String>[];
   var includesHomeContent = note.effectiveVisibility == NoteVisibility.home;
   var replyId = note.replyId;
@@ -113,17 +114,17 @@ Future<void> showNoteLlmSummary({
       .map((file) => file.url)
       .take(4)
       .toList();
-  if (!context.mounted) return;
+  if (!rootContext.mounted) return;
   final confirmed = await confirmLlmUse(
-    context: context,
+    context: rootContext,
     visibility: includesHomeContent
         ? NoteVisibility.home
         : note.effectiveVisibility,
     localOnly: note.localOnly,
   );
-  if (!context.mounted || !confirmed) return;
+  if (!rootContext.mounted || !confirmed) return;
   final result = await futureWithDialog(
-    context,
+    rootContext,
     ref
         .read(tempuraLlmServiceProvider(account))
         .generate(
@@ -135,9 +136,9 @@ Future<void> showNoteLlmSummary({
           fileUris: fileUris.isEmpty ? null : fileUris,
         ),
   );
-  if (!context.mounted || result == null || result.isEmpty) return;
+  if (!rootContext.mounted || result == null || result.isEmpty) return;
   await showLlmTextResult(
-    context: context,
+    context: rootContext,
     title: t.aria.llmSummary,
     result: result,
   );
