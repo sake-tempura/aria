@@ -53,6 +53,11 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	]);
 	@override String get accessTokenUpdated => 'アクセストークンを更新しました';
 	@override String get accountAdded => 'アカウントを追加しました';
+	@override String get accountTruncate => 'アカウント整理';
+	@override String get accountTruncateConfirm => 'ダイレクトとピン留めされたノート、関連ドライブのファイルを除くすべてのノートとドライブのファイルが削除されます。続行しますか？';
+	@override String get accountTruncateDescription => 'ダイレクトとピン留めされたノート、関連ドライブのファイルを除くノートとドライブファイルを削除します。完了まで時間がかかることがあります。';
+	@override String get accountTruncateInProgress => '整理が進行中';
+	@override String get accountTruncateStarted => '整理処理が開始されました。';
 	@override TextSpan acknowledgements({required InlineSpan miria, required InlineSpan misskey}) => TextSpan(children: [
 		const TextSpan(text: 'Ariaは'),
 		miria,
@@ -173,6 +178,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get email => 'メールアドレス';
 	@override String get enableViewedRenotes => '閲覧したリノートを記録';
 	@override String get enableViewedRenotesDescription => '一度表示した純リノートを次回から自動で折りたたみます。直近1,000件がこの端末にだけ保存されます。';
+	@override String get emailLoginCode => 'メールのログイン確認コード';
+	@override String get emailLoginCodeDescription => 'ログインを完了するためにメールアドレスに送信されたコードを入力してください。';
 	@override String get emojiPickerAutofocus => '絵文字ピッカーでキーボードを自動で開く';
 	@override String get emojiPickerScale => '絵文字ピッカーのサイズ';
 	@override String get emojiPickerUseDialog => '絵文字ピッカーをダイアログにする';

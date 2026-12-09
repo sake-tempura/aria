@@ -10,6 +10,9 @@ import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/show_toast.dart';
+import '../../util/truncate_account.dart';
+import '../dialog/authentication_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/profile_counts_dialog.dart';
 import '../dialog/radio_dialog.dart';
@@ -44,6 +47,13 @@ class const TempuraPrivacySettings({super.key, required final Account account})
             ?.contains('i/profile-counts-control') ??
         false;
     final canUpdateCounters = i.policies?.canUpdateCounters ?? false;
+    final hasTruncateAccount =
+        ref
+            .watch(endpointsNotifierProvider(account.host))
+            .value
+            ?.contains('i/truncate-account') ??
+        false;
+    final canUseTruncate = i.policies?.canUseTruncate ?? false;
     Future<void> update(Future<void> future) =>
         futureWithDialog(context, future);
 
@@ -61,6 +71,72 @@ class const TempuraPrivacySettings({super.key, required final Account account})
             onTap: () => context.push(
               '/settings/accounts/$account/privacy/make-private-many',
             ),
+          ),
+        if (hasTruncateAccount && canUseTruncate)
+          Builder(
+            builder: (context) {
+              final errorColor = Theme.of(context).colorScheme.error;
+              return ListTile(
+                leading: Icon(Icons.recycling, color: errorColor),
+                title: Text(
+                  t.aria.accountTruncate,
+                  style: TextStyle(color: errorColor),
+                ),
+                subtitle: Text(
+                  i.isDeleted
+                      ? t.aria.accountTruncateInProgress
+                      : t.aria.accountTruncateDescription,
+                ),
+                trailing: const Icon(Icons.navigate_next),
+                enabled: !i.isDeleted,
+                onTap: i.isDeleted
+                    ? null
+                    : () async {
+                        final confirmed = await confirm(
+                          context,
+                          icon: const Icon(Icons.warning_amber),
+                          title: Text(t.aria.accountTruncate),
+                          message: t.aria.accountTruncateConfirm,
+                        );
+                        if (!context.mounted || !confirmed) return;
+                        final result = await showDialog<AuthenticationResult>(
+                          context: context,
+                          builder: (context) => AuthenticationDialog(
+                            twoFactorEnabled: i.twoFactorEnabled ?? false,
+                          ),
+                        );
+                        if (!context.mounted || result == null) return;
+                        final started = await futureWithDialog(
+                          context,
+                          truncateAccountWithSecureAuthentication(
+                            ref,
+                            account,
+                            password: result.password,
+                            token: result.token,
+                            requestEmailCode: () async {
+                              if (!context.mounted) return null;
+                              return await showTextFieldDialog(
+                                context,
+                                title: Text(t.aria.emailLoginCode),
+                                decoration: InputDecoration(
+                                  labelText: t.aria.emailLoginCode,
+                                  helperText: t.aria.emailLoginCodeDescription,
+                                ),
+                                maxLength: 6,
+                              );
+                            },
+                          ),
+                        );
+                        if ((started ?? false) && context.mounted) {
+                          showToast(
+                            context: context,
+                            message: t.aria.accountTruncateStarted,
+                          );
+                        }
+                        ref.invalidate(iNotifierProvider(account));
+                      },
+              );
+            },
           ),
         if ((ref
                     .watch(endpointsNotifierProvider(account.host))

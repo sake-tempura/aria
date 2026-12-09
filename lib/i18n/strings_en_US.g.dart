@@ -65,6 +65,21 @@ class Translations$aria$en_US {
 	/// en-US: 'Successfully added an account'
 	String get accountAdded => 'Successfully added an account';
 
+	/// en-US: 'Account cleanup'
+	String get accountTruncate => 'Account cleanup';
+
+	/// en-US: 'All notes and drive files except direct and pinned notes and their associated drive files will be deleted. Continue?'
+	String get accountTruncateConfirm => 'All notes and drive files except direct and pinned notes and their associated drive files will be deleted. Continue?';
+
+	/// en-US: 'Delete notes and drive files except direct and pinned notes and their associated files. This may take time.'
+	String get accountTruncateDescription => 'Delete notes and drive files except direct and pinned notes and their associated files. This may take time.';
+
+	/// en-US: 'Cleanup in progress'
+	String get accountTruncateInProgress => 'Cleanup in progress';
+
+	/// en-US: 'Account cleanup has started.'
+	String get accountTruncateStarted => 'Account cleanup has started.';
+
 	/// en-US: 'Aria is a fork of {miria}. Localization of Aria is based on localization files of {misskey}. We would like to show our appreciation to all contributers of these projects.'
 	TextSpan acknowledgements({required InlineSpan miria, required InlineSpan misskey}) => TextSpan(children: [
 		const TextSpan(text: 'Aria is a fork of '),
@@ -395,6 +410,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.'
 	String get enableViewedRenotesDescription => 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.';
+
+	/// en-US: 'Email sign-in code'
+	String get emailLoginCode => 'Email sign-in code';
+
+	/// en-US: 'Enter the code sent to your email address to finish signing in.'
+	String get emailLoginCodeDescription => 'Enter the code sent to your email address to finish signing in.';
 
 	/// en-US: 'Expand keyboard on opening emoji picker'
 	String get emojiPickerAutofocus => 'Expand keyboard on opening emoji picker';
