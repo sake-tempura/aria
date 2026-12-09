@@ -15,6 +15,7 @@ enum GeneralSettingsDestination {
   theme,
   sounds,
   importExport,
+  aboutTempura,
   aboutAria,
 }
 
@@ -37,6 +38,7 @@ class const GeneralSettingsNavigation({
       GeneralSettingsDestination.theme => const Icon(Icons.palette),
       GeneralSettingsDestination.sounds => const Icon(Icons.music_note),
       GeneralSettingsDestination.importExport => const Icon(Icons.save),
+      GeneralSettingsDestination.aboutTempura => const Icon(Icons.auto_awesome),
       GeneralSettingsDestination.aboutAria => const Icon(Icons.info_outline),
     };
   }
@@ -53,6 +55,7 @@ class const GeneralSettingsNavigation({
       GeneralSettingsDestination.theme => t.misskey.theme,
       GeneralSettingsDestination.sounds => t.misskey.sounds,
       GeneralSettingsDestination.importExport => t.misskey.preferencesBackups,
+      GeneralSettingsDestination.aboutTempura => t.aria.aboutTempura,
       GeneralSettingsDestination.aboutAria => t.aria.aboutAria,
     };
   }
@@ -69,6 +72,7 @@ class const GeneralSettingsNavigation({
       GeneralSettingsDestination.theme => '/settings/theme',
       GeneralSettingsDestination.sounds => '/settings/sounds',
       GeneralSettingsDestination.importExport => '/settings/import-export',
+      GeneralSettingsDestination.aboutTempura => '/about-tempura',
       GeneralSettingsDestination.aboutAria => '/about-aria',
     };
     if (selectedDestination != null) {

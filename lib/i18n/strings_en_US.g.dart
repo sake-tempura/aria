@@ -52,6 +52,69 @@ class Translations$aria$en_US {
 	/// en-US: 'About Aria'
 	String get aboutAria => 'About Aria';
 
+	/// en-US: 'About Misskey-Tempura'
+	String get aboutTempura => 'About Misskey-Tempura';
+
+	/// en-US: 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.'
+	String get tempuraDescription => 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.';
+
+	/// en-US: 'Misskey-Tempura features'
+	String get tempuraFeatureCatalog => 'Misskey-Tempura features';
+
+	/// en-US: 'Releases'
+	String get tempuraReleases => 'Releases';
+
+	/// en-US: 'Misskey-Tempura source code'
+	String get tempuraSourceCode => 'Misskey-Tempura source code';
+
+	/// en-US: 'Contributors'
+	String get tempuraContributors => 'Contributors';
+
+	/// en-US: 'Official servers'
+	String get tempuraOfficialServers => 'Official servers';
+
+	/// en-US: 'Official Misskey-Tempura servers operated by lqvp.'
+	String get tempuraOfficialServersDescription => 'Official Misskey-Tempura servers operated by lqvp.';
+
+	/// en-US: 'Partner servers'
+	String get tempuraPartnerServers => 'Partner servers';
+
+	/// en-US: 'Trusted servers that help with development, debugging, and testing.'
+	String get tempuraPartnerServersDescription => 'Trusted servers that help with development, debugging, and testing.';
+
+	/// en-US: 'OFFICIAL'
+	String get tempuraOfficialBadge => 'OFFICIAL';
+
+	/// en-US: 'PARTNER'
+	String get tempuraPartnerBadge => 'PARTNER';
+
+	/// en-US: 'Feature guide'
+	String get featureCatalogGuide => 'Feature guide';
+
+	/// en-US: 'Categories'
+	String get featureCatalogCategories => 'Categories';
+
+	/// en-US: '{count} items'
+	String featureCatalogItems({required Object count}) => '${count} items';
+
+	/// en-US: 'View source document'
+	String get featureCatalogSource => 'View source document';
+
+	/// en-US: 'Search all features'
+	String get featureCatalogSearch => 'Search all features';
+
+	/// en-US: 'Search by feature name or keyword'
+	String get featureCatalogSearchHint => 'Search by feature name or keyword';
+
+	/// en-US: 'All categories'
+	String get featureCatalogAllCategories => 'All categories';
+
+	/// en-US: 'Results for "{query}"'
+	String featureCatalogResults({required Object query}) => 'Results for "${query}"';
+
+	/// en-US: 'Before using'
+	String get featureCatalogNotes => 'Before using';
+
 	/// en-US: 'Are you sure that you want to accept the follow request from {name}?'
 	TextSpan acceptFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
 		const TextSpan(text: 'Are you sure that you want to accept the follow request from '),

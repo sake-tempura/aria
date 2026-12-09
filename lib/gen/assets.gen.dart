@@ -85,11 +85,14 @@ class $AssetsMisskeyGen {
   /// File path: assets/misskey/LICENSE
   String get license => 'assets/misskey/LICENSE';
 
+  /// File path: assets/misskey/diff.md
+  String get diff => 'assets/misskey/diff.md';
+
   /// Directory path: assets/misskey/packages
   $AssetsMisskeyPackagesGen get packages => const $AssetsMisskeyPackagesGen();
 
   /// List of all assets
-  List<String> get values => [copying, license];
+  List<String> get values => [copying, license, diff];
 }
 
 class $AssetsTwemojiGen {
@@ -199,6 +202,10 @@ class $AssetsMisskeyPackagesFrontendAssetsGen {
   AssetGenImage get dummy =>
       const AssetGenImage('assets/misskey/packages/frontend/assets/dummy.png');
 
+  /// File path: assets/misskey/packages/frontend/assets/logo-tempura.svg
+  String get logoTempura =>
+      'assets/misskey/packages/frontend/assets/logo-tempura.svg';
+
   /// File path: assets/misskey/packages/frontend/assets/misskey.svg
   String get misskey => 'assets/misskey/packages/frontend/assets/misskey.svg';
 
@@ -212,7 +219,7 @@ class $AssetsMisskeyPackagesFrontendAssetsGen {
   );
 
   /// List of all assets
-  List<dynamic> get values => [aboutIcon, dummy, misskey, unknown];
+  List<dynamic> get values => [aboutIcon, dummy, logoTempura, misskey, unknown];
 }
 
 class $AssetsMisskeyPackagesFrontendAssetsSoundsGen {

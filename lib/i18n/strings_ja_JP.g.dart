@@ -47,6 +47,27 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 
 	// Translations
 	@override String get aboutAria => 'Ariaについて';
+	@override String get aboutTempura => 'Misskey-tempuraについて';
+	@override String get tempuraDescription => 'Misskey-tempuraはユーザー保護を重視したMisskeyフォークです。細かな制御やカスタマイズ機能を追加しています。';
+	@override String get tempuraFeatureCatalog => 'Misskey-tempuraの独自機能';
+	@override String get tempuraReleases => '更新履歴';
+	@override String get tempuraSourceCode => 'Misskey-tempuraのソースコード';
+	@override String get tempuraContributors => 'コントリビューター';
+	@override String get tempuraOfficialServers => '公式サーバー';
+	@override String get tempuraOfficialServersDescription => 'lqvpが運営するMisskey-tempuraの公式サーバーです。';
+	@override String get tempuraPartnerServers => '公認サポートサーバー';
+	@override String get tempuraPartnerServersDescription => '開発デバッグ・テストへの協力や、安心して利用できる信頼されたサーバーです。';
+	@override String get tempuraOfficialBadge => 'OFFICIAL';
+	@override String get tempuraPartnerBadge => 'PARTNER';
+	@override String get featureCatalogGuide => '機能ガイド';
+	@override String get featureCatalogCategories => 'カテゴリ';
+	@override String featureCatalogItems({required Object count}) => '${count}項目';
+	@override String get featureCatalogSource => 'ソース文書を見る';
+	@override String get featureCatalogSearch => 'すべての機能から検索';
+	@override String get featureCatalogSearchHint => '機能名やキーワードで探せます';
+	@override String get featureCatalogAllCategories => 'すべてのカテゴリ';
+	@override String featureCatalogResults({required Object query}) => '「${query}」の検索結果';
+	@override String get featureCatalogNotes => 'ご利用の前に';
 	@override TextSpan acceptFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
 		name,
 		const TextSpan(text: 'からのフォロー申請を許可しますか？'),

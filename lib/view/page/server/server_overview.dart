@@ -168,6 +168,16 @@ class const ServerOverview({
               title: Text(t.misskey.aboutMisskey),
               onTap: () => context.push('/about-misskey'),
             ),
+            if ((meta.repositoryUrl?.toString().contains(
+                      'github.com/lqvp/misskey-tempura',
+                    ) ??
+                    false) ||
+                (meta.version?.contains('tempura') ?? false))
+              ListTile(
+                leading: const Icon(Icons.auto_awesome),
+                title: Text(t.aria.aboutTempura),
+                onTap: () => context.push('/about-tempura'),
+              ),
             if (meta.repositoryUrl ??
                     ((meta.providesTarball ?? false)
                         ? serverUrl.replace(
