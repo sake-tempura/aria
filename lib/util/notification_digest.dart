@@ -452,14 +452,14 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
 
   final lines = trimmed.split('\n');
   final openingRest = lines.first.trim().substring(3);
-  final inlineCloseIndex = openingRest.lastIndexOf('```');
-  if (inlineCloseIndex >= 0) {
+  var searchIndex = 0;
+  while (searchIndex < openingRest.length) {
+    final inlineCloseIndex = openingRest.indexOf('```', searchIndex);
+    if (inlineCloseIndex < 0) break;
     final inner = openingRest.substring(0, inlineCloseIndex).trim();
     final inlineBody = unwrapInlineBody(inner);
-    if (openingRest.endsWith('```') || _isParsableJsonText(inlineBody)) {
-      final sameLineTrailing = openingRest
-          .substring(inlineCloseIndex + 3)
-          .trim();
+    final sameLineTrailing = openingRest.substring(inlineCloseIndex + 3).trim();
+    if (sameLineTrailing.isEmpty || _isParsableJsonText(inlineBody)) {
       return _FenceUnwrap(
         body: inlineBody,
         trailingText: [
@@ -468,6 +468,7 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
         ].join('\n').trim(),
       );
     }
+    searchIndex = inlineCloseIndex + 3;
   }
 
   if (lines.length < 2) {

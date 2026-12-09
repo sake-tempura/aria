@@ -229,6 +229,18 @@ void main() {
 
       expect(parsed?.topics.single.refs.single.noteId, 'note2');
       expect(parsed?.fallbackText, '補足です');
+
+      final withBackticksInTrailing = parseNotificationDigestResponse(
+        '```json {"topics":[{"title":"Topic","summary":"Summary","refs":["n2"]}]}``` 補足 ``` です',
+        digestRefs(),
+      );
+
+      expect(
+        withBackticksInTrailing?.topics.single.refs.single.noteId,
+        'note2',
+      );
+      expect(withBackticksInTrailing?.fallbackText, contains('補足'));
+      expect(withBackticksInTrailing?.fallbackText, contains('です'));
     },
   );
 
