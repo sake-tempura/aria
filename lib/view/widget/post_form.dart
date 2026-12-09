@@ -1264,7 +1264,7 @@ Future<void> reviewPostDraftWithLlm({
     files: files,
     onApplyCw: (value) async {
       postNotifier.setCw(value);
-      useCw.value = true;
+      if (context.mounted) useCw.value = true;
       return true;
     },
     onApplyAlt: (fileIndex, value) async {
