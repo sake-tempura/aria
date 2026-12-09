@@ -1235,9 +1235,11 @@ Future<void> reviewPostDraftWithLlm({
         summary: parsed.summary,
         suggestions: parsed.suggestions,
         cw: parsed.cw,
-        altTexts: parsed.altTexts
-            .where((alt) => altTargetIndexes.contains(alt.fileIndex))
-            .toList(),
+        altTexts: sendImageUris
+            ? parsed.altTexts
+                  .where((alt) => altTargetIndexes.contains(alt.fileIndex))
+                  .toList()
+            : const [],
       );
     }),
   );
