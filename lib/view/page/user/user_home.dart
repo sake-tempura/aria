@@ -16,6 +16,7 @@ import '../../../provider/api/skeb_status_provider.dart';
 import '../../../provider/api/user_notifier_provider.dart';
 import '../../../provider/general_settings_notifier_provider.dart';
 import '../../../provider/misskey_colors_provider.dart';
+import '../../../provider/server_url_notifier_provider.dart';
 import '../../../util/copy_text.dart';
 import '../../../util/future_with_dialog.dart';
 import '../../../util/launch_url.dart';
@@ -346,6 +347,60 @@ class const _UserHome({
                               child: Text(t.aria.openAsGuest),
                             ),
                           ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (isBlocked)
+          SliverToBoxAdapter(
+            child: Center(
+              child: Container(
+                width: maxContentWidth,
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Card.filled(
+                  color: colors.panel,
+                  margin: const EdgeInsets.symmetric(vertical: 4.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      children: [
+                        if (meta?.youBlockedImageUrl case final imageUrl?)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16.0),
+                            child: ImageWidget(
+                              url: ref
+                                  .watch(
+                                    serverUrlNotifierProvider(account.host),
+                                  )
+                                  .resolveUri(imageUrl)
+                                  .toString(),
+                              height: 128.0,
+                              fit: BoxFit.contain,
+                            ),
+                          )
+                        else
+                          const Icon(Icons.warning, size: 65.0),
+                        const SizedBox(height: 16.0),
+                        Text(
+                          t.aria.blockedByUser,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface
+                                .withValues(alpha: 0.7),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4.0),
+                        Text(
+                          t.aria.blockedByUserDescription(user: user.username),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface
+                                .withValues(alpha: 0.7),
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),

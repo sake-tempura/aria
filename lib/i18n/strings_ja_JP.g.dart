@@ -114,6 +114,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get avatarDecorationUnmute => 'アバター装飾ミュートを解除';
 	@override String get avatarSize => 'アイコンのサイズ';
 	@override String get background => '背景';
+	@override String get blockedByUser => 'ブロックされています';
+	@override String blockedByUserDescription({required Object user}) => '@${user}さんのフォローやポストの表示はできません。';
+	@override String get blockedInstanceUserTitle => 'このサーバーはブロックしています';
+	@override String get blockedInstanceUserDescription => 'このユーザーのサーバーをブロックしているため、プロフィールを表示できません。';
 	@override String get blockedYou => 'ブロックしました';
 	@override String get buttonTypes => 'ボタンのタイプ';
 	@override String get cache => 'キャッシュ';
