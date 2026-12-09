@@ -1251,9 +1251,14 @@ Future<void> reviewPostDraftWithLlm({
       return true;
     },
     onApplyAlt: (fileIndex, value) async {
+      if (fileIndex <= 0 || fileIndex > files.length) return false;
+      final targetFileId = files[fileIndex - 1].id;
       final currentFiles = ref.read(attachesProvider);
-      if (fileIndex <= 0 || fileIndex > currentFiles.length) return false;
-      final index = fileIndex - 1;
+      final index = currentFiles.indexWhere(
+        (postFile) =>
+            postFile is DrivePostFile && postFile.file.id == targetFileId,
+      );
+      if (index < 0) return false;
       switch (currentFiles[index]) {
         case DrivePostFile(:final file):
           final updatedFile = await futureWithDialog(
