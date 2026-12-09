@@ -22,6 +22,7 @@ import '../../../util/pretty_bytes.dart';
 import '../../dialog/radio_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../widget/general_settings_scaffold.dart';
+import '../../widget/post_form_actions_editor.dart';
 
 double _minFlingFactorToSensitivity(double minFlingFactor) {
   return pow(maxTimelinesPageMinFlingFactor - minFlingFactor, 2).toDouble();
@@ -430,6 +431,18 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
                   onChanged: (value) => ref
                       .read(generalSettingsNotifierProvider.notifier)
                       .setUseTextAreaAutoSize(value),
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.postFormActions),
+                  subtitle: Text(t.aria.postFormActionsDescription),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () => showPostFormActionsEditor(context: context),
                 ),
               ),
             ),

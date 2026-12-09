@@ -48,6 +48,7 @@ import '../../util/extract_mentions.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
 import '../../util/pick_date_time.dart';
+import '../../util/post_form_actions.dart';
 import '../../util/punycode.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/missing_file_comment_dialog.dart';
@@ -56,11 +57,13 @@ import '../dialog/post_confirmation_dialog.dart';
 import '../dialog/scheduled_notes_dialog.dart';
 import '../dialog/user_select_dialog.dart';
 import '../page/channel/channels_page.dart';
+import '../page/drive_page.dart';
 import 'account_preview.dart';
 import 'duration_widget.dart';
 import 'emoji_picker.dart';
 import 'file_picker_sheet.dart';
 import 'mention_widget.dart';
+import 'mfm_keyboard.dart';
 import 'note_sheet.dart';
 import 'note_summary.dart';
 import 'note_visibility_icon.dart';
@@ -1069,6 +1072,7 @@ class const PostForm({
                   controller: controller,
                   hashtagController: hashtagController,
                   cwFocusNode: cwFocusNode,
+                  focusNode: focusNode,
                   hashtagFocusNode: hashtagFocusNode,
                   onHide: onHide,
                   onExpand: onExpand,
@@ -1114,6 +1118,78 @@ class const PostForm({
       ),
     );
   }
+}
+
+Future<void> improvePostDraftWithLlm({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Account account,
+  required String? noteId,
+  required NoteDraft draft,
+}) async {
+  final text = draft.text;
+  if (text == null || text.isEmpty) return;
+  final confirmed = await confirmLlmUse(
+    context: context,
+    visibility: draft.visibility,
+    localOnly: draft.localOnly ?? false,
+  );
+  if (!context.mounted || !confirmed) return;
+  final result = await futureWithDialog(
+    context,
+    ref
+        .read(tempuraLlmServiceProvider(account))
+        .generate(
+          text: text,
+          prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
+          purpose: 'text-transform',
+        ),
+  );
+  if (!context.mounted || result == null || result.isEmpty) {
+    return;
+  }
+  await showLlmTextResult(
+    context: context,
+    title: t.aria.llmImproveDraft,
+    result: result,
+    onApply: () => ref
+        .read(postNotifierProvider(account, noteId: noteId).notifier)
+        .setText(result),
+  );
+}
+
+Future<void> reviewPostDraftWithLlm({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Account account,
+  required NoteDraft draft,
+}) async {
+  final text = draft.text;
+  if (text == null || text.isEmpty) return;
+  final confirmed = await confirmLlmUse(
+    context: context,
+    visibility: draft.visibility,
+    localOnly: draft.localOnly ?? false,
+  );
+  if (!context.mounted || !confirmed) return;
+  final result = await futureWithDialog(
+    context,
+    ref
+        .read(tempuraLlmServiceProvider(account))
+        .generate(
+          text: [if (draft.cw case final cw?) 'CW: $cw', text].join('\n'),
+          prompt: 'Review this Misskey post before publication. Report possible improvements, whether a content warning is needed, and missing alt text concerns. Do not rewrite unless useful.',
+          purpose: 'post-review',
+        ),
+  );
+  if (!context.mounted || result == null || result.isEmpty) {
+    return;
+  }
+  await showLlmTextResult(
+    context: context,
+    title: t.aria.llmReviewDraft,
+    result: result,
+  );
 }
 
 class const _PostFormHeader({
@@ -1269,70 +1345,25 @@ class const _PostFormHeader({
             ),
             if (canUseLlm && (draft.text?.isNotEmpty ?? false)) ...[
               PopupMenuItem(
-                onTap: () async {
-                  final confirmed = await confirmLlmUse(
-                    context: context,
-                    visibility: draft.visibility,
-                    localOnly: draft.localOnly ?? false,
-                  );
-                  if (!context.mounted || !confirmed) return;
-                  final result = await futureWithDialog(
-                    context,
-                    ref
-                        .read(tempuraLlmServiceProvider(account))
-                        .generate(
-                          text: draft.text!,
-                          prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
-                          purpose: 'text-transform',
-                        ),
-                  );
-                  if (!context.mounted || result == null || result.isEmpty) {
-                    return;
-                  }
-                  await showLlmTextResult(
-                    context: context,
-                    title: t.aria.llmImproveDraft,
-                    result: result,
-                    onApply: () => ref
-                        .read(postNotifierProvider(account).notifier)
-                        .setText(result),
-                  );
-                },
+                onTap: () => improvePostDraftWithLlm(
+                  context: context,
+                  ref: ref,
+                  account: account,
+                  noteId: noteId,
+                  draft: draft,
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.auto_fix_high),
                   title: Text(t.aria.llmImproveDraft),
                 ),
               ),
               PopupMenuItem(
-                onTap: () async {
-                  final confirmed = await confirmLlmUse(
-                    context: context,
-                    visibility: draft.visibility,
-                    localOnly: draft.localOnly ?? false,
-                  );
-                  if (!context.mounted || !confirmed) return;
-                  final result = await futureWithDialog(
-                    context,
-                    ref
-                        .read(tempuraLlmServiceProvider(account))
-                        .generate(
-                          text: [
-                            if (draft.cw case final cw?) 'CW: $cw',
-                            draft.text!,
-                          ].join('\n'),
-                          prompt: 'Review this Misskey post before publication. Report possible improvements, whether a content warning is needed, and missing alt text concerns. Do not rewrite unless useful.',
-                          purpose: 'post-review',
-                        ),
-                  );
-                  if (!context.mounted || result == null || result.isEmpty) {
-                    return;
-                  }
-                  await showLlmTextResult(
-                    context: context,
-                    title: t.aria.llmReviewDraft,
-                    result: result,
-                  );
-                },
+                onTap: () => reviewPostDraftWithLlm(
+                  context: context,
+                  ref: ref,
+                  account: account,
+                  draft: draft,
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.rate_review),
                   title: Text(t.aria.llmReviewDraft),
@@ -1711,16 +1742,137 @@ class const _PostFormFooter({
   required final TextEditingController controller,
   required final TextEditingController hashtagController,
   required final FocusNode cwFocusNode,
+  required final FocusNode focusNode,
   required final FocusNode hashtagFocusNode,
   required final void Function()? onHide,
   required final void Function(Account account)? onExpand,
   required final ValueNotifier<bool> useCw,
   required final ValueNotifier<bool> useHashtag,
 }) extends HookConsumerWidget {
+  void _addFiles(WidgetRef ref, List<PostFile> files) {
+    if (files.isEmpty) return;
+    ref
+        .read(attachesNotifierProvider(account, noteId: noteId).notifier)
+        .addAll(files);
+  }
+
+  Future<void> _attachFileUpload(
+    BuildContext context,
+    WidgetRef ref,
+    ChooseFileFrom chooseFileFrom,
+  ) async {
+    final List<PostFile>? files;
+    if (chooseFileFrom == ChooseFileFrom.newDialog) {
+      final pickedFiles = await FilePicker.pickFiles();
+      if (!context.mounted) return;
+      files = [
+        for (final file in pickedFiles)
+          if (file.path case final path?)
+            LocalPostFile.fromFile(ref.read(fileSystemProvider).file(path)),
+      ];
+    } else {
+      files = await showModalBottomSheet<List<PostFile>>(
+        context: context,
+        builder: (context) =>
+            FilePickerSheet(account: account, allowMultiple: true),
+        clipBehavior: Clip.hardEdge,
+      );
+    }
+    if (files != null) {
+      _addFiles(ref, files);
+    }
+  }
+
+  Future<void> _attachFileFromDrive(BuildContext context, WidgetRef ref) async {
+    final result = await showDialog<List<DriveFile>>(
+      context: context,
+      builder: (context) => DrivePage(account: account, selectFiles: true),
+    );
+    if (!context.mounted || result == null) return;
+    _addFiles(
+      ref,
+      result.map((file) => DrivePostFile.fromDriveFile(file)).toList(),
+    );
+  }
+
+  void _toggleScheduledDelete(WidgetRef ref) {
+    final notifier = ref.read(
+      postNotifierProvider(account, noteId: noteId).notifier,
+    );
+    if (ref
+            .read(postNotifierProvider(account, noteId: noteId))
+            .scheduledDelete !=
+        null) {
+      notifier.setScheduledDelete(null);
+      return;
+    }
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    notifier.setScheduledDelete(
+      NotesScheduledDelete(
+        deleteAfter: settings.defaultScheduledNoteDeleteTime,
+        isScheduledForPrivate: false,
+      ),
+    );
+  }
+
+  Future<void> _editDeliveryTargets(BuildContext context, WidgetRef ref) async {
+    final draft = ref.read(postNotifierProvider(account, noteId: noteId));
+    final result = await showModalBottomSheet<PostDeliveryTargetsSheetResult>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => PostDeliveryTargetsSheet(
+        account: account,
+        initialValue: draft.deliveryTargets,
+      ),
+    );
+    if (result != null) {
+      ref
+          .read(postNotifierProvider(account, noteId: noteId).notifier)
+          .setDeliveryTargets(result.remove ? null : result.targets);
+    }
+  }
+
+  Future<void> _insertMfmFunction(BuildContext context) async {
+    final function = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final function in mfmFunctionArguments.keys)
+            ListTile(
+              title: Text(function),
+              onTap: () => Navigator.of(context).pop(function),
+            ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+    );
+    if (!context.mounted || function == null) return;
+    controller.insert('\$[$function ', ']');
+    focusNode.requestFocus();
+  }
+
+  void _clearPost(WidgetRef ref) {
+    ref
+        .read(postNotifierProvider(account, noteId: noteId).notifier)
+        .clearContent();
+    ref
+        .read(attachesNotifierProvider(account, noteId: noteId).notifier)
+        .removeAll();
+    useCw.value = false;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(postNotifierProvider(account, noteId: noteId));
     final i = ref.watch(iNotifierProvider(account)).value;
+    final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
+    final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
+    final canUseLlm =
+        !account.isGuest &&
+        noteId == null &&
+        (llmSettings.mode == TempuraLlmMode.direct ||
+            (capabilities?.serverLlm ?? false));
     final canChangeChannel = noteId == null && draft.canChangeChannel;
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
     final chooseFileFrom = ref.watch(
@@ -1728,6 +1880,28 @@ class const _PostFormFooter({
         (settings) => settings.chooseFileFrom,
       ),
     );
+    final postFormActions = normalizePostFormActions(
+      ref.watch(
+        generalSettingsNotifierProvider.select(
+          (settings) => settings.postFormActions,
+        ),
+      ),
+    );
+    final hasText = draft.text?.isNotEmpty ?? false;
+    bool isAvailable(PostFormAction action) {
+      return switch (action) {
+        PostFormAction.scheduledNoteDelete =>
+          noteId == null && (capabilities?.scheduledDelete ?? false),
+        PostFormAction.deliveryTargets =>
+          noteId == null && (capabilities?.deliveryTargets ?? false),
+        PostFormAction.notesTransformation ||
+        PostFormAction.postReview => canUseLlm,
+        PostFormAction.schedulePost => canScheduleNote,
+        _ => true,
+      };
+    }
+
+    final visibleActions = postFormActions.where(isAvailable).toList();
     final hasExtentBefore = useState(false);
     final hasExtentAfter = useState(false);
     final scrollController = useScrollController();
@@ -1738,6 +1912,225 @@ class const _PostFormFooter({
       });
       return;
     }, []);
+
+    Widget buildAction(PostFormAction action) {
+      final primary = Theme.of(context).colorScheme.primary;
+      return switch (action) {
+        PostFormAction.attachFileUpload => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _attachFileUpload(context, ref, chooseFileFrom),
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.attachFileFromDrive => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _attachFileFromDrive(context, ref),
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.poll => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => ref
+              .read(postNotifierProvider(account, noteId: noteId).notifier)
+              .togglePoll(),
+          icon: Icon(
+            postFormActionIcon(action),
+            color: draft.poll != null ? primary : null,
+          ),
+        ),
+        PostFormAction.scheduledNoteDelete => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _toggleScheduledDelete(ref),
+          icon: Icon(
+            postFormActionIcon(action),
+            color: draft.scheduledDelete != null ? primary : null,
+          ),
+        ),
+        PostFormAction.useCw => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () {
+            if (useCw.value) {
+              ref
+                  .read(postNotifierProvider(account, noteId: noteId).notifier)
+                  .setCw(null);
+              useCw.value = false;
+            } else {
+              ref
+                  .read(postNotifierProvider(account, noteId: noteId).notifier)
+                  .setCw(cwController.text);
+              useCw.value = true;
+              cwFocusNode.requestFocus();
+            }
+          },
+          icon: Icon(
+            postFormActionIcon(action),
+            color: useCw.value ? primary : null,
+          ),
+        ),
+        PostFormAction.mention => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () async {
+            final user = await selectUser(
+              context,
+              account,
+              localOnly: draft.localOnly ?? false,
+            );
+            if (user != null) {
+              controller.insert(user.acct);
+            }
+          },
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.hashtags => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () {
+            if (useHashtag.value) {
+              ref
+                  .read(accountSettingsNotifierProvider(account).notifier)
+                  .setPostFormHashtags(
+                    hashtagController.text
+                        .split(RegExp(r'\s'))
+                        .map((tag) => tag.trim())
+                        .map(
+                          (tag) => tag.startsWith('#') ? tag.substring(1) : tag,
+                        )
+                        .where((tag) => tag.isNotEmpty)
+                        .toList(),
+                  );
+              ref
+                  .read(postNotifierProvider(account, noteId: noteId).notifier)
+                  .setHashtag(null);
+              useHashtag.value = false;
+            } else {
+              ref
+                  .read(postNotifierProvider(account, noteId: noteId).notifier)
+                  .setHashtag(
+                    ref
+                        .read(accountSettingsNotifierProvider(account))
+                        .postFormHashtags
+                        .join(' '),
+                  );
+              useHashtag.value = true;
+              hashtagFocusNode.requestFocus();
+            }
+          },
+          icon: Icon(
+            postFormActionIcon(action),
+            color: useHashtag.value ? primary : null,
+          ),
+        ),
+        PostFormAction.addMfmFunction => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _insertMfmFunction(context),
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.clearPost => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _clearPost(ref),
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.notesTransformation => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: hasText
+              ? () => improvePostDraftWithLlm(
+                  context: context,
+                  ref: ref,
+                  account: account,
+                  noteId: noteId,
+                  draft: draft,
+                )
+              : null,
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.postReview => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: hasText
+              ? () => reviewPostDraftWithLlm(
+                  context: context,
+                  ref: ref,
+                  account: account,
+                  draft: draft,
+                )
+              : null,
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.deliveryTargets => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => _editDeliveryTargets(context, ref),
+          icon: Icon(
+            postFormActionIcon(action),
+            color: draft.deliveryTargets != null ? primary : null,
+          ),
+        ),
+        PostFormAction.emoji => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () => pickEmoji(
+            ref,
+            account,
+            post: true,
+            onTapEmoji: (emoji) =>
+                controller.insert(emoji.replaceFirst('@.', '')),
+          ),
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.channel => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: canChangeChannel
+              ? () async {
+                  final result = await showDialog<CommunityChannel>(
+                    context: context,
+                    builder: (context) => ChannelsPage(
+                      account: account,
+                      onChannelTap: (channel) => context.pop(channel),
+                      initialIndex: 2,
+                    ),
+                  );
+                  if (!context.mounted) return;
+                  if (result != null) {
+                    await ref
+                        .read(postNotifierProvider(account).notifier)
+                        .setChannel(result.toNoteChannelInfo());
+                  }
+                }
+              : null,
+          icon: Icon(postFormActionIcon(action)),
+        ),
+        PostFormAction.schedulePost => IconButton(
+          tooltip: postFormActionLabel(action),
+          onPressed: () async {
+            final now = DateTime.now();
+            final DateTime initialDate;
+            if (draft.scheduledAt case final scheduledAt?
+                when scheduledAt.isAfter(now)) {
+              initialDate = scheduledAt;
+            } else {
+              initialDate = DateTime(now.year, now.month, now.day + 1);
+            }
+            final DateTime? lastDate;
+            if (i?.policies?.scheduleNoteMaxDays case final days?
+                when days >= 0) {
+              lastDate = now.add(Duration(days: days));
+            } else {
+              lastDate = null;
+            }
+            final date = await pickDateTime(
+              context,
+              initialDate: initialDate,
+              firstDate: now,
+              lastDate: lastDate,
+            );
+            if (!context.mounted) return;
+            if (date != null) {
+              ref
+                  .read(postNotifierProvider(account, noteId: noteId).notifier)
+                  .setScheduledAt(date);
+            }
+          },
+          icon: Icon(
+            postFormActionIcon(action),
+            color: draft.scheduledAt != null ? primary : null,
+          ),
+        ),
+      };
+    }
 
     return Row(
       children: [
@@ -1756,246 +2149,7 @@ class const _PostFormFooter({
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      IconButton(
-                        tooltip: t.misskey.attachFile,
-                        onPressed: () async {
-                          final List<PostFile>? files;
-                          if (chooseFileFrom == ChooseFileFrom.newDialog) {
-                            final pickedFiles = await FilePicker.pickFiles();
-                            if (!context.mounted) return;
-                            files = [
-                              for (final file in pickedFiles)
-                                if (file.path case final path?)
-                                  LocalPostFile.fromFile(
-                                    ref.read(fileSystemProvider).file(path),
-                                  ),
-                            ];
-                          } else {
-                            files = await showModalBottomSheet<List<PostFile>>(
-                              context: context,
-                              builder: (context) => FilePickerSheet(
-                                account: account,
-                                allowMultiple: true,
-                              ),
-                              clipBehavior: Clip.hardEdge,
-                            );
-                          }
-                          if (files != null) {
-                            ref
-                                .read(
-                                  attachesNotifierProvider(
-                                    account,
-                                    noteId: noteId,
-                                  ).notifier,
-                                )
-                                .addAll(files);
-                          }
-                        },
-                        icon: const Icon(Icons.add_photo_alternate),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.poll,
-                        onPressed: () => ref
-                            .read(
-                              postNotifierProvider(
-                                account,
-                                noteId: noteId,
-                              ).notifier,
-                            )
-                            .togglePoll(),
-                        icon: Icon(
-                          Icons.bar_chart,
-                          color: draft.poll != null
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.useCw,
-                        onPressed: () {
-                          if (useCw.value) {
-                            ref
-                                .read(
-                                  postNotifierProvider(
-                                    account,
-                                    noteId: noteId,
-                                  ).notifier,
-                                )
-                                .setCw(null);
-                            useCw.value = false;
-                          } else {
-                            ref
-                                .read(
-                                  postNotifierProvider(
-                                    account,
-                                    noteId: noteId,
-                                  ).notifier,
-                                )
-                                .setCw(cwController.text);
-                            useCw.value = true;
-                            cwFocusNode.requestFocus();
-                          }
-                        },
-                        icon: Icon(
-                          Icons.visibility_off,
-                          color: useCw.value
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.mention,
-                        onPressed: () async {
-                          final user = await selectUser(
-                            context,
-                            account,
-                            localOnly: draft.localOnly ?? false,
-                          );
-                          if (user != null) {
-                            controller.insert(user.acct);
-                          }
-                        },
-                        icon: const Icon(Icons.alternate_email),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.hashtags,
-                        onPressed: () {
-                          if (useHashtag.value) {
-                            ref
-                                .read(
-                                  accountSettingsNotifierProvider(account)
-                                      .notifier,
-                                )
-                                .setPostFormHashtags(
-                                  hashtagController.text
-                                      .split(RegExp(r'\s'))
-                                      .map((tag) => tag.trim())
-                                      .map(
-                                        (tag) => tag.startsWith('#')
-                                            ? tag.substring(1)
-                                            : tag,
-                                      )
-                                      .where((tag) => tag.isNotEmpty)
-                                      .toList(),
-                                );
-                            ref
-                                .read(
-                                  postNotifierProvider(
-                                    account,
-                                    noteId: noteId,
-                                  ).notifier,
-                                )
-                                .setHashtag(null);
-                            useHashtag.value = false;
-                          } else {
-                            ref
-                                .read(
-                                  postNotifierProvider(
-                                    account,
-                                    noteId: noteId,
-                                  ).notifier,
-                                )
-                                .setHashtag(
-                                  ref
-                                      .read(
-                                        accountSettingsNotifierProvider(
-                                          account,
-                                        ),
-                                      )
-                                      .postFormHashtags
-                                      .join(' '),
-                                );
-                            useHashtag.value = true;
-                            hashtagFocusNode.requestFocus();
-                          }
-                        },
-                        icon: Icon(
-                          Icons.tag,
-                          color: useHashtag.value
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.emoji,
-                        onPressed: () => pickEmoji(
-                          ref,
-                          account,
-                          post: true,
-                          onTapEmoji: (emoji) =>
-                              controller.insert(emoji.replaceFirst('@.', '')),
-                        ),
-                        icon: const Icon(Icons.mood),
-                      ),
-                      IconButton(
-                        tooltip: t.misskey.channel,
-                        onPressed: canChangeChannel
-                            ? () async {
-                                final result =
-                                    await showDialog<CommunityChannel>(
-                                      context: context,
-                                      builder: (context) => ChannelsPage(
-                                        account: account,
-                                        onChannelTap: (channel) =>
-                                            context.pop(channel),
-                                        initialIndex: 2,
-                                      ),
-                                    );
-                                if (!context.mounted) return;
-                                if (result != null) {
-                                  await ref
-                                      .read(
-                                        postNotifierProvider(account).notifier,
-                                      )
-                                      .setChannel(result.toNoteChannelInfo());
-                                }
-                              }
-                            : null,
-                        icon: const Icon(Icons.tv),
-                      ),
-                      if (canScheduleNote)
-                        IconButton(
-                          tooltip: t.misskey.schedulePost,
-                          onPressed: () async {
-                            final now = DateTime.now();
-                            final DateTime initialDate;
-                            if (draft.scheduledAt case final scheduledAt?
-                                when scheduledAt.isAfter(now)) {
-                              initialDate = scheduledAt;
-                            } else {
-                              initialDate = DateTime(
-                                now.year,
-                                now.month,
-                                now.day + 1,
-                              );
-                            }
-                            final DateTime? lastDate;
-                            if (i?.policies?.scheduleNoteMaxDays
-                                case final days? when days >= 0) {
-                              lastDate = now.add(Duration(days: days));
-                            } else {
-                              lastDate = null;
-                            }
-                            final date = await pickDateTime(
-                              context,
-                              initialDate: initialDate,
-                              firstDate: now,
-                              lastDate: lastDate,
-                            );
-                            if (!context.mounted) return;
-                            if (date != null) {
-                              ref
-                                  .read(
-                                    postNotifierProvider(
-                                      account,
-                                      noteId: noteId,
-                                    ).notifier,
-                                  )
-                                  .setScheduledAt(date);
-                            }
-                          },
-                          icon: const Icon(Icons.schedule),
-                        ),
+                      for (final action in visibleActions) buildAction(action),
                     ],
                   ),
                 ),

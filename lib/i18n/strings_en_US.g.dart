@@ -219,6 +219,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Confirm before follow'
 	String get confirmBeforeFollow => 'Confirm before follow';
 
+	/// en-US: 'Clear post'
+	String get clearPost => 'Clear post';
+
 	/// en-US: 'Confirm before like'
 	String get confirmBeforeLike => 'Confirm before like';
 
@@ -859,6 +862,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Choose, remove, and reorder buttons shown below notes.'
 	String get noteFooterActionsDescription => 'Choose, remove, and reorder buttons shown below notes.';
+
+	/// en-US: 'Post form buttons'
+	String get postFormActions => 'Post form buttons';
+
+	/// en-US: 'Choose, remove, and reorder buttons shown in the post form.'
+	String get postFormActionsDescription => 'Choose, remove, and reorder buttons shown in the post form.';
 
 	/// en-US: 'Removing the menu button hides additional note operations. Remove it?'
 	String get noteFooterMenuRemoveConfirm => 'Removing the menu button hides additional note operations. Remove it?';

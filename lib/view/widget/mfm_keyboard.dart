@@ -26,6 +26,52 @@ import 'emoji_picker.dart';
 import 'emoji_widget.dart';
 import 'mention_widget.dart';
 
+const mfmFunctionArguments = <String, Map<String, String?>>{
+  'tada': {'delay': '0s', 'speed': '1s'},
+  'jelly': {'speed': '1s', 'delay': '0s'},
+  'twitch': {'speed': '0.5s', 'delay': '0s'},
+  'shake': {'speed': '0.5s', 'delay': '0s'},
+  'spin': {
+    'speed': '1.5s',
+    'delay': '0s',
+    'x': null,
+    'y': null,
+    'left': null,
+    'alternate': null,
+  },
+  'jump': {'speed': '0.75s', 'delay': '0s'},
+  'bounce': {'speed': '0.75s', 'delay': '0s'},
+  'flip': {'v': null, 'h': null},
+  'x2': {},
+  'x3': {},
+  'x4': {},
+  'scale': {'x': '1', 'y': '1'},
+  'position': {'x': '0', 'y': '0'},
+  'fg': {'color': null},
+  'bg': {'color': null},
+  'border': {
+    'color': null,
+    'style': 'solid',
+    'width': '1',
+    'radius': '0',
+    'noclip': null,
+  },
+  'font': {
+    'serif': null,
+    'monospace': null,
+    'cursive': null,
+    'fantasy': null,
+    'emoji': null,
+    'math': null,
+  },
+  'blur': {},
+  'rainbow': {'speed': '1s'},
+  'sparkle': {'speed': '1.5s'},
+  'rotate': {'deg': '90'},
+  'ruby': {},
+  'unixtime': {},
+};
+
 @visibleForTesting
 enum TagType(final String tag) {
   emoji(':'),
@@ -296,52 +342,6 @@ class const MfmFnKeyboard({
   required final TextEditingController controller,
   final Widget Function(BuildContext context)? fallbackBuilder,
 }) extends HookConsumerWidget {
-  static const Map<String, Map<String, String?>> _mfmFn = {
-    'tada': {'delay': '0s', 'speed': '1s'},
-    'jelly': {'speed': '1s', 'delay': '0s'},
-    'twitch': {'speed': '0.5s', 'delay': '0s'},
-    'shake': {'speed': '0.5s', 'delay': '0s'},
-    'spin': {
-      'speed': '1.5s',
-      'delay': '0s',
-      'x': null,
-      'y': null,
-      'left': null,
-      'alternate': null,
-    },
-    'jump': {'speed': '0.75s', 'delay': '0s'},
-    'bounce': {'speed': '0.75s', 'delay': '0s'},
-    'flip': {'v': null, 'h': null},
-    'x2': {},
-    'x3': {},
-    'x4': {},
-    'scale': {'x': '1', 'y': '1'},
-    'position': {'x': '0', 'y': '0'},
-    'fg': {'color': null},
-    'bg': {'color': null},
-    'border': {
-      'color': null,
-      'style': 'solid',
-      'width': '1',
-      'radius': '0',
-      'noclip': null,
-    },
-    'font': {
-      'serif': null,
-      'monospace': null,
-      'cursive': null,
-      'fantasy': null,
-      'emoji': null,
-      'math': null,
-    },
-    'blur': {},
-    'rainbow': {'speed': '1s'},
-    'sparkle': {'speed': '1.5s'},
-    'rotate': {'deg': '90'},
-    'ruby': {},
-    'unixtime': {},
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final query = useState('');
@@ -363,8 +363,11 @@ class const MfmFnKeyboard({
       return () => controller.removeListener(callback);
     }, [controller]);
 
-    if (periodIndex.value < 0 && !_mfmFn.containsKey(query.value)) {
-      final fnNames = _mfmFn.keys.where((name) => name.startsWith(query.value));
+    if (periodIndex.value < 0 &&
+        !mfmFunctionArguments.containsKey(query.value)) {
+      final fnNames = mfmFunctionArguments.keys.where(
+        (name) => name.startsWith(query.value),
+      );
       if (fnNames.isNotEmpty) {
         return _MfmKeyboardContainer(
           children: fnNames
@@ -404,7 +407,9 @@ class const MfmFnKeyboard({
       final fnName = requiresPeriod
           ? query.value
           : query.value.substring(0, periodIndex.value);
-      final fnArgs = Map<String, String?>.of(_mfmFn[fnName] ?? {});
+      final fnArgs = Map<String, String?>.of(
+        mfmFunctionArguments[fnName] ?? {},
+      );
       if (fnArgs.isNotEmpty) {
         final queryArgNames = requiresPeriod
             ? ['']

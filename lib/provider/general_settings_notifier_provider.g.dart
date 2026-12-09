@@ -42,7 +42,7 @@ final class GeneralSettingsNotifierProvider
 }
 
 String _$generalSettingsNotifierHash() =>
-    r'ee194129cc6d75c902e24b924fa7abe0ebb772d9';
+    r'b1ef8f93b45f82893c61d2fd1c92c3b2df30b996';
 
 abstract class _$GeneralSettingsNotifier extends $Notifier<GeneralSettings> {
   GeneralSettings build();

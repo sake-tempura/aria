@@ -110,6 +110,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get chooseFileFromOld => 'ファイルソースメニュー';
 	@override String get communityNote => 'コミュニティノート';
 	@override String get confirmBeforeFollow => 'フォローする前に確認する';
+	@override String get clearPost => '投稿をクリア';
 	@override String get confirmBeforeLike => 'いいねする前に確認する';
 	@override String get confirmBeforePost => '投稿する前に確認する';
 	@override String get confirmBeforePostingMediaWithoutComment => 'キャプションなしでメディアを投稿する前に確認する';
@@ -338,6 +339,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get noteScheduled => 'ノートが予約されました';
 	@override String get noteFooterActions => 'ノート下部ボタン';
 	@override String get noteFooterActionsDescription => 'ノート下部に表示するボタンを選択・削除・並べ替えます。';
+	@override String get postFormActions => '投稿フォームボタン';
+	@override String get postFormActionsDescription => '投稿フォームに表示するボタンを選択・削除・並べ替えます。';
 	@override String get noteFooterMenuRemoveConfirm => 'メニューボタンを削除すると追加のノート操作が表示できなくなります。削除しますか？';
 	@override String get noteTapAction => 'ノートをタップしたときの動作';
 	@override String get notesAfterRenotes => 'リノート直後のノート';
