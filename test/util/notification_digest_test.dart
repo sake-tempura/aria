@@ -161,6 +161,10 @@ void main() {
 
     expect(parsed?.topics, isEmpty);
     expect(parsed?.fallbackText, 'None.');
+    expect(
+      parseNotificationDigestResponse('```response```', digestRefs()),
+      isNull,
+    );
   });
 
   test('notification digest parser keeps text after a closing fence', () {

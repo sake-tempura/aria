@@ -443,7 +443,7 @@ _FenceUnwrap _unwrapWholeFence(String trimmed) {
   }
 
   String unwrapInlineBody(String inner) {
-    if (RegExp(r'^[A-Za-z][\w+#.-]*$').hasMatch(inner) &&
+    if (RegExp(r'^[A-Za-z][\w+#.-]*[.!?。]$').hasMatch(inner) &&
         !_knownFenceLanguages.contains(inner.toLowerCase())) {
       return inner;
     }
