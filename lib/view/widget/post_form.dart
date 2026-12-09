@@ -1200,6 +1200,9 @@ Future<void> reviewPostDraftWithLlm({
   );
   if (!context.mounted || !confirmed) return;
   final mediaFiles = selectPostReviewMediaFiles(files);
+  final sendImageUris = ref
+      .read(tempuraLlmSettingsNotifierProvider(account))
+      .assumeImageInputCapable;
   final review = await futureWithDialog(
     context,
     Future(() async {
@@ -1213,7 +1216,9 @@ Future<void> reviewPostDraftWithLlm({
             ),
             prompt: buildPostReviewPrompt(),
             purpose: 'post-review',
-            fileUris: mediaFiles.map((media) => media.file.url).toList(),
+            fileUris: sendImageUris
+                ? mediaFiles.map((media) => media.file.url).toList()
+                : null,
           );
       final parsed = parsePostReviewResponse(response);
       if (parsed == null) {
