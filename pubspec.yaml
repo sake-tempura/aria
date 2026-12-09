@@ -113,7 +113,7 @@ dependencies:
   misskey_dart:
     git:
       url: https://github.com/sake-tempura/misskey_dart
-      ref: 8598896dd0f33ff8ac2d8fcf5434b9bb383ea06b
+      ref: 642ce51477dd9f8cda22f9640d443aa6ed612e41
   mobile_scanner:
     git:
       url: https://github.com/poppingmoon/mobile_scanner

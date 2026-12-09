@@ -62,6 +62,24 @@ class const RenoteMutedUsersPage({super.key, required final Account account})
                 disableTooltip: true,
                 style: style,
               ),
+              TimeWidget(
+                leadingSpans: [
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(
+                      Icons.event_busy,
+                      size: style?.lineHeight,
+                      color: style?.color,
+                    ),
+                  ),
+                  const WidgetSpan(child: SizedBox(width: 2.0)),
+                ],
+                time: renoteMuting.expiresAt,
+                fallbackText: t.misskey.indefinitely,
+                detailed: true,
+                disableTooltip: true,
+                style: style,
+              ),
             ],
           ),
           trailing: IconButton(

@@ -953,7 +953,10 @@ class const _UserHome({
                   vertical: 4.0,
                   horizontal: 8.0,
                 ),
-                child: ListenBrainzCard(username: listenbrainzUsername),
+                child: ListenBrainzCard(
+                  account: account,
+                  username: listenbrainzUsername,
+                ),
               ),
             ),
           ),

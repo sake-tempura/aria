@@ -534,17 +534,31 @@ class const UserSheet({
                       ListTile(
                         leading: const Icon(OffIcons.repeat_rounded),
                         title: Text(t.misskey.renoteMute),
-                        onTap: () => futureWithDialog(
-                          context,
-                          ref
-                              .read(
-                                userNotifierProvider(
-                                  account,
-                                  userId: userId,
-                                ).notifier,
-                              )
-                              .renoteMute(),
-                        ),
+                        onTap: () {
+                          if (endpoints?.contains('quote-mute/create') ??
+                              false) {
+                            showDialog<void>(
+                              context: context,
+                              builder: (context) => TempuraUserMuteDialog(
+                                account: account,
+                                userId: userId,
+                                type: TempuraUserMuteType.renote,
+                              ),
+                            );
+                          } else {
+                            futureWithDialog(
+                              context,
+                              ref
+                                  .read(
+                                    userNotifierProvider(
+                                      account,
+                                      userId: userId,
+                                    ).notifier,
+                                  )
+                                  .renoteMute(),
+                            );
+                          }
+                        },
                       ),
                     if (user.isBlocking)
                       ListTile(

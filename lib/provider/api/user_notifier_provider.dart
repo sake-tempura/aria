@@ -113,8 +113,10 @@ class UserNotifier extends _$UserNotifier {
     }
   }
 
-  Future<void> renoteMute() async {
-    await _misskey.renoteMute.create(RenoteMuteCreateRequest(userId: _userId));
+  Future<void> renoteMute({DateTime? expiresAt}) async {
+    await _misskey.renoteMute.create(
+      RenoteMuteCreateRequest(userId: _userId, expiresAt: expiresAt),
+    );
     final user = state.value;
     if (user is UserDetailedNotMeWithRelations) {
       state = AsyncValue.data(user.copyWith(isRenoteMuted: true));

@@ -6,13 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/tempura_mutes_notifier_provider.dart';
+import '../../provider/api/user_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/pick_date_time.dart';
 import '../widget/duration_widget.dart';
 import '../widget/time_widget.dart';
 import 'duration_picker_dialog.dart';
 
-enum TempuraUserMuteType { quote, avatarDecoration }
+enum TempuraUserMuteType { quote, avatarDecoration, renote }
 
 enum _MutePeriod { indefinite, at, after }
 
@@ -30,6 +31,7 @@ class const TempuraUserMuteDialog({
     final title = switch (type) {
       TempuraUserMuteType.quote => t.aria.quoteMute,
       TempuraUserMuteType.avatarDecoration => t.aria.avatarDecorationMute,
+      TempuraUserMuteType.renote => t.misskey.renoteMute,
     };
 
     Future<void> create(DateTime? expiresAt) {
@@ -42,6 +44,10 @@ class const TempuraUserMuteDialog({
           ref
               .read(avatarDecorationMutingsNotifierProvider(account).notifier)
               .create(userId, expiresAt: expiresAt),
+        TempuraUserMuteType.renote =>
+          ref
+              .read(userNotifierProvider(account, userId: userId).notifier)
+              .renoteMute(expiresAt: expiresAt),
       };
     }
 
