@@ -693,6 +693,15 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get earthquakeWarning => '緊急地震速報';
 	@override String get earthquakeWarningEnable => '緊急地震速報を有効化';
 	@override String get earthquakeWarningEnableCaption => 'Wolfxの地震速報WebSocketサービスへ接続します。接続・受信データのログはログレベルに応じて最大100件までメモリ上に保持されます。';
+	@override String get earthquakeWarningAdditionalFeeds => '追加フィード';
+	@override String get earthquakeWarningTsunamiWarning => '津波警報・注意報を通知';
+	@override String get earthquakeWarningTsunamiWarningCaption => '気象庁の津波警報・注意報を受信したときに通知します';
+	@override String get earthquakeWarningTsunamiForecastNotification => '津波予報も通知';
+	@override String get earthquakeWarningTsunamiForecastNotificationCaption => '被害の心配がない若干の海面変動予報まで通知します。通常はオフのままで問題ありません';
+	@override String get earthquakeWarningEarthquakeInfoNotification => '確定した地震情報を通知';
+	@override String get earthquakeWarningEarthquakeInfoNotificationCaption => '緊急地震速報とは別に、気象庁の確定した震源・震度情報を通知します。震度しきい値の設定を共用します';
+	@override String get earthquakeWarningSpecialEqNotification => '特別地震情報を通知';
+	@override String get earthquakeWarningSpecialEqNotificationCaption => '南海トラフ地震臨時情報や後発地震注意情報など、重要な地震関連情報を通知します';
 	@override String get earthquakeWarningConnected => '地震速報サービスへ接続しました';
 	@override String get earthquakeWarningDisconnected => '地震速報サービスから切断しました';
 	@override String get earthquakeWarningReconnecting => '地震速報サービスへ再接続しています';

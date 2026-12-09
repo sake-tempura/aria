@@ -1854,6 +1854,33 @@ class Translations$aria$en_US {
 	/// en-US: 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.'
 	String get earthquakeWarningEnableCaption => 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.';
 
+	/// en-US: 'Additional feeds'
+	String get earthquakeWarningAdditionalFeeds => 'Additional feeds';
+
+	/// en-US: 'Notify tsunami warnings and advisories'
+	String get earthquakeWarningTsunamiWarning => 'Notify tsunami warnings and advisories';
+
+	/// en-US: 'Notifies you when JMA tsunami warnings or advisories are received'
+	String get earthquakeWarningTsunamiWarningCaption => 'Notifies you when JMA tsunami warnings or advisories are received';
+
+	/// en-US: 'Also notify tsunami forecasts'
+	String get earthquakeWarningTsunamiForecastNotification => 'Also notify tsunami forecasts';
+
+	/// en-US: 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off'
+	String get earthquakeWarningTsunamiForecastNotificationCaption => 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off';
+
+	/// en-US: 'Notify confirmed earthquake information'
+	String get earthquakeWarningEarthquakeInfoNotification => 'Notify confirmed earthquake information';
+
+	/// en-US: 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting'
+	String get earthquakeWarningEarthquakeInfoNotificationCaption => 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting';
+
+	/// en-US: 'Notify special earthquake information'
+	String get earthquakeWarningSpecialEqNotification => 'Notify special earthquake information';
+
+	/// en-US: 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku'
+	String get earthquakeWarningSpecialEqNotificationCaption => 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku';
+
 	/// en-US: 'Connected to the earthquake warning service'
 	String get earthquakeWarningConnected => 'Connected to the earthquake warning service';
 

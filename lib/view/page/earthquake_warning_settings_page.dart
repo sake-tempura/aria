@@ -153,6 +153,61 @@ class const EarthquakeWarningSettingsPage({super.key})
                 title: Text(t.aria.earthquakeWarningEnable),
                 subtitle: Text(t.aria.earthquakeWarningEnableCaption),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 4.0),
+                child: Text(
+                  t.aria.earthquakeWarningAdditionalFeeds,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              SwitchListTile(
+                value: settings.enableTsunamiWarning,
+                onChanged: (value) => update(
+                  (settings) => settings.copyWith(enableTsunamiWarning: value),
+                ),
+                title: Text(t.aria.earthquakeWarningTsunamiWarning),
+                subtitle: Text(t.aria.earthquakeWarningTsunamiWarningCaption),
+              ),
+              SwitchListTile(
+                value: settings.enableTsunamiForecastNotification,
+                onChanged: settings.enableTsunamiWarning
+                    ? (value) => update(
+                        (settings) => settings.copyWith(
+                          enableTsunamiForecastNotification: value,
+                        ),
+                      )
+                    : null,
+                title: Text(
+                  t.aria.earthquakeWarningTsunamiForecastNotification,
+                ),
+                subtitle: Text(
+                  t.aria.earthquakeWarningTsunamiForecastNotificationCaption,
+                ),
+              ),
+              SwitchListTile(
+                value: settings.enableEarthquakeInfoNotification,
+                onChanged: (value) => update(
+                  (settings) => settings.copyWith(
+                    enableEarthquakeInfoNotification: value,
+                  ),
+                ),
+                title: Text(t.aria.earthquakeWarningEarthquakeInfoNotification),
+                subtitle: Text(
+                  t.aria.earthquakeWarningEarthquakeInfoNotificationCaption,
+                ),
+              ),
+              SwitchListTile(
+                value: settings.enableSpecialEqNotification,
+                onChanged: (value) => update(
+                  (settings) =>
+                      settings.copyWith(enableSpecialEqNotification: value),
+                ),
+                title: Text(t.aria.earthquakeWarningSpecialEqNotification),
+                subtitle: Text(
+                  t.aria.earthquakeWarningSpecialEqNotificationCaption,
+                ),
+              ),
+              const Divider(),
               ListTile(
                 leading: const Icon(Icons.crisis_alert),
                 title: Text(t.aria.earthquakeWarningIntensityThreshold),

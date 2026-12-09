@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -11,6 +12,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../i18n/strings.g.dart';
 import '../model/external_info_settings.dart';
+import '../util/earthquake_additional_feeds.dart';
 import '../util/earthquake_warning.dart';
 import 'external_info_settings_notifier_provider.dart';
 
@@ -59,11 +61,34 @@ class const EarthquakeWarningDelivery({
 });
 
 class EarthquakeWarningService with WidgetsBindingObserver {
+  new() {
+    _earthquakeInfoProcessor = EarthquakeInfoProcessor(
+      baselineLoader: () => _fetchJson('https://api.wolfx.jp/jma_eqlist.json'),
+      settingsGetter: () => _settings,
+      onConnectionLog: _addConnectionLog,
+      onDataLog: (data) => _addDataLog('processed', data),
+      onNotification: _deliverAdditionalFeedNotification,
+    );
+    _specialEqProcessor = SpecialEqProcessor(
+      baselineLoader: () =>
+          _fetchJson('https://api.wolfx.jp/jma_special_eq.json'),
+      settingsGetter: () => _settings,
+      onConnectionLog: _addConnectionLog,
+      onDataLog: (data) => _addDataLog('processed', data),
+      onNotification: _deliverAdditionalFeedNotification,
+    );
+  }
+
   void initialize() {
     WidgetsBinding.instance.addObserver(this);
   }
 
   final _decider = EarthquakeWarningDecider();
+  final _tsunamiTracker = WolfxTsunamiEventTracker();
+  final _dio = Dio();
+  late final EarthquakeInfoProcessor _earthquakeInfoProcessor;
+  late final SpecialEqProcessor _specialEqProcessor;
+  Object? _latestTsunamiPayload;
   final _deliveriesController =
       StreamController<EarthquakeWarningDelivery>.broadcast();
   final _random = Random();
@@ -100,7 +125,7 @@ class EarthquakeWarningService with WidgetsBindingObserver {
     _settings = settings;
     if (_disposed) return;
     if (!settings.enableEarthquakeWarning) {
-      _closeSocket();
+      _closeSocket(clearLatestTsunami: true);
       _cancelTimers();
       _setState(
         const EarthquakeWarningConnectionSnapshot(
@@ -108,6 +133,11 @@ class EarthquakeWarningService with WidgetsBindingObserver {
         ),
       );
       return;
+    }
+    _initializeEnabledBaselines();
+    final latestTsunamiPayload = _latestTsunamiPayload;
+    if (settings.enableTsunamiWarning && latestTsunamiPayload != null) {
+      _processTsunamiPayload(latestTsunamiPayload);
     }
     final status = connectionState.value.status;
     if (!wasEnabled ||
@@ -117,6 +147,44 @@ class EarthquakeWarningService with WidgetsBindingObserver {
             status != EarthquakeWarningConnectionStatus.suspended)) {
       unawaited(_connect());
     }
+  }
+
+  Future<Object?> _fetchJson(String url) async {
+    final response = await _dio.get<Object?>(url);
+    return response.data;
+  }
+
+  void _initializeEnabledBaselines() {
+    if (_settings.enableEarthquakeInfoNotification) {
+      _earthquakeInfoProcessor.initializeBaseline();
+    }
+    if (_settings.enableSpecialEqNotification) {
+      _specialEqProcessor.initializeBaseline();
+    }
+  }
+
+  void _deliverAdditionalFeedNotification(String message) {
+    _deliver(
+      EarthquakeWarningDelivery(
+        message: message,
+        duration: Duration(
+          milliseconds: _settings.earthquakeWarningToastDurationMs == 0
+              ? 10000
+              : _settings.earthquakeWarningToastDurationMs,
+        ),
+        isTest: false,
+      ),
+    );
+  }
+
+  void _processTsunamiPayload(Object? payload) {
+    _tsunamiTracker.process(
+      payload,
+      _settings,
+      onConnectionLog: _addConnectionLog,
+      onDataLog: (data) => _addDataLog('processed', data),
+      onNotification: _deliverAdditionalFeedNotification,
+    );
   }
 
   Future<void> testNotification() async {
@@ -131,7 +199,9 @@ class EarthquakeWarningService with WidgetsBindingObserver {
         message: '[テスト] ${formatEarthquakeWarningMessage(alert, _settings)}',
         ttsMessage: 'テスト、${formatEarthquakeWarningMessage(alert, _settings)}',
         duration: Duration(
-          milliseconds: max(5000, _settings.earthquakeWarningToastDurationMs),
+          milliseconds: _settings.earthquakeWarningToastDurationMs == 0
+              ? 10000
+              : _settings.earthquakeWarningToastDurationMs,
         ),
         isTest: true,
       ),
@@ -195,6 +265,7 @@ class EarthquakeWarningService with WidgetsBindingObserver {
       _lastConnectionNotificationAt = null;
       _addConnectionLog('info', t.aria.earthquakeWarningConnected);
       _notifyConnectionState(t.aria.earthquakeWarningConnected);
+      _initializeEnabledBaselines();
       _startHeartbeat();
     } catch (error) {
       if (generation == _generation) {
@@ -231,36 +302,57 @@ class EarthquakeWarningService with WidgetsBindingObserver {
       try {
         _socket?.sink.add('ping');
       } catch (_) {}
-      _addDataLog('heartbeat', decoded);
       return;
     }
     if (type == 'pong') return;
-    if (type != 'jma_eew') {
-      _addDataLog('ignored', decoded);
+    _addDataLog('received', {
+      'source': type is String ? type : 'all_eew',
+      'payload': decoded,
+    });
+
+    if (type == 'jma_tsunami') {
+      if (!validateWolfxTsunamiData(decoded)) {
+        if (_settings.enableTsunamiWarning) {
+          _addConnectionLog('error', '[jma_tsunami] Invalid tsunami payload');
+        }
+        return;
+      }
+      _latestTsunamiPayload = decoded;
+      if (_settings.enableTsunamiWarning) _processTsunamiPayload(decoded);
       return;
     }
+    if (type == 'jma_eqlist') {
+      if (_settings.enableEarthquakeInfoNotification) {
+        _earthquakeInfoProcessor.process(decoded, _settings);
+      }
+      return;
+    }
+    if (type == 'jma_special_eq') {
+      if (_settings.enableSpecialEqNotification) {
+        _specialEqProcessor.process(decoded, _settings);
+      }
+      return;
+    }
+    if (type != 'jma_eew') return;
 
-    _addDataLog('received', decoded);
     final alert = normalizeWolfxEarthquakeWarning(
       decoded,
       log: (message) => _addConnectionLog('error', message),
     );
-    if (alert == null) {
-      _addDataLog('error', decoded);
-      return;
-    }
+    if (alert == null) return;
     final decision = _decider.consume(alert, _settings);
-    _addDataLog(decision.notify ? 'processed' : 'ignored', {
-      'eventId': alert.eventId,
-      'serial': alert.serial,
-      'reason': decision.reason.name,
+    _addDataLog('processed', {
+      'decision': decision.reason.name,
+      'data': decoded,
     });
     if (!decision.notify) return;
     _deliver(
       EarthquakeWarningDelivery(
         message: formatEarthquakeWarningMessage(alert, _settings),
         duration: Duration(
-          milliseconds: max(5000, _settings.earthquakeWarningToastDurationMs),
+          milliseconds: _settings.earthquakeWarningToastDurationMs == 0
+              ? 10000
+              : _settings.earthquakeWarningToastDurationMs,
         ),
         isTest: false,
       ),
@@ -277,7 +369,7 @@ class EarthquakeWarningService with WidgetsBindingObserver {
 
   void _handleSocketDone() {
     if (!_settings.enableEarthquakeWarning || _disposed) return;
-    _addConnectionLog('warn', t.aria.earthquakeWarningDisconnected);
+    _addConnectionLog('warning', t.aria.earthquakeWarningDisconnected);
     _scheduleReconnect(t.aria.earthquakeWarningDisconnected);
   }
 
@@ -357,7 +449,7 @@ class EarthquakeWarningService with WidgetsBindingObserver {
         return;
       }
       _heartbeatProbeRetried = false;
-      _addConnectionLog('warn', 'Heartbeat probe timed out; reconnecting');
+      _addConnectionLog('warning', 'Heartbeat probe timed out; reconnecting');
       _scheduleReconnect(t.aria.earthquakeWarningDisconnected);
     });
   }
@@ -469,8 +561,9 @@ class EarthquakeWarningService with WidgetsBindingObserver {
     _addConnectionLog('info', 'Logs cleared');
   }
 
-  void _closeSocket() {
+  void _closeSocket({bool clearLatestTsunami = false}) {
     _generation++;
+    if (clearLatestTsunami) _latestTsunamiPayload = null;
     final subscription = _subscription;
     final socket = _socket;
     _subscription = null;
@@ -501,12 +594,13 @@ class EarthquakeWarningService with WidgetsBindingObserver {
   void dispose() {
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
-    _closeSocket();
+    _closeSocket(clearLatestTsunami: true);
     _cancelTimers();
     unawaited(_deliveriesController.close());
     connectionState.dispose();
     connectionLogs.dispose();
     dataLogs.dispose();
+    _dio.close();
   }
 }
 

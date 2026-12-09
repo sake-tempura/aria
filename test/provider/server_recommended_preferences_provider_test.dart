@@ -1,9 +1,11 @@
 import 'package:aria/model/account.dart';
 import 'package:aria/model/account_settings.dart';
+import 'package:aria/model/external_info_settings.dart';
 import 'package:aria/model/general_settings.dart';
 import 'package:aria/provider/account_settings_notifier_provider.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
 import 'package:aria/provider/api/meta_notifier_provider.dart';
+import 'package:aria/provider/external_info_settings_notifier_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/server_recommended_preferences_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,9 @@ void main() {
         ),
         generalSettingsNotifierProvider.overrideWithValue(
           const GeneralSettings(),
+        ),
+        externalInfoSettingsNotifierProvider.overrideWithValue(
+          const ExternalInfoSettings(),
         ),
         accountSettingsNotifierProvider(account)
             .overrideWithValue(accountSettings),
@@ -211,6 +216,43 @@ void main() {
     expect(result, isNotNull);
     expect(result!.entries.single.key, 'enableViewedRenotes');
     expect(result.entries.single.differs, isTrue);
+  });
+
+  test('supports earthquake additional feed preferences', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'earthquakeWarningNotificationStyle',
+          value: 'detailed',
+        ),
+        MetaRecommendedClientPreference(
+          key: 'enableEarthquakeWarningTts',
+          value: true,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'enableTsunamiWarning',
+          value: false,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'enableEarthquakeInfoNotification',
+          value: true,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.map((entry) => entry.key), [
+      'earthquakeWarningNotificationStyle',
+      'enableEarthquakeWarningTts',
+      'enableTsunamiWarning',
+      'enableEarthquakeInfoNotification',
+    ]);
+    expect(result.entries.every((entry) => entry.differs), isTrue);
   });
 
   test('supports FxTwitter and post form preferences', () {

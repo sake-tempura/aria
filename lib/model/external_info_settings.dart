@@ -61,6 +61,10 @@ class const ExternalInfoSettings({
   final bool earthquakeWarningFinalOnly = false,
   final String earthquakeWarningReportFilterMode =
       defaultEarthquakeWarningReportFilterMode,
+  final bool enableTsunamiWarning = true,
+  final bool enableTsunamiForecastNotification = false,
+  final bool enableEarthquakeInfoNotification = false,
+  final bool enableSpecialEqNotification = true,
 }) with _$ExternalInfoSettings {
   factory fromJson(Map<String, Object?> json) =>
       _$ExternalInfoSettingsFromJson(json);

@@ -108,6 +108,10 @@ void main() {
         earthquakeWarningRegionFilter: ['kanto'],
         earthquakeWarningReportFilterMode: 'both',
         earthquakeWarningReportNumber: 2,
+        enableTsunamiWarning: false,
+        enableTsunamiForecastNotification: true,
+        enableEarthquakeInfoNotification: true,
+        enableSpecialEqNotification: false,
       );
       const backup = AriaBackup(externalInfoSettings: settings);
       final restored = AriaBackup.fromJson(backup.toJson());
