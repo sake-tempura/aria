@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/experimental/json_persist.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
+import '../../util/notification_receive_config.dart';
 import '../notes_notifier_provider.dart';
 import '../riverpod_storage_provider.dart';
 import 'misskey_provider.dart';
@@ -515,6 +516,21 @@ class INotifier extends _$INotifier {
   Future<void> setMutingNotificationTypes(List<String> types) async {
     final i = await _misskey.i.update(
       IUpdateRequest(mutingNotificationTypes: types),
+    );
+    state = AsyncValue.data(i);
+  }
+
+  Future<void> setNotificationReceiveConfig(
+    String type,
+    NotificationRecieveConfig config,
+  ) async {
+    final current =
+        state.value?.notificationRecieveConfig ??
+        (await future)?.notificationRecieveConfig ??
+        const NotificationRecieveConfigs();
+    final updated = setNotificationReceiveConfigValue(current, type, config);
+    final i = await _misskey.i.update(
+      IUpdateRequest(notificationRecieveConfig: updated),
     );
     state = AsyncValue.data(i);
   }
