@@ -25,6 +25,8 @@ final themes = [
   'l-u0',
   'd-ice',
   'd-u0',
+  'pink-candy',
+  'night-pink',
 ];
 
 int floatToInt8(double x) {

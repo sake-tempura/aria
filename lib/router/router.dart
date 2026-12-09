@@ -18,6 +18,7 @@ import '../util/safe_parse_double.dart';
 import '../util/show_toast.dart';
 import '../view/page/about_aria_page.dart';
 import '../view/page/about_misskey_page.dart';
+import '../view/page/about_tempura_page.dart';
 import '../view/page/announcements_page.dart';
 import '../view/page/antenna_page.dart';
 import '../view/page/antennas_page.dart';
@@ -99,6 +100,7 @@ import '../view/page/settings/timeline_buttons_page.dart';
 import '../view/page/share_page.dart';
 import '../view/page/splash_page.dart';
 import '../view/page/tag/tag_page.dart';
+import '../view/page/tempura_feature_catalog_page.dart';
 import '../view/page/timeline_page.dart';
 import '../view/page/timelines_page.dart';
 import '../view/page/token_login_page.dart';
@@ -137,6 +139,14 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/about-misskey',
         builder: (_, _) => const AboutMisskeyPage(),
+      ),
+      GoRoute(
+        path: '/about-tempura',
+        builder: (_, _) => const AboutTempuraPage(),
+      ),
+      GoRoute(
+        path: '/tempura-diff',
+        builder: (_, _) => const TempuraFeatureCatalogPage(),
       ),
       GoRoute(
         path: '/login',
