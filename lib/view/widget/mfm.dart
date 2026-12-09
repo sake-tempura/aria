@@ -27,6 +27,7 @@ import '../../provider/misskey_colors_provider.dart';
 import '../../provider/muted_emojis_notifier_provider.dart';
 import '../../util/force_accept_gesture_recognizer.dart';
 import '../../util/get_link_background_color.dart';
+import '../../util/identifier_links.dart';
 import '../../util/navigate.dart';
 import '../../util/nyaize.dart';
 import '../../util/safe_parse_color.dart';
@@ -80,13 +81,13 @@ class const Mfm({
   Widget build(BuildContext context, WidgetRef ref) {
     final nodes = useMemoized(() {
       if (this.nodes case final nodes?) {
-        return nodes;
+        return simple ? nodes : linkifyIdentifierNodes(nodes);
       }
       if (text case final text?) {
         if (simple) {
           return parseSimple(text);
         } else {
-          return parse(text);
+          return linkifyIdentifierNodes(parse(text));
         }
       }
       return null;
@@ -159,7 +160,11 @@ class const Mfm({
     final linkNodes = useMemoized(
       () => nodes?.extract(
         (node) => switch (node) {
-          MfmUnicodeEmoji() || MfmUrl() || MfmLink() || MfmHashtag() => true,
+          MfmUnicodeEmoji() ||
+          MfmUrl() ||
+          MfmLink() ||
+          MfmHashtag() ||
+          MfmFn(name: identifierLinkFnName) => true,
           _ => false,
         },
       ),
@@ -216,6 +221,15 @@ class const Mfm({
                   builder: (context) => UrlSheet(url: url),
                 ),
               ),
+              MfmFn(name: identifierLinkFnName, :final args)
+                  when args['url'] != null =>
+                (
+                  onTap: () => navigate(ref, account, args['url']!),
+                  onLongPress: () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (context) => UrlSheet(url: args['url']!),
+                  ),
+                ),
               MfmHashtag(:final hashtag) => (
                 onTap: () => context.push(
                   '/$account/tags/$hashtag${isUserDescription ? '#users' : ''}',
@@ -616,6 +630,7 @@ class const _Mfm({
           name: name,
           args: args,
           children: children,
+          linkId: identityHashCode(node),
         );
       case MfmSmall(:final children?):
         return TextSpan(
@@ -980,8 +995,25 @@ class const _Mfm({
     required String name,
     required Map<String, String> args,
     required List<MfmNode> children,
+    required int linkId,
   }) {
     switch (name) {
+      case identifierLinkFnName:
+        final text = children
+            .whereType<MfmText>()
+            .map((node) => node.text)
+            .join();
+        return _buildLinkSpan(
+          linkId: linkId,
+          text: text.breakAll,
+          semanticsLabel: text,
+          style: config.style.apply(
+            fontSizeFactor: config.scale * 0.85,
+            fontFamily: monospaceFontFamily,
+            color: colors.link.withValues(alpha: config.opacity),
+            backgroundColor: colors.buttonBg.withValues(alpha: config.opacity),
+          ),
+        );
       case 'tada':
         if (!enableAnimation) {
           return TextSpan(
