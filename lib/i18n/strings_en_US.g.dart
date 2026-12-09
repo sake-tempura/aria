@@ -1692,8 +1692,8 @@ class Translations$aria$en_US {
 	/// en-US: 'External information'
 	String get externalInformation => 'External information';
 
-	/// en-US: 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, and the earthquake information service URL is requested periodically. No Misskey account token is sent.'
-	String get externalInfoPrivacyDescription => 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, and the earthquake information service URL is requested periodically. No Misskey account token is sent.';
+	/// en-US: 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.'
+	String get externalInfoPrivacyDescription => 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.';
 
 	/// en-US: 'External information settings'
 	String get externalInfoSettings => 'External information settings';
@@ -1844,6 +1844,210 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Unknown'
 	String get weatherUnknown => 'Unknown';
+
+	/// en-US: 'Earthquake early warning'
+	String get earthquakeWarning => 'Earthquake early warning';
+
+	/// en-US: 'Enable earthquake early warning'
+	String get earthquakeWarningEnable => 'Enable earthquake early warning';
+
+	/// en-US: 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.'
+	String get earthquakeWarningEnableCaption => 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.';
+
+	/// en-US: 'Connected to the earthquake warning service'
+	String get earthquakeWarningConnected => 'Connected to the earthquake warning service';
+
+	/// en-US: 'Disconnected from the earthquake warning service'
+	String get earthquakeWarningDisconnected => 'Disconnected from the earthquake warning service';
+
+	/// en-US: 'Reconnecting to the earthquake warning service'
+	String get earthquakeWarningReconnecting => 'Reconnecting to the earthquake warning service';
+
+	/// en-US: 'Earthquake warning connection suspended'
+	String get earthquakeWarningSuspended => 'Earthquake warning connection suspended';
+
+	/// en-US: 'Earthquake warning connection error'
+	String get earthquakeWarningConnectionError => 'Earthquake warning connection error';
+
+	/// en-US: 'Earthquake early warning settings'
+	String get earthquakeWarningSettings => 'Earthquake early warning settings';
+
+	/// en-US: 'Connection status'
+	String get earthquakeWarningConnectionStatus => 'Connection status';
+
+	/// en-US: 'Send test notification'
+	String get earthquakeWarningSendTest => 'Send test notification';
+
+	/// en-US: 'Intensity threshold'
+	String get earthquakeWarningIntensityThreshold => 'Intensity threshold';
+
+	/// en-US: 'Notification style'
+	String get earthquakeWarningNotificationStyle => 'Notification style';
+
+	/// en-US: 'Simple'
+	String get earthquakeWarningNotificationStyleSimple => 'Simple';
+
+	/// en-US: 'Standard'
+	String get earthquakeWarningNotificationStyleStandard => 'Standard';
+
+	/// en-US: 'Detailed'
+	String get earthquakeWarningNotificationStyleDetailed => 'Detailed';
+
+	/// en-US: 'Notification duration (milliseconds)'
+	String get earthquakeWarningToastDuration => 'Notification duration (milliseconds)';
+
+	/// en-US: 'Read notifications aloud'
+	String get earthquakeWarningEnableTts => 'Read notifications aloud';
+
+	/// en-US: 'Speech rate'
+	String get earthquakeWarningTtsRate => 'Speech rate';
+
+	/// en-US: 'Speech voice name'
+	String get earthquakeWarningTtsVoice => 'Speech voice name';
+
+	/// en-US: 'Leave empty to use the system default voice. Exact names depend on the platform.'
+	String get earthquakeWarningTtsVoiceDescription => 'Leave empty to use the system default voice. Exact names depend on the platform.';
+
+	/// en-US: 'Ignore training reports'
+	String get earthquakeWarningIgnoreTraining => 'Ignore training reports';
+
+	/// en-US: 'Notify connection state changes'
+	String get earthquakeWarningConnectionNotify => 'Notify connection state changes';
+
+	/// en-US: 'Log level'
+	String get earthquakeWarningLogLevel => 'Log level';
+
+	/// en-US: 'None'
+	String get earthquakeWarningLogLevelNone => 'None';
+
+	/// en-US: 'Errors only'
+	String get earthquakeWarningLogLevelBasic => 'Errors only';
+
+	/// en-US: 'Detailed'
+	String get earthquakeWarningLogLevelDetailed => 'Detailed';
+
+	/// en-US: 'Filter by warned regions'
+	String get earthquakeWarningEnableRegionFilter => 'Filter by warned regions';
+
+	/// en-US: 'Warned regions'
+	String get earthquakeWarningSelectRegions => 'Warned regions';
+
+	/// en-US: 'Report filter'
+	String get earthquakeWarningReportFilterMode => 'Report filter';
+
+	/// en-US: 'All reports'
+	String get earthquakeWarningReportFilterAny => 'All reports';
+
+	/// en-US: 'Only the selected report number'
+	String get earthquakeWarningReportFilterNth => 'Only the selected report number';
+
+	/// en-US: 'Final report only'
+	String get earthquakeWarningReportFilterFinal => 'Final report only';
+
+	/// en-US: 'Selected report or final report'
+	String get earthquakeWarningReportFilterBoth => 'Selected report or final report';
+
+	/// en-US: 'Report number'
+	String get earthquakeWarningReportNumber => 'Report number';
+
+	/// en-US: 'Suppress intermediate reports when final filtering is active'
+	String get earthquakeWarningFinalOnly => 'Suppress intermediate reports when final filtering is active';
+
+	/// en-US: 'Same-event notification interval (seconds)'
+	String get earthquakeWarningThrottleTime => 'Same-event notification interval (seconds)';
+
+	/// en-US: 'Open logs'
+	String get earthquakeWarningOpenLogs => 'Open logs';
+
+	/// en-US: 'Connection logs'
+	String get earthquakeWarningConnectionLogs => 'Connection logs';
+
+	/// en-US: 'Payload logs'
+	String get earthquakeWarningDataLogs => 'Payload logs';
+
+	/// en-US: 'Clear logs'
+	String get earthquakeWarningClearLogs => 'Clear logs';
+
+	/// en-US: 'No logs'
+	String get earthquakeWarningNoLogs => 'No logs';
+
+	/// en-US: 'Hokkaido'
+	String get earthquakeWarningRegionHokkaido => 'Hokkaido';
+
+	/// en-US: 'Tohoku'
+	String get earthquakeWarningRegionTohoku => 'Tohoku';
+
+	/// en-US: 'Kanto'
+	String get earthquakeWarningRegionKanto => 'Kanto';
+
+	/// en-US: 'Chubu'
+	String get earthquakeWarningRegionChubu => 'Chubu';
+
+	/// en-US: 'Kinki'
+	String get earthquakeWarningRegionKinki => 'Kinki';
+
+	/// en-US: 'Chugoku'
+	String get earthquakeWarningRegionChugoku => 'Chugoku';
+
+	/// en-US: 'Shikoku'
+	String get earthquakeWarningRegionShikoku => 'Shikoku';
+
+	/// en-US: 'Kyushu'
+	String get earthquakeWarningRegionKyushu => 'Kyushu';
+
+	/// en-US: 'Unknown location'
+	String get earthquakeWarningUnknownLocation => 'Unknown location';
+
+	/// en-US: 'M1.0 (assumed)'
+	String get earthquakeWarningAssumedMagnitude => 'M1.0 (assumed)';
+
+	/// en-US: 'Approx. 10km deep (assumed)'
+	String get earthquakeWarningAssumedDepth => 'Approx. 10km deep (assumed)';
+
+	/// en-US: 'Approx. {depth}km deep'
+	String earthquakeWarningDepthValue({required Object depth}) => 'Approx. ${depth}km deep';
+
+	/// en-US: '[Earthquake warning] {location} Max. seismic intensity {intensity}'
+	String earthquakeWarningSimpleMessage({required Object location, required Object intensity}) => '[Earthquake warning] ${location} Max. seismic intensity ${intensity}';
+
+	/// en-US: '[Earthquake warning] Epicenter: {location}{details} Max. seismic intensity: {intensity}'
+	String earthquakeWarningStandardMessage({required Object location, required Object details, required Object intensity}) => '[Earthquake warning]\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
+
+	/// en-US: '{flags} Earthquake occurrence time: {time} Epicenter: {location}{details} Max. seismic intensity: {intensity}'
+	String earthquakeWarningDetailedMessage({required Object flags, required Object time, required Object location, required Object details, required Object intensity}) => '${flags}\nEarthquake occurrence time: ${time}\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
+
+	/// en-US: '[Earthquake warning cancellation] The previous report has been cancelled.'
+	String get earthquakeWarningCancelSimpleMessage => '[Earthquake warning cancellation] The previous report has been cancelled.';
+
+	/// en-US: '[Earthquake warning cancellation] The previous earthquake early warning has been cancelled. There may have been no actual shaking.'
+	String get earthquakeWarningCancelMessage => '[Earthquake warning cancellation]\nThe previous earthquake early warning has been cancelled. There may have been no actual shaking.';
+
+	/// en-US: '[Training]'
+	String get earthquakeWarningTrainingFlag => '[Training]';
+
+	/// en-US: '[Warning]'
+	String get earthquakeWarningWarningFlag => '[Warning]';
+
+	/// en-US: '[Forecast]'
+	String get earthquakeWarningForecastFlag => '[Forecast]';
+
+	/// en-US: '(Final report)'
+	String get earthquakeWarningFinalFlag => '(Final report)';
+
+	/// en-US: 'Disabled'
+	String get earthquakeWarningStatusDisabled => 'Disabled';
+
+	/// en-US: 'Connecting'
+	String get earthquakeWarningStatusConnecting => 'Connecting';
+
+	/// en-US: 'Connected'
+	String get earthquakeWarningStatusConnected => 'Connected';
+
+	/// en-US: 'Reconnecting'
+	String get earthquakeWarningStatusReconnecting => 'Reconnecting';
+
+	/// en-US: 'Suspended'
+	String get earthquakeWarningStatusSuspended => 'Suspended';
 }
 
 // Path: misskey

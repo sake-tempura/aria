@@ -17,6 +17,13 @@ const defaultWeatherFooterFormat =
 const defaultEarthquakeApiUrl = 'https://api.wolfx.jp/jma_eqlist.json';
 const defaultEarthquakeRefreshIntervalSec = 60;
 const defaultEarthquakeHistoryCount = 4;
+const defaultEarthquakeWarningIntensity = '3';
+const defaultEarthquakeWarningToastDurationMs = 10000;
+const defaultEarthquakeWarningTtsRate = 1.0;
+const defaultEarthquakeWarningNotificationStyle = 'standard';
+const defaultEarthquakeWarningThrottleTimeSec = 60;
+const defaultEarthquakeWarningLogLevel = 'basic';
+const defaultEarthquakeWarningReportFilterMode = 'any';
 
 @freezed
 @JsonSerializable()
@@ -34,6 +41,26 @@ class const ExternalInfoSettings({
   final String earthquakeApiUrl = defaultEarthquakeApiUrl,
   final int earthquakeRefreshIntervalSec = defaultEarthquakeRefreshIntervalSec,
   final int earthquakeHistoryCount = defaultEarthquakeHistoryCount,
+  final bool enableEarthquakeWarning = false,
+  final String earthquakeWarningIntensity = defaultEarthquakeWarningIntensity,
+  final bool enableEarthquakeWarningTts = false,
+  final String? earthquakeWarningTtsVoice,
+  final int earthquakeWarningToastDurationMs =
+      defaultEarthquakeWarningToastDurationMs,
+  final double earthquakeWarningTtsRate = defaultEarthquakeWarningTtsRate,
+  final String earthquakeWarningNotificationStyle =
+      defaultEarthquakeWarningNotificationStyle,
+  final List<String> earthquakeWarningRegionFilter = const [],
+  final bool enableEarthquakeWarningRegionFilter = false,
+  final int earthquakeWarningThrottleTimeSec =
+      defaultEarthquakeWarningThrottleTimeSec,
+  final bool earthquakeWarningIgnoreTraining = true,
+  final bool earthquakeWarningConnectionNotify = true,
+  final String earthquakeWarningLogLevel = defaultEarthquakeWarningLogLevel,
+  final int? earthquakeWarningReportNumber,
+  final bool earthquakeWarningFinalOnly = false,
+  final String earthquakeWarningReportFilterMode =
+      defaultEarthquakeWarningReportFilterMode,
 }) with _$ExternalInfoSettings {
   factory fromJson(Map<String, Object?> json) =>
       _$ExternalInfoSettingsFromJson(json);

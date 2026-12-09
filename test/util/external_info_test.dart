@@ -103,6 +103,11 @@ void main() {
         weatherLongitude: 135.0,
         weatherLocationName: 'Osaka, JP',
         earthquakeHistoryCount: 8,
+        enableEarthquakeWarning: true,
+        earthquakeWarningIntensity: '5-',
+        earthquakeWarningRegionFilter: ['kanto'],
+        earthquakeWarningReportFilterMode: 'both',
+        earthquakeWarningReportNumber: 2,
       );
       const backup = AriaBackup(externalInfoSettings: settings);
       final restored = AriaBackup.fromJson(backup.toJson());
