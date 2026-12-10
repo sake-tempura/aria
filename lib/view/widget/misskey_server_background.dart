@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../provider/misskey_servers_provider.dart';
+import '../../util/tempura_background_image.dart';
 import 'image_widget.dart';
 
 class const MisskeyServerBackground({
@@ -16,8 +17,7 @@ class const MisskeyServerBackground({
     if (server == null) {
       return null;
     }
-    if (server.meta?['backgroundImageUrl'] case final String url
-        when url.isNotEmpty) {
+    if (tempuraBackgroundImageUrl(server.meta) case final url?) {
       return url;
     }
     if (server.background) {

@@ -1,6 +1,7 @@
 import 'package:aria/extension/note_visibility_extension.dart';
 import 'package:aria/util/custom_timeline_filter.dart';
 import 'package:aria/util/media_proxy.dart';
+import 'package:aria/util/tempura_background_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
@@ -47,6 +48,54 @@ void main() {
     expect(
       matchesCustomTimelineRequest(note.copyWith(text: 'unrelated'), request),
       isFalse,
+    );
+  });
+
+  test('custom timeline sensitive media is not a hard filter', () {
+    final sensitiveFile = DriveFile(
+      id: 'file',
+      createdAt: DateTime(0),
+      name: 'image.png',
+      type: 'image/png',
+      md5: '',
+      size: 1,
+      isSensitive: true,
+      properties: const DriveFileProperties(),
+      url: 'https://example.com/image.png',
+    );
+    final note = dummyNote.copyWith(
+      fileIds: [sensitiveFile.id],
+      files: [sensitiveFile],
+    );
+
+    expect(
+      matchesCustomTimelineRequest(note, const NotesCustomTimelineRequest()),
+      isTrue,
+    );
+  });
+
+  test('tempura background images prefer the array and fall back cleanly', () {
+    final selected = tempuraBackgroundImageUrl({
+      'backgroundImageUrls': [
+        {'url': 'https://example.com/a.webp'},
+        {'url': 'https://example.com/b.webp'},
+      ],
+      'backgroundImageUrl': 'https://example.com/legacy.webp',
+    });
+
+    expect(
+      selected,
+      isIn(['https://example.com/a.webp', 'https://example.com/b.webp']),
+    );
+    expect(
+      tempuraBackgroundImageUrl({
+        'backgroundImageUrls': [
+          {'url': ''},
+          42,
+        ],
+        'backgroundImageUrl': 'https://example.com/legacy.webp',
+      }),
+      'https://example.com/legacy.webp',
     );
   });
 

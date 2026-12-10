@@ -42,7 +42,7 @@ final class TimelineTabsNotifierProvider
 }
 
 String _$timelineTabsNotifierHash() =>
-    r'd6fb1011cc0664780779b3d5e7f72e961cc411cb';
+    r'07f7d7a058e0a22b88ba943e3205a3d5ca549e77';
 
 abstract class _$TimelineTabsNotifier extends $Notifier<List<TabSettings>> {
   List<TabSettings> build();

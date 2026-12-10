@@ -133,12 +133,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       }
       matches.addAll(
         rawNotes.where(
-          (note) => matchesCustomTimelineRequest(
-            note,
-            _customTimelineRequest,
-            excludeSensitive:
-                tabSettings.customTimelineExcludeSensitive ?? false,
-          ),
+          (note) => matchesCustomTimelineRequest(note, _customTimelineRequest),
         ),
       );
       final oldest = rawNotes.last;

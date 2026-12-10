@@ -55,12 +55,8 @@ String _keywordText(Note note) {
 /// Mirrors Tempura's packed-note post filtering for streaming custom timelines.
 bool matchesCustomTimelineRequest(
   Note note,
-  NotesCustomTimelineRequest request, {
-  bool excludeSensitive = false,
-}) {
-  if (excludeSensitive && note.files.any((file) => file.isSensitive)) {
-    return false;
-  }
+  NotesCustomTimelineRequest request,
+) {
   if (request.userIds.isNotEmpty && !request.userIds.contains(note.userId)) {
     return false;
   }

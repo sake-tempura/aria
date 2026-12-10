@@ -34,7 +34,6 @@ class const TabSettings({
   final String? streamingChannel,
   final Map<String, dynamic>? parameters,
   final NotesCustomTimelineRequest? customTimeline,
-  final bool? customTimelineExcludeSensitive,
 }) with _$TabSettings {
   factory fromJson(Map<String, Object?> json) => _$TabSettingsFromJson(json);
 

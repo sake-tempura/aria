@@ -61,6 +61,48 @@ class Translations$aria$en_US {
 	/// en-US: 'Misskey-Tempura features'
 	String get tempuraFeatureCatalog => 'Misskey-Tempura features';
 
+	/// en-US: 'Browse the original feature guide'
+	String get tempuraFeatureCatalogDescription => 'Browse the original feature guide';
+
+	/// en-US: 'Tempura settings'
+	String get tempuraSettings => 'Tempura settings';
+
+	/// en-US: 'Check Misskey-Tempura feature availability for this account and open the related settings.'
+	String get tempuraSettingsDescription => 'Check Misskey-Tempura feature availability for this account and open the related settings.';
+
+	/// en-US: 'This server does not appear to expose Misskey-Tempura features.'
+	String get tempuraServerNotDetected => 'This server does not appear to expose Misskey-Tempura features.';
+
+	/// en-US: 'Feature availability'
+	String get tempuraFeatureAvailability => 'Feature availability';
+
+	/// en-US: 'Available on this server'
+	String get tempuraFeatureAvailable => 'Available on this server';
+
+	/// en-US: 'Not available on this server'
+	String get tempuraFeatureUnavailableOnServer => 'Not available on this server';
+
+	/// en-US: 'Your role does not allow this feature'
+	String get tempuraFeatureUnavailableForRole => 'Your role does not allow this feature';
+
+	/// en-US: 'Settings shortcuts'
+	String get tempuraQuickSettings => 'Settings shortcuts';
+
+	/// en-US: 'Privacy controls'
+	String get tempuraPrivacyControls => 'Privacy controls';
+
+	/// en-US: 'Quote / decoration mutes'
+	String get tempuraMuteExtensions => 'Quote / decoration mutes';
+
+	/// en-US: 'Multipart upload'
+	String get multipartUpload => 'Multipart upload';
+
+	/// en-US: 'Avatar decoration search'
+	String get avatarDecorationSearch => 'Avatar decoration search';
+
+	/// en-US: 'ListenBrainz profile'
+	String get listenbrainzProfile => 'ListenBrainz profile';
+
 	/// en-US: 'Releases'
 	String get tempuraReleases => 'Releases';
 

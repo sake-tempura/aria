@@ -769,17 +769,6 @@ class const TabSettingsPage({super.key, final String? tabId})
                                 customTimeline: request,
                               ),
                         ),
-                        SwitchListTile(
-                          title: Text(t.aria.excludeSensitiveFiles),
-                          value:
-                              tabSettings
-                                  .value
-                                  .customTimelineExcludeSensitive ??
-                              false,
-                          onChanged: (value) => tabSettings.value = tabSettings
-                              .value
-                              .copyWith(customTimelineExcludeSensitive: value),
-                        ),
                       ],
                     ),
                   ),

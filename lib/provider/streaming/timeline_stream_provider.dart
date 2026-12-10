@@ -9,6 +9,7 @@ import '../../model/streaming/main_event.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../api/i_notifier_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'incoming_message_provider.dart';
 import 'main_stream_provider.dart';
@@ -100,26 +101,33 @@ FutureOr<String> _timelineStreamConnection(
         if (fileFilter == CustomTimelineFilter.only) 'withFiles': true,
       };
       final withReplies = replyFilter != CustomTimelineReplyFilter.exclude;
-      final useSocial = request.useSocial;
-      if (request.useHome && !useSocial) {
-        connect('homeTimeline', 'home', {
-          ...params,
-          'withReplies': withReplies,
-        });
-      }
-      if (request.useLocal && !useSocial) {
-        connect('localTimeline', 'local', {
-          ...params,
-          'withReplies': withReplies,
-        });
-      }
+      final policies = ref
+          .watch(iNotifierProvider(tabSettings.account))
+          .value
+          ?.policies;
+      final ltlAvailable = policies?.ltlAvailable ?? true;
+      final gtlAvailable = policies?.gtlAvailable ?? true;
+      final useSocial = request.useSocial && ltlAvailable;
       if (useSocial) {
         connect('hybridTimeline', 'social', {
           ...params,
           'withReplies': withReplies,
         });
+      } else {
+        if (request.useHome) {
+          connect('homeTimeline', 'home', {
+            ...params,
+            'withReplies': withReplies,
+          });
+        }
+        if (request.useLocal && ltlAvailable) {
+          connect('localTimeline', 'local', {
+            ...params,
+            'withReplies': withReplies,
+          });
+        }
       }
-      if (request.useGlobal) {
+      if (request.useGlobal && gtlAvailable) {
         connect('globalTimeline', 'global', params);
       }
       for (final listId in request.listIds) {
@@ -218,12 +226,7 @@ Stream<Note> timelineStream(Ref ref, TabSettings tabSettings) async* {
                 final request = tabSettings.customTimeline;
                 if (tabSettings.tabType == TabType.customTimeline &&
                     request != null &&
-                    !matchesCustomTimelineRequest(
-                      note,
-                      request,
-                      excludeSensitive:
-                          tabSettings.customTimelineExcludeSensitive ?? false,
-                    )) {
+                    !matchesCustomTimelineRequest(note, request)) {
                   return;
                 }
                 ref
