@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   connectivity_plus
   dynamic_color
+  ffmpeg_kit_flutter_new_converter_gpl
   flutter_inappwebview_windows
   flutter_secure_storage_windows
   flutter_tts

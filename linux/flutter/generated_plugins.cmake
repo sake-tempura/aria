@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_linux
   dynamic_color
+  ffmpeg_kit_flutter_new_converter_gpl
   flutter_secure_storage_linux
   fvp
   url_launcher_linux

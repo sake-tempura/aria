@@ -47,6 +47,7 @@ class const ServerRecommendedPreferencesEditor({
       'defaultScheduledNoteDelete' => t.aria.defaultScheduledNoteDelete,
       'defaultScheduledNoteDeleteTime' => t.aria.defaultScheduledNoteDeleteTime,
       'defaultImageCompressionLevel' => t.misskey.defaultImageCompressionLevel,
+      'defaultVideoCompressionLevel' => t.aria.defaultVideoCompressionLevel,
       'defaultFxTwitterEmbedProvider' => t.aria.defaultFxTwitterEmbedProvider,
       'useTextAreaAutoSize' => t.aria.textAreaAutoResize,
       'chooseFileFrom' => t.aria.chooseFileFrom,
@@ -101,7 +102,8 @@ class const ServerRecommendedPreferencesEditor({
         _ => value.toString(),
       };
     }
-    if (key == 'defaultImageCompressionLevel') {
+    if (key == 'defaultImageCompressionLevel' ||
+        key == 'defaultVideoCompressionLevel') {
       final level = ImageCompressionLevel.fromWireValue(value);
       if (level != null) return imageCompressionLevelLabel(level);
     }

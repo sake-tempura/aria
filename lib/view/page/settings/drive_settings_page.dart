@@ -314,7 +314,9 @@ class const DriveSettingsPage({super.key, required final Account account})
                   margin: const EdgeInsets.symmetric(horizontal: 8.0),
                   width: maxContentWidth,
                   child: ListTile(
-                    title: Text(t.misskey.defaultCompressionLevel),
+                    title: Text(
+                      '${t.misskey.image}: ${t.misskey.defaultCompressionLevel}',
+                    ),
                     subtitle: Text(
                       t.misskey.defaultCompressionLevel_description.replaceAll(
                         '<br>',
@@ -347,6 +349,45 @@ class const DriveSettingsPage({super.key, required final Account account})
                               accountSettingsNotifierProvider(account).notifier,
                             )
                             .setDefaultImageCompressionLevel(result);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                  width: maxContentWidth,
+                  child: ListTile(
+                    title: Text(t.aria.defaultVideoCompressionLevel),
+                    subtitle: Text(
+                      t.misskey.defaultCompressionLevel_description.replaceAll(
+                        '<br>',
+                        '\n',
+                      ),
+                    ),
+                    trailing: Text(
+                      imageCompressionLevelLabel(
+                        settings.defaultVideoCompressionLevel,
+                      ),
+                    ),
+                    onTap: () async {
+                      final result =
+                          await showRadioDialog<ImageCompressionLevel>(
+                            ref.context,
+                            title: Text(t.misskey.defaultCompressionLevel),
+                            values: ImageCompressionLevel.values,
+                            initialValue: settings.defaultVideoCompressionLevel,
+                            titleBuilder: (context, value) =>
+                                Text(imageCompressionLevelDetailedLabel(value)),
+                          );
+                      if (!ref.context.mounted) return;
+                      if (result != null) {
+                        await ref
+                            .read(
+                              accountSettingsNotifierProvider(account).notifier,
+                            )
+                            .setDefaultVideoCompressionLevel(result);
                       }
                     },
                   ),

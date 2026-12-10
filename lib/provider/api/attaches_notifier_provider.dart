@@ -9,12 +9,14 @@ import '../../model/account.dart';
 import '../../model/image_compression_level.dart';
 import '../../model/post_file.dart';
 import '../../util/compress_image.dart';
+import '../../util/compress_video.dart';
 import '../../util/edit_image.dart';
 import '../../util/multipart_upload.dart';
 import '../../util/randomize_filename.dart';
 import '../../util/watermark.dart';
 import '../account_settings_notifier_provider.dart';
 import '../cache_manager_provider.dart';
+import '../file_system_provider.dart';
 import '../note_notifier_provider.dart';
 import '../server_url_notifier_provider.dart';
 import 'endpoints_notifier_provider.dart';
@@ -86,8 +88,10 @@ class AttachesNotifier extends _$AttachesNotifier {
   }
 
   final _multipartCancellations = <int, MultipartUploadCancellation>{};
+  final _videoCompressionCancellations = <int, VideoCompressionCancellation>{};
 
   void cancelUpload(int index) {
+    _videoCompressionCancellations[index]?.cancel();
     _multipartCancellations[index]?.cancel();
   }
 
@@ -99,7 +103,9 @@ class AttachesNotifier extends _$AttachesNotifier {
         final settings = ref.read(accountSettingsNotifierProvider(account));
         final compressionLevel =
             file.compressionLevel ??
-            (settings.keepOriginalUploading
+            (canCompressVideoType(file.type)
+                ? settings.defaultVideoCompressionLevel
+                : settings.keepOriginalUploading
                 ? ImageCompressionLevel.none
                 : settings.defaultImageCompressionLevel);
         final canEditImage = canEditUploadImageType(file.type);
@@ -120,6 +126,9 @@ class AttachesNotifier extends _$AttachesNotifier {
         final needsCompression =
             compressionLevel != ImageCompressionLevel.none &&
             canCompressImageType(file.type);
+        final needsVideoCompression =
+            compressionLevel != ImageCompressionLevel.none &&
+            canCompressVideoType(file.type);
         Uint8List? data;
         var watermarked = false;
         var effectiveType = file.type;
@@ -164,15 +173,56 @@ class AttachesNotifier extends _$AttachesNotifier {
             level: compressionLevel,
           );
         }
+        CompressedVideo? compressedVideo;
+        if (needsVideoCompression) {
+          final videoCancellation = VideoCompressionCancellation();
+          _videoCompressionCancellations[index] = videoCancellation;
+          try {
+            compressedVideo = await compressVideo(
+              file.file,
+              compressionLevel,
+              fileSystem: ref.read(fileSystemProvider),
+              cancellation: videoCancellation,
+              onProgress: (progress) {
+                if (!ref.mounted) return;
+                final current = state[index];
+                if (current is LocalPostFile) {
+                  replace(index, current.copyWith(uploadProgress: progress));
+                }
+              },
+            );
+          } catch (error) {
+            if (error is VideoCompressionCancelledException) {
+              replace(
+                index,
+                file.copyWith(uploading: false, uploadProgress: null),
+              );
+              rethrow;
+            }
+          } finally {
+            if (_videoCompressionCancellations[index] == videoCancellation) {
+              _videoCompressionCancellations.remove(index);
+            }
+          }
+        }
         final uploadData = compressedImage?.data ?? (watermarked ? data : null);
-        final useOriginalFile = uploadData == null;
-        final totalSize = useOriginalFile
-            ? await file.file.length()
-            : uploadData.length;
-        final readChunk = useOriginalFile
-            ? (int start, int end) =>
-                  readMultipartFileChunk(file.file, start, end)
-            : multipartChunkReaderFromBytes(uploadData);
+        final compressedVideoFile = compressedVideo?.file;
+        final useOriginalFile =
+            uploadData == null && compressedVideoFile == null;
+        late final int totalSize;
+        late final MultipartChunkReader readChunk;
+        if (compressedVideoFile != null) {
+          totalSize = await compressedVideoFile.length();
+          readChunk = (start, end) =>
+              readMultipartFileChunk(compressedVideoFile, start, end);
+        } else if (uploadData != null) {
+          totalSize = uploadData.length;
+          readChunk = multipartChunkReaderFromBytes(uploadData);
+        } else {
+          totalSize = await file.file.length();
+          readChunk = (start, end) =>
+              readMultipartFileChunk(file.file, start, end);
+        }
         var filename = settings.keepOriginalFilename
             ? file.name
             : randomizeFilename(file.name);
@@ -181,6 +231,9 @@ class AttachesNotifier extends _$AttachesNotifier {
             filename,
             compressedImage.extension,
           );
+        }
+        if (compressedVideo != null) {
+          filename = replaceImageFileExtension(filename, '.mp4');
         }
         final cancellation = MultipartUploadCancellation();
         var usesMultipartCancellation = false;
@@ -225,6 +278,12 @@ class AttachesNotifier extends _$AttachesNotifier {
                     }
                   },
                 )
+              : compressedVideoFile != null
+              ? await ref
+                    .read(misskeyProvider(account))
+                    .drive
+                    .files
+                    .create(request, compressedVideoFile)
               : useOriginalFile
               ? await ref
                     .read(misskeyProvider(account))
@@ -235,7 +294,7 @@ class AttachesNotifier extends _$AttachesNotifier {
                     .read(misskeyProvider(account))
                     .drive
                     .files
-                    .createAsBinary(request, uploadData);
+                    .createAsBinary(request, uploadData!);
           replace(index, DrivePostFile.fromDriveFile(driveFile));
           return driveFile;
         } catch (_) {
@@ -245,6 +304,14 @@ class AttachesNotifier extends _$AttachesNotifier {
           if (usesMultipartCancellation &&
               _multipartCancellations[index] == cancellation) {
             _multipartCancellations.remove(index);
+          }
+          if (compressedVideoFile != null) {
+            try {
+              final parent = compressedVideoFile.parent;
+              if (await parent.exists()) {
+                await parent.delete(recursive: true);
+              }
+            } catch (_) {}
           }
         }
       case DrivePostFile():

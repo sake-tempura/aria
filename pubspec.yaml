@@ -28,6 +28,7 @@ dependencies:
   dotted_border: ^3.1.0
   dynamic_color: ^2.1.0
   extended_image: ^10.1.0
+  ffmpeg_kit_flutter_new_converter_gpl: ^1.0.0
   file: ^7.0.1
   file_picker: ^13.4.1
   flutter:

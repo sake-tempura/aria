@@ -117,6 +117,31 @@ void main() {
     expect(result.entries.single.differs, isTrue);
   });
 
+  test('supports video compression level preference', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'defaultVideoCompressionLevel',
+          value: 1,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'defaultVideoCompressionLevel',
+          value: 4,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.single.key, 'defaultVideoCompressionLevel');
+    expect(result.entries.single.value, 1);
+    expect(result.entries.single.differs, isTrue);
+  });
+
   test('legacy original upload preference compares as compression none', () {
     final container = createContainer(
       preferences: const [
