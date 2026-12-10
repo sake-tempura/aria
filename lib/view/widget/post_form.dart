@@ -51,6 +51,7 @@ import '../../util/pick_date_time.dart';
 import '../../util/post_form_actions.dart';
 import '../../util/post_review.dart';
 import '../../util/punycode.dart';
+import '../../util/role_permissions.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/missing_file_comment_dialog.dart';
 import '../dialog/note_drafts_dialog.dart';
@@ -103,6 +104,12 @@ class const PostForm({
     Account account,
     String? noteId,
   ) async {
+    final i = ref.read(iNotifierProvider(account)).value;
+    if (!canCreateNoteWithPolicy(i)) {
+      ScaffoldMessenger.of(ref.context)
+          .showSnackBar(SnackBar(content: Text(t.aria.noteCreationNotAllowed)));
+      return null;
+    }
     final attaches = ref.read(
       attachesNotifierProvider(account, noteId: noteId),
     );
@@ -276,8 +283,10 @@ class const PostForm({
     );
     final canChangeLocalOnly = noteId == null && draft.canChangeLocalOnly;
     final canChangeChannel = noteId == null && draft.canChangeChannel;
+    final canCreateNote = canCreateNoteWithPolicy(i);
     final canPost =
         !account.value.isGuest &&
+        canCreateNote &&
         (draft.copyWith(fileIds: null).canPost || attaches.isNotEmpty);
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
     final maxNoteTextLength =
@@ -506,6 +515,40 @@ class const PostForm({
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!canCreateNote)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 0.0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
+                          ),
+                          const SizedBox(width: 8.0),
+                          Expanded(
+                            child: Text(
+                              t.aria.noteCreationNotAllowed,
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: _PostFormHeader(
@@ -1329,8 +1372,10 @@ class const _PostFormHeader({
             (capabilities?.serverLlm ?? false));
     final canChangeLocalOnly = noteId == null && draft.canChangeLocalOnly;
     final canChangeVisibility = noteId == null && draft.canChangeVisibility;
+    final canCreateNote = canCreateNoteWithPolicy(i);
     final canPost =
         !account.isGuest &&
+        canCreateNote &&
         (draft.copyWith(fileIds: null).canPost || attaches.isNotEmpty);
     final hasText = draft.text?.isNotEmpty ?? false;
     final hasReviewableContent = hasPostReviewableDraftContent(
@@ -1377,6 +1422,8 @@ class const _PostFormHeader({
                             !i.isSilenced) &&
                         (visibility != NoteVisibility.publicNonLtl ||
                             (i?.policies?.canPublicNonLtlNote ?? false)) &&
+                        (visibility != NoteVisibility.home ||
+                            canHomeNoteWithPolicy(i)) &&
                         visibility.priority >=
                             NoteVisibility.min(
                               draft.reply?.effectiveVisibility ??

@@ -12,6 +12,7 @@ import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/api/meta_notifier_provider.dart';
 import '../../../provider/searched_queries_notifier_provider.dart';
 import '../../../util/lookup.dart';
+import '../../../util/role_permissions.dart';
 import '../../dialog/confirmation_dialog.dart';
 import 'search_notes.dart';
 import 'search_users.dart';
@@ -30,6 +31,8 @@ class const SearchPage({
     final canSearchNotes =
         (i == null && (meta?.policies?.canSearchNotes ?? true)) ||
         (i != null && (i.policies?.canSearchNotes ?? true));
+    final canSearchUsers = canSearchUsersWithPolicy(i: i, meta: meta);
+    final tabCount = (canSearchNotes ? 1 : 0) + (canSearchUsers ? 1 : 0);
     final queries = ref.watch(searchedQueriesNotifierProvider(account));
     final initialQuery = initialFilter?.query ?? '';
     final controller = useTextEditingController(text: initialQuery);
@@ -96,7 +99,7 @@ class const SearchPage({
     final materialLocalizations = MaterialLocalizations.of(context);
 
     return DefaultTabController(
-      length: 1 + (canSearchNotes ? 1 : 0),
+      length: tabCount == 0 ? 1 : tabCount,
       child: Scaffold(
         appBar: AppBar(
           title: Shortcuts(
@@ -246,27 +249,37 @@ class const SearchPage({
               ),
             ),
           ),
-          bottom: TabBar(
-            tabs: [
-              if (canSearchNotes) Tab(text: t.misskey.notes),
-              Tab(text: t.misskey.users),
-            ],
-          ),
+          bottom: tabCount == 0
+              ? null
+              : TabBar(
+                  tabs: [
+                    if (canSearchNotes) Tab(text: t.misskey.notes),
+                    if (canSearchUsers) Tab(text: t.misskey.users),
+                  ],
+                ),
           titleSpacing: 8.0,
         ),
-        body: TabBarView(
-          children: [
-            if (canSearchNotes)
-              SearchNotes(
-                account: account,
-                query: query.value,
-                initialFilter: initialFilter,
-                userId: userId,
-                channelId: channelId,
+        body: tabCount == 0
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(t.aria.searchNotAllowed),
+                ),
+              )
+            : TabBarView(
+                children: [
+                  if (canSearchNotes)
+                    SearchNotes(
+                      account: account,
+                      query: query.value,
+                      initialFilter: initialFilter,
+                      userId: userId,
+                      channelId: channelId,
+                    ),
+                  if (canSearchUsers)
+                    SearchUsers(account: account, query: query.value),
+                ],
               ),
-            SearchUsers(account: account, query: query.value),
-          ],
-        ),
       ),
     );
   }

@@ -789,6 +789,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get earthquakeWarningStatusReconnecting => '再接続中';
 	@override String get earthquakeWarningStatusSuspended => '一時停止中';
 	@override String watermarkLayerCount({required Object count}) => '${count}件のレイヤー';
+	@override String get noteCreationNotAllowed => 'このロールではノートを投稿できません';
+	@override String get followNotAllowed => 'このロールではユーザーをフォローできません';
+	@override String get searchNotAllowed => 'このロールでは検索を利用できません';
+	@override String reactionLimitReached({required Object limit}) => '1つのノートに追加できるリアクションは最大${limit}件です';
 }
 
 // Path: misskey

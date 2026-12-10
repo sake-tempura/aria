@@ -15,6 +15,7 @@ import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/role_permissions.dart';
 import '../widget/mfm_keyboard.dart';
 import '../widget/note_widget.dart';
 import '../widget/post_form.dart';
@@ -34,8 +35,10 @@ class const PostPage({
     final attaches = ref.watch(
       attachesNotifierProvider(account.value, noteId: noteId),
     );
+    final canCreateNote = canCreateNoteWithPolicy(i);
     final canPost =
         !account.value.isGuest &&
+        canCreateNote &&
         (draft.copyWith(fileIds: null).canPost || attaches.isNotEmpty);
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
     final needsUpload = attaches.any((file) => file is LocalPostFile);
