@@ -104,6 +104,7 @@ import '../view/page/settings/theme_manage_page.dart';
 import '../view/page/settings/theme_page.dart';
 import '../view/page/settings/timeline_buttons_page.dart';
 import '../view/page/share_page.dart';
+import '../view/page/signup_page.dart';
 import '../view/page/splash_page.dart';
 import '../view/page/tag/tag_page.dart';
 import '../view/page/tempura_feature_catalog_page.dart';
@@ -181,6 +182,11 @@ GoRouter router(Ref ref) {
             path: 'password',
             builder: (_, state) =>
                 PasswordLoginPage(query: state.uri.queryParameters['query']),
+          ),
+          GoRoute(
+            path: 'signup',
+            builder: (_, state) =>
+                SignupPage(query: state.uri.queryParameters['query']),
           ),
         ],
       ),

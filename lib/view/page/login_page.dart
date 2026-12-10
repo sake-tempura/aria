@@ -152,6 +152,12 @@ class const LoginPage({super.key, final String? query})
                       itemBuilder: (context) => [
                         PopupMenuItem(
                           onTap: () => context.push(
+                            '/login/signup?query=${query.value}',
+                          ),
+                          child: Text(t.misskey.signup),
+                        ),
+                        PopupMenuItem(
+                          onTap: () => context.push(
                             '/login/password?query=${query.value}',
                           ),
                           child: Text(t.aria.loginWithPassword),
@@ -246,6 +252,15 @@ class const LoginPage({super.key, final String? query})
                                 : null,
                             icon: const Icon(Icons.open_in_browser),
                             label: Text(t.aria.authenticate),
+                          ),
+                          TextButton.icon(
+                            onPressed: query.value.isNotEmpty
+                                ? () => context.push(
+                                    '/login/signup?query=${query.value}',
+                                  )
+                                : null,
+                            icon: const Icon(Icons.person_add),
+                            label: Text(t.misskey.signup),
                           ),
                         ],
                       ),
