@@ -1,14 +1,21 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
 import '../../i18n/strings.g.dart';
+import '../../model/account.dart';
+import '../../provider/api/misskey_provider.dart';
 import '../../provider/listenbrainz_profile_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
+import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
 import 'image_widget.dart';
 
-class const ListenBrainzCard({super.key, required final String username})
-    extends ConsumerWidget {
+class const ListenBrainzCard({
+  super.key,
+  required final Account account,
+  required final String username,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(listenBrainzProfileProvider(username)).value;
@@ -89,6 +96,23 @@ class const ListenBrainzCard({super.key, required final String username})
                     onPressed: () => launchUrl(ref, track.listenbrainzUrl!),
                     icon: const Icon(Icons.play_arrow),
                   ),
+                IconButton(
+                  tooltip: t.misskey.note,
+                  onPressed: () => futureWithDialog(
+                    context,
+                    ref
+                        .read(misskeyProvider(account))
+                        .notes
+                        .create(
+                          NotesCreateRequest(
+                            text:
+                                'Now Playing: ${track.artist} - ${track.title} #nowplaying',
+                            visibility: NoteVisibility.home,
+                          ),
+                        ),
+                  ),
+                  icon: const Icon(Icons.send),
+                ),
               ],
             ),
           ),

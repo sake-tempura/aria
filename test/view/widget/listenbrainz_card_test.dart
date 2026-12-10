@@ -1,3 +1,4 @@
+import 'package:aria/model/account.dart';
 import 'package:aria/provider/listenbrainz_profile_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:aria/util/listenbrainz.dart';
@@ -32,7 +33,12 @@ void main() {
               .overrideWithValue(AsyncData(track)),
         ],
         child: const MaterialApp(
-          home: Scaffold(body: ListenBrainzCard(username: 'user')),
+          home: Scaffold(
+            body: ListenBrainzCard(
+              account: Account(host: 'misskey.tld'),
+              username: 'user',
+            ),
+          ),
         ),
       ),
     );
@@ -42,6 +48,7 @@ void main() {
     expect(find.text('Now Playing: Song'), findsOneWidget);
     expect(find.text('Artist'), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+    expect(find.byIcon(Icons.send), findsOneWidget);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -53,7 +60,12 @@ void main() {
               .overrideWithValue(const AsyncData(null)),
         ],
         child: const MaterialApp(
-          home: Scaffold(body: ListenBrainzCard(username: 'user')),
+          home: Scaffold(
+            body: ListenBrainzCard(
+              account: Account(host: 'misskey.tld'),
+              username: 'user',
+            ),
+          ),
         ),
       ),
     );

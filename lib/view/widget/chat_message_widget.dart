@@ -22,7 +22,7 @@ import '../../provider/parsed_mfm_provider.dart';
 import '../../util/copy_text.dart';
 import '../../util/extract_url.dart';
 import '../../util/future_with_dialog.dart';
-import '../dialog/text_field_dialog.dart';
+import '../dialog/chat_message_edit_dialog.dart';
 import 'emoji_picker.dart';
 import 'emoji_widget.dart';
 import 'media_list.dart';
@@ -147,7 +147,14 @@ class const ChatMessageWidget({
                       ),
                     );
                   },
-                  child: TimeWidget(time: message.createdAt),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4.0,
+                    children: [
+                      TimeWidget(time: message.createdAt),
+                      if (message.updatedAt != null) Text(t.misskey.edited),
+                    ],
+                  ),
                 ),
               ),
               if (message.reactions.isNotEmpty) const SizedBox(height: 2.0),
@@ -277,35 +284,18 @@ class const _ChatMessageSheet({
               context.pop();
             },
           ),
-        if (isMyMessage && canEdit && message.text != null)
+        if (isMyMessage && canEdit)
           ListTile(
             leading: const Icon(Icons.edit),
             title: Text(t.misskey.edit),
             onTap: () async {
-              final result = await showTextFieldDialog(
-                context,
-                title: Text(t.misskey.edit),
-                initialText: message.text,
-                maxLines: null,
-              );
-              if (!context.mounted || result == null) return;
-              final updated = await futureWithDialog(
-                context,
-                ref
-                    .read(misskeyProvider(account))
-                    .chat
-                    .messages
-                    .update(
-                      ChatMessagesUpdateRequest(
-                        messageId: message.id,
-                        text: result,
-                        fileId: message.fileId,
-                      ),
-                    )
-                    .then((_) => ()),
+              final result = await showDialog<bool>(
+                context: context,
+                builder: (context) =>
+                    ChatMessageEditDialog(account: account, message: message),
               );
               if (!context.mounted) return;
-              if (updated != null) {
+              if (result ?? false) {
                 updateMessage?.call();
                 context.pop();
               }
