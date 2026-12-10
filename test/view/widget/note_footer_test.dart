@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:aria/extension/note_extension.dart';
 import 'package:aria/i18n/strings.g.dart';
 import 'package:aria/model/account.dart';
+import 'package:aria/model/account_settings.dart';
 import 'package:aria/model/general_settings.dart';
 import 'package:aria/model/tempura/llm_settings.dart';
 import 'package:aria/model/tempura_capabilities.dart';
+import 'package:aria/provider/account_settings_notifier_provider.dart';
 import 'package:aria/provider/antenna_removed_note_ids_notifier_provider.dart';
 import 'package:aria/provider/api/antennas_notifier_provider.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
@@ -503,6 +505,53 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 10));
       debugDefaultTargetPlatformOverride = null;
     });
+
+    testWidgets(
+      'should keep public non-ltl when directly renoting a followers note',
+      (tester) async {
+        // This prevents calling `showToast` on unsupported platforms.
+        overrideDefaultTargetPlatform();
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          userId: 'testuser',
+          user: const UserLite(id: 'testuser', username: 'testuser'),
+          visibility: NoteVisibility.followers,
+        );
+        final dio = Dio();
+        final dioAdapter = DioAdapter(dio: dio);
+        dioAdapter.onPost(
+          'notes/create',
+          (server) => server.reply(200, {'createdNote': dummyNote}),
+          data: {
+            'renoteId': 'test',
+            'visibility': 'public_non_ltl',
+            'localOnly': false,
+          },
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          generalSettings: const GeneralSettings(directRenote: true),
+          dio: dio,
+          overrides: [
+            accountSettingsNotifierProvider(account).overrideWithValue(
+              const AccountSettings(
+                defaultRenoteVisibility: NoteVisibility.publicNonLtl,
+              ),
+            ),
+          ],
+        );
+
+        await tester.tap(find.byIcon(Icons.repeat_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.misskey.ok));
+        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(const Duration(seconds: 10));
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
 
     testWidgets('should show a block icon for a private note', (tester) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');

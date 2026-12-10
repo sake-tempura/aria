@@ -36,6 +36,7 @@ import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
 import '../../util/llm.dart';
 import '../../util/note_footer_actions.dart';
+import '../../util/note_visibility_policy.dart';
 import '../../util/role_permissions.dart';
 import '../../util/show_toast.dart';
 import '../dialog/clip_dialog.dart';
@@ -433,23 +434,21 @@ class const _RenoteButton({
                   final channel = note.channel;
                   final renoteToChannel =
                       channel != null && !channel.allowRenoteToExternal;
-                  var visibility = NoteVisibility.min(
-                    accountSettings.rememberRenoteVisibility
-                        ? accountSettings.renoteVisibility
-                        : accountSettings.defaultRenoteVisibility,
-                    note.effectiveVisibility,
-                  );
+                  var inputVisibility = accountSettings.rememberRenoteVisibility
+                      ? accountSettings.renoteVisibility
+                      : accountSettings.defaultRenoteVisibility;
                   if ((i?.isSilenced ?? false) ||
                       (channel?.isSensitive ?? false)) {
-                    visibility = NoteVisibility.min(
-                      visibility,
+                    inputVisibility = NoteVisibility.min(
+                      inputVisibility,
                       NoteVisibility.home,
                     );
                   }
-                  if (visibility == NoteVisibility.publicNonLtl &&
-                      !(i?.policies?.canPublicNonLtlNote ?? false)) {
-                    visibility = NoteVisibility.home;
-                  }
+                  final visibility = resolveNoteVisibilityForCreate(
+                    visibility: inputVisibility,
+                    policies: i?.policies,
+                    renoteVisibility: note.effectiveVisibility,
+                  );
                   final localOnly =
                       note.localOnly ||
                       (accountSettings.rememberRenoteVisibility
