@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:file/file.dart' as file_pkg;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -18,6 +19,7 @@ import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/file_system_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
 import '../../util/compress_image.dart';
+import '../../util/compress_video.dart';
 import '../../util/edit_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/randomize_filename.dart';
@@ -34,6 +36,7 @@ class const DriveCreateSheet({
   Future<void> _upload(
     WidgetRef ref,
     ImageCompressionLevel compressionLevel,
+    ImageCompressionLevel videoCompressionLevel,
     bool keepOriginalFilename,
     String watermarkSelection,
   ) async {
@@ -71,6 +74,11 @@ class const DriveCreateSheet({
           compressionLevel != ImageCompressionLevel.none &&
           canCompressImageType(type);
       return needsWatermark || needsCompression;
+    }
+
+    bool mayNeedVideoProcessing(String? type) {
+      return videoCompressionLevel != ImageCompressionLevel.none &&
+          canCompressVideoType(type);
     }
 
     Future<({Uint8List data, String? extension})?> preprocessImage(
@@ -114,6 +122,42 @@ class const DriveCreateSheet({
       return processed ? (data: data, extension: null) : null;
     }
 
+    Future<bool> uploadCompressedVideo(
+      file_pkg.File localFile,
+      String? type,
+      String name,
+    ) async {
+      if (!mayNeedVideoProcessing(type)) return false;
+      CompressedVideo? compressed;
+      try {
+        compressed = await compressVideo(
+          localFile,
+          videoCompressionLevel,
+          fileSystem: ref.read(fileSystemProvider),
+        );
+      } catch (_) {
+        return false;
+      }
+      if (compressed == null) return false;
+      final compressedFile = compressed.file;
+      try {
+        await ref
+            .read(driveFilesNotifierProvider(account, folder?.id).notifier)
+            .uploadFile(
+              compressedFile,
+              name: replaceImageFileExtension(name, '.mp4'),
+            );
+        return true;
+      } finally {
+        try {
+          final parent = compressedFile.parent;
+          if (await parent.exists()) {
+            await parent.delete(recursive: true);
+          }
+        } catch (_) {}
+      }
+    }
+
     await futureWithDialog(
       ref.context,
       Future.wait(
@@ -139,6 +183,9 @@ class const DriveCreateSheet({
                 return;
               }
             }
+            if (await uploadCompressedVideo(localFile, type, name)) {
+              return;
+            }
             await ref
                 .read(driveFilesNotifierProvider(account, folder?.id).notifier)
                 .uploadFile(localFile, name: name);
@@ -157,6 +204,29 @@ class const DriveCreateSheet({
                     )
                     .uploadBinary(processed.data, name: name);
                 return;
+              }
+            }
+            if (mayNeedVideoProcessing(type)) {
+              final fileSystem = ref.read(fileSystemProvider);
+              final temporaryDirectory = await fileSystem.systemTempDirectory
+                  .createTemp('aria-video-upload');
+              try {
+                final extension = switch (type) {
+                  'video/quicktime' => '.mov',
+                  'video/x-matroska' => '.mkv',
+                  _ => '.mp4',
+                };
+                final input = temporaryDirectory.childFile('input$extension');
+                await input.writeAsBytes(bytes, flush: true);
+                if (await uploadCompressedVideo(input, type, name)) {
+                  return;
+                }
+              } finally {
+                try {
+                  if (await temporaryDirectory.exists()) {
+                    await temporaryDirectory.delete(recursive: true);
+                  }
+                } catch (_) {}
               }
             }
             await ref
@@ -216,6 +286,7 @@ class const DriveCreateSheet({
     final (
       initialKeepOriginalUploading,
       initialCompressionLevel,
+      initialVideoCompressionLevel,
       initialKeepOriginalFilename,
       watermarkPresets,
       defaultWatermarkPresetId,
@@ -224,6 +295,7 @@ class const DriveCreateSheet({
         (settings) => (
           settings.keepOriginalUploading,
           settings.defaultImageCompressionLevel,
+          settings.defaultVideoCompressionLevel,
           settings.keepOriginalFilename,
           settings.watermarkPresets,
           settings.defaultWatermarkPresetId,
@@ -242,6 +314,7 @@ class const DriveCreateSheet({
           ? ImageCompressionLevel.none
           : initialCompressionLevel,
     );
+    final videoCompressionLevel = useState(initialVideoCompressionLevel);
     final keepOriginalFilename = useState(initialKeepOriginalFilename);
     final watermarkSelection = useState('__default__');
 
@@ -300,6 +373,21 @@ class const DriveCreateSheet({
       }
     }
 
+    Future<void> selectVideoCompressionLevel() async {
+      final result = await showRadioDialog<ImageCompressionLevel>(
+        context,
+        title: Text(t.misskey.compress),
+        values: ImageCompressionLevel.values,
+        initialValue: videoCompressionLevel.value,
+        titleBuilder: (context, value) =>
+            Text(imageCompressionLevelDetailedLabel(value)),
+      );
+      if (!context.mounted) return;
+      if (result != null) {
+        videoCompressionLevel.value = result;
+      }
+    }
+
     return ListView(
       shrinkWrap: true,
       children: [
@@ -312,9 +400,17 @@ class const DriveCreateSheet({
           ),
         ListTile(
           leading: const Icon(Icons.compress),
-          title: Text(t.misskey.compress),
+          title: Text('${t.misskey.image}: ${t.misskey.compress}'),
           trailing: Text(imageCompressionLevelLabel(compressionLevel.value)),
           onTap: selectCompressionLevel,
+        ),
+        ListTile(
+          leading: const Icon(Icons.compress),
+          title: Text('${t.misskey.video}: ${t.misskey.compress}'),
+          trailing: Text(
+            imageCompressionLevelLabel(videoCompressionLevel.value),
+          ),
+          onTap: selectVideoCompressionLevel,
         ),
         SwitchListTile(
           title: Text(t.misskey.keepOriginalFilename),
@@ -327,6 +423,7 @@ class const DriveCreateSheet({
           onTap: () => _upload(
             ref,
             compressionLevel.value,
+            videoCompressionLevel.value,
             keepOriginalFilename.value,
             watermarkSelection.value,
           ),

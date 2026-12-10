@@ -62,6 +62,12 @@ AccountSettings _$AccountSettingsFromJson(
         json['defaultImageCompressionLevel'],
       ) ??
       ImageCompressionLevel.medium,
+  defaultVideoCompressionLevel:
+      $enumDecodeNullable(
+        _$ImageCompressionLevelEnumMap,
+        json['defaultVideoCompressionLevel'],
+      ) ??
+      ImageCompressionLevel.medium,
   keepOriginalFilename: json['keepOriginalFilename'] as bool? ?? true,
   watermarkPresets:
       (json['watermarkPresets'] as List<dynamic>?)
@@ -131,6 +137,8 @@ Map<String, dynamic> _$AccountSettingsToJson(
   'keepOriginalUploading': instance.keepOriginalUploading,
   'defaultImageCompressionLevel':
       _$ImageCompressionLevelEnumMap[instance.defaultImageCompressionLevel]!,
+  'defaultVideoCompressionLevel':
+      _$ImageCompressionLevelEnumMap[instance.defaultVideoCompressionLevel]!,
   'keepOriginalFilename': instance.keepOriginalFilename,
   'watermarkPresets': instance.watermarkPresets.map((e) => e.toJson()).toList(),
   'defaultWatermarkPresetId': ?instance.defaultWatermarkPresetId,

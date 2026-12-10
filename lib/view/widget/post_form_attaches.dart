@@ -20,6 +20,7 @@ import '../../provider/cache_manager_provider.dart';
 import '../../provider/file_system_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../util/compress_image.dart';
+import '../../util/compress_video.dart';
 import '../../util/edit_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../dialog/audio_dialog.dart';
@@ -397,6 +398,9 @@ class const PostFormAttaches({
       return compressionLevel;
     }
     final settings = ref.read(accountSettingsNotifierProvider(account));
+    if (canCompressVideoType(file.type)) {
+      return settings.defaultVideoCompressionLevel;
+    }
     return settings.keepOriginalUploading
         ? ImageCompressionLevel.none
         : settings.defaultImageCompressionLevel;
@@ -550,7 +554,9 @@ class const PostFormAttaches({
     final settings = ref.read(accountSettingsNotifierProvider(account));
     final currentLevel =
         file.compressionLevel ??
-        (settings.keepOriginalUploading
+        (canCompressVideoType(file.type)
+            ? settings.defaultVideoCompressionLevel
+            : settings.keepOriginalUploading
             ? ImageCompressionLevel.none
             : settings.defaultImageCompressionLevel);
     final result = await showRadioDialog<ImageCompressionLevel>(
@@ -757,7 +763,8 @@ class const PostFormAttaches({
                             onTap: () => _selectWatermark(ref, index),
                           ),
                         if (files[index] is LocalPostFile &&
-                            canCompressImageType(files[index].type))
+                            (canCompressImageType(files[index].type) ||
+                                canCompressVideoType(files[index].type)))
                           ListTile(
                             leading: const Icon(Icons.compress),
                             title: Text(t.misskey.compress),

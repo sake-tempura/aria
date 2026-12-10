@@ -1427,6 +1427,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Current'
 	String get serverRecommendedPreferencesCurrentValue => 'Current';
 
+	/// en-US: 'Default video compression level'
+	String get defaultVideoCompressionLevel => 'Default video compression level';
+
 	/// en-US: 'Settings file for Aria'
 	String get settingsFileForAria => 'Settings file for Aria';
 

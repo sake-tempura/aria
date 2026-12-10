@@ -84,6 +84,7 @@ const _supportedKeys = {
   'defaultNoteVisibility',
   'defaultScheduledNoteDeleteTime',
   'defaultImageCompressionLevel',
+  'defaultVideoCompressionLevel',
   'defaultFxTwitterEmbedProvider',
   'chooseFileFrom',
   'earthquakeWarningNotificationStyle',
@@ -160,6 +161,8 @@ Object? _currentWireValue(
               ? ImageCompressionLevel.none
               : accountSettings.defaultImageCompressionLevel)
           .wireValue,
+    'defaultVideoCompressionLevel' =>
+      accountSettings.defaultVideoCompressionLevel.wireValue,
     'defaultFxTwitterEmbedProvider' =>
       generalSettings.enableFxTwitterEmbed
           ? generalSettings.defaultFxTwitterEmbedProvider
@@ -192,6 +195,8 @@ bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
     'defaultScheduledNoteDeleteTime' =>
       value is num && value >= 1 && value % 1 == 0,
     'defaultImageCompressionLevel' =>
+      ImageCompressionLevel.fromWireValue(value) != null,
+    'defaultVideoCompressionLevel' =>
       ImageCompressionLevel.fromWireValue(value) != null,
     'chooseFileFrom' => value == 'new' || value == 'old',
     'earthquakeWarningNotificationStyle' =>
@@ -353,6 +358,10 @@ Future<void> applyServerRecommendedPreferences({
         );
       case 'defaultImageCompressionLevel':
         await accountSettings.setDefaultImageCompressionLevel(
+          ImageCompressionLevel.fromWireValue(value)!,
+        );
+      case 'defaultVideoCompressionLevel':
+        await accountSettings.setDefaultVideoCompressionLevel(
           ImageCompressionLevel.fromWireValue(value)!,
         );
       case 'earthquakeWarningNotificationStyle':

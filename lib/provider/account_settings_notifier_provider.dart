@@ -148,6 +148,13 @@ class AccountSettingsNotifier extends _$AccountSettingsNotifier {
     await _save();
   }
 
+  Future<void> setDefaultVideoCompressionLevel(
+    ImageCompressionLevel level,
+  ) async {
+    state = state.copyWith(defaultVideoCompressionLevel: level);
+    await _save();
+  }
+
   Future<void> setWatermarkPresets(List<WatermarkPreset> presets) async {
     final defaultId = state.defaultWatermarkPresetId;
     state = state.copyWith(

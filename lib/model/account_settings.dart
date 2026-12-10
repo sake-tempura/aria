@@ -36,6 +36,8 @@ class const AccountSettings({
   final bool keepOriginalUploading = false,
   final ImageCompressionLevel defaultImageCompressionLevel =
       ImageCompressionLevel.medium,
+  final ImageCompressionLevel defaultVideoCompressionLevel =
+      ImageCompressionLevel.medium,
   final bool keepOriginalFilename = true,
   final List<WatermarkPreset> watermarkPresets = const [],
   final String? defaultWatermarkPresetId,

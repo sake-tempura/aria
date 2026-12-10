@@ -540,6 +540,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get serverRecommendedPreferencesApplied => '選択した設定を適用しました';
 	@override String get serverRecommendedPreferencesNeverShow => 'この設定内容では再表示しない';
 	@override String get serverRecommendedPreferencesCurrentValue => '現在';
+	@override String get defaultVideoCompressionLevel => 'デフォルトの動画圧縮度';
 	@override String get settingsFileForAria => 'Ariaの設定ファイル';
 	@override TextSpan settingsForUser({required InlineSpan user}) => TextSpan(children: [
 		user,
