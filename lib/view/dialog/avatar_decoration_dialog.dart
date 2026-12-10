@@ -7,9 +7,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
+import '../../extension/user_avatar_decoration_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/avatar_decorations_provider.dart';
+import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/role_provider.dart';
 import '../widget/image_widget.dart';
@@ -23,6 +25,7 @@ class const AvatarDecorationDialog({
   required final Account account,
   required final UserAvatarDecoration decoration,
   final int? index,
+  final GetAvatarDecorationsResponse? decorationData,
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,9 +33,9 @@ class const AvatarDecorationDialog({
         .watch(avatarDecorationsProvider(account))
         .value;
     final i = ref.watch(iNotifierProvider(account)).value;
-    final data = avatarDecorations?.firstWhereOrNull(
-      (e) => e.id == decoration.id,
-    );
+    final data =
+        decorationData ??
+        avatarDecorations?.firstWhereOrNull((e) => e.id == decoration.id);
     final roleIds = data?.roleIdsThatCanBeUsedThisDecoration ?? [];
     final roles = roleIds
         .map((roleId) => ref.watch(roleProvider(account, roleId)).value)
@@ -58,6 +61,13 @@ class const AvatarDecorationDialog({
       clampDouble(decoration.offsetY, minOffsetY, maxOffsetY),
     );
     final flipH = useState(decoration.flipH);
+    final showBehind = useState(decoration.isBelowAvatar);
+    final isTempura =
+        ref
+            .watch(endpointsNotifierProvider(account.host))
+            .value
+            ?.contains('search-avatar-decorations') ??
+        (decoration.showBehind != null);
     final updated = UserAvatarDecoration(
       id: decoration.id,
       url: decoration.url,
@@ -65,6 +75,8 @@ class const AvatarDecorationDialog({
       offsetX: offsetX.value,
       offsetY: offsetY.value,
       flipH: flipH.value,
+      showBelow: isTempura ? decoration.showBelow : showBehind.value,
+      showBehind: isTempura ? showBehind.value : decoration.showBehind,
     );
     final theme = Theme.of(context);
 
@@ -196,6 +208,11 @@ class const AvatarDecorationDialog({
                 title: Text(t.misskey.flip),
                 value: flipH.value,
                 onChanged: (value) => flipH.value = value,
+              ),
+              SwitchListTile(
+                title: Text(t.aria.showBehindAvatar),
+                value: showBehind.value,
+                onChanged: (value) => showBehind.value = value,
               ),
             ],
           ],

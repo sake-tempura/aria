@@ -42,11 +42,24 @@ class const AvatarDecorationsPage({super.key, required final Account account})
               false)
             IconButton(
               tooltip: t.misskey.search,
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (context) =>
-                    AvatarDecorationSearchDialog(account: account),
-              ),
+              onPressed: () async {
+                final decoration = await showDialog<UserAvatarDecoration>(
+                  context: context,
+                  builder: (context) =>
+                      AvatarDecorationSearchDialog(account: account),
+                );
+                if (!context.mounted || decoration == null) return;
+                final currentUser = ref.read(iNotifierProvider(account)).value;
+                await futureWithDialog(
+                  context,
+                  ref
+                      .read(iNotifierProvider(account).notifier)
+                      .setAvatarDecorations([
+                        ...?currentUser?.avatarDecorations,
+                        decoration,
+                      ]),
+                );
+              },
               icon: const Icon(Icons.search),
             ),
         ],

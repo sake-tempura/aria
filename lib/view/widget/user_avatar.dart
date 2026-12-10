@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../extension/text_style_extension.dart';
+import '../../extension/user_avatar_decoration_extension.dart';
 import '../../model/account.dart';
 import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/tempura_mutes_notifier_provider.dart';
@@ -86,7 +87,7 @@ class const UserAvatar({
             !isDecorationMuted &&
             !anonymize
         ? (this.decorations ?? user.avatarDecorations).groupListsBy(
-            (decoration) => decoration.showBelow ?? false,
+            (decoration) => decoration.isBelowAvatar,
           )
         : null;
     final decorations = decorationsGrouped?[false];

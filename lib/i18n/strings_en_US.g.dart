@@ -1460,6 +1460,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Show a gap between posts on the timeline'
 	String get showGapBetweenNotesInTimeline => 'Show a gap between posts on the timeline';
 
+	/// en-US: 'Show behind avatar'
+	String get showBehindAvatar => 'Show behind avatar';
+
 	/// en-US: 'Show image'
 	String get showImage => 'Show image';
 

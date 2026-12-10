@@ -553,6 +553,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get showEntireImage => '全体を表示する';
 	@override String get showExpandedImage => '拡大して表示する';
 	@override String get showGapBetweenNotesInTimeline => 'タイムラインのノートを離して表示';
+	@override String get showBehindAvatar => 'アイコンの後ろに表示';
 	@override String get showImage => '画像を表示';
 	@override String get showImageInNotification => '通知に画像を表示する';
 	@override String get showLikeButtonInNoteFooter => 'ノートのアクションにいいねを追加';
