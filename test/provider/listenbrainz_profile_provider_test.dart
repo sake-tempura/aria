@@ -1,10 +1,13 @@
 import 'package:aria/provider/dio_provider.dart';
 import 'package:aria/provider/listenbrainz_profile_provider.dart';
+import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:aria/util/listenbrainz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+import '../test_util/fake_shared_preferences.dart';
 
 void main() {
   test('fetches playing-now and metadata lookup', () async {
@@ -33,7 +36,10 @@ void main() {
       }),
     );
     final container = ProviderContainer.test(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -79,7 +85,10 @@ void main() {
       (server) => server.reply(404, {'error': 'not found'}),
     );
     final container = ProviderContainer.test(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -112,7 +121,10 @@ void main() {
       }),
     );
     final container = ProviderContainer.test(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
+      ],
     );
     addTearDown(container.dispose);
 

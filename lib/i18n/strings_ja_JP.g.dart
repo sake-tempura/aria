@@ -152,6 +152,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get listenbrainzUsername => 'ListenBrainzユーザー名';
 	@override String get listenBrainzProfileTitle => 'Music';
 	@override String get listenBrainzNowPlaying => 'Now Playing';
+	@override String get listenBrainzNoteFormat => 'ListenBrainz投稿フォーマット';
+	@override String get listenBrainzNoteFormatDescription => '利用可能なプレースホルダー: {artist_name}, {track_name}, {release_name}, {media_player}, {music_service_name}, {music_service}, {url}, {client}, {client_version}, {duration}, {duration_formatted}, {duration_ms}, {recording_mbid}, {release_mbid}, {tracknumber}, {isrc}, {spotify_id}, {tags}';
+	@override String get listenBrainzNoteVisibility => 'ListenBrainz投稿の公開範囲';
+	@override String get listenBrainzRefreshInterval => 'ListenBrainz更新間隔（秒）';
 	@override String get contactForm => 'お問い合わせ';
 	@override String get contactFormContentHelp => '20文字以上で入力してください。';
 	@override String get content => '内容';

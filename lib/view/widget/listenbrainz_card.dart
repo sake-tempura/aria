@@ -4,11 +4,14 @@ import 'package:misskey_dart/misskey_dart.dart' hide Clip;
 
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/listenbrainz_profile_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
+import '../../util/listenbrainz.dart';
 import 'image_widget.dart';
 
 class const ListenBrainzCard({
@@ -20,6 +23,25 @@ class const ListenBrainzCard({
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(listenBrainzProfileProvider(username)).value;
     if (track == null) return const SizedBox.shrink();
+    final (noteFormat, noteVisibility) = ref.watch(
+      generalSettingsNotifierProvider.select(
+        (settings) => (
+          settings.listenbrainzNoteFormat,
+          settings.listenbrainzNoteVisibility,
+        ),
+      ),
+    );
+    final effectiveNoteFormat = noteFormat.trim().isEmpty
+        ? defaultListenBrainzNoteFormat
+        : noteFormat;
+    final formattedNote = formatListenBrainzNote(
+      format: effectiveNoteFormat,
+      track: track,
+    );
+    final canPublicNonLtl = ref.watch(
+      iNotifierProvider(account)
+          .select((i) => i.value?.policies?.canPublicNonLtlNote ?? false),
+    );
     final colors = ref.watch(
       misskeyColorsProvider(Theme.of(context).brightness),
     );
@@ -83,12 +105,26 @@ class const ListenBrainzCard({
                                   track.artist,
                                   style: theme.textTheme.bodySmall,
                                 ),
+                              if (effectiveNoteFormat !=
+                                  defaultListenBrainzNoteFormat)
+                                Text(
+                                  formattedNote,
+                                  style: theme.textTheme.bodySmall,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                             ],
                           ),
                         ),
                       ],
                     ),
                   ),
+                ),
+                IconButton(
+                  tooltip: t.misskey.reload,
+                  onPressed: () =>
+                      ref.invalidate(listenBrainzProfileProvider(username)),
+                  icon: const Icon(Icons.refresh),
                 ),
                 if (track.listenbrainzUrl != null)
                   IconButton(
@@ -105,9 +141,14 @@ class const ListenBrainzCard({
                         .notes
                         .create(
                           NotesCreateRequest(
-                            text:
-                                'Now Playing: ${track.artist} - ${track.title} #nowplaying',
-                            visibility: NoteVisibility.home,
+                            text: formattedNote,
+                            visibility: switch (noteVisibility) {
+                              'public' => NoteVisibility.public,
+                              'public_non_ltl' when canPublicNonLtl =>
+                                NoteVisibility.publicNonLtl,
+                              'followers' => NoteVisibility.followers,
+                              _ => NoteVisibility.home,
+                            },
                           ),
                         ),
                   ),

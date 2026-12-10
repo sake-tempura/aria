@@ -15,6 +15,7 @@ Future<String?> showTextFieldDialog(
   int? maxLines = 1,
   int? maxLength,
   List<String>? autocompleteOptions,
+  TextInputType? keyboardType,
 }) {
   return showDialog(
     context: context,
@@ -26,6 +27,7 @@ Future<String?> showTextFieldDialog(
       maxLines: maxLines,
       maxLength: maxLength,
       autocompleteOptions: autocompleteOptions,
+      keyboardType: keyboardType,
     ),
   );
 }
@@ -40,6 +42,7 @@ class const TextFieldDialog({
   final int? maxLines = 1,
   final int? maxLength,
   final List<String>? autocompleteOptions,
+  final TextInputType? keyboardType,
 }) extends HookWidget {
   Widget _buildField(BuildContext context, TextEditingController controller) {
     final decoration = (this.decoration ?? const InputDecoration()).copyWith(
@@ -67,6 +70,7 @@ class const TextFieldDialog({
         minLines: minLines,
         maxLines: maxLines,
         maxLength: maxLength,
+        keyboardType: keyboardType,
         autofocus: true,
         textInputAction: maxLines == 1 ? TextInputAction.done : null,
         onTapOutside: (_) => primaryFocus?.unfocus(),

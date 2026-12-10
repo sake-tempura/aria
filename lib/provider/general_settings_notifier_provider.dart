@@ -366,6 +366,29 @@ class GeneralSettingsNotifier extends _$GeneralSettingsNotifier {
     await _save();
   }
 
+  Future<void> setListenbrainzNoteFormat(String listenbrainzNoteFormat) async {
+    state = state.copyWith(listenbrainzNoteFormat: listenbrainzNoteFormat);
+    await _save();
+  }
+
+  Future<void> setListenbrainzNoteVisibility(
+    String listenbrainzNoteVisibility,
+  ) async {
+    state = state.copyWith(
+      listenbrainzNoteVisibility: listenbrainzNoteVisibility,
+    );
+    await _save();
+  }
+
+  Future<void> setListenbrainzRefreshIntervalSec(
+    int listenbrainzRefreshIntervalSec,
+  ) async {
+    state = state.copyWith(
+      listenbrainzRefreshIntervalSec: listenbrainzRefreshIntervalSec,
+    );
+    await _save();
+  }
+
   Future<void> setMediaListWithOneImageAppearance(
     MediaListWithOneImageAppearance? mediaListWithOneImageAppearance,
   ) async {

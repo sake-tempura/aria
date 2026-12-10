@@ -5,9 +5,11 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../extension/text_style_extension.dart';
 import '../../model/account.dart';
+import '../../provider/api/meta_notifier_provider.dart';
 import '../../provider/api/tempura_mutes_notifier_provider.dart';
 import '../../provider/data_saver_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
+import '../../provider/server_url_notifier_provider.dart';
 import '../../provider/static_image_url_provider.dart';
 import '../../util/get_average_color.dart';
 import 'avatar_decorations.dart';
@@ -34,6 +36,7 @@ class const UserAvatar({
       disableShowingAnimatedImages,
       showOnlineStatus,
       enableHapticFeedback,
+      anonymizeMutedUsers,
     ) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (
@@ -42,18 +45,36 @@ class const UserAvatar({
           settings.disableShowingAnimatedImages,
           settings.showOnlineStatus,
           settings.enableHapticFeedback,
+          settings.anonymizeMutedUsers,
         ),
       ),
     );
+    final isMuted = switch (user) {
+      UserDetailedNotMeWithRelations(:final isMuted) => isMuted,
+      _ => false,
+    };
+    final anonymize = anonymizeMutedUsers && isMuted;
     final useStaticImage =
         disableShowingAnimatedImages ||
         ref.watch(dataSaverProvider.select((dataSaver) => dataSaver.avatar));
-    final url = useStaticImage
+    final serverUrl = ref.watch(serverUrlNotifierProvider(account.host));
+    final metaIconUrl = ref
+        .watch(metaNotifierProvider(account.host))
+        .value
+        ?.iconUrl;
+    final serverIconUrl = switch (metaIconUrl) {
+      final iconUrl? when iconUrl.hasAuthority => iconUrl,
+      final iconUrl? => serverUrl.resolveUri(iconUrl),
+      _ => serverUrl.replace(path: 'favicon.ico'),
+    };
+    final url = anonymize
+        ? serverIconUrl
+        : useStaticImage
         ? ref.watch(
             staticImageUrlProvider(account.host, user.avatarUrl.toString()),
           )
         : user.avatarUrl;
-    final blurHash = user.avatarBlurhash;
+    final blurHash = anonymize ? null : user.avatarBlurhash;
     final isDecorationMuted =
         ref
             .watch(avatarDecorationMutedUserIdsProvider(account))
@@ -61,7 +82,9 @@ class const UserAvatar({
             ?.contains(user.id) ??
         false;
     final decorationsGrouped =
-        (forceShowDecoration || showAvatarDecorations) && !isDecorationMuted
+        (forceShowDecoration || showAvatarDecorations) &&
+            !isDecorationMuted &&
+            !anonymize
         ? (this.decorations ?? user.avatarDecorations).groupListsBy(
             (decoration) => decoration.showBelow ?? false,
           )
@@ -72,7 +95,7 @@ class const UserAvatar({
       squareAvatars ? size * 0.2 : size,
     );
 
-    if (user.isCat) {
+    if (user.isCat && !anonymize) {
       final catEarColor = blurHash != null
           ? getAverageColor(blurHash)
           : Theme.of(context).colorScheme.primary;
@@ -123,7 +146,7 @@ class const UserAvatar({
               decorations: decorations,
               size: size,
             ),
-          if (showOnlineIndicator && showOnlineStatus)
+          if (showOnlineIndicator && showOnlineStatus && !anonymize)
             Positioned(
               left: 0.0,
               bottom: 0.0,

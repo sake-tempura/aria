@@ -186,6 +186,102 @@ class const BehaviorPage({super.key}) extends HookConsumerWidget {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.listenBrainzNoteFormat),
+                  subtitle: Text(settings.listenbrainzNoteFormat),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final result = await showTextFieldDialog(
+                      context,
+                      title: Text(t.aria.listenBrainzNoteFormat),
+                      initialText: settings.listenbrainzNoteFormat,
+                      decoration: InputDecoration(
+                        helperText: t.aria.listenBrainzNoteFormatDescription,
+                      ),
+                      minLines: 3,
+                      maxLines: null,
+                    );
+                    if (result != null && result.trim().isNotEmpty) {
+                      await ref
+                          .read(generalSettingsNotifierProvider.notifier)
+                          .setListenbrainzNoteFormat(result.trim());
+                    }
+                  },
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.listenBrainzNoteVisibility),
+                  subtitle: Text(switch (settings.listenbrainzNoteVisibility) {
+                    'public' => t.misskey.public,
+                    'public_non_ltl' => t.aria.publicNonLtl,
+                    'followers' => t.misskey.followers,
+                    _ => t.misskey.home,
+                  }),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final result = await showRadioDialog(
+                      context,
+                      title: Text(t.aria.listenBrainzNoteVisibility),
+                      values: const [
+                        'public',
+                        'public_non_ltl',
+                        'home',
+                        'followers',
+                      ],
+                      initialValue: settings.listenbrainzNoteVisibility,
+                      titleBuilder: (context, value) => Text(switch (value) {
+                        'public' => t.misskey.public,
+                        'public_non_ltl' => t.aria.publicNonLtl,
+                        'followers' => t.misskey.followers,
+                        _ => t.misskey.home,
+                      }),
+                    );
+                    if (result != null) {
+                      await ref
+                          .read(generalSettingsNotifierProvider.notifier)
+                          .setListenbrainzNoteVisibility(result);
+                    }
+                  },
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
+                child: ListTile(
+                  title: Text(t.aria.listenBrainzRefreshInterval),
+                  subtitle: Text(
+                    settings.listenbrainzRefreshIntervalSec.toString(),
+                  ),
+                  trailing: const Icon(Icons.navigate_next),
+                  onTap: () async {
+                    final result = await showTextFieldDialog(
+                      context,
+                      title: Text(t.aria.listenBrainzRefreshInterval),
+                      initialText: settings.listenbrainzRefreshIntervalSec
+                          .toString(),
+                      keyboardType: TextInputType.number,
+                    );
+                    final value = int.tryParse(result ?? '');
+                    if (value != null) {
+                      await ref
+                          .read(generalSettingsNotifierProvider.notifier)
+                          .setListenbrainzRefreshIntervalSec(max(0, value));
+                    }
+                  },
+                ),
+              ),
+            ),
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                width: maxContentWidth,
                 child: SwitchListTile(
                   title: Text(t.misskey.keepScreenOn),
                   value: settings.keepScreenOn,

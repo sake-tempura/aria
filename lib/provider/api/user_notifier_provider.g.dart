@@ -51,7 +51,7 @@ final class UserNotifierProvider
   }
 }
 
-String _$userNotifierHash() => r'e58a71dafc526462ff73ed257d4673ebca5de779';
+String _$userNotifierHash() => r'9e54b2b6aa1f88360674f3fbac7f1fe63a05cf2d';
 
 final class UserNotifierFamily extends $Family
     with
