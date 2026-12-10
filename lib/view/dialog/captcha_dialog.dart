@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
+import '../../constant/shortcuts.dart';
 import '../../i18n/strings.g.dart';
 import '../../util/captcha.dart';
 import '../widget/captcha_widget.dart';
@@ -20,14 +21,17 @@ class const CaptchaDialog({
 
     return AlertDialog(
       title: Text(t.aria.captcha),
-      content: SizedBox(
-        width: 420.0,
-        child: TempuraCaptchaWidget(
-          meta: meta,
-          provider: provider,
-          serverUrl: serverUrl,
-          token: captchaToken.value,
-          onTokenChanged: (token) => captchaToken.value = token,
+      content: Shortcuts(
+        shortcuts: disablingTextShortcuts,
+        child: SizedBox(
+          width: 420.0,
+          child: TempuraCaptchaWidget(
+            meta: meta,
+            provider: provider,
+            serverUrl: serverUrl,
+            token: captchaToken.value,
+            onTokenChanged: (token) => captchaToken.value = token,
+          ),
         ),
       ),
       actions: [

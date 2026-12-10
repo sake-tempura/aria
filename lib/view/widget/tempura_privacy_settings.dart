@@ -142,6 +142,7 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               );
                             },
                           ),
+                          overlayState: Overlay.of(context, rootOverlay: true),
                         );
                         if ((started ?? false) && context.mounted) {
                           showToast(
