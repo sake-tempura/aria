@@ -26,7 +26,6 @@ import '../../util/future_with_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/reaction_confirmation_dialog.dart';
 import 'custom_emoji.dart';
-import 'emoji_widget.dart';
 
 class const EmojiSheet({
   super.key,
@@ -47,13 +46,15 @@ class const EmojiSheet({
         : null;
     final isCustomEmoji = emoji.startsWith(':');
     final (name, host) = decodeCustomEmoji(emoji);
-    final data = isCustomEmoji
+    final isRemoteCustomEmoji = isCustomEmoji && host != null;
+    final data = isCustomEmoji && !isRemoteCustomEmoji
         ? ref.watch(emojiProvider(account.host, ':$name:'))
         : null;
     final canReact =
         !account.isGuest &&
         targetNote != null &&
         (!isCustomEmoji ||
+            isRemoteCustomEmoji ||
             data != null && checkReactionPermissions(i, targetNote, data));
     final canReactToMessage =
         !account.isGuest &&
@@ -112,58 +113,32 @@ class const EmojiSheet({
             leading: const Icon(Icons.add),
             title: Text(t.misskey.doReaction),
             onTap: () async {
-              if (targetNote.myReaction == null) {
-                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
-                if (ref
-                        .read(generalSettingsNotifierProvider)
-                        .confirmBeforeReact ||
-                    (isCustomEmoji && host != null)) {
-                  final confirmed = await confirmReaction(
-                    context,
-                    account: account,
-                    emoji: localEmoji,
-                    note: targetNote,
-                  );
-                  if (!confirmed) return;
-                }
-                if (!context.mounted) return;
-                ref
-                    .read(
-                      misskeySfxNotifierProvider(OperationType.reaction)
-                          .notifier,
-                    )
-                    .play()
-                    .ignore();
-                await futureWithDialog(
+              if (ref
+                      .read(generalSettingsNotifierProvider)
+                      .confirmBeforeReact ||
+                  (isCustomEmoji && host != null)) {
+                final confirmed = await confirmReaction(
                   context,
-                  ref
-                      .read(notesNotifierProvider(account).notifier)
-                      .react(targetNote.id, localEmoji),
-                  overlay: false,
-                );
-              } else {
-                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
-                final confirmed = await confirm(
-                  context,
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(t.misskey.changeReactionConfirm),
-                      EmojiWidget(
-                        account: account,
-                        emoji: localEmoji,
-                        style: DefaultTextStyle.of(context).style
-                            .apply(fontSizeFactor: 2.0),
-                      ),
-                    ],
-                  ),
+                  account: account,
+                  emoji: emoji,
+                  note: targetNote,
                 );
                 if (!confirmed) return;
-                if (!context.mounted) return;
-                await ref
-                    .read(notesNotifierProvider(account).notifier)
-                    .changeReaction(targetNote.id, localEmoji);
               }
+              if (!context.mounted) return;
+              ref
+                  .read(
+                    misskeySfxNotifierProvider(OperationType.reaction).notifier,
+                  )
+                  .play()
+                  .ignore();
+              await futureWithDialog(
+                context,
+                ref
+                    .read(notesNotifierProvider(account).notifier)
+                    .react(targetNote.id, emoji),
+                overlay: false,
+              );
               if (!context.mounted) return;
               context.pop();
             },

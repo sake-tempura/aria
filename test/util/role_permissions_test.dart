@@ -87,5 +87,29 @@ void main() {
         isFalse,
       );
     });
+
+    test('normalizes local host variants when counting reactions', () {
+      final note = dummyNote.copyWith(
+        myReactions: [':emoji:', ':emoji@.:', '👍'],
+      );
+      expect(
+        canAddReactionWithPolicy(
+          dummyMeDetailed.copyWith(
+            policies: const UserPolicies(reactionsPerNoteLimit: 2),
+          ),
+          note,
+        ),
+        isFalse,
+      );
+      expect(
+        canAddReactionWithPolicy(
+          dummyMeDetailed.copyWith(
+            policies: const UserPolicies(reactionsPerNoteLimit: 3),
+          ),
+          note,
+        ),
+        isTrue,
+      );
+    });
   });
 }

@@ -19,6 +19,7 @@ import '../../provider/notes_notifier_provider.dart';
 import '../../util/check_reaction_permissions.dart';
 import '../../util/decode_custom_emoji.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/reaction.dart';
 import '../../util/role_permissions.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/reaction_confirmation_dialog.dart';
@@ -57,16 +58,20 @@ class const ReactionButton({
     );
     final isCustomEmoji = emoji.startsWith(':');
     final (name, host) = decodeCustomEmoji(emoji);
-    final data = isCustomEmoji
+    final isRemoteCustomEmoji = isCustomEmoji && host != null;
+    final data = isCustomEmoji && !isRemoteCustomEmoji
         ? ref.watch(emojiProvider(account.host, ':$name:'))
         : null;
     final canReact =
         !account.isGuest &&
         (!isCustomEmoji ||
+            isRemoteCustomEmoji ||
             data != null && checkReactionPermissions(i, note, data));
     final myReactions = noteMyReactions(note);
     final hasMyReaction = myReactions.isNotEmpty;
-    final isMyReaction = myReactions.contains(emoji);
+    final isMyReaction = myReactions.any(
+      (reaction) => isSameReactionForCompare(reaction, emoji),
+    );
     final canAddReaction = canAddReactionWithPolicy(i, note);
 
     // In v12, `note.emojis` contains emoji urls for both text and reactions.
@@ -98,7 +103,6 @@ class const ReactionButton({
                   showReactionLimitMessage(context, i);
                   return;
                 }
-                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 if (ref
                         .read(generalSettingsNotifierProvider)
                         .confirmBeforeReact ||
@@ -106,7 +110,7 @@ class const ReactionButton({
                   final confirmed = await confirmReaction(
                     context,
                     account: account,
-                    emoji: localEmoji,
+                    emoji: emoji,
                     note: note,
                   );
                   if (!confirmed) return;
@@ -123,7 +127,7 @@ class const ReactionButton({
                   context,
                   ref
                       .read(notesNotifierProvider(account).notifier)
-                      .react(note.id, localEmoji),
+                      .react(note.id, emoji),
                   overlay: false,
                 );
               } else if (isMyReaction) {
@@ -145,7 +149,6 @@ class const ReactionButton({
                   showReactionLimitMessage(context, i);
                   return;
                 }
-                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 if (ref
                         .read(generalSettingsNotifierProvider)
                         .confirmBeforeReact ||
@@ -153,7 +156,7 @@ class const ReactionButton({
                   final confirmed = await confirmReaction(
                     context,
                     account: account,
-                    emoji: localEmoji,
+                    emoji: emoji,
                     note: note,
                   );
                   if (!confirmed) return;
@@ -170,11 +173,10 @@ class const ReactionButton({
                   context,
                   ref
                       .read(notesNotifierProvider(account).notifier)
-                      .react(note.id, localEmoji),
+                      .react(note.id, emoji),
                   overlay: false,
                 );
               } else {
-                final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 final confirmed = await confirm(
                   context,
                   content: Column(
@@ -183,7 +185,7 @@ class const ReactionButton({
                       Text(t.misskey.changeReactionConfirm),
                       EmojiWidget(
                         account: account,
-                        emoji: localEmoji,
+                        emoji: emoji,
                         style: DefaultTextStyle.of(context).style
                             .apply(fontSizeFactor: 2.0),
                       ),
@@ -203,7 +205,7 @@ class const ReactionButton({
                   context,
                   ref
                       .read(notesNotifierProvider(account).notifier)
-                      .changeReaction(note.id, localEmoji),
+                      .changeReaction(note.id, emoji),
                   overlay: false,
                 );
               }

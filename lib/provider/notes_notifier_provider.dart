@@ -7,6 +7,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../model/account.dart';
 import '../model/streaming/note_update_event.dart';
 import '../util/append_content_warning.dart';
+import '../util/reaction.dart';
+import '../util/role_permissions.dart';
 import 'api/i_notifier_provider.dart';
 import 'api/misskey_provider.dart';
 import 'note_is_deleted_notifier_provider.dart';
@@ -104,7 +106,11 @@ class NotesNotifier extends _$NotesNotifier {
     // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final i = ref.read(iNotifierProvider(account)).value;
     final isMyReaction = reacted.userId == i?.id;
-    if (isMyReaction && note.myReaction == reacted.reaction) {
+    final currentMyReactions = noteMyReactions(note);
+    if (isMyReaction &&
+        currentMyReactions.any(
+          (reaction) => isSameReactionForCompare(reaction, reacted.reaction),
+        )) {
       return;
     }
     final reactions = Map.of(note.reactions);
@@ -124,6 +130,9 @@ class NotesNotifier extends _$NotesNotifier {
             reactions: reactions,
             reactionEmojis: reactionEmojis,
             myReaction: isMyReaction ? reacted.reaction : note.myReaction,
+            myReactions: isMyReaction
+                ? [...currentMyReactions, reacted.reaction]
+                : note.myReactions,
           ),
         );
   }
@@ -136,26 +145,55 @@ class NotesNotifier extends _$NotesNotifier {
     // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final i = ref.read(iNotifierProvider(account)).value;
     final isMyReaction = unreacted.userId == i?.id;
-    if (isMyReaction && note.myReaction == null) {
+    final currentMyReactions = noteMyReactions(note);
+    if (isMyReaction &&
+        !currentMyReactions.any(
+          (reaction) => isSameReactionForCompare(reaction, unreacted.reaction),
+        )) {
       return;
     }
+    final remainingMyReactions = isMyReaction
+        ? currentMyReactions
+              .where(
+                (reaction) =>
+                    !isSameReactionForCompare(reaction, unreacted.reaction),
+              )
+              .toList()
+        : currentMyReactions;
     final reactions = Map<String, int>.of(note.reactions);
-    final reactionCount = reactions[unreacted.reaction];
-    if (reactionCount == null) {
+    final reactionKey = findReactionKey(
+      reactions,
+      unreacted.reaction,
+      localHost: account.host,
+    );
+    if (reactionKey == null && !isMyReaction) {
       return;
     }
-    if (reactionCount <= 1) {
-      reactions.remove(unreacted.reaction);
-    } else {
-      reactions[unreacted.reaction] = reactionCount - 1;
+    if (reactionKey != null) {
+      final reactionCount = reactions[reactionKey] ?? 0;
+      if (reactionCount <= 1) {
+        reactions.remove(reactionKey);
+      } else {
+        reactions[reactionKey] = reactionCount - 1;
+      }
     }
     ref
         .read(noteNotifierProvider(account, noteId).notifier)
         .updateNote(
           note.copyWith(
-            reactionCount: max(0, (note.reactionCount ?? 0) - 1),
+            reactionCount: max(
+              0,
+              (note.reactionCount ?? 0) - (reactionKey == null ? 0 : 1),
+            ),
             reactions: reactions,
-            myReaction: isMyReaction ? null : note.myReaction,
+            myReaction: isMyReaction
+                ? remainingMyReactions.lastOrNull
+                : note.myReaction,
+            myReactions: isMyReaction
+                ? remainingMyReactions.isEmpty
+                      ? null
+                      : remainingMyReactions
+                : note.myReactions,
           ),
         );
   }
@@ -203,9 +241,10 @@ class NotesNotifier extends _$NotesNotifier {
     await _misskey.notes.reactions.create(
       NotesReactionsCreateRequest(noteId: noteId, reaction: reaction),
     );
-    final emoji = reaction.startsWith(':') && !reaction.endsWith('@.:')
-        ? '${reaction.substring(0, reaction.length - 1)}@.:'
-        : reaction;
+    final emoji = canonicalizeCustomEmojiReaction(
+      reaction,
+      localHost: account.host,
+    );
     final cachedNote = ref.read(noteNotifierProvider(account, noteId));
     if (cachedNote != null) {
       final myReactions = [
@@ -213,7 +252,7 @@ class NotesNotifier extends _$NotesNotifier {
         if (cachedNote.myReactions == null && cachedNote.myReaction != null)
           cachedNote.myReaction!,
       ];
-      if (!myReactions.contains(emoji)) {
+      if (!myReactions.any((item) => isSameReactionForCompare(item, emoji))) {
         add(
           cachedNote.copyWith(
             reactionCount: (cachedNote.reactionCount ?? 0) + 1,
@@ -257,19 +296,27 @@ class NotesNotifier extends _$NotesNotifier {
           cachedNote.myReaction!,
       ];
       final deletedReactions = reaction != null
-          ? currentReactions.where((item) => item == reaction).toList()
+          ? currentReactions
+                .where((item) => isSameReactionForCompare(item, reaction))
+                .toList()
           : currentReactions;
       final remainingReactions = reaction != null
-          ? currentReactions.where((item) => item != reaction).toList()
+          ? currentReactions
+                .where((item) => !isSameReactionForCompare(item, reaction))
+                .toList()
           : <String>[];
       final reactions = Map.of(cachedNote.reactions);
       var reactionCount = cachedNote.reactionCount ?? 0;
       for (final deletedReaction in deletedReactions) {
-        final count = reactions[deletedReaction] ?? 0;
+        final reactionKey = reaction == null
+            ? deletedReaction
+            : findReactionKey(reactions, reaction, localHost: account.host) ??
+                  deletedReaction;
+        final count = reactions[reactionKey] ?? 0;
         if (count <= 1) {
-          reactions.remove(deletedReaction);
+          reactions.remove(reactionKey);
         } else {
-          reactions[deletedReaction] = count - 1;
+          reactions[reactionKey] = count - 1;
         }
         reactionCount = max(0, reactionCount - 1);
       }

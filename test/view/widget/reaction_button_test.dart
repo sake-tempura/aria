@@ -371,7 +371,7 @@ void main() {
       dioAdapter.onPost(
         'notes/reactions/create',
         (server) => server.reply(200, null),
-        data: {'noteId': 'test', 'reaction': ':emoji@.:'},
+        data: {'noteId': 'test', 'reaction': ':emoji:'},
       );
       dioAdapter.onPost(
         'notes/show',
@@ -407,6 +407,116 @@ void main() {
         ':emoji:',
       );
     });
+
+    testWidgets('should react with the exact remote custom emoji reaction', (
+      tester,
+    ) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      const reaction = ':emoji@misskey2.tld:';
+      final note = dummyNote.copyWith(
+        id: 'test',
+        reactions: {reaction: 1},
+        reactionEmojis: {
+          'emoji@misskey2.tld': 'https://misskey2.tld/emoji/emoji.webp',
+        },
+      );
+      final dio = Dio();
+      final dioAdapter = DioAdapter(dio: dio);
+      dioAdapter.onPost(
+        'notes/reactions/create',
+        (server) => server.reply(200, null),
+        data: {'noteId': 'test', 'reaction': reaction},
+      );
+      dioAdapter.onPost(
+        'notes/show',
+        (server) => server.reply(
+          200,
+          note.copyWith(
+            reactions: {reaction: 2},
+            myReaction: reaction,
+            myReactions: [reaction],
+          ),
+        ),
+        data: {'noteId': 'test'},
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        emoji: reaction,
+        count: 1,
+        dio: dio,
+        overrides: [
+          emojisNotifierProvider(account.host)
+              .overrideWithBuild((_, _) => <String, Emoji>{}),
+        ],
+      );
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+      expect(find.text(t.aria.reactionConfirm), findsOne);
+      await tester.tap(find.text(t.misskey.ok));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .container()
+            .read(noteNotifierProvider(account, note.id))
+            ?.myReactions,
+        [reaction],
+      );
+    });
+
+    testWidgets(
+      'should treat local reaction host variants as the same reaction',
+      (tester) async {
+        const account = Account(host: 'misskey.tld', username: 'testuser');
+        final note = dummyNote.copyWith(
+          id: 'test',
+          reactions: {':emoji:': 1},
+          myReactions: [':emoji@.:'],
+          myReaction: ':emoji@.:',
+        );
+        final dio = Dio();
+        final dioAdapter = DioAdapter(dio: dio);
+        dioAdapter.onPost(
+          'notes/reactions/delete',
+          (server) => server.reply(200, null),
+          data: {'noteId': 'test', 'reaction': ':emoji:'},
+        );
+        dioAdapter.onPost(
+          'notes/show',
+          (server) => server.reply(
+            200,
+            note.copyWith(reactions: {}, myReaction: null, myReactions: null),
+          ),
+          data: {'noteId': 'test'},
+        );
+        await setupWidget(
+          tester,
+          account: account,
+          note: note,
+          emoji: ':emoji:',
+          count: 1,
+          dio: dio,
+          overrides: [
+            emojisNotifierProvider(account.host).overrideWithBuild(
+              (_, _) => {'emoji': const Emoji(name: 'emoji')},
+            ),
+          ],
+        );
+        await tester.tap(find.byType(ElevatedButton));
+        await tester.pumpAndSettle();
+        expect(find.text(t.misskey.cancelReactionConfirm), findsOne);
+        await tester.tap(find.text(t.misskey.ok));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .container()
+              .read(noteNotifierProvider(account, note.id))
+              ?.myReactions,
+          isNull,
+        );
+      },
+    );
 
     testWidgets('should unreact if already reacted', (tester) async {
       const account = Account(host: 'misskey.tld', username: 'testuser');
@@ -474,7 +584,7 @@ void main() {
       dioAdapter.onPost(
         'notes/reactions/create',
         (server) => server.reply(200, null),
-        data: {'noteId': 'test', 'reaction': ':emoji@.:'},
+        data: {'noteId': 'test', 'reaction': ':emoji:'},
       );
       dioAdapter.onPost(
         'notes/show',

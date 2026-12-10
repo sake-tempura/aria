@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../i18n/strings.g.dart';
+import 'reaction.dart';
 
 bool canCreateNoteWithPolicy(MeDetailed? i) {
   return (i?.isAdmin ?? false) || (i?.policies?.canCreateNote ?? true);
@@ -36,7 +37,8 @@ List<String> noteMyReactions(Note note) {
 bool canAddReactionWithPolicy(MeDetailed? i, Note note) {
   final limit = reactionsPerNoteLimitWithPolicy(i);
   if (limit == null) return true;
-  return noteMyReactions(note).toSet().length < limit;
+  return noteMyReactions(note).map(normalizeReactionForCompare).toSet().length <
+      limit;
 }
 
 void showReactionLimitMessage(BuildContext context, MeDetailed? i) {
