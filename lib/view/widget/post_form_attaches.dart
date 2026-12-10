@@ -347,17 +347,22 @@ class const PostFormAttaches({
       :final watermarkDisabled,
     )) {
       if (watermarkDisabled) return t.misskey.none;
-      final presetId = watermarkPresetId ?? settings.defaultWatermarkPresetId;
-      final preset = settings.watermarkPresets
-          .where((preset) => preset.id == presetId)
-          .firstOrNull;
-      if (watermarkLayers == null && preset == null) return t.misskey.none;
-      if (preset != null) {
+      String? presetName(String? presetId) {
+        final preset = settings.watermarkPresets
+            .where((preset) => preset.id == presetId)
+            .firstOrNull;
+        if (preset == null) return null;
         return preset.name.trim().isEmpty
             ? '(${t.misskey.noName})'
             : preset.name;
       }
-      if (watermarkLayers != null) return t.misskey.custom;
+
+      if (watermarkLayers != null) {
+        return watermarkPresetId == null
+            ? t.misskey.custom
+            : presetName(watermarkPresetId) ?? t.misskey.custom;
+      }
+      return presetName(settings.defaultWatermarkPresetId) ?? t.misskey.none;
     }
     return t.misskey.none;
   }
