@@ -113,6 +113,12 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get antennaKeywordModeLiteral => '通常一致';
 	@override String get antennaKeywordModeRegex => '正規表現 (RE2)';
 	@override String get antennaMatchInfo => 'アンテナ一致情報';
+	@override String antennaImportResult({required Object imported, required Object skipped}) => '${imported}件のアンテナをインポートしました。${skipped}件をスキップしました。';
+	@override String get antennaImportSkipInvalidShape => '形式が不正です';
+	@override String get antennaImportSkipEmptyKeywords => 'キーワードが空です';
+	@override String get antennaImportSkipKeywordLimitExceeded => 'キーワード数の上限を超えています';
+	@override String get antennaImportSkipInvalidRegex => '正規表現が不正です';
+	@override String get antennaImportSkipCreateFailed => 'サーバーが作成を拒否しました';
 	@override String get antennaMustExcludeKeywords => '必須除外キーワード';
 	@override String get antennaOnlyFollowers => 'フォロワーのみ';
 	@override String get antennaScoreMode => '高度なスコアリング';

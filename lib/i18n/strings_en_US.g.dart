@@ -233,6 +233,24 @@ class Translations$aria$en_US {
 	/// en-US: 'Antenna match info'
 	String get antennaMatchInfo => 'Antenna match info';
 
+	/// en-US: 'Imported {imported} antennas. Skipped {skipped}.'
+	String antennaImportResult({required Object imported, required Object skipped}) => 'Imported ${imported} antennas. Skipped ${skipped}.';
+
+	/// en-US: 'invalid format'
+	String get antennaImportSkipInvalidShape => 'invalid format';
+
+	/// en-US: 'keywords are empty'
+	String get antennaImportSkipEmptyKeywords => 'keywords are empty';
+
+	/// en-US: 'keyword limit exceeded'
+	String get antennaImportSkipKeywordLimitExceeded => 'keyword limit exceeded';
+
+	/// en-US: 'invalid regular expression'
+	String get antennaImportSkipInvalidRegex => 'invalid regular expression';
+
+	/// en-US: 'server rejected creation'
+	String get antennaImportSkipCreateFailed => 'server rejected creation';
+
 	/// en-US: 'Mandatory exclude keywords'
 	String get antennaMustExcludeKeywords => 'Mandatory exclude keywords';
 
