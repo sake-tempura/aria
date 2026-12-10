@@ -9,10 +9,12 @@ import '../../provider/api/endpoint_parameters_provider.dart';
 import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/server_url_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/show_toast.dart';
 import '../../util/truncate_account.dart';
 import '../dialog/authentication_dialog.dart';
+import '../dialog/captcha_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/profile_counts_dialog.dart';
 import '../dialog/radio_dialog.dart';
@@ -113,6 +115,7 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                             account,
                             password: result.password,
                             token: result.token,
+                            twoFactorEnabled: i.twoFactorEnabled ?? false,
                             requestEmailCode: () async {
                               if (!context.mounted) return null;
                               return await showTextFieldDialog(
@@ -123,6 +126,19 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                                   helperText: t.aria.emailLoginCodeDescription,
                                 ),
                                 maxLength: 6,
+                              );
+                            },
+                            requestCaptcha: (provider, meta) async {
+                              if (!context.mounted) return null;
+                              return await showDialog<String>(
+                                context: context,
+                                builder: (context) => CaptchaDialog(
+                                  meta: meta,
+                                  provider: provider,
+                                  serverUrl: ref.read(
+                                    serverUrlNotifierProvider(account.host),
+                                  ),
+                                ),
                               );
                             },
                           ),

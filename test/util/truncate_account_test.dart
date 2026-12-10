@@ -1,0 +1,147 @@
+import 'package:aria/util/captcha.dart';
+import 'package:aria/util/truncate_account.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:misskey_dart/misskey_dart.dart';
+
+void main() {
+  final serverUrl = Uri.https('misskey.tld');
+
+  (Dio, List<Map<String, dynamic>>) createDio({
+    required Map<String, dynamic> passwordResponse,
+    Map<String, dynamic>? emailCodeResponse,
+  }) {
+    final dio = Dio();
+    final requests = <Map<String, dynamic>>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final data = Map<String, dynamic>.from(options.data as Map);
+          requests.add(data);
+          final responseData = switch (data) {
+            {'challengeId': _} =>
+              emailCodeResponse ?? {'finished': true, 'i': 'native-token'},
+            _ => passwordResponse,
+          };
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 200,
+              data: responseData,
+            ),
+          );
+        },
+      ),
+    );
+    return (dio, requests);
+  }
+
+  test('signin flow sends the requested captcha response field', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {'finished': true, 'i': 'native-token'},
+    );
+    const meta = MetaResponse(enableTestcaptcha: true);
+    TempuraCaptchaProvider? requestedProvider;
+
+    final token = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: meta,
+      twoFactorEnabled: false,
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async {
+        requestedProvider = provider;
+        return testcaptchaPassedToken;
+      },
+    );
+
+    expect(token, 'native-token');
+    expect(requestedProvider, TempuraCaptchaProvider.testcaptcha);
+    expect(requests, hasLength(1));
+    expect(requests[0]['username'], 'testuser');
+    expect(requests[0]['testcaptcha-response'], testcaptchaPassedToken);
+    expect(requests[0]['password'], 'password');
+  });
+
+  test('signin flow skips captcha for a two-factor account', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {'finished': true, 'i': 'native-token'},
+    );
+    var captchaRequested = false;
+
+    final token = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      token: '123456',
+      meta: const MetaResponse(enableTestcaptcha: true),
+      twoFactorEnabled: true,
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async {
+        captchaRequested = true;
+        return testcaptchaPassedToken;
+      },
+    );
+
+    expect(token, 'native-token');
+    expect(captchaRequested, isFalse);
+    expect(requests, hasLength(1));
+    expect(requests[0].containsKey('testcaptcha-response'), isFalse);
+    expect(requests[0]['token'], '123456');
+  });
+
+  test(
+    'signin flow stops without a password request when captcha is canceled',
+    () async {
+      final (dio, requests) = createDio(
+        passwordResponse: {'finished': true, 'i': 'native-token'},
+      );
+
+      final token = await authenticateWithSigninFlow(
+        dio: dio,
+        serverUrl: serverUrl,
+        username: 'testuser',
+        password: 'password',
+        meta: const MetaResponse(enableTestcaptcha: true),
+        twoFactorEnabled: false,
+        requestEmailCode: () async => null,
+        requestCaptcha: (provider, meta) async => null,
+      );
+
+      expect(token, isNull);
+      expect(requests, isEmpty);
+    },
+  );
+
+  test('signin flow keeps the email code challenge branch', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {
+        'finished': false,
+        'next': 'emailCode',
+        'challengeId': 'challenge-id',
+      },
+    );
+
+    final token = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: const MetaResponse(),
+      twoFactorEnabled: false,
+      requestEmailCode: () async => '123456',
+      requestCaptcha: (provider, meta) async => null,
+    );
+
+    expect(token, 'native-token');
+    expect(requests, hasLength(2));
+    expect(requests[1], {
+      'username': 'testuser',
+      'challengeId': 'challenge-id',
+      'emailCode': '123456',
+    });
+  });
+}

@@ -19,39 +19,36 @@ void main() {
       enableCap: true,
       enableTestcaptcha: true,
     );
+    expect(tempuraCaptchaProvider(allEnabled), TempuraCaptchaProvider.hcaptcha);
     expect(
-      contactFormCaptchaProvider(allEnabled),
-      TempuraCaptchaProvider.hcaptcha,
-    );
-    expect(
-      contactFormCaptchaProvider(
+      tempuraCaptchaProvider(
         const MetaResponse(enableRecaptcha: true, enableTestcaptcha: true),
       ),
       TempuraCaptchaProvider.recaptcha,
     );
     expect(
-      contactFormCaptchaProvider(
+      tempuraCaptchaProvider(
         const MetaResponse(enableTurnstile: true, enableTestcaptcha: true),
       ),
       TempuraCaptchaProvider.turnstile,
     );
     expect(
-      contactFormCaptchaProvider(
+      tempuraCaptchaProvider(
         const MetaResponse(enableMcaptcha: true, enableTestcaptcha: true),
       ),
       TempuraCaptchaProvider.mcaptcha,
     );
     expect(
-      contactFormCaptchaProvider(
+      tempuraCaptchaProvider(
         const MetaResponse(enableCap: true, enableTestcaptcha: true),
       ),
       TempuraCaptchaProvider.cap,
     );
     expect(
-      contactFormCaptchaProvider(const MetaResponse(enableTestcaptcha: true)),
+      tempuraCaptchaProvider(const MetaResponse(enableTestcaptcha: true)),
       TempuraCaptchaProvider.testcaptcha,
     );
-    expect(contactFormCaptchaProvider(const MetaResponse()), isNull);
+    expect(tempuraCaptchaProvider(const MetaResponse()), isNull);
   });
 
   test('captcha token is mapped to the selected request field only', () {
@@ -75,6 +72,21 @@ void main() {
           expect(request.containsKey(otherKey), isFalse);
         }
       }
+    }
+  });
+
+  test('signin captcha token uses the signin-specific response keys', () {
+    final cases = {
+      TempuraCaptchaProvider.hcaptcha: 'hcaptcha-response',
+      TempuraCaptchaProvider.recaptcha: 'g-recaptcha-response',
+      TempuraCaptchaProvider.turnstile: 'turnstile-response',
+      TempuraCaptchaProvider.mcaptcha: 'm-captcha-response',
+      TempuraCaptchaProvider.cap: 'cap-response',
+      TempuraCaptchaProvider.testcaptcha: 'testcaptcha-response',
+    };
+    for (final entry in cases.entries) {
+      final fields = signinCaptchaResponseFields(entry.key, 'token');
+      expect(fields, {entry.value: 'token'});
     }
   });
 
