@@ -1664,6 +1664,39 @@ class Translations$aria$en_US {
 	/// en-US: 'Subject'
 	String get subject => 'Subject';
 
+	/// en-US: 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.'
+	String get signupDescription => 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.';
+
+	/// en-US: 'Enter an email address required by this server.'
+	String get signupEmailRequired => 'Enter an email address required by this server.';
+
+	/// en-US: 'This email address cannot be used.'
+	String get signupEmailUnavailable => 'This email address cannot be used.';
+
+	/// en-US: 'Sign-up failed. Check the entered information, invitation code, and server registration settings.'
+	String get signupFailed => 'Sign-up failed. Check the entered information, invitation code, and server registration settings.';
+
+	/// en-US: 'Enter the reason for joining required by this server.'
+	String get signupReasonRequired => 'Enter the reason for joining required by this server.';
+
+	/// en-US: 'This username cannot be used.'
+	String get signupUsernameUnavailable => 'This username cannot be used.';
+
+	/// en-US: 'A confirmation email has been sent to {email}. Open the link in the email to complete sign-up.'
+	String signupPendingEmail({required Object email}) => 'A confirmation email has been sent to ${email}. Open the link in the email to complete sign-up.';
+
+	/// en-US: 'Your account has been created and is waiting for approval.'
+	String get signupPendingApproval => 'Your account has been created and is waiting for approval.';
+
+	/// en-US: 'A confirmation email has been sent to {email}. After opening the link, your account will wait for approval.'
+	String signupPendingEmailAndApproval({required Object email}) => 'A confirmation email has been sent to ${email}. After opening the link, your account will wait for approval.';
+
+	/// en-US: 'Reason for joining'
+	String get registerReason => 'Reason for joining';
+
+	/// en-US: 'Explain why you want to join this server.'
+	String get registerReasonDescription => 'Explain why you want to join this server.';
+
 	/// en-US: 'Swap comments with the body'
 	String get swapCw => 'Swap comments with the body';
 

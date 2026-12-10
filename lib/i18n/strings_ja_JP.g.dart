@@ -621,6 +621,17 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get stackTrace => 'スタックトレース';
 	@override String get streamingChannel => 'ストリーミングチャンネル';
 	@override String get subject => '件名';
+	@override String get signupDescription => 'このサーバーに直接アカウントを作成します。登録要件・サーバールール・メール認証・承認・CAPTCHAはサーバーごとに異なります。';
+	@override String get signupEmailRequired => 'このサーバーで必要なメールアドレスを入力してください。';
+	@override String get signupEmailUnavailable => 'このメールアドレスは使用できません。';
+	@override String get signupFailed => '登録に失敗しました。入力内容・招待コード・サーバーの登録設定を確認してください。';
+	@override String get signupReasonRequired => 'このサーバーで必要な参加理由を入力してください。';
+	@override String get signupUsernameUnavailable => 'このユーザー名は使用できません。';
+	@override String signupPendingEmail({required Object email}) => '${email}宛に確認メールを送信しました。メール内のリンクを開くと登録が完了します。';
+	@override String get signupPendingApproval => 'アカウントが作成され、承認待ちの状態です。';
+	@override String signupPendingEmailAndApproval({required Object email}) => '${email}宛に確認メールを送信しました。リンクを開くとアカウントが作成され、承認待ちの状態になります。';
+	@override String get registerReason => '参加理由';
+	@override String get registerReasonDescription => 'このサーバーに参加したい理由を入力してください。';
 	@override String get swapCw => '注釈と本文を入れ替える';
 	@override String get swipeSensitivity => 'スワイプの感度';
 	@override String get tabName => 'タブの名前';
