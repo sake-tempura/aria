@@ -18,6 +18,7 @@ enum AccountSettingsDestination {
   emojiPicker,
   drive,
   notifications,
+  tempura,
   llm,
   recommendedPreferences,
   muteBlock,
@@ -42,6 +43,7 @@ class const AccountSettingsNavigation({
       AccountSettingsDestination.notifications => const Icon(
         Icons.notifications,
       ),
+      AccountSettingsDestination.tempura => const Icon(Icons.extension),
       AccountSettingsDestination.llm => const Icon(Icons.smart_toy),
       AccountSettingsDestination.recommendedPreferences => const Icon(
         Icons.adjust,
@@ -59,6 +61,7 @@ class const AccountSettingsNavigation({
       AccountSettingsDestination.emojiPicker => t.misskey.emojiPicker,
       AccountSettingsDestination.drive => t.misskey.drive,
       AccountSettingsDestination.notifications => t.misskey.notifications,
+      AccountSettingsDestination.tempura => t.aria.tempuraSettings,
       AccountSettingsDestination.llm => t.aria.llmSettings,
       AccountSettingsDestination.recommendedPreferences =>
         t.aria.serverRecommendedPreferences,
@@ -119,6 +122,8 @@ class const AccountSettingsNavigation({
         AccountSettingsDestination.drive => '/settings/accounts/$account/drive',
         AccountSettingsDestination.notifications =>
           '/settings/accounts/$account/notifications',
+        AccountSettingsDestination.tempura =>
+          '/settings/accounts/$account/tempura',
         AccountSettingsDestination.llm => '/settings/accounts/$account/llm',
         AccountSettingsDestination.recommendedPreferences =>
           '/settings/accounts/$account/recommended-preferences',

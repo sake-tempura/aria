@@ -20,6 +20,9 @@ class TimelineTabsNotifier extends _$TimelineTabsNotifier {
         try {
           final json = jsonDecode(e) as Map<String, dynamic>;
           json.putIfAbsent('id', () => const Uuid().v4());
+          if (json.remove('customTimelineExcludeSensitive') == true) {
+            json['withSensitive'] = false;
+          }
           tabs.add(TabSettings.fromJson(json));
         } catch (_) {}
       }

@@ -18,6 +18,8 @@ class const CustomTimelineSettingsEditor({
   required final Account account,
   required final NotesCustomTimelineRequest request,
   required final void Function(NotesCustomTimelineRequest request) onChanged,
+  final bool? withSensitive,
+  final void Function(bool value)? onWithSensitiveChanged,
 }) extends HookConsumerWidget {
   Future<Set<String>?> _selectIds<T>({
     required BuildContext context,
@@ -161,6 +163,8 @@ class const CustomTimelineSettingsEditor({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lists = ref.watch(listsNotifierProvider(account)).value ?? [];
+    final sensitive = withSensitive;
+    final onSensitiveChanged = onWithSensitiveChanged;
     void update(NotesCustomTimelineRequest request) => onChanged(request);
 
     return Column(
@@ -366,6 +370,13 @@ class const CustomTimelineSettingsEditor({
           labelOf: (value) => _visibilityLabel(value),
           update: (value) => update(request.copyWith(visibilityFilter: value)),
         ),
+        if (sensitive != null && onSensitiveChanged != null)
+          SwitchListTile(
+            title: Text(t.misskey.withSensitive),
+            subtitle: Text(t.aria.customTimelineSensitiveDescription),
+            value: sensitive,
+            onChanged: onSensitiveChanged,
+          ),
       ],
     );
   }

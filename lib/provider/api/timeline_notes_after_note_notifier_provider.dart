@@ -125,12 +125,7 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
       }
       matches.addAll(
         rawNotes.where(
-          (note) => matchesCustomTimelineRequest(
-            note,
-            _customTimelineRequest,
-            excludeSensitive:
-                tabSettings.customTimelineExcludeSensitive ?? false,
-          ),
+          (note) => matchesCustomTimelineRequest(note, _customTimelineRequest),
         ),
       );
       final newest = rawNotes.last;
