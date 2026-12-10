@@ -263,6 +263,13 @@ GeneralSettings _$GeneralSettingsFromJson(
       (json['timelinesPageMinFlingFactor'] as num?)?.toDouble() ??
       defaultTimelinesPageMinFlingFactor,
   enableHapticFeedback: json['enableHapticFeedback'] as bool? ?? true,
+  listenbrainzNoteFormat:
+      json['listenbrainzNoteFormat'] as String? ??
+      defaultListenBrainzNoteFormat,
+  listenbrainzNoteVisibility:
+      json['listenbrainzNoteVisibility'] as String? ?? 'home',
+  listenbrainzRefreshIntervalSec:
+      (json['listenbrainzRefreshIntervalSec'] as num?)?.toInt() ?? 60,
   themeMode:
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
       ThemeMode.system,
@@ -443,6 +450,9 @@ Map<String, dynamic> _$GeneralSettingsToJson(
   'timelinesPageSpringStiffness': instance.timelinesPageSpringStiffness,
   'timelinesPageMinFlingFactor': instance.timelinesPageMinFlingFactor,
   'enableHapticFeedback': instance.enableHapticFeedback,
+  'listenbrainzNoteFormat': instance.listenbrainzNoteFormat,
+  'listenbrainzNoteVisibility': instance.listenbrainzNoteVisibility,
+  'listenbrainzRefreshIntervalSec': instance.listenbrainzRefreshIntervalSec,
   'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
   'lightThemeId': instance.lightThemeId,
   'darkThemeId': instance.darkThemeId,

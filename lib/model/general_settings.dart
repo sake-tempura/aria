@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/strings.g.dart';
+import '../util/listenbrainz.dart';
 import 'sound_settings.dart';
 
 part 'general_settings.freezed.dart';
@@ -215,6 +216,9 @@ class const GeneralSettings({
       defaultTimelinesPageSpringStiffness,
   final double timelinesPageMinFlingFactor = defaultTimelinesPageMinFlingFactor,
   final bool enableHapticFeedback = true,
+  final String listenbrainzNoteFormat = defaultListenBrainzNoteFormat,
+  final String listenbrainzNoteVisibility = 'home',
+  final int listenbrainzRefreshIntervalSec = 60,
 
   // Theme
   final ThemeMode themeMode = ThemeMode.system,

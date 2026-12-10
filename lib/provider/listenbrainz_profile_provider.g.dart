@@ -67,7 +67,7 @@ final class ListenBrainzProfileProvider
 }
 
 String _$listenBrainzProfileHash() =>
-    r'92bd128a7eee243bd7361d04e23ba0a5dad45183';
+    r'800af54cf5965b3f9739d14d88ae32d9a40a5d9f';
 
 final class ListenBrainzProfileFamily extends $Family
     with

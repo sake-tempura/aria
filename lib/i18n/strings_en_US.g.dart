@@ -345,6 +345,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Now Playing'
 	String get listenBrainzNowPlaying => 'Now Playing';
 
+	/// en-US: 'ListenBrainz post format'
+	String get listenBrainzNoteFormat => 'ListenBrainz post format';
+
+	/// en-US: 'Available placeholders: \{artist_name}, \{track_name}, \{release_name}, \{media_player}, \{music_service_name}, \{music_service}, \{url}, \{client}, \{client_version}, \{duration}, \{duration_formatted}, \{duration_ms}, \{recording_mbid}, \{release_mbid}, \{tracknumber}, \{isrc}, \{spotify_id}, \{tags}'
+	String get listenBrainzNoteFormatDescription => 'Available placeholders: {artist_name}, {track_name}, {release_name}, {media_player}, {music_service_name}, {music_service}, {url}, {client}, {client_version}, {duration}, {duration_formatted}, {duration_ms}, {recording_mbid}, {release_mbid}, {tracknumber}, {isrc}, {spotify_id}, {tags}';
+
+	/// en-US: 'ListenBrainz post visibility'
+	String get listenBrainzNoteVisibility => 'ListenBrainz post visibility';
+
+	/// en-US: 'ListenBrainz refresh interval (seconds)'
+	String get listenBrainzRefreshInterval => 'ListenBrainz refresh interval (seconds)';
+
 	/// en-US: 'Contact form'
 	String get contactForm => 'Contact form';
 
