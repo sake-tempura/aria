@@ -176,6 +176,13 @@ class const TempuraSettingsPage({super.key, required final Account account})
                 location: '$accountPath/privacy/follow-history',
               ),
               featureTile(
+                icon: Icons.cleaning_services,
+                title: t.aria.accountTruncate,
+                serverAvailable: hasEndpoint('i/truncate-account'),
+                roleAvailable: i?.policies?.canUseTruncate ?? false,
+                location: '$accountPath/privacy',
+              ),
+              featureTile(
                 icon: Icons.format_quote,
                 title: t.aria.tempuraMutes,
                 serverAvailable:
