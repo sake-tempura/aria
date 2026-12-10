@@ -60,7 +60,7 @@ final class AccountSettingsNotifierProvider
 }
 
 String _$accountSettingsNotifierHash() =>
-    r'25fc3ab8058a3353a1dc7cdfab145cc5b5328765';
+    r'bdf690258ec8dbe87237cce35856ac25581376b9';
 
 final class AccountSettingsNotifierFamily extends $Family
     with

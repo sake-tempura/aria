@@ -1120,15 +1120,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.13.1"
-  image_compression:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: "37b78624635c42f51524cdfc001ae9073ec468ee"
-      resolved-ref: "37b78624635c42f51524cdfc001ae9073ec468ee"
-      url: "https://github.com/poppingmoon/image_compression"
-    source: git
-    version: "1.0.5"
   image_editor:
     dependency: "direct main"
     description:

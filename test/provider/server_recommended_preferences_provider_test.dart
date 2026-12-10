@@ -2,6 +2,7 @@ import 'package:aria/model/account.dart';
 import 'package:aria/model/account_settings.dart';
 import 'package:aria/model/external_info_settings.dart';
 import 'package:aria/model/general_settings.dart';
+import 'package:aria/model/image_compression_level.dart';
 import 'package:aria/provider/account_settings_notifier_provider.dart';
 import 'package:aria/provider/api/i_notifier_provider.dart';
 import 'package:aria/provider/api/meta_notifier_provider.dart';
@@ -89,6 +90,55 @@ void main() {
     expect(result, isNotNull);
     expect(result!.differingEntries, isNotEmpty);
     expect(result.shouldPrompt, isFalse);
+  });
+
+  test('supports image compression level preference', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'defaultImageCompressionLevel',
+          value: 3,
+        ),
+        MetaRecommendedClientPreference(
+          key: 'defaultImageCompressionLevel',
+          value: 4,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.single.key, 'defaultImageCompressionLevel');
+    expect(result.entries.single.value, 3);
+    expect(result.entries.single.differs, isTrue);
+  });
+
+  test('legacy original upload preference compares as compression none', () {
+    final container = createContainer(
+      preferences: const [
+        MetaRecommendedClientPreference(
+          key: 'defaultImageCompressionLevel',
+          value: 0,
+        ),
+      ],
+      accountSettings: const AccountSettings(
+        keepOriginalUploading: true,
+        defaultImageCompressionLevel: ImageCompressionLevel.high,
+      ),
+    );
+    addTearDown(container.dispose);
+
+    final result = container.read(
+      serverRecommendedPreferencesProvider(account),
+    );
+
+    expect(result, isNotNull);
+    expect(result!.entries.single.key, 'defaultImageCompressionLevel');
+    expect(result.entries.single.differs, isFalse);
   });
 
   test('supports scheduled note delete defaults', () {

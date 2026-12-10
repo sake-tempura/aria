@@ -3,6 +3,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mime/mime.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
+import 'image_compression_level.dart';
+
 part 'post_file.freezed.dart';
 
 sealed class PostFile {
@@ -19,6 +21,7 @@ class const LocalPostFile({
   @override final bool isSensitive = false,
   @override final String? comment,
   @override final String? type,
+  final ImageCompressionLevel? compressionLevel,
   final bool uploading = false,
   final double? uploadProgress,
 }) with _$LocalPostFile implements PostFile {
@@ -27,6 +30,7 @@ class const LocalPostFile({
     String? name,
     bool? isSensitive,
     String? comment,
+    ImageCompressionLevel? compressionLevel,
   }) {
     return LocalPostFile(
       file: file,
@@ -34,6 +38,7 @@ class const LocalPostFile({
       isSensitive: isSensitive ?? false,
       comment: comment,
       type: lookupMimeType(file.path) ?? 'application/octet-stream',
+      compressionLevel: compressionLevel,
     );
   }
 }

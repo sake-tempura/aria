@@ -7,12 +7,15 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../../constant/max_content_width.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
+import '../../../model/image_compression_level.dart';
 import '../../../provider/account_settings_notifier_provider.dart';
 import '../../../provider/api/drive_folder_provider.dart';
 import '../../../provider/api/drive_stats_provider.dart';
 import '../../../provider/api/i_notifier_provider.dart';
+import '../../../util/compress_image.dart';
 import '../../../util/future_with_dialog.dart';
 import '../../../util/pretty_bytes.dart';
+import '../../dialog/radio_dialog.dart';
 import '../../widget/account_settings_scaffold.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/key_value_widget.dart';
@@ -178,13 +181,42 @@ class const DriveSettingsPage({super.key, required final Account account})
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8.0),
                   width: maxContentWidth,
-                  child: SwitchListTile(
-                    title: Text(t.misskey.keepOriginalUploading),
-                    subtitle: Text(t.misskey.keepOriginalUploadingDescription),
-                    value: settings.keepOriginalUploading,
-                    onChanged: (value) => ref
-                        .read(accountSettingsNotifierProvider(account).notifier)
-                        .setKeepOriginalUploading(value),
+                  child: ListTile(
+                    title: Text(t.misskey.defaultCompressionLevel),
+                    subtitle: Text(
+                      t.misskey.defaultCompressionLevel_description.replaceAll(
+                        '<br>',
+                        '\n',
+                      ),
+                    ),
+                    trailing: Text(
+                      imageCompressionLevelLabel(
+                        settings.keepOriginalUploading
+                            ? ImageCompressionLevel.none
+                            : settings.defaultImageCompressionLevel,
+                      ),
+                    ),
+                    onTap: () async {
+                      final result =
+                          await showRadioDialog<ImageCompressionLevel>(
+                            ref.context,
+                            title: Text(t.misskey.defaultCompressionLevel),
+                            values: ImageCompressionLevel.values,
+                            initialValue: settings.keepOriginalUploading
+                                ? ImageCompressionLevel.none
+                                : settings.defaultImageCompressionLevel,
+                            titleBuilder: (context, value) =>
+                                Text(imageCompressionLevelDetailedLabel(value)),
+                          );
+                      if (!ref.context.mounted) return;
+                      if (result != null) {
+                        await ref
+                            .read(
+                              accountSettingsNotifierProvider(account).notifier,
+                            )
+                            .setDefaultImageCompressionLevel(result);
+                      }
+                    },
                   ),
                 ),
               ),
