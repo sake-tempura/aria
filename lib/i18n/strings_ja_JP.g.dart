@@ -794,6 +794,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get followNotAllowed => 'このロールではユーザーをフォローできません';
 	@override String get searchNotAllowed => 'このロールでは検索を利用できません';
 	@override String reactionLimitReached({required Object limit}) => '1つのノートに追加できるリアクションは最大${limit}件です';
+	@override String get alreadyReacted => 'このノートにはすでに同じリアクションを付けています';
+	@override String get tooManyReactions => 'このノートにはこれ以上リアクションを追加できません';
+	@override String get notReacted => 'このノートにはこのリアクションを付けていません';
 }
 
 // Path: misskey

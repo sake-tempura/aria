@@ -8,6 +8,7 @@ import 'package:aria/provider/emojis_notifier_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/misskey_colors_provider.dart';
 import 'package:aria/provider/note_notifier_provider.dart';
+import 'package:aria/provider/notes_notifier_provider.dart';
 import 'package:aria/provider/server_url_notifier_provider.dart';
 import 'package:aria/view/dialog/reaction_confirmation_dialog.dart';
 import 'package:aria/view/widget/reaction_button.dart';
@@ -405,6 +406,45 @@ void main() {
             .read(noteNotifierProvider(account, note.id))
             ?.myReaction,
         ':emoji:',
+      );
+    });
+
+    testWidgets('should dim and disable a pending reaction', (tester) async {
+      const account = Account(host: 'misskey.tld', username: 'testuser');
+      final note = dummyNote.copyWith(
+        id: 'test',
+        reactions: {'👍': 1},
+        reactionCount: 1,
+      );
+      await setupWidget(
+        tester,
+        account: account,
+        note: note,
+        emoji: '👍',
+        count: 1,
+        overrides: [
+          reactionPendingNotifierProvider(
+            account,
+            note.id,
+            '👍',
+          ).overrideWithValue(true),
+        ],
+      );
+
+      expect(
+        tester
+            .widget<Opacity>(
+              find.descendant(
+                of: find.byType(ElevatedButton),
+                matching: find.byType(Opacity),
+              ),
+            )
+            .opacity,
+        0.5,
+      );
+      expect(
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+        isNull,
       );
     });
 

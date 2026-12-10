@@ -170,6 +170,187 @@ void main() {
     },
   );
 
+  test('react optimistically adds a pending reaction', () async {
+    final note = dummyNote.copyWith(
+      id: 'note',
+      reactions: {'❤': 1},
+      reactionCount: 1,
+      myReaction: '❤',
+      myReactions: const ['❤'],
+    );
+    final dio = Dio();
+    final createRequested = Completer<void>();
+    final createCompleter = Completer<void>();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          if (options.path.endsWith('notes/reactions/create')) {
+            if (!createRequested.isCompleted) createRequested.complete();
+            await createCompleter.future;
+            handler.resolve(Response(requestOptions: options, statusCode: 200));
+          } else if (options.path.endsWith('notes/show')) {
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: note
+                    .copyWith(
+                      reactions: {'❤': 1, '👍': 1},
+                      reactionCount: 2,
+                      myReaction: '👍',
+                      myReactions: ['❤', '👍'],
+                    )
+                    .toJson(),
+              ),
+            );
+          } else {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                error: 'Unexpected request: ${options.path}',
+              ),
+            );
+          }
+        },
+      ),
+    );
+    final container = createContainer(note, dio: dio);
+
+    final future = container
+        .read(notesNotifierProvider(account).notifier)
+        .react('note', '👍');
+    await createRequested.future;
+
+    final optimistic = container.read(noteNotifierProvider(account, 'note'));
+    expect(optimistic?.reactions, {'❤': 1, '👍': 1});
+    expect(optimistic?.reactionCount, 2);
+    expect(optimistic?.myReactions, ['❤', '👍']);
+    expect(
+      container.read(reactionPendingNotifierProvider(account, 'note', '👍')),
+      isTrue,
+    );
+
+    createCompleter.complete();
+    await future;
+    expect(
+      container.read(reactionPendingNotifierProvider(account, 'note', '👍')),
+      isFalse,
+    );
+  });
+
+  test('react rolls back an optimistic reaction when create fails', () async {
+    final note = dummyNote.copyWith(
+      id: 'note',
+      reactions: {'❤': 1},
+      reactionCount: 1,
+      myReaction: '❤',
+      myReactions: const ['❤'],
+    );
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (options.path.endsWith('notes/reactions/create')) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                response: Response(
+                  requestOptions: options,
+                  statusCode: 400,
+                  data: {
+                    'error': {
+                      'id': 'error-id',
+                      'code': 'ALREADY_REACTED',
+                      'message': 'You are already reacting to that note.',
+                    },
+                  },
+                ),
+              ),
+            );
+          } else {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                error: 'Unexpected request: ${options.path}',
+              ),
+            );
+          }
+        },
+      ),
+    );
+    final container = createContainer(note, dio: dio);
+
+    final future = container
+        .read(notesNotifierProvider(account).notifier)
+        .react('note', '👍');
+    await expectLater(future, throwsA(isA<MisskeyException>()));
+
+    final rolledBack = container.read(noteNotifierProvider(account, 'note'));
+    expect(rolledBack?.reactions, {'❤': 1});
+    expect(rolledBack?.reactionCount, 1);
+    expect(rolledBack?.myReactions, ['❤']);
+    expect(
+      container.read(reactionPendingNotifierProvider(account, 'note', '👍')),
+      isFalse,
+    );
+  });
+
+  test(
+    'react does not double count a server response without my reactions',
+    () async {
+      final note = dummyNote.copyWith(
+        id: 'note',
+        reactions: {},
+        reactionCount: 0,
+      );
+      final dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.path.endsWith('notes/reactions/create')) {
+              handler.resolve(
+                Response(requestOptions: options, statusCode: 200),
+              );
+            } else if (options.path.endsWith('notes/show')) {
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: note
+                      .copyWith(
+                        reactions: {'👍': 1},
+                        reactionCount: 1,
+                        myReaction: null,
+                        myReactions: null,
+                      )
+                      .toJson(),
+                ),
+              );
+            } else {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  error: 'Unexpected request: ${options.path}',
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final container = createContainer(note, dio: dio);
+
+      await container
+          .read(notesNotifierProvider(account).notifier)
+          .react('note', '👍');
+
+      final updated = container.read(noteNotifierProvider(account, 'note'));
+      expect(updated?.reactions, {'👍': 1});
+      expect(updated?.reactionCount, 1);
+      expect(updated?.myReaction, '👍');
+      expect(updated?.myReactions, ['👍']);
+    },
+  );
+
   test('streaming unreact removes only the matching reaction', () {
     final note = dummyNote.copyWith(
       id: 'note',
