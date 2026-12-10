@@ -120,6 +120,7 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               if (!context.mounted) return null;
                               return await showTextFieldDialog(
                                 context,
+                                useRootNavigator: false,
                                 title: Text(t.aria.emailLoginCode),
                                 decoration: InputDecoration(
                                   labelText: t.aria.emailLoginCode,
@@ -132,6 +133,7 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               if (!context.mounted) return null;
                               return await showDialog<String>(
                                 context: context,
+                                useRootNavigator: false,
                                 builder: (context) => CaptchaDialog(
                                   meta: meta,
                                   provider: provider,
@@ -142,7 +144,6 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               );
                             },
                           ),
-                          overlayState: Overlay.of(context, rootOverlay: true),
                         );
                         if ((started ?? false) && context.mounted) {
                           showToast(
