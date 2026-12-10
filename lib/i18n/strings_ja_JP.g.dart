@@ -391,6 +391,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get loginRiskReasonVpn => 'VPN';
 	@override String get loginRiskReasons => '判定理由';
 	@override String get loginRiskScore => '点数';
+	@override String get loginWithPassword => 'パスワードでログイン';
+	@override String get passwordLoginDescription => 'ブラウザ認証を使えない場合だけパスワードでログインしてください。発行される全権限のネイティブログイントークンをAriaへ保存します。パスキー専用ログインには対応していません。';
+	@override String get authenticationCodeOptional => '認証コード（任意）';
 	@override String get loginWithAccessToken => 'アクセストークンでログイン';
 	@override String get makePrivate => '非公開にする';
 	@override String get makePrivateConfirm => 'このノートを非公開にしますか？この操作は取り消せません。';
@@ -639,6 +642,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		const TextSpan(text: 'のフォローを解除しますか？'),
 	]);
 	@override String get unfollowedYou => 'フォローを解除しました';
+	@override String get unsupportedPasswordSigninFlow => 'このログイン方法はAriaでは対応していません。ブラウザ認証またはサーバーのWeb UIを使用してください。';
 	@override String get unsupportedSecureSigninFlow => 'このログイン方法ではAriaでアカウント整理を実行できません。サーバーのWeb UIを使用してください。';
 	@override String get untilDate => 'この日まで';
 	@override String get uploaded => 'アップロードしました';

@@ -1025,6 +1025,15 @@ class Translations$aria$en_US {
 	/// en-US: 'Risk score'
 	String get loginRiskScore => 'Risk score';
 
+	/// en-US: 'Sign in with a password'
+	String get loginWithPassword => 'Sign in with a password';
+
+	/// en-US: 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.'
+	String get passwordLoginDescription => 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.';
+
+	/// en-US: 'Authentication code (optional)'
+	String get authenticationCodeOptional => 'Authentication code (optional)';
+
 	/// en-US: 'Sign in with an access token'
 	String get loginWithAccessToken => 'Sign in with an access token';
 
@@ -1712,6 +1721,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Unfollowed you'
 	String get unfollowedYou => 'Unfollowed you';
+
+	/// en-US: 'This sign-in flow is not supported in Aria. Use browser authentication or the server's web interface.'
+	String get unsupportedPasswordSigninFlow => 'This sign-in flow is not supported in Aria. Use browser authentication or the server\'s web interface.';
 
 	/// en-US: 'This sign-in flow is not supported for account cleanup in Aria. Use the server's web interface.'
 	String get unsupportedSecureSigninFlow => 'This sign-in flow is not supported for account cleanup in Aria. Use the server\'s web interface.';

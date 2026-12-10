@@ -1,5 +1,5 @@
 import 'package:aria/util/captcha.dart';
-import 'package:aria/util/truncate_account.dart';
+import 'package:aria/util/signin_flow.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:misskey_dart/misskey_dart.dart';
@@ -21,6 +21,7 @@ void main() {
           final responseData = switch (data) {
             {'challengeId': _} =>
               emailCodeResponse ?? {'finished': true, 'i': 'native-token'},
+            {'token': '654321'} => {'finished': true, 'i': 'native-token'},
             _ => passwordResponse,
           };
           handler.resolve(
@@ -143,5 +144,57 @@ void main() {
       'challengeId': 'challenge-id',
       'emailCode': '123456',
     });
+  });
+
+  test('signin flow asks for totp when the server challenges it', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {'finished': false, 'next': 'totp'},
+    );
+    var totpRequested = false;
+
+    final token = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: const MetaResponse(),
+      twoFactorEnabled: false,
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async => null,
+      requestTotp: () async {
+        totpRequested = true;
+        return '654321';
+      },
+    );
+
+    expect(token, 'native-token');
+    expect(totpRequested, isTrue);
+    expect(requests, hasLength(2));
+    expect(requests[1], {
+      'username': 'testuser',
+      'password': 'password',
+      'token': '654321',
+    });
+  });
+
+  test('signin flow cancellation of a totp challenge does not retry', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {'finished': false, 'next': 'totp'},
+    );
+
+    final token = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: const MetaResponse(),
+      twoFactorEnabled: false,
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async => null,
+      requestTotp: () async => null,
+    );
+
+    expect(token, isNull);
+    expect(requests, hasLength(1));
   });
 }
