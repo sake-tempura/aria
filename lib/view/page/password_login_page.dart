@@ -14,7 +14,9 @@ import '../../i18n/strings.g.dart';
 import '../../provider/accounts_notifier_provider.dart';
 import '../../provider/dio_provider.dart';
 import '../../provider/misskey_servers_provider.dart';
+import '../../provider/shared_preferences_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/login_device_token.dart';
 import '../../util/punycode.dart';
 import '../../util/show_toast.dart';
 import '../../util/signin_flow.dart';
@@ -56,15 +58,19 @@ class const PasswordLoginPage({super.key, final String? query})
     );
     final meta = MetaResponse.fromJson(metaResponse.data ?? const {});
     final trimmedToken = token?.trim();
-    final String? nativeToken;
+    final SigninFlowResult? signinResult;
     try {
-      nativeToken = await authenticateWithSigninFlow(
+      signinResult = await authenticateWithSigninFlow(
         dio: dio,
         serverUrl: serverUrl,
         username: username.trim(),
         password: password,
         token: trimmedToken?.isNotEmpty ?? false ? trimmedToken : null,
         meta: meta,
+        deviceToken: getLoginDeviceToken(
+          ref.read(sharedPreferencesProvider),
+          serverUrl,
+        ),
         // The account's actual two-factor state is unknown before sign-in.
         // A supplied second-factor code is the only client-side signal that
         // the server will not verify captcha for this password request.
@@ -107,10 +113,15 @@ class const PasswordLoginPage({super.key, final String? query})
     } on UnsupportedSigninFlowException {
       throw const UnsupportedPasswordSigninFlowException();
     }
-    if (nativeToken == null) return;
+    if (signinResult == null) return;
+    await saveLoginDeviceToken(
+      ref.read(sharedPreferencesProvider),
+      serverUrl,
+      signinResult.deviceToken,
+    );
     final result = await ref
         .read(accountsNotifierProvider.notifier)
-        .loginWithToken(serverUrl, nativeToken);
+        .loginWithToken(serverUrl, signinResult.token);
     showToast(
       context: ref.context.mounted ? ref.context : null,
       message: result.added ? t.aria.accountAdded : t.aria.accessTokenUpdated,

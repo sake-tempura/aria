@@ -58,7 +58,7 @@ void main() {
       },
     );
 
-    expect(token, 'native-token');
+    expect(token?.token, 'native-token');
     expect(requestedProvider, TempuraCaptchaProvider.testcaptcha);
     expect(requests, hasLength(1));
     expect(requests[0]['username'], 'testuser');
@@ -87,7 +87,7 @@ void main() {
       },
     );
 
-    expect(token, 'native-token');
+    expect(token?.token, 'native-token');
     expect(captchaRequested, isFalse);
     expect(requests, hasLength(1));
     expect(requests[0].containsKey('testcaptcha-response'), isFalse);
@@ -137,7 +137,7 @@ void main() {
       requestCaptcha: (provider, meta) async => null,
     );
 
-    expect(token, 'native-token');
+    expect(token?.token, 'native-token');
     expect(requests, hasLength(2));
     expect(requests[1], {
       'username': 'testuser',
@@ -167,7 +167,7 @@ void main() {
       },
     );
 
-    expect(token, 'native-token');
+    expect(token?.token, 'native-token');
     expect(totpRequested, isTrue);
     expect(requests, hasLength(2));
     expect(requests[1], {
@@ -196,5 +196,55 @@ void main() {
 
     expect(token, isNull);
     expect(requests, hasLength(1));
+  });
+  test('signin flow resends and returns the login device token', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {
+        'finished': true,
+        'i': 'native-token',
+        'deviceToken': 'issued-device-token',
+      },
+    );
+
+    final result = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: const MetaResponse(),
+      twoFactorEnabled: false,
+      deviceToken: 'known-device-token',
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async => null,
+    );
+
+    expect(result?.token, 'native-token');
+    expect(result?.deviceToken, 'issued-device-token');
+    expect(requests, hasLength(1));
+    expect(requests[0]['deviceToken'], 'known-device-token');
+  });
+
+  test('signin flow resends the device token on challenge retries', () async {
+    final (dio, requests) = createDio(
+      passwordResponse: {'finished': false, 'next': 'totp'},
+    );
+
+    final result = await authenticateWithSigninFlow(
+      dio: dio,
+      serverUrl: serverUrl,
+      username: 'testuser',
+      password: 'password',
+      meta: const MetaResponse(),
+      twoFactorEnabled: false,
+      deviceToken: 'known-device-token',
+      requestEmailCode: () async => null,
+      requestCaptcha: (provider, meta) async => null,
+      requestTotp: () async => '654321',
+    );
+
+    expect(result?.token, 'native-token');
+    expect(requests, hasLength(2));
+    expect(requests[0]['deviceToken'], 'known-device-token');
+    expect(requests[1]['deviceToken'], 'known-device-token');
   });
 }

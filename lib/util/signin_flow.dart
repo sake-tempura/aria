@@ -21,6 +21,11 @@ class SecureAuthenticationFailedException implements Exception {
   String toString() => t.aria.secureAuthenticationFailed;
 }
 
+class const SigninFlowResult({
+  required final String token,
+  final String? deviceToken,
+});
+
 Future<Map<String, dynamic>> _postSigninFlow(
   Dio dio,
   Uri serverUrl,
@@ -47,9 +52,12 @@ Future<Map<String, dynamic>> _postSigninFlow(
   }
 }
 
-String? _finishedToken(Map<String, dynamic> response) {
-  if (response['finished'] == true) {
-    return response['i'] as String?;
+SigninFlowResult? _finishedResult(Map<String, dynamic> response) {
+  if (response['finished'] == true && response['i'] is String) {
+    return SigninFlowResult(
+      token: response['i'] as String,
+      deviceToken: response['deviceToken'] as String?,
+    );
   }
   return null;
 }
@@ -59,7 +67,7 @@ typedef SecureSigninCaptchaRequest = Future<String?> Function(
   MetaResponse meta,
 );
 
-Future<String?> authenticateWithSigninFlow({
+Future<SigninFlowResult?> authenticateWithSigninFlow({
   required Dio dio,
   required Uri serverUrl,
   required String username,
@@ -69,6 +77,7 @@ Future<String?> authenticateWithSigninFlow({
   required SecureSigninCaptchaRequest requestCaptcha,
   required bool twoFactorEnabled,
   String? token,
+  String? deviceToken,
   Future<String?> Function()? requestTotp,
 }) async {
   // signin-flow requires captcha in the same password request. Probing first
@@ -91,11 +100,12 @@ Future<String?> authenticateWithSigninFlow({
     'username': username,
     'password': password,
     'token': ?token,
+    'deviceToken': ?deviceToken,
     ...captchaFields,
   });
-  var nativeToken = _finishedToken(signinResponse);
+  var result = _finishedResult(signinResponse);
 
-  if (nativeToken == null &&
+  if (result == null &&
       signinResponse['next'] == 'totp' &&
       requestTotp != null) {
     final totp = await requestTotp();
@@ -106,11 +116,12 @@ Future<String?> authenticateWithSigninFlow({
       'username': username,
       'password': password,
       'token': totp,
+      'deviceToken': ?deviceToken,
     });
-    nativeToken = _finishedToken(signinResponse);
+    result = _finishedResult(signinResponse);
   }
 
-  if (nativeToken == null && signinResponse['next'] == 'emailCode') {
+  if (result == null && signinResponse['next'] == 'emailCode') {
     final emailCode = await requestEmailCode();
     if (emailCode == null || emailCode.isEmpty) {
       return null;
@@ -119,12 +130,13 @@ Future<String?> authenticateWithSigninFlow({
       'username': username,
       'challengeId': signinResponse['challengeId'],
       'emailCode': emailCode,
+      'deviceToken': ?deviceToken,
     });
-    nativeToken = _finishedToken(signinResponse);
+    result = _finishedResult(signinResponse);
   }
 
-  if (nativeToken == null) {
+  if (result == null) {
     throw UnsupportedSigninFlowException(signinResponse['next'] as String?);
   }
-  return nativeToken;
+  return result;
 }

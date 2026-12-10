@@ -7,7 +7,9 @@ import '../provider/api/meta_notifier_provider.dart';
 import '../provider/api/misskey_provider.dart';
 import '../provider/dio_provider.dart';
 import '../provider/server_url_notifier_provider.dart';
+import '../provider/shared_preferences_provider.dart';
 import '../provider/token_provider.dart';
+import 'login_device_token.dart';
 import 'signin_flow.dart';
 
 bool _isTruncateAuthenticationError(String? message) {
@@ -48,20 +50,30 @@ Future<bool> truncateAccountWithSecureAuthentication(
   final dio = ref.read(dioProvider);
 
   final meta = await ref.read(metaNotifierProvider(account.host).future);
-  final nativeToken = await authenticateWithSigninFlow(
+  final signinResult = await authenticateWithSigninFlow(
     dio: dio,
     serverUrl: serverUrl,
     username: username,
     password: password,
     token: token,
+    deviceToken: getLoginDeviceToken(
+      ref.read(sharedPreferencesProvider),
+      serverUrl,
+    ),
     meta: meta,
     requestEmailCode: requestEmailCode,
     requestCaptcha: requestCaptcha,
     twoFactorEnabled: twoFactorEnabled,
   );
-  if (nativeToken == null) {
+  if (signinResult == null) {
     return false;
   }
+  await saveLoginDeviceToken(
+    ref.read(sharedPreferencesProvider),
+    serverUrl,
+    signinResult.deviceToken,
+  );
+  final nativeToken = signinResult.token;
 
   try {
     await dio.postUri<void>(
