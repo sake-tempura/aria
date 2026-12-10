@@ -27,9 +27,7 @@ class const NotificationsPage({super.key, required final Account account})
     final isLocked = i?.isLocked ?? false;
     final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
-    final canUseLlm =
-        llmSettings.mode == TempuraLlmMode.direct ||
-        (capabilities?.serverLlm ?? false);
+    final canUseLlm = canUseLlmMode(llmSettings.mode, capabilities);
     return DefaultTabController(
       length: 3 + (isLocked ? 1 : 0),
       child: Scaffold(

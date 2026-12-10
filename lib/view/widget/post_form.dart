@@ -1369,8 +1369,7 @@ class const _PostFormHeader({
     final canUseLlm =
         !account.isGuest &&
         noteId == null &&
-        (llmSettings.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        canUseLlmMode(llmSettings.mode, capabilities);
     final canChangeLocalOnly = noteId == null && draft.canChangeLocalOnly;
     final canChangeVisibility = noteId == null && draft.canChangeVisibility;
     final canCreateNote = canCreateNoteWithPolicy(i);
@@ -2041,8 +2040,7 @@ class const _PostFormFooter({
     final canUseLlm =
         !account.isGuest &&
         noteId == null &&
-        (llmSettings.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        canUseLlmMode(llmSettings.mode, capabilities);
     final canChangeChannel = noteId == null && draft.canChangeChannel;
     final canScheduleNote = noteId == null && (i?.canScheduleNote ?? false);
     final chooseFileFrom = ref.watch(

@@ -73,9 +73,7 @@ class const UserSheet({
       ),
     );
     final canUseLlm =
-        user != null &&
-        (llmSettings.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        user != null && canUseLlmMode(llmSettings.mode, capabilities);
     final remoteUrl = user?.uri ?? user?.url;
     final switchCandidateAccounts = ref
         .watch(accountsNotifierProvider)

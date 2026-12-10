@@ -131,9 +131,7 @@ class const NoteSheet({
         (capabilities?.antennaRemoveNote ?? false);
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
     final canUseLlm =
-        !account.isGuest &&
-        (llmSettings.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        !account.isGuest && canUseLlmMode(llmSettings.mode, capabilities);
     final noteState = i != null
         ? ref.watch(noteStateNotifierProvider(account, appearNote.id)).value
         : null;

@@ -1,6 +1,22 @@
 import 'dart:convert';
 
-enum TempuraLlmMode { server, direct }
+import '../tempura_capabilities.dart';
+
+enum TempuraLlmMode { server, direct, serverRelayedUser }
+
+bool isUserConfiguredLlmMode(TempuraLlmMode? mode) {
+  return mode == TempuraLlmMode.direct ||
+      mode == TempuraLlmMode.serverRelayedUser;
+}
+
+bool canUseLlmMode(TempuraLlmMode? mode, TempuraCapabilities? capabilities) {
+  return switch (mode) {
+    TempuraLlmMode.direct => true,
+    TempuraLlmMode.serverRelayedUser => capabilities?.relayedUserLlm ?? false,
+    TempuraLlmMode.server => capabilities?.serverLlm ?? false,
+    null => false,
+  };
+}
 
 class const TempuraLlmSettings({
   final TempuraLlmMode mode = TempuraLlmMode.server,
@@ -14,6 +30,7 @@ class const TempuraLlmSettings({
   final String additionalParametersJson = '',
   final bool assumeImageInputCapable = false,
   final DateTime? privacyAcknowledgedAt,
+  final DateTime? serverRelayedAcknowledgedAt,
 }) {
   TempuraLlmSettings copyWith({
     TempuraLlmMode? mode,
@@ -27,6 +44,7 @@ class const TempuraLlmSettings({
     String? additionalParametersJson,
     bool? assumeImageInputCapable,
     Object? privacyAcknowledgedAt = _sentinel,
+    Object? serverRelayedAcknowledgedAt = _sentinel,
   }) {
     return TempuraLlmSettings(
       mode: mode ?? this.mode,
@@ -52,6 +70,10 @@ class const TempuraLlmSettings({
       privacyAcknowledgedAt: identical(privacyAcknowledgedAt, _sentinel)
           ? this.privacyAcknowledgedAt
           : privacyAcknowledgedAt as DateTime?,
+      serverRelayedAcknowledgedAt:
+          identical(serverRelayedAcknowledgedAt, _sentinel)
+          ? this.serverRelayedAcknowledgedAt
+          : serverRelayedAcknowledgedAt as DateTime?,
     );
   }
 
@@ -70,6 +92,9 @@ class const TempuraLlmSettings({
     'assumeImageInputCapable': assumeImageInputCapable,
     if (privacyAcknowledgedAt != null)
       'privacyAcknowledgedAt': privacyAcknowledgedAt!.toIso8601String(),
+    if (serverRelayedAcknowledgedAt != null)
+      'serverRelayedAcknowledgedAt': serverRelayedAcknowledgedAt!
+          .toIso8601String(),
   };
 
   // ignore: unnecessary_type_name_in_constructor
@@ -91,6 +116,9 @@ class const TempuraLlmSettings({
           json['assumeImageInputCapable'] as bool? ?? false,
       privacyAcknowledgedAt: json['privacyAcknowledgedAt'] is String
           ? DateTime.tryParse(json['privacyAcknowledgedAt'] as String)
+          : null,
+      serverRelayedAcknowledgedAt: json['serverRelayedAcknowledgedAt'] is String
+          ? DateTime.tryParse(json['serverRelayedAcknowledgedAt'] as String)
           : null,
     );
   }

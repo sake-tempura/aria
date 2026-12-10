@@ -938,6 +938,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Not available on this server or role'
 	String get llmServerModeUnavailable => 'Not available on this server or role';
 
+	/// en-US: 'Server-relayed user LLM'
+	String get llmServerRelayedMode => 'Server-relayed user LLM';
+
+	/// en-US: 'Send your API key and requests through this Misskey server to the configured API'
+	String get llmServerRelayedModeDescription => 'Send your API key and requests through this Misskey server to the configured API';
+
+	/// en-US: 'Use server-relayed user LLM?'
+	String get llmServerRelayedPrivacyTitle => 'Use server-relayed user LLM?';
+
+	/// en-US: 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.'
+	String get llmServerRelayedPrivacyDescription => 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.';
+
 	/// en-US: 'LLM'
 	String get llmSettings => 'LLM';
 

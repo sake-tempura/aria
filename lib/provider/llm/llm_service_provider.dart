@@ -71,12 +71,35 @@ class TempuraLlmService {
     return decoded;
   }
 
-  String _apiUrl(String baseUrl, String path) {
-    final base = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
-    if (base.endsWith('/chat/completions') || base.endsWith('/models')) {
-      return base;
+  String _baseEndpoint(String baseUrl) {
+    var base = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    if (base.endsWith('/chat/completions')) {
+      base = base.substring(0, base.length - '/chat/completions'.length);
+    } else if (base.endsWith('/models')) {
+      base = base.substring(0, base.length - '/models'.length);
     }
-    return '$base$path';
+    return base;
+  }
+
+  String _apiUrl(String baseUrl, String path) {
+    return '${_baseEndpoint(baseUrl)}$path';
+  }
+
+  Future<String> _requireUserApiKey(TempuraLlmSettings settings) async {
+    _validateDirectBaseUrl(settings.baseUrl);
+    final apiKey = await ref.read(
+      tempuraLlmApiKeyNotifierProvider(account, settings.baseUrl).future,
+    );
+    if (apiKey == null || apiKey.isEmpty) {
+      throw const TempuraLlmException('LLM API key is empty');
+    }
+    return apiKey;
+  }
+
+  void _requireUserModel(TempuraLlmSettings settings) {
+    if (settings.model.trim().isEmpty) {
+      throw const TempuraLlmException('LLM model is empty');
+    }
   }
 
   void _validateDirectBaseUrl(String baseUrl) {
@@ -121,17 +144,32 @@ class TempuraLlmService {
               ),
             );
         return _extractContent(response);
+      case TempuraLlmMode.serverRelayedUser:
+        if (settings.serverRelayedAcknowledgedAt == null) {
+          throw const TempuraLlmException(
+            'Server-relayed LLM privacy is not acknowledged',
+          );
+        }
+        final apiKey = await _requireUserApiKey(settings);
+        _requireUserModel(settings);
+        final response = await ref
+            .read(misskeyProvider(account))
+            .notes
+            .llmGen(
+              NotesLlmGenRequest(
+                text: text,
+                prompt: prompt,
+                baseUrl: _baseEndpoint(settings.baseUrl),
+                apiKey: apiKey,
+                model: settings.model,
+                purpose: purpose,
+                fileUris: settings.assumeImageInputCapable ? fileUris : null,
+              ),
+            );
+        return _extractContent(response);
       case TempuraLlmMode.direct:
-        _validateDirectBaseUrl(settings.baseUrl);
-        if (settings.model.trim().isEmpty) {
-          throw const TempuraLlmException('LLM model is empty');
-        }
-        final apiKey = await ref.read(
-          tempuraLlmApiKeyNotifierProvider(account, settings.baseUrl).future,
-        );
-        if (apiKey == null || apiKey.isEmpty) {
-          throw const TempuraLlmException('LLM API key is empty');
-        }
+        final apiKey = await _requireUserApiKey(settings);
+        _requireUserModel(settings);
         final hasFiles = fileUris?.isNotEmpty ?? false;
         if (hasFiles && !settings.assumeImageInputCapable) {
           throw const TempuraLlmException(
@@ -194,6 +232,23 @@ class TempuraLlmService {
             .read(misskeyProvider(account))
             .notes
             .llmModels(const NotesLlmModelsRequest());
+        return response.models;
+      case TempuraLlmMode.serverRelayedUser:
+        if (settings.serverRelayedAcknowledgedAt == null) {
+          throw const TempuraLlmException(
+            'Server-relayed LLM privacy is not acknowledged',
+          );
+        }
+        final apiKey = await _requireUserApiKey(settings);
+        final response = await ref
+            .read(misskeyProvider(account))
+            .notes
+            .llmModels(
+              NotesLlmModelsRequest(
+                baseUrl: _baseEndpoint(settings.baseUrl),
+                apiKey: apiKey,
+              ),
+            );
         return response.models;
       case TempuraLlmMode.direct:
         _validateDirectBaseUrl(settings.baseUrl);
