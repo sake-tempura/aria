@@ -16,11 +16,9 @@ Future<String?> showTextFieldDialog(
   int? maxLength,
   List<String>? autocompleteOptions,
   TextInputType? keyboardType,
-  bool useRootNavigator = true,
 }) {
   return showDialog(
     context: context,
-    useRootNavigator: useRootNavigator,
     builder: (context) => TextFieldDialog(
       title: title,
       initialText: initialText,

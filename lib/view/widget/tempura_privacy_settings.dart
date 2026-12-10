@@ -108,6 +108,8 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                           ),
                         );
                         if (!context.mounted || result == null) return;
+                        // Captcha/email dialogs open while this future is in
+                        // progress, so do not cover them with the manual overlay.
                         final started = await futureWithDialog(
                           context,
                           truncateAccountWithSecureAuthentication(
@@ -120,7 +122,6 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               if (!context.mounted) return null;
                               return await showTextFieldDialog(
                                 context,
-                                useRootNavigator: false,
                                 title: Text(t.aria.emailLoginCode),
                                 decoration: InputDecoration(
                                   labelText: t.aria.emailLoginCode,
@@ -133,7 +134,6 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               if (!context.mounted) return null;
                               return await showDialog<String>(
                                 context: context,
-                                useRootNavigator: false,
                                 builder: (context) => CaptchaDialog(
                                   meta: meta,
                                   provider: provider,
@@ -144,6 +144,7 @@ class const TempuraPrivacySettings({super.key, required final Account account})
                               );
                             },
                           ),
+                          overlay: false,
                         );
                         if ((started ?? false) && context.mounted) {
                           showToast(
