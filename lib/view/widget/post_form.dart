@@ -47,6 +47,7 @@ import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/extract_mentions.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
+import '../../util/note_visibility_policy.dart';
 import '../../util/pick_date_time.dart';
 import '../../util/post_form_actions.dart';
 import '../../util/post_review.dart';
@@ -1424,13 +1425,12 @@ class const _PostFormHeader({
                             (i?.policies?.canPublicNonLtlNote ?? false)) &&
                         (visibility != NoteVisibility.home ||
                             canHomeNoteWithPolicy(i)) &&
-                        visibility.priority >=
-                            NoteVisibility.min(
-                              draft.reply?.effectiveVisibility ??
-                                  NoteVisibility.public,
-                              draft.renote?.effectiveVisibility ??
-                                  NoteVisibility.public,
-                            ).priority,
+                        canSelectVisibilityForCreate(
+                          visibility: visibility,
+                          policies: i?.policies,
+                          replyVisibility: draft.reply?.effectiveVisibility,
+                          renoteVisibility: draft.renote?.effectiveVisibility,
+                        ),
                   );
                   final result = await showModalBottomSheet<NoteVisibility>(
                     context: context,

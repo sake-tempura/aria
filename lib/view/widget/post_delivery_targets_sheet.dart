@@ -7,6 +7,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../provider/proxied_image_url_provider.dart';
 
 class const PostDeliveryTargetsSheetResult({
   final NoteDeliveryTargets? targets,
@@ -22,6 +23,7 @@ class const PostDeliveryTargetsSheet({
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = useState(initialValue?.mode ?? NoteDeliveryTargetMode.include);
     final selectedHosts = useState(initialValue?.hosts.toSet() ?? <String>{});
+    final searchQuery = useState('');
     final serversFuture = useMemoized(
       () => ref.read(misskeyProvider(account)).i.followersServers(),
     );
@@ -47,7 +49,12 @@ class const PostDeliveryTargetsSheet({
                 ),
               ],
               selected: {mode.value},
-              onSelectionChanged: (selection) => mode.value = selection.first,
+              onSelectionChanged: (selection) {
+                mode.value = selection.first;
+                if (selection.first == NoteDeliveryTargetMode.include) {
+                  selectedHosts.value = <String>{};
+                }
+              },
             ),
           ),
           Expanded(
@@ -60,22 +67,53 @@ class const PostDeliveryTargetsSheet({
               ),
               AsyncSnapshot(data: final response?) => ListView.builder(
                 controller: scrollController,
-                itemCount: response.servers.length,
+                itemCount:
+                    response.servers
+                        .where(
+                          (server) =>
+                              searchQuery.value.isEmpty ||
+                              server.host.toLowerCase().contains(
+                                searchQuery.value.toLowerCase(),
+                              ) ||
+                              (server.name?.toLowerCase().contains(
+                                    searchQuery.value.toLowerCase(),
+                                  ) ??
+                                  false),
+                        )
+                        .length +
+                    1,
                 itemBuilder: (context, index) {
-                  final server = response.servers[index];
+                  if (index == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search),
+                          hintText: t.misskey.search,
+                        ),
+                        onChanged: (value) => searchQuery.value = value,
+                      ),
+                    );
+                  }
+                  final query = searchQuery.value.toLowerCase();
+                  final servers = response.servers
+                      .where(
+                        (server) =>
+                            query.isEmpty ||
+                            server.host.toLowerCase().contains(query) ||
+                            (server.name?.toLowerCase().contains(query) ??
+                                false),
+                      )
+                      .toList();
+                  final server = servers[index - 1];
                   return CheckboxListTile(
                     value: selectedHosts.value.contains(server.host),
                     title: Text(server.name ?? server.host),
                     subtitle: Text('${server.host} (${server.followersCount})'),
-                    secondary: server.iconUrl != null
-                        ? Image.network(
-                            server.iconUrl.toString(),
-                            width: 32.0,
-                            height: 32.0,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.public),
-                          )
-                        : const Icon(Icons.public),
+                    secondary: _DeliveryTargetServerIcon(
+                      account: account,
+                      server: server,
+                    ),
                     onChanged: (value) {
                       final next = selectedHosts.value.toSet();
                       if (value ?? false) {
@@ -91,6 +129,15 @@ class const PostDeliveryTargetsSheet({
               _ => const SizedBox.shrink(),
             },
           ),
+          if (mode.value == NoteDeliveryTargetMode.include &&
+              selectedHosts.value.isEmpty)
+            ListTile(
+              leading: Icon(
+                Icons.warning,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(t.aria.deliveryTargetIncludeEmptyWarning),
+            ),
           SafeArea(
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
@@ -107,14 +154,18 @@ class const PostDeliveryTargetsSheet({
                   child: Text(t.misskey.cancel),
                 ),
                 FilledButton(
-                  onPressed: () => context.pop(
-                    PostDeliveryTargetsSheetResult(
-                      targets: NoteDeliveryTargets(
-                        mode: mode.value,
-                        hosts: selectedHosts.value.toList()..sort(),
-                      ),
-                    ),
-                  ),
+                  onPressed:
+                      mode.value == NoteDeliveryTargetMode.include &&
+                          selectedHosts.value.isEmpty
+                      ? null
+                      : () => context.pop(
+                          PostDeliveryTargetsSheetResult(
+                            targets: NoteDeliveryTargets(
+                              mode: mode.value,
+                              hosts: selectedHosts.value.toList()..sort(),
+                            ),
+                          ),
+                        ),
                   child: Text(t.misskey.save),
                 ),
               ],
@@ -122,6 +173,30 @@ class const PostDeliveryTargetsSheet({
           ),
         ],
       ),
+    );
+  }
+}
+
+class const _DeliveryTargetServerIcon({
+  required final Account account,
+  required final IFollowersServer server,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final imageUrl = server.faviconUrl ?? server.iconUrl;
+    final proxiedImageUrl = imageUrl == null
+        ? null
+        : ref.watch(
+            proxiedImageUrlProvider(account.host, imageUrl, preview: true),
+          );
+    if (proxiedImageUrl == null) {
+      return const Icon(Icons.public);
+    }
+    return Image.network(
+      proxiedImageUrl.toString(),
+      width: 32.0,
+      height: 32.0,
+      errorBuilder: (context, error, stackTrace) => const Icon(Icons.public),
     );
   }
 }

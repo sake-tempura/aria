@@ -18,6 +18,7 @@ import '../extension/user_extension.dart';
 import '../model/account.dart';
 import '../model/tab_settings.dart';
 import '../util/extract_mentions.dart';
+import '../util/note_visibility_policy.dart';
 import '../util/punycode.dart';
 import 'account_settings_notifier_provider.dart';
 import 'api/channel_notifier_provider.dart';
@@ -527,15 +528,47 @@ class PostNotifier extends _$PostNotifier {
   }
 
   Future<NoteDraft> _draftForCreate() async {
-    if (state.scheduledDelete == null) return state;
-    try {
-      // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
-      final capabilities = await ref.read(
-        tempuraCapabilitiesProvider(account).future,
-      );
-      if (capabilities.scheduledDelete) return state;
-    } catch (_) {}
-    return state.copyWith(scheduledDelete: null);
+    var draft = state;
+    if (draft.scheduledDelete != null) {
+      try {
+        // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
+        final capabilities = await ref.read(
+          tempuraCapabilitiesProvider(account).future,
+        );
+        if (!capabilities.scheduledDelete) {
+          draft = draft.copyWith(scheduledDelete: null);
+        }
+      } catch (_) {
+        draft = draft.copyWith(scheduledDelete: null);
+      }
+    }
+
+    MeDetailed? i = _i;
+    if (i == null) {
+      try {
+        // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
+        i = await ref.read(iNotifierProvider(account).future);
+      } catch (_) {}
+    }
+    final hasChannel = draft.channelId != null;
+    final inputVisibility = hasChannel
+        ? NoteVisibility.public
+        : draft.visibility ?? NoteVisibility.public;
+    final visibility = resolveNoteVisibilityForCreate(
+      visibility: inputVisibility,
+      policies: i?.policies,
+      hasChannel: hasChannel,
+      replyVisibility: draft.reply?.effectiveVisibility,
+      renoteVisibility: draft.renote?.effectiveVisibility,
+    );
+    if (visibility != draft.visibility) {
+      draft = draft.copyWith(visibility: visibility);
+    }
+    if (draft.deliveryTargets?.mode == NoteDeliveryTargetMode.exclude &&
+        (draft.deliveryTargets?.hosts.isEmpty ?? false)) {
+      draft = draft.copyWith(deliveryTargets: null);
+    }
+    return draft;
   }
 
   Future<Note> post() async {
@@ -566,20 +599,21 @@ class PostNotifier extends _$PostNotifier {
           // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
           i ??= await ref.read(iNotifierProvider(account).future);
         } catch (_) {}
+        final createDraft = await _draftForCreate();
         if (i?.policies?.canScheduleNote ?? false) {
-          await _misskey.notes.create(state.toNotesCreateRequest());
+          await _misskey.notes.create(createDraft.toNotesCreateRequest());
           unawaited(reset(keepHashtag: true));
-          return state.toNote();
+          return createDraft.toNote();
         } else if (i?.policies?.scheduleNoteMax case final scheduleNoteMax?
             when scheduleNoteMax > 0) {
           await _misskey.notes.schedule.create(
-            state.toNotesScheduleCreateRequest(),
+            createDraft.toNotesScheduleCreateRequest(),
           );
           unawaited(reset(keepHashtag: true));
-          return state.toNote();
+          return createDraft.toNote();
         } else {
           final response = await _misskey.notes.drafts.create(
-            state.toNotesDraftsCreateRequest(),
+            createDraft.toNotesDraftsCreateRequest(),
           );
           unawaited(reset(keepHashtag: true));
           return response.createdDraft.toNote();
@@ -728,12 +762,15 @@ class PostNotifier extends _$PostNotifier {
       return;
     }
 
-    final visibility = reply.channelId != null
-        ? NoteVisibility.public
-        : NoteVisibility.min(
-            draft?.visibility ?? NoteVisibility.public,
-            reply.effectiveVisibility,
-          );
+    final hasChannel = reply.channelId != null || draft?.channelId != null;
+    final visibility = resolveNoteVisibilityForCreate(
+      visibility: hasChannel
+          ? NoteVisibility.public
+          : draft?.visibility ?? NoteVisibility.public,
+      policies: _i?.policies,
+      hasChannel: hasChannel,
+      replyVisibility: reply.effectiveVisibility,
+    );
     final i = _i;
     final visibleUserIds = visibility == NoteVisibility.specified
         ? {
@@ -875,9 +912,14 @@ class PostNotifier extends _$PostNotifier {
       return;
     }
 
-    final visibility = NoteVisibility.min(
-      draft?.visibility ?? NoteVisibility.public,
-      renote.effectiveVisibility,
+    final hasChannel = renote.channelId != null || draft?.channelId != null;
+    final visibility = resolveNoteVisibilityForCreate(
+      visibility: hasChannel
+          ? NoteVisibility.public
+          : draft?.visibility ?? NoteVisibility.public,
+      policies: _i?.policies,
+      hasChannel: hasChannel,
+      renoteVisibility: renote.effectiveVisibility,
     );
     final channelId =
         renote.channelId ??

@@ -56,12 +56,12 @@ void main() {
   List<Override> baseOverrides({
     AccountSettings accountSettings = const AccountSettings(),
     Dio? dio,
+    MeDetailed? meDetailed,
   }) {
+    final i = (meDetailed ?? dummyMeDetailed).copyWith(username: 'user');
     return [
       sharedPreferencesProvider.overrideWithValue(FakeSharedPreferences({})),
-      iNotifierProvider(
-        account,
-      ).overrideWithBuild((_, _) => dummyMeDetailed.copyWith(username: 'user')),
+      iNotifierProvider(account).overrideWithBuild((_, _) => i),
       accountSettingsNotifierProvider(account)
           .overrideWithValue(accountSettings),
       noteDraftRepositoryProvider.overrideWithValue(
@@ -179,5 +179,85 @@ void main() {
     final draft = container.read(postNotifierProvider(account));
     expect(draft.text, 'hello');
     expect(draft.scheduledDelete, isNull);
+  });
+  test('resolves role policy visibility before posting', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'notes/create',
+      (server) => server.reply(200, {'createdNote': dummyNote}),
+      data: {'visibility': 'home', 'text': 'hello', 'localOnly': false},
+    );
+    final container = ProviderContainer.test(
+      overrides: baseOverrides(
+        dio: dio,
+        meDetailed: dummyMeDetailed.copyWith(
+          policies: const UserPolicies(canPublicNote: false),
+        ),
+      ),
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(postNotifierProvider(account).notifier);
+    notifier.setText('hello');
+    await notifier.post();
+  });
+
+  test('keeps public non-ltl when quoting a followers note', () async {
+    final renoteTarget = dummyNote.copyWith(
+      visibility: NoteVisibility.followers,
+    );
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'notes/create',
+      (server) => server.reply(200, {'createdNote': dummyNote}),
+      data: {
+        'visibility': 'public_non_ltl',
+        'visibleUserIds': <String>[],
+        'text': 'hello',
+        'localOnly': false,
+        'renoteId': renoteTarget.id,
+      },
+    );
+    final container = ProviderContainer.test(
+      overrides: baseOverrides(dio: dio),
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(postNotifierProvider(account).notifier);
+    notifier.setText('hello');
+    notifier.setVisibility(NoteVisibility.publicNonLtl);
+    await notifier.setRenote(renoteTarget);
+
+    expect(
+      container.read(postNotifierProvider(account)).visibility,
+      NoteVisibility.publicNonLtl,
+    );
+    await notifier.post();
+  });
+
+  test('omits empty exclude delivery targets', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    dioAdapter.onPost(
+      'notes/create',
+      (server) => server.reply(200, {'createdNote': dummyNote}),
+      data: {'visibility': 'public', 'text': 'hello', 'localOnly': false},
+    );
+    final container = ProviderContainer.test(
+      overrides: baseOverrides(dio: dio),
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(postNotifierProvider(account).notifier);
+    notifier.setText('hello');
+    notifier.setDeliveryTargets(
+      const NoteDeliveryTargets(
+        mode: NoteDeliveryTargetMode.exclude,
+        hosts: [],
+      ),
+    );
+    await notifier.post();
   });
 }
