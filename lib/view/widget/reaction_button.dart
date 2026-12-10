@@ -59,6 +59,13 @@ class const ReactionButton({
     final isCustomEmoji = emoji.startsWith(':');
     final (name, host) = decodeCustomEmoji(emoji);
     final isRemoteCustomEmoji = isCustomEmoji && host != null;
+    final reactionKey = canonicalizeCustomEmojiReaction(
+      emoji,
+      localHost: account.host,
+    );
+    final isPending = ref.watch(
+      reactionPendingNotifierProvider(account, note.id, reactionKey),
+    );
     final data = isCustomEmoji && !isRemoteCustomEmoji
         ? ref.watch(emojiProvider(account.host, ':$name:'))
         : null;
@@ -95,7 +102,7 @@ class const ReactionButton({
         .apply(fontSizeFactor: scale);
 
     return ElevatedButton(
-      onPressed: canReact
+      onPressed: canReact && !isPending
           ? () async {
               if (note.id.isEmpty) return;
               if (!hasMyReaction) {
@@ -253,32 +260,35 @@ class const ReactionButton({
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: style.lineHeight),
           child: FittedBox(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (reduceAnimation)
-                  EmojiWidget(
-                    account: account,
-                    emoji: emoji,
-                    emojis: emojis,
-                    style: style,
-                    disableTooltip: true,
-                  )
-                else
-                  _EmojiWidgetWithEffect(
-                    account: account,
-                    note: note,
-                    emoji: emoji,
-                    emojis: emojis,
-                    style: style,
-                    count: count,
-                    isNewReaction: isNewReaction,
-                  ),
-                if (showReactionsCount && !hideReactionCount) ...[
-                  SizedBox(width: 4.0 * scale),
-                  Text(count.toString(), style: style),
+            child: Opacity(
+              opacity: isPending ? 0.5 : 1.0,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (reduceAnimation)
+                    EmojiWidget(
+                      account: account,
+                      emoji: emoji,
+                      emojis: emojis,
+                      style: style,
+                      disableTooltip: true,
+                    )
+                  else
+                    _EmojiWidgetWithEffect(
+                      account: account,
+                      note: note,
+                      emoji: emoji,
+                      emojis: emojis,
+                      style: style,
+                      count: count,
+                      isNewReaction: isNewReaction,
+                    ),
+                  if (showReactionsCount && !hideReactionCount) ...[
+                    SizedBox(width: 4.0 * scale),
+                    Text(count.toString(), style: style),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

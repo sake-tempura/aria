@@ -2156,6 +2156,15 @@ class Translations$aria$en_US {
 
 	/// en-US: 'You can add up to {limit} reactions per note'
 	String reactionLimitReached({required Object limit}) => 'You can add up to ${limit} reactions per note';
+
+	/// en-US: 'You have already added this reaction to this note'
+	String get alreadyReacted => 'You have already added this reaction to this note';
+
+	/// en-US: 'You cannot add more reactions to this note'
+	String get tooManyReactions => 'You cannot add more reactions to this note';
+
+	/// en-US: 'You have not added this reaction to this note'
+	String get notReacted => 'You have not added this reaction to this note';
 }
 
 // Path: misskey

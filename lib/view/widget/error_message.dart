@@ -57,6 +57,9 @@ class const ErrorMessage({
           t.misskey.permissionDeniedError,
           t.aria.permissionDeniedErrorDescription,
         ],
+        'ALREADY_REACTED' => [t.aria.alreadyReacted],
+        'TOO_MANY_REACTIONS' => [t.aria.tooManyReactions],
+        'NOT_REACTED' => [t.aria.notReacted],
         'TOO_MANY_DRAFTS' => [t.misskey.drafts_.cannotCreateDraftAnymore],
         _ when error.code.startsWith('TOO_MANY') => [
           t.misskey.youCannotCreateAnymore,

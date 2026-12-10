@@ -9,6 +9,116 @@ part of 'notes_notifier_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(ReactionPendingNotifier)
+final reactionPendingNotifierProvider = ReactionPendingNotifierFamily._();
+
+final class ReactionPendingNotifierProvider
+    extends $NotifierProvider<ReactionPendingNotifier, bool> {
+  ReactionPendingNotifierProvider._({
+    required ReactionPendingNotifierFamily super.from,
+    required (Account, String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'reactionPendingNotifierProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$reactionPendingNotifierHash();
+
+  @override
+  String toString() {
+    return r'reactionPendingNotifierProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  ReactionPendingNotifier create() => ReactionPendingNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReactionPendingNotifierProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$reactionPendingNotifierHash() =>
+    r'0c59666a470fead487e2e1a1011bc82f58b5ff1f';
+
+final class ReactionPendingNotifierFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          ReactionPendingNotifier,
+          bool,
+          bool,
+          bool,
+          (Account, String, String)
+        > {
+  ReactionPendingNotifierFamily._()
+    : super(
+        retry: null,
+        name: r'reactionPendingNotifierProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  ReactionPendingNotifierProvider call(
+    Account account,
+    String noteId,
+    String reaction,
+  ) => ReactionPendingNotifierProvider._(
+    argument: (account, noteId, reaction),
+    from: this,
+  );
+
+  @override
+  String toString() => r'reactionPendingNotifierProvider';
+}
+
+abstract class _$ReactionPendingNotifier extends $Notifier<bool> {
+  late final _$args = ref.$arg as (Account, String, String);
+  Account get account => _$args.$1;
+  String get noteId => _$args.$2;
+  String get reaction => _$args.$3;
+
+  bool build(Account account, String noteId, String reaction);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(
+      ref,
+      () => build(_$args.$1, _$args.$2, _$args.$3),
+    );
+  }
+}
+
 @ProviderFor(NotesNotifier)
 final notesNotifierProvider = NotesNotifierFamily._();
 
@@ -58,7 +168,7 @@ final class NotesNotifierProvider
   }
 }
 
-String _$notesNotifierHash() => r'38cdfa3bd94f9975bdc5aad6c6e43ade74d86622';
+String _$notesNotifierHash() => r'386b8ecf7b56890aa91ebc43364925d11ce3eec4';
 
 final class NotesNotifierFamily extends $Family
     with $ClassFamilyOverride<NotesNotifier, void, void, void, Account> {

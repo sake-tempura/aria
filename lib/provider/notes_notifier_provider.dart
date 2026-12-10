@@ -17,6 +17,17 @@ import 'note_notifier_provider.dart';
 part 'notes_notifier_provider.g.dart';
 
 @Riverpod(keepAlive: true)
+class ReactionPendingNotifier extends _$ReactionPendingNotifier {
+  @override
+  bool build(Account account, String noteId, String reaction) => false;
+
+  void setPending(bool pending) {
+    if (state == pending) return;
+    state = pending;
+  }
+}
+
+@Riverpod(keepAlive: true)
 class NotesNotifier extends _$NotesNotifier {
   @override
   void build(Account account) {}
@@ -238,20 +249,18 @@ class NotesNotifier extends _$NotesNotifier {
   }
 
   Future<void> react(String noteId, String reaction) async {
-    await _misskey.notes.reactions.create(
-      NotesReactionsCreateRequest(noteId: noteId, reaction: reaction),
-    );
     final emoji = canonicalizeCustomEmojiReaction(
       reaction,
       localHost: account.host,
     );
+    final pendingNotifier = ref.read(
+      reactionPendingNotifierProvider(account, noteId, emoji).notifier,
+    );
+    pendingNotifier.setPending(true);
+    var addedOptimistically = false;
     final cachedNote = ref.read(noteNotifierProvider(account, noteId));
     if (cachedNote != null) {
-      final myReactions = [
-        ...?cachedNote.myReactions,
-        if (cachedNote.myReactions == null && cachedNote.myReaction != null)
-          cachedNote.myReaction!,
-      ];
+      final myReactions = noteMyReactions(cachedNote);
       if (!myReactions.any((item) => isSameReactionForCompare(item, emoji))) {
         add(
           cachedNote.copyWith(
@@ -264,24 +273,77 @@ class NotesNotifier extends _$NotesNotifier {
             myReactions: [...myReactions, emoji],
           ),
         );
+        addedOptimistically = true;
       }
     }
-    final note = await _misskey.notes.show(NotesShowRequest(noteId: noteId));
-    if (note.myReaction == null && note.myReactions == null) {
-      add(
-        note.copyWith(
-          reactionCount: (note.reactionCount ?? 0) + 1,
-          reactions: {
-            ...note.reactions,
-            emoji: (note.reactions[emoji] ?? 0) + 1,
-          },
-          myReaction: emoji,
-          myReactions: [emoji],
-        ),
-      );
-    } else {
-      add(note);
+    try {
+      try {
+        await _misskey.notes.reactions.create(
+          NotesReactionsCreateRequest(noteId: noteId, reaction: reaction),
+        );
+      } catch (_) {
+        if (addedOptimistically) {
+          _rollbackOptimisticReaction(noteId, emoji);
+        }
+        rethrow;
+      }
+      final note = await _misskey.notes.show(NotesShowRequest(noteId: noteId));
+      if (note.myReaction == null && note.myReactions == null) {
+        final currentNote = ref.read(noteNotifierProvider(account, noteId));
+        final myReactions = currentNote == null
+            ? [emoji]
+            : noteMyReactions(currentNote);
+        final mergedMyReactions =
+            myReactions.any((item) => isSameReactionForCompare(item, emoji))
+            ? myReactions
+            : [...myReactions, emoji];
+        add(
+          note.copyWith(
+            myReaction: mergedMyReactions.lastOrNull,
+            myReactions: mergedMyReactions,
+          ),
+        );
+      } else {
+        add(note);
+      }
+    } finally {
+      pendingNotifier.setPending(false);
     }
+  }
+
+  void _rollbackOptimisticReaction(String noteId, String emoji) {
+    final currentNote = ref.read(noteNotifierProvider(account, noteId));
+    if (currentNote == null) return;
+    final currentMyReactions = noteMyReactions(currentNote);
+    if (!currentMyReactions.any(
+      (reaction) => isSameReactionForCompare(reaction, emoji),
+    )) {
+      return;
+    }
+    final reactions = Map.of(currentNote.reactions);
+    final reactionKey =
+        findReactionKey(reactions, emoji, localHost: account.host) ?? emoji;
+    final count = reactions[reactionKey] ?? 0;
+    if (count <= 1) {
+      reactions.remove(reactionKey);
+    } else {
+      reactions[reactionKey] = count - 1;
+    }
+    final remainingMyReactions = currentMyReactions.toList();
+    final index = remainingMyReactions.lastIndexWhere(
+      (reaction) => isSameReactionForCompare(reaction, emoji),
+    );
+    if (index >= 0) {
+      remainingMyReactions.removeAt(index);
+    }
+    add(
+      currentNote.copyWith(
+        reactionCount: max(0, (currentNote.reactionCount ?? 0) - 1),
+        reactions: reactions,
+        myReaction: remainingMyReactions.lastOrNull,
+        myReactions: remainingMyReactions.isEmpty ? null : remainingMyReactions,
+      ),
+    );
   }
 
   Future<void> unreact(String noteId, {String? reaction}) async {
