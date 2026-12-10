@@ -14,6 +14,7 @@ import '../../model/image_compression_level.dart';
 import '../../model/post_file.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/api/attaches_notifier_provider.dart';
+import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/cache_manager_provider.dart';
 import '../../provider/file_system_provider.dart';
@@ -29,6 +30,7 @@ import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../dialog/video_dialog.dart';
 import '../page/image_frame_page.dart';
+import '../page/watermark_page.dart';
 import 'post_file_thumbnail.dart';
 
 class const PostFormAttaches({
@@ -337,6 +339,135 @@ class const PostFormAttaches({
         : settings.defaultImageCompressionLevel;
   }
 
+  String _watermarkLabel(WidgetRef ref, PostFile file) {
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    if (file case LocalPostFile(
+      :final watermarkLayers,
+      :final watermarkPresetId,
+      :final watermarkDisabled,
+    )) {
+      if (watermarkDisabled) return t.misskey.none;
+      final presetId = watermarkPresetId ?? settings.defaultWatermarkPresetId;
+      final preset = settings.watermarkPresets
+          .where((preset) => preset.id == presetId)
+          .firstOrNull;
+      if (watermarkLayers == null && preset == null) return t.misskey.none;
+      if (preset != null) {
+        return preset.name.trim().isEmpty
+            ? '(${t.misskey.noName})'
+            : preset.name;
+      }
+      if (watermarkLayers != null) return t.misskey.custom;
+    }
+    return t.misskey.none;
+  }
+
+  Future<void> _selectWatermark(WidgetRef ref, int index) async {
+    final file = ref.read(
+      attachesNotifierProvider(
+        account,
+        noteId: noteId,
+        gallery: gallery,
+        chat: chat,
+      ),
+    )[index];
+    if (file is! LocalPostFile) return;
+    final navigator = Navigator.of(ref.context);
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    const editValue = '__edit__';
+    const noneValue = '__none__';
+    final currentValue = file.watermarkDisabled
+        ? noneValue
+        : file.watermarkPresetId ??
+              (file.watermarkLayers != null
+                  ? editValue
+                  : settings.defaultWatermarkPresetId ?? noneValue);
+    final result = await showRadioDialog<String>(
+      ref.context,
+      title: Text(t.misskey.watermark),
+      values: [
+        editValue,
+        noneValue,
+        for (final preset in settings.watermarkPresets) preset.id,
+      ],
+      initialValue: currentValue,
+      titleBuilder: (context, value) => Text(switch (value) {
+        editValue => t.misskey.edit,
+        noneValue => t.misskey.none,
+        _ =>
+          settings.watermarkPresets
+                      .where((preset) => preset.id == value)
+                      .firstOrNull
+                      ?.name
+                      .trim()
+                      .isNotEmpty ==
+                  true
+              ? settings.watermarkPresets
+                    .firstWhere((preset) => preset.id == value)
+                    .name
+              : '(${t.misskey.noName})',
+      }),
+    );
+    if (!ref.context.mounted || result == null) return;
+
+    LocalPostFile? replacement;
+    if (result == noneValue) {
+      replacement = file.copyWith(
+        watermarkLayers: null,
+        watermarkPresetId: null,
+        watermarkDisabled: true,
+      );
+    } else if (result == editValue) {
+      final data = await file.file.readAsBytes();
+      if (!ref.context.mounted) return;
+      final defaultPreset = settings.watermarkPresets
+          .where((preset) => preset.id == settings.defaultWatermarkPresetId)
+          .firstOrNull;
+      final edited = await ref.context.push<WatermarkEditorResult>(
+        '/$account/image/watermark',
+        extra: WatermarkPageArgs(
+          image: data,
+          layers: file.watermarkLayers ?? defaultPreset?.layers ?? const [],
+          returnLayers: true,
+        ),
+      );
+      if (!ref.context.mounted || edited == null) {
+        navigator.pop();
+        return;
+      }
+      replacement = file.copyWith(
+        watermarkLayers: edited.layers,
+        watermarkPresetId: null,
+        watermarkDisabled: edited.layers.isEmpty,
+      );
+    } else {
+      final preset = settings.watermarkPresets
+          .where((preset) => preset.id == result)
+          .firstOrNull;
+      if (preset != null) {
+        replacement = file.copyWith(
+          watermarkLayers: preset.layers,
+          watermarkPresetId: preset.id,
+          watermarkDisabled: false,
+        );
+      }
+    }
+    if (replacement != null) {
+      ref
+          .read(
+            attachesNotifierProvider(
+              account,
+              noteId: noteId,
+              gallery: gallery,
+              chat: chat,
+            ).notifier,
+          )
+          .replace(index, replacement);
+    }
+    if (!ref.context.mounted) return;
+    navigator.pop();
+  }
+
   Future<void> _selectCompressionLevel(WidgetRef ref, int index) async {
     final file = ref.read(
       attachesNotifierProvider(
@@ -347,6 +478,7 @@ class const PostFormAttaches({
       ),
     )[index];
     if (file is! LocalPostFile) return;
+    final navigator = Navigator.of(ref.context);
     final settings = ref.read(accountSettingsNotifierProvider(account));
     final currentLevel =
         file.compressionLevel ??
@@ -374,8 +506,7 @@ class const PostFormAttaches({
           )
           .replace(index, file.copyWith(compressionLevel: result));
     }
-    if (!ref.context.mounted) return;
-    ref.context.pop();
+    navigator.pop();
   }
 
   @override
@@ -391,6 +522,13 @@ class const PostFormAttaches({
     final uploading = files.any(
       (file) => file is LocalPostFile && file.uploading,
     );
+    final watermarkAvailable =
+        ref
+            .watch(iNotifierProvider(account))
+            .value
+            ?.policies
+            ?.watermarkAvailable ??
+        false;
 
     // ignore: deprecated_member_use
     return MaterialUiCompatibilityBridge(
@@ -534,6 +672,15 @@ class const PostFormAttaches({
                             leading: const Icon(Icons.filter_frames),
                             title: Text(t.misskey.frame),
                             onTap: () => _editImageFrame(ref, index),
+                          ),
+                        if (files[index] is LocalPostFile &&
+                            watermarkAvailable &&
+                            canEditUploadImageType(files[index].type))
+                          ListTile(
+                            leading: const Icon(Icons.copyright),
+                            title: Text(t.misskey.watermark),
+                            trailing: Text(_watermarkLabel(ref, files[index])),
+                            onTap: () => _selectWatermark(ref, index),
                           ),
                         if (files[index] is LocalPostFile &&
                             canCompressImageType(files[index].type))

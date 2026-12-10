@@ -63,6 +63,12 @@ AccountSettings _$AccountSettingsFromJson(
       ) ??
       ImageCompressionLevel.medium,
   keepOriginalFilename: json['keepOriginalFilename'] as bool? ?? true,
+  watermarkPresets:
+      (json['watermarkPresets'] as List<dynamic>?)
+          ?.map((e) => WatermarkPreset.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  defaultWatermarkPresetId: json['defaultWatermarkPresetId'] as String?,
   mutedWords:
       (json['mutedWords'] as List<dynamic>?)
           ?.map((e) => MuteWord.fromJson(e as Map<String, dynamic>))
@@ -126,6 +132,8 @@ Map<String, dynamic> _$AccountSettingsToJson(
   'defaultImageCompressionLevel':
       _$ImageCompressionLevelEnumMap[instance.defaultImageCompressionLevel]!,
   'keepOriginalFilename': instance.keepOriginalFilename,
+  'watermarkPresets': instance.watermarkPresets.map((e) => e.toJson()).toList(),
+  'defaultWatermarkPresetId': ?instance.defaultWatermarkPresetId,
   'mutedWords': instance.mutedWords.map((e) => e.toJson()).toList(),
   'hardMutedWords': instance.hardMutedWords.map((e) => e.toJson()).toList(),
   'mutedEmojis': instance.mutedEmojis,

@@ -772,6 +772,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get earthquakeWarningStatusConnected => '接続済み';
 	@override String get earthquakeWarningStatusReconnecting => '再接続中';
 	@override String get earthquakeWarningStatusSuspended => '一時停止中';
+	@override String watermarkLayerCount({required Object count}) => '${count}件のレイヤー';
 }
 
 // Path: misskey

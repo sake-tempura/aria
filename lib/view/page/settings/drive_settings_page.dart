@@ -1,13 +1,17 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../constant/max_content_width.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
 import '../../../model/image_compression_level.dart';
+import '../../../model/watermark.dart';
 import '../../../provider/account_settings_notifier_provider.dart';
 import '../../../provider/api/drive_folder_provider.dart';
 import '../../../provider/api/drive_stats_provider.dart';
@@ -20,6 +24,7 @@ import '../../widget/account_settings_scaffold.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/key_value_widget.dart';
 import '../drive_page.dart';
+import '../watermark_page.dart';
 
 class const DriveSettingsPage({super.key, required final Account account})
     extends ConsumerWidget {
@@ -43,6 +48,65 @@ class const DriveSettingsPage({super.key, required final Account account})
       _ => null,
     };
     final theme = Theme.of(context);
+    final watermarkAvailable = i?.policies?.watermarkAvailable ?? false;
+
+    String watermarkPresetName(String? id) {
+      if (id == null) return t.misskey.none;
+      final preset = settings.watermarkPresets.firstWhereOrNull(
+        (preset) => preset.id == id,
+      );
+      if (preset == null) return t.misskey.none;
+      return preset.name.trim().isEmpty ? '(${t.misskey.noName})' : preset.name;
+    }
+
+    Future<void> editWatermarkPreset([WatermarkPreset? preset]) async {
+      final result = await ref.context.push<WatermarkEditorResult>(
+        '/$account/image/watermark',
+        extra: WatermarkPageArgs(
+          layers: preset?.layers ?? const [],
+          presetEditMode: true,
+          presetName: preset?.name ?? '',
+        ),
+      );
+      if (result == null) return;
+      final notifier = ref.read(
+        accountSettingsNotifierProvider(account).notifier,
+      );
+      final presets = List<WatermarkPreset>.of(settings.watermarkPresets);
+      final edited = WatermarkPreset(
+        id: preset?.id ?? const Uuid().v4(),
+        name: result.presetName,
+        layers: result.layers,
+      );
+      final index = presets.indexWhere((item) => item.id == edited.id);
+      if (index >= 0) {
+        presets[index] = edited;
+      } else {
+        presets.add(edited);
+      }
+      await notifier.setWatermarkPresets(presets);
+    }
+
+    Future<void> selectDefaultWatermarkPreset() async {
+      const noneValue = '__none__';
+      final values = [
+        noneValue,
+        for (final preset in settings.watermarkPresets) preset.id,
+      ];
+      final result = await showRadioDialog<String>(
+        ref.context,
+        title: Text(t.misskey.defaultPreset),
+        values: values,
+        initialValue: settings.defaultWatermarkPresetId ?? noneValue,
+        titleBuilder: (context, value) => Text(
+          value == noneValue ? t.misskey.none : watermarkPresetName(value),
+        ),
+      );
+      if (!ref.context.mounted || result == null) return;
+      await ref
+          .read(accountSettingsNotifierProvider(account).notifier)
+          .setDefaultWatermarkPresetId(result == noneValue ? null : result);
+    }
 
     return AccountSettingsScaffold(
       account: account,
@@ -177,6 +241,74 @@ class const DriveSettingsPage({super.key, required final Account account})
                   ),
                 ),
               ),
+              if (watermarkAvailable)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    width: maxContentWidth,
+                    child: Material(
+                      color: theme.colorScheme.surface,
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.copyright),
+                            title: Text(t.misskey.watermark),
+                            subtitle: Text(t.misskey.watermarkEditor_.tip),
+                          ),
+                          for (final preset in settings.watermarkPresets)
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.edit_outlined),
+                              title: Text(
+                                preset.name.trim().isEmpty
+                                    ? '(${t.misskey.noName})'
+                                    : preset.name,
+                              ),
+                              subtitle: Text(
+                                t.aria.watermarkLayerCount(
+                                  count: preset.layers.length,
+                                ),
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                tooltip: t.misskey.delete,
+                                onPressed: () async {
+                                  final presets = settings.watermarkPresets
+                                      .where((item) => item.id != preset.id)
+                                      .toList();
+                                  await ref
+                                      .read(
+                                        accountSettingsNotifierProvider(account)
+                                            .notifier,
+                                      )
+                                      .setWatermarkPresets(presets);
+                                },
+                              ),
+                              onTap: () => editWatermarkPreset(preset),
+                            ),
+                          ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.add),
+                            title: Text(t.misskey.add),
+                            onTap: () => editWatermarkPreset(),
+                          ),
+                          ListTile(
+                            dense: true,
+                            title: Text(t.misskey.defaultPreset),
+                            trailing: Text(
+                              watermarkPresetName(
+                                settings.defaultWatermarkPresetId,
+                              ),
+                            ),
+                            onTap: settings.watermarkPresets.isEmpty
+                                ? null
+                                : selectDefaultWatermarkPreset,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               Center(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8.0),

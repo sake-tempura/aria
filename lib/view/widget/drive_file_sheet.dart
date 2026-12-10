@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
@@ -10,8 +11,10 @@ import 'package:misskey_dart/misskey_dart.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/post_file.dart';
+import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/api/attaches_notifier_provider.dart';
 import '../../provider/api/drive_files_notifier_provider.dart';
+import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/cache_manager_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/selected_drive_files_notifier_provider.dart';
@@ -23,9 +26,11 @@ import '../dialog/confirmation_dialog.dart';
 import '../dialog/file_caption_edit_dialog.dart';
 import '../dialog/gallery_dialog.dart';
 import '../dialog/message_dialog.dart';
+import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../page/drive_page.dart';
 import '../page/image_frame_page.dart';
+import '../page/watermark_page.dart';
 import 'post_file_thumbnail.dart';
 import 'time_widget.dart';
 
@@ -130,6 +135,70 @@ class const DriveFileSheet({
         image: image,
         caption: file.comment,
         filename: file.name,
+      ),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      await futureWithDialog(
+        ref.context,
+        ref
+            .read(driveFilesNotifierProvider(account, file.folderId).notifier)
+            .uploadBinary(
+              result,
+              name: editedImageFileName(file.name),
+              comment: file.comment,
+              isSensitive: file.isSensitive,
+            ),
+        message: t.aria.uploaded,
+      );
+      if (!ref.context.mounted) return;
+      ref.context.pop();
+    }
+  }
+
+  Future<void> _editImageWatermark(WidgetRef ref) async {
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    const editValue = '__edit__';
+    final selection = await showRadioDialog<String>(
+      ref.context,
+      title: Text(t.misskey.watermark),
+      values: [
+        editValue,
+        for (final preset in settings.watermarkPresets) preset.id,
+      ],
+      initialValue: editValue,
+      titleBuilder: (context, value) => Text(
+        value == editValue
+            ? t.misskey.edit
+            : settings.watermarkPresets
+                      .where((preset) => preset.id == value)
+                      .firstOrNull
+                      ?.name
+                      .trim()
+                      .isNotEmpty ==
+                  true
+            ? settings.watermarkPresets
+                  .firstWhere((preset) => preset.id == value)
+                  .name
+            : '(${t.misskey.noName})',
+      ),
+    );
+    if (!ref.context.mounted || selection == null) return;
+    final selectedPreset = settings.watermarkPresets
+        .where((preset) => preset.id == selection)
+        .firstOrNull;
+    final localFile = await futureWithDialog(
+      ref.context,
+      ref.read(cacheManagerProvider).getSingleFile(file.url),
+    );
+    if (localFile == null) return;
+    final image = await localFile.readAsBytes();
+    if (!ref.context.mounted) return;
+    final result = await ref.context.push<Uint8List>(
+      '/$account/image/watermark',
+      extra: WatermarkPageArgs(
+        image: image,
+        layers: selectedPreset?.layers ?? const [],
       ),
     );
     if (!ref.context.mounted) return;
@@ -256,6 +325,13 @@ class const DriveFileSheet({
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final watermarkAvailable =
+        ref
+            .watch(iNotifierProvider(account))
+            .value
+            ?.policies
+            ?.watermarkAvailable ??
+        false;
     return ListView(
       shrinkWrap: true,
       children: [
@@ -298,6 +374,12 @@ class const DriveFileSheet({
             leading: const Icon(Icons.crop),
             title: Text(t.aria.editImage),
             onTap: () => _editImage(ref),
+          ),
+        if (canEditUploadImageType(file.type) && watermarkAvailable)
+          ListTile(
+            leading: const Icon(Icons.copyright),
+            title: Text(t.misskey.watermark),
+            onTap: () => _editImageWatermark(ref),
           ),
         if (canEditUploadImageType(file.type))
           ListTile(

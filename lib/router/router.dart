@@ -111,6 +111,7 @@ import '../view/page/user/followers_page.dart';
 import '../view/page/user/following_page.dart';
 import '../view/page/user/user_list_page.dart';
 import '../view/page/user/user_page.dart';
+import '../view/page/watermark_page.dart';
 
 part 'router.g.dart';
 
@@ -628,6 +629,13 @@ GoRouter router(Ref ref) {
                 builder: (_, state) => ImageFramePage(
                   account: Account.fromString(state.pathParameters['acct']!),
                   args: state.extra! as ImageFramePageArgs,
+                ),
+              ),
+              GoRoute(
+                path: 'watermark',
+                builder: (_, state) => WatermarkPage(
+                  account: Account.fromString(state.pathParameters['acct']!),
+                  args: state.extra! as WatermarkPageArgs,
                 ),
               ),
             ],

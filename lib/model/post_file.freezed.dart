@@ -27,20 +27,20 @@ $LocalPostFileCopyWith<LocalPostFile> get copyWith => _$LocalPostFileCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LocalPostFile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalPostFile&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isSensitive, _this.isSensitive) || other.isSensitive == _this.isSensitive)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.compressionLevel, _this.compressionLevel) || other.compressionLevel == _this.compressionLevel)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.uploadProgress, _this.uploadProgress) || other.uploadProgress == _this.uploadProgress));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalPostFile&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isSensitive, _this.isSensitive) || other.isSensitive == _this.isSensitive)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.compressionLevel, _this.compressionLevel) || other.compressionLevel == _this.compressionLevel)&&const DeepCollectionEquality().equals(other.watermarkLayers, _this.watermarkLayers)&&(identical(other.watermarkPresetId, _this.watermarkPresetId) || other.watermarkPresetId == _this.watermarkPresetId)&&(identical(other.watermarkDisabled, _this.watermarkDisabled) || other.watermarkDisabled == _this.watermarkDisabled)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.uploadProgress, _this.uploadProgress) || other.uploadProgress == _this.uploadProgress));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LocalPostFile;
-  return Object.hash(runtimeType,_this.file,_this.name,_this.isSensitive,_this.comment,_this.type,_this.compressionLevel,_this.uploading,_this.uploadProgress);
+  return Object.hash(runtimeType,_this.file,_this.name,_this.isSensitive,_this.comment,_this.type,_this.compressionLevel,const DeepCollectionEquality().hash(_this.watermarkLayers),_this.watermarkPresetId,_this.watermarkDisabled,_this.uploading,_this.uploadProgress);
 }
 
 @override
 String toString() {
   final _this = this as LocalPostFile;
-  return 'LocalPostFile(file: ${_this.file}, name: ${_this.name}, isSensitive: ${_this.isSensitive}, comment: ${_this.comment}, type: ${_this.type}, compressionLevel: ${_this.compressionLevel}, uploading: ${_this.uploading}, uploadProgress: ${_this.uploadProgress})';
+  return 'LocalPostFile(file: ${_this.file}, name: ${_this.name}, isSensitive: ${_this.isSensitive}, comment: ${_this.comment}, type: ${_this.type}, compressionLevel: ${_this.compressionLevel}, watermarkLayers: ${_this.watermarkLayers}, watermarkPresetId: ${_this.watermarkPresetId}, watermarkDisabled: ${_this.watermarkDisabled}, uploading: ${_this.uploading}, uploadProgress: ${_this.uploadProgress})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $LocalPostFileCopyWith<$Res>  {
   factory $LocalPostFileCopyWith(LocalPostFile value, $Res Function(LocalPostFile) _then) = _$LocalPostFileCopyWithImpl;
 @useResult
 $Res call({
- File file,@override String name,@override bool isSensitive,@override String? comment,@override String? type, ImageCompressionLevel? compressionLevel, bool uploading, double? uploadProgress
+ File file,@override String name,@override bool isSensitive,@override String? comment,@override String? type, ImageCompressionLevel? compressionLevel, List<WatermarkLayer>? watermarkLayers, String? watermarkPresetId, bool watermarkDisabled, bool uploading, double? uploadProgress
 });
 
 
@@ -68,7 +68,7 @@ class _$LocalPostFileCopyWithImpl<$Res>
 
 /// Create a copy of LocalPostFile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? file = null,Object? name = null,Object? isSensitive = null,Object? comment = freezed,Object? type = freezed,Object? compressionLevel = freezed,Object? uploading = null,Object? uploadProgress = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? file = null,Object? name = null,Object? isSensitive = null,Object? comment = freezed,Object? type = freezed,Object? compressionLevel = freezed,Object? watermarkLayers = freezed,Object? watermarkPresetId = freezed,Object? watermarkDisabled = null,Object? uploading = null,Object? uploadProgress = freezed,}) {
   return _then(LocalPostFile(
 file: null == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
 as File,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,10 @@ as String,isSensitive: null == isSensitive ? _self.isSensitive : isSensitive // 
 as bool,comment: freezed == comment ? _self.comment : comment // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String?,compressionLevel: freezed == compressionLevel ? _self.compressionLevel : compressionLevel // ignore: cast_nullable_to_non_nullable
-as ImageCompressionLevel?,uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
+as ImageCompressionLevel?,watermarkLayers: freezed == watermarkLayers ? _self.watermarkLayers : watermarkLayers // ignore: cast_nullable_to_non_nullable
+as List<WatermarkLayer>?,watermarkPresetId: freezed == watermarkPresetId ? _self.watermarkPresetId : watermarkPresetId // ignore: cast_nullable_to_non_nullable
+as String?,watermarkDisabled: null == watermarkDisabled ? _self.watermarkDisabled : watermarkDisabled // ignore: cast_nullable_to_non_nullable
+as bool,uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
 as bool,uploadProgress: freezed == uploadProgress ? _self.uploadProgress : uploadProgress // ignore: cast_nullable_to_non_nullable
 as double?,
   ));

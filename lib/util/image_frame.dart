@@ -62,6 +62,7 @@ Future<ui.Image> generateProfileQrImage({
   required String data,
   required Color color,
   int size = 512,
+  double quietZoneModules = 0,
 }) {
   final qrImage = QrImage(
     QrCode(
@@ -73,7 +74,7 @@ Future<ui.Image> generateProfileQrImage({
     size: size,
     decoration: PrettyQrDecoration(
       background: const Color(0x00000000),
-      quietZone: PrettyQrQuietZone.zero,
+      quietZone: PrettyQrQuietZone.modules(quietZoneModules),
       shape: PrettyQrSmoothSymbol(color: color),
     ),
   );
