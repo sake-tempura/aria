@@ -43,6 +43,7 @@ import '../view/page/favorites_page.dart';
 import '../view/page/gallery/gallery_edit_page.dart';
 import '../view/page/gallery/gallery_page.dart';
 import '../view/page/gallery/gallery_post_page.dart';
+import '../view/page/image_effect_page.dart';
 import '../view/page/image_frame_page.dart';
 import '../view/page/image_page.dart';
 import '../view/page/list/list_page.dart';
@@ -629,6 +630,13 @@ GoRouter router(Ref ref) {
                 builder: (_, state) => ImageFramePage(
                   account: Account.fromString(state.pathParameters['acct']!),
                   args: state.extra! as ImageFramePageArgs,
+                ),
+              ),
+              GoRoute(
+                path: 'effect',
+                builder: (_, state) => ImageEffectPage(
+                  account: Account.fromString(state.pathParameters['acct']!),
+                  args: state.extra! as ImageEffectPageArgs,
                 ),
               ),
               GoRoute(

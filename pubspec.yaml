@@ -233,6 +233,24 @@ hooks:
 
 flutter:
   uses-material-design: true
+  shaders:
+    - shaders/effects/block_noise.frag
+    - shaders/effects/blur.frag
+    - shaders/effects/checker.frag
+    - shaders/effects/chromatic_aberration.frag
+    - shaders/effects/color_adjust.frag
+    - shaders/effects/color_clamp.frag
+    - shaders/effects/distort.frag
+    - shaders/effects/fill.frag
+    - shaders/effects/grayscale.frag
+    - shaders/effects/invert.frag
+    - shaders/effects/mirror.frag
+    - shaders/effects/pixelate.frag
+    - shaders/effects/polkadot.frag
+    - shaders/effects/stripe.frag
+    - shaders/effects/tearing.frag
+    - shaders/effects/threshold.frag
+    - shaders/effects/zoom_lines.frag
   assets:
     - assets/
     - assets/emojis/

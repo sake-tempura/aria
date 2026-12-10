@@ -29,6 +29,7 @@ import '../dialog/image_gallery_dialog.dart';
 import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../dialog/video_dialog.dart';
+import '../page/image_effect_page.dart';
 import '../page/image_frame_page.dart';
 import '../page/watermark_page.dart';
 import 'post_file_thumbnail.dart';
@@ -319,6 +320,68 @@ class const PostFormAttaches({
               compressionLevel: file is LocalPostFile
                   ? file.compressionLevel
                   : null,
+            ),
+          );
+    }
+    if (!ref.context.mounted) return;
+    ref.context.pop();
+  }
+
+  Future<void> _editImageEffect(WidgetRef ref, int index) async {
+    final file = ref.read(
+      attachesNotifierProvider(
+        account,
+        noteId: noteId,
+        gallery: gallery,
+        chat: chat,
+      ),
+    )[index];
+    final data = await switch (file) {
+      LocalPostFile(:final file) => file,
+      DrivePostFile(:final file) =>
+        await ref.read(cacheManagerProvider).getSingleFile(file.url),
+    }.readAsBytes();
+    if (!ref.context.mounted) return;
+    final result = await ref.context.push<Uint8List>(
+      '/$account/image/effect',
+      extra: ImageEffectPageArgs(image: data),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      final tempDirectory = await ref
+          .read(fileSystemProvider)
+          .systemTempDirectory
+          .createTemp();
+      final editedName = editedImageFileName(file.name);
+      final tempFile = tempDirectory.childFile(editedName);
+      await tempFile.writeAsBytes(result);
+      ref
+          .read(
+            attachesNotifierProvider(
+              account,
+              noteId: noteId,
+              gallery: gallery,
+              chat: chat,
+            ).notifier,
+          )
+          .replace(
+            index,
+            LocalPostFile.fromFile(
+              tempFile,
+              name: editedName,
+              isSensitive: file.isSensitive,
+              comment: file.comment,
+              compressionLevel: file is LocalPostFile
+                  ? file.compressionLevel
+                  : null,
+              watermarkLayers: file is LocalPostFile
+                  ? file.watermarkLayers
+                  : null,
+              watermarkPresetId: file is LocalPostFile
+                  ? file.watermarkPresetId
+                  : null,
+              watermarkDisabled:
+                  file is LocalPostFile && file.watermarkDisabled,
             ),
           );
     }
@@ -677,6 +740,12 @@ class const PostFormAttaches({
                             leading: const Icon(Icons.filter_frames),
                             title: Text(t.misskey.frame),
                             onTap: () => _editImageFrame(ref, index),
+                          ),
+                        if (canEditUploadImageType(files[index].type))
+                          ListTile(
+                            leading: const Icon(Icons.auto_fix_high),
+                            title: Text(t.misskey.imageEffector_.title),
+                            onTap: () => _editImageEffect(ref, index),
                           ),
                         if (files[index] is LocalPostFile &&
                             watermarkAvailable &&

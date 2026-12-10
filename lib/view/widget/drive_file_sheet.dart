@@ -29,6 +29,7 @@ import '../dialog/message_dialog.dart';
 import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../page/drive_page.dart';
+import '../page/image_effect_page.dart';
 import '../page/image_frame_page.dart';
 import '../page/watermark_page.dart';
 import 'post_file_thumbnail.dart';
@@ -136,6 +137,37 @@ class const DriveFileSheet({
         caption: file.comment,
         filename: file.name,
       ),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      await futureWithDialog(
+        ref.context,
+        ref
+            .read(driveFilesNotifierProvider(account, file.folderId).notifier)
+            .uploadBinary(
+              result,
+              name: editedImageFileName(file.name),
+              comment: file.comment,
+              isSensitive: file.isSensitive,
+            ),
+        message: t.aria.uploaded,
+      );
+      if (!ref.context.mounted) return;
+      ref.context.pop();
+    }
+  }
+
+  Future<void> _editImageEffect(WidgetRef ref) async {
+    final localFile = await futureWithDialog(
+      ref.context,
+      ref.read(cacheManagerProvider).getSingleFile(file.url),
+    );
+    if (localFile == null) return;
+    final image = await localFile.readAsBytes();
+    if (!ref.context.mounted) return;
+    final result = await ref.context.push<Uint8List>(
+      '/$account/image/effect',
+      extra: ImageEffectPageArgs(image: image),
     );
     if (!ref.context.mounted) return;
     if (result != null) {
@@ -386,6 +418,12 @@ class const DriveFileSheet({
             leading: const Icon(Icons.filter_frames),
             title: Text(t.misskey.frame),
             onTap: () => _editImageFrame(ref),
+          ),
+        if (canEditUploadImageType(file.type))
+          ListTile(
+            leading: const Icon(Icons.auto_fix_high),
+            title: Text(t.misskey.imageEffector_.title),
+            onTap: () => _editImageEffect(ref),
           ),
         ListTile(
           leading: const Icon(Icons.edit_outlined),
