@@ -112,6 +112,15 @@ void main() {
     expect(interceptor.requests.last['origin'], 'combined');
     expect(interceptor.requests.last['offset'], 0);
     expect(find.text('searched decoration'), findsOneWidget);
+
+    final textField = tester.widget<TextField>(find.byType(TextField));
+    textField.controller?.selection = const TextSelection.collapsed(offset: 0);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('searched decoration'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(interceptor.requests, hasLength(2));
   });
   testWidgets('loads the next page with the current offset', (tester) async {
     final interceptor = CaptureInterceptor(manyInitialResults: true);

@@ -74,14 +74,18 @@ class const AvatarDecorationSearchDialog({
 
     useEffect(() {
       Timer? timer;
+      var previousText = controller.text;
       void listener() {
+        final text = controller.text;
+        if (text == previousText) return;
+        previousText = text;
         requestId.value++;
         decorations.value = [];
         hasMore.value = false;
         loading.value = true;
         timer?.cancel();
         timer = Timer(const Duration(milliseconds: 300), () {
-          query.value = controller.text.trim();
+          query.value = text.trim();
         });
       }
 
