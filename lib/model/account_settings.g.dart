@@ -56,6 +56,12 @@ AccountSettings _$AccountSettingsFromJson(
   defaultReaction: json['defaultReaction'] as String?,
   uploadFolder: json['uploadFolder'] as String?,
   keepOriginalUploading: json['keepOriginalUploading'] as bool? ?? false,
+  defaultImageCompressionLevel:
+      $enumDecodeNullable(
+        _$ImageCompressionLevelEnumMap,
+        json['defaultImageCompressionLevel'],
+      ) ??
+      ImageCompressionLevel.medium,
   keepOriginalFilename: json['keepOriginalFilename'] as bool? ?? true,
   mutedWords:
       (json['mutedWords'] as List<dynamic>?)
@@ -93,41 +99,44 @@ AccountSettings _$AccountSettingsFromJson(
       (json['defaultScheduledNoteDeleteTime'] as num?)?.toInt() ?? 86400000,
 );
 
-Map<String, dynamic> _$AccountSettingsToJson(AccountSettings instance) =>
-    <String, dynamic>{
-      'keepCw': instance.keepCw,
-      'rememberNoteVisibility': instance.rememberNoteVisibility,
-      'defaultNoteVisibility':
-          _$NoteVisibilityEnumMap[instance.defaultNoteVisibility]!,
-      'defaultNoteLocalOnly': instance.defaultNoteLocalOnly,
-      'rememberRenoteVisibility': instance.rememberRenoteVisibility,
-      'defaultRenoteVisibility':
-          _$NoteVisibilityEnumMap[instance.defaultRenoteVisibility]!,
-      'defaultRenoteLocalOnly': instance.defaultRenoteLocalOnly,
-      'reactionAcceptance':
-          ?_$ReactionAcceptanceEnumMap[instance.reactionAcceptance],
-      'visibility': _$NoteVisibilityEnumMap[instance.visibility]!,
-      'localOnly': instance.localOnly,
-      'renoteVisibility': _$NoteVisibilityEnumMap[instance.renoteVisibility]!,
-      'renoteLocalOnly': instance.renoteLocalOnly,
-      'pinnedEmojisForReaction': instance.pinnedEmojisForReaction,
-      'pinnedEmojis': instance.pinnedEmojis,
-      'recentlyUsedEmojis': instance.recentlyUsedEmojis,
-      'defaultReaction': ?instance.defaultReaction,
-      'uploadFolder': ?instance.uploadFolder,
-      'keepOriginalUploading': instance.keepOriginalUploading,
-      'keepOriginalFilename': instance.keepOriginalFilename,
-      'mutedWords': instance.mutedWords.map((e) => e.toJson()).toList(),
-      'hardMutedWords': instance.hardMutedWords.map((e) => e.toJson()).toList(),
-      'mutedEmojis': instance.mutedEmojis,
-      'recentlyUsedUsers': instance.recentlyUsedUsers,
-      'serverRecommendedPreferencesDismissedHash':
-          ?instance.serverRecommendedPreferencesDismissedHash,
-      'hashtags': instance.hashtags,
-      'postFormHashtags': instance.postFormHashtags,
-      'defaultScheduledNoteDelete': instance.defaultScheduledNoteDelete,
-      'defaultScheduledNoteDeleteTime': instance.defaultScheduledNoteDeleteTime,
-    };
+Map<String, dynamic> _$AccountSettingsToJson(
+  AccountSettings instance,
+) => <String, dynamic>{
+  'keepCw': instance.keepCw,
+  'rememberNoteVisibility': instance.rememberNoteVisibility,
+  'defaultNoteVisibility':
+      _$NoteVisibilityEnumMap[instance.defaultNoteVisibility]!,
+  'defaultNoteLocalOnly': instance.defaultNoteLocalOnly,
+  'rememberRenoteVisibility': instance.rememberRenoteVisibility,
+  'defaultRenoteVisibility':
+      _$NoteVisibilityEnumMap[instance.defaultRenoteVisibility]!,
+  'defaultRenoteLocalOnly': instance.defaultRenoteLocalOnly,
+  'reactionAcceptance':
+      ?_$ReactionAcceptanceEnumMap[instance.reactionAcceptance],
+  'visibility': _$NoteVisibilityEnumMap[instance.visibility]!,
+  'localOnly': instance.localOnly,
+  'renoteVisibility': _$NoteVisibilityEnumMap[instance.renoteVisibility]!,
+  'renoteLocalOnly': instance.renoteLocalOnly,
+  'pinnedEmojisForReaction': instance.pinnedEmojisForReaction,
+  'pinnedEmojis': instance.pinnedEmojis,
+  'recentlyUsedEmojis': instance.recentlyUsedEmojis,
+  'defaultReaction': ?instance.defaultReaction,
+  'uploadFolder': ?instance.uploadFolder,
+  'keepOriginalUploading': instance.keepOriginalUploading,
+  'defaultImageCompressionLevel':
+      _$ImageCompressionLevelEnumMap[instance.defaultImageCompressionLevel]!,
+  'keepOriginalFilename': instance.keepOriginalFilename,
+  'mutedWords': instance.mutedWords.map((e) => e.toJson()).toList(),
+  'hardMutedWords': instance.hardMutedWords.map((e) => e.toJson()).toList(),
+  'mutedEmojis': instance.mutedEmojis,
+  'recentlyUsedUsers': instance.recentlyUsedUsers,
+  'serverRecommendedPreferencesDismissedHash':
+      ?instance.serverRecommendedPreferencesDismissedHash,
+  'hashtags': instance.hashtags,
+  'postFormHashtags': instance.postFormHashtags,
+  'defaultScheduledNoteDelete': instance.defaultScheduledNoteDelete,
+  'defaultScheduledNoteDeleteTime': instance.defaultScheduledNoteDeleteTime,
+};
 
 const _$NoteVisibilityEnumMap = {
   NoteVisibility.public: 'public',
@@ -143,4 +152,11 @@ const _$ReactionAcceptanceEnumMap = {
   ReactionAcceptance.nonSensitiveOnlyForLocalLikeOnlyForRemote:
       'nonSensitiveOnlyForLocalLikeOnlyForRemote',
   ReactionAcceptance.likeOnly: 'likeOnly',
+};
+
+const _$ImageCompressionLevelEnumMap = {
+  ImageCompressionLevel.none: 'none',
+  ImageCompressionLevel.low: 'low',
+  ImageCompressionLevel.medium: 'medium',
+  ImageCompressionLevel.high: 'high',
 };

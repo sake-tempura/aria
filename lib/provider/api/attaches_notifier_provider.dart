@@ -1,9 +1,8 @@
-import 'dart:typed_data';
-
 import 'package:misskey_dart/misskey_dart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
+import '../../model/image_compression_level.dart';
 import '../../model/post_file.dart';
 import '../../util/compress_image.dart';
 import '../../util/multipart_upload.dart';
@@ -89,12 +88,22 @@ class AttachesNotifier extends _$AttachesNotifier {
       case LocalPostFile():
         replace(index, file.copyWith(uploading: true));
         final settings = ref.read(accountSettingsNotifierProvider(account));
-        Uint8List? uploadData;
-        if (!settings.keepOriginalUploading &&
+        final compressionLevel =
+            file.compressionLevel ??
+            (settings.keepOriginalUploading
+                ? ImageCompressionLevel.none
+                : settings.defaultImageCompressionLevel);
+        CompressedImage? compressedImage;
+        if (compressionLevel != ImageCompressionLevel.none &&
             canCompressImageType(file.type)) {
           final data = await file.file.readAsBytes();
-          uploadData = await compressImage(data, file.type);
+          compressedImage = await compressImage(
+            data,
+            file.type,
+            level: compressionLevel,
+          );
         }
+        final uploadData = compressedImage?.data;
         final useOriginalFile = uploadData == null;
         final totalSize = useOriginalFile
             ? await file.file.length()
@@ -103,9 +112,15 @@ class AttachesNotifier extends _$AttachesNotifier {
             ? (int start, int end) =>
                   readMultipartFileChunk(file.file, start, end)
             : multipartChunkReaderFromBytes(uploadData);
-        final filename = settings.keepOriginalFilename
+        var filename = settings.keepOriginalFilename
             ? file.name
             : randomizeFilename(file.name);
+        if (compressedImage != null) {
+          filename = replaceImageFileExtension(
+            filename,
+            compressedImage.extension,
+          );
+        }
         final cancellation = MultipartUploadCancellation();
         var usesMultipartCancellation = false;
         try {

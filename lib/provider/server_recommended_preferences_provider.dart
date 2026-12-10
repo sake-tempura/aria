@@ -7,6 +7,7 @@ import '../model/account.dart';
 import '../model/account_settings.dart';
 import '../model/external_info_settings.dart';
 import '../model/general_settings.dart';
+import '../model/image_compression_level.dart';
 import '../util/fx_twitter.dart';
 import 'account_settings_notifier_provider.dart';
 import 'api/i_notifier_provider.dart';
@@ -82,6 +83,7 @@ const _supportedKeys = {
   'instanceTicker',
   'defaultNoteVisibility',
   'defaultScheduledNoteDeleteTime',
+  'defaultImageCompressionLevel',
   'defaultFxTwitterEmbedProvider',
   'chooseFileFrom',
   'earthquakeWarningNotificationStyle',
@@ -153,6 +155,11 @@ Object? _currentWireValue(
     'defaultScheduledNoteDelete' => accountSettings.defaultScheduledNoteDelete,
     'defaultScheduledNoteDeleteTime' =>
       accountSettings.defaultScheduledNoteDeleteTime,
+    'defaultImageCompressionLevel' =>
+      (accountSettings.keepOriginalUploading
+              ? ImageCompressionLevel.none
+              : accountSettings.defaultImageCompressionLevel)
+          .wireValue,
     'defaultFxTwitterEmbedProvider' =>
       generalSettings.enableFxTwitterEmbed
           ? generalSettings.defaultFxTwitterEmbedProvider
@@ -184,6 +191,8 @@ bool _isValidValue(String key, Object? value, bool canPublicNonLtlNote) {
           (value != 'public_non_ltl' || canPublicNonLtlNote),
     'defaultScheduledNoteDeleteTime' =>
       value is num && value >= 1 && value % 1 == 0,
+    'defaultImageCompressionLevel' =>
+      ImageCompressionLevel.fromWireValue(value) != null,
     'chooseFileFrom' => value == 'new' || value == 'old',
     'earthquakeWarningNotificationStyle' =>
       value == 'simple' || value == 'standard' || value == 'detailed',
@@ -341,6 +350,10 @@ Future<void> applyServerRecommendedPreferences({
       case 'defaultScheduledNoteDeleteTime':
         await accountSettings.setDefaultScheduledNoteDeleteTime(
           (value as num).toInt(),
+        );
+      case 'defaultImageCompressionLevel':
+        await accountSettings.setDefaultImageCompressionLevel(
+          ImageCompressionLevel.fromWireValue(value)!,
         );
       case 'earthquakeWarningNotificationStyle':
         await externalInfoSettings.update(

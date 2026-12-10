@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../constant/default_pinned_emojis.dart';
+import 'image_compression_level.dart';
 
 part 'account_settings.freezed.dart';
 part 'account_settings.g.dart';
@@ -32,6 +33,8 @@ class const AccountSettings({
   // Drive
   final String? uploadFolder,
   final bool keepOriginalUploading = false,
+  final ImageCompressionLevel defaultImageCompressionLevel =
+      ImageCompressionLevel.medium,
   final bool keepOriginalFilename = true,
 
   // Mute

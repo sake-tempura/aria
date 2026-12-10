@@ -86,10 +86,6 @@ dependencies:
   hooks_riverpod: ^3.5.0
   html: ^0.15.7
   image: ^4.13.1
-  image_compression:
-    git:
-      url: https://github.com/poppingmoon/image_compression
-      ref: 37b78624635c42f51524cdfc001ae9073ec468ee
   image_editor: ^1.6.0
   intl: ^0.20.3
   isar_community: ^3.4.1

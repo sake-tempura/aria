@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/image_compression_level.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/external_info_settings_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_recommended_preferences_provider.dart';
+import '../../util/compress_image.dart';
 import '../../util/show_toast.dart';
 
 class const ServerRecommendedPreferencesEditor({
@@ -44,6 +46,7 @@ class const ServerRecommendedPreferencesEditor({
       'rememberNoteVisibility' => t.misskey.rememberNoteVisibility,
       'defaultScheduledNoteDelete' => t.aria.defaultScheduledNoteDelete,
       'defaultScheduledNoteDeleteTime' => t.aria.defaultScheduledNoteDeleteTime,
+      'defaultImageCompressionLevel' => t.misskey.defaultImageCompressionLevel,
       'defaultFxTwitterEmbedProvider' => t.aria.defaultFxTwitterEmbedProvider,
       'useTextAreaAutoSize' => t.aria.textAreaAutoResize,
       'chooseFileFrom' => t.aria.chooseFileFrom,
@@ -97,6 +100,10 @@ class const ServerRecommendedPreferencesEditor({
         'specified' => t.misskey.visibility_.specified,
         _ => value.toString(),
       };
+    }
+    if (key == 'defaultImageCompressionLevel') {
+      final level = ImageCompressionLevel.fromWireValue(value);
+      if (level != null) return imageCompressionLevelLabel(level);
     }
     if (key == 'defaultScheduledNoteDeleteTime' && value is num) {
       final duration = Duration(milliseconds: value.toInt());

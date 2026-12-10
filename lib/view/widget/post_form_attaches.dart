@@ -10,18 +10,22 @@ import 'package:reorderable_grid/reorderable_grid.dart';
 import '../../extension/text_style_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/image_compression_level.dart';
 import '../../model/post_file.dart';
+import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/api/attaches_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/cache_manager_provider.dart';
 import '../../provider/file_system_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
+import '../../util/compress_image.dart';
 import '../../util/edit_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../dialog/audio_dialog.dart';
 import '../dialog/file_caption_edit_dialog.dart';
 import '../dialog/image_dialog.dart';
 import '../dialog/image_gallery_dialog.dart';
+import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../dialog/video_dialog.dart';
 import '../page/image_frame_page.dart';
@@ -252,6 +256,9 @@ class const PostFormAttaches({
               name: editedName,
               isSensitive: file.isSensitive,
               comment: file.comment,
+              compressionLevel: file is LocalPostFile
+                  ? file.compressionLevel
+                  : null,
             ),
           );
     }
@@ -307,8 +314,65 @@ class const PostFormAttaches({
               name: editedName,
               isSensitive: file.isSensitive,
               comment: file.comment,
+              compressionLevel: file is LocalPostFile
+                  ? file.compressionLevel
+                  : null,
             ),
           );
+    }
+    if (!ref.context.mounted) return;
+    ref.context.pop();
+  }
+
+  ImageCompressionLevel _effectiveCompressionLevel(
+    WidgetRef ref,
+    PostFile file,
+  ) {
+    if (file case LocalPostFile(:final compressionLevel?)) {
+      return compressionLevel;
+    }
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    return settings.keepOriginalUploading
+        ? ImageCompressionLevel.none
+        : settings.defaultImageCompressionLevel;
+  }
+
+  Future<void> _selectCompressionLevel(WidgetRef ref, int index) async {
+    final file = ref.read(
+      attachesNotifierProvider(
+        account,
+        noteId: noteId,
+        gallery: gallery,
+        chat: chat,
+      ),
+    )[index];
+    if (file is! LocalPostFile) return;
+    final settings = ref.read(accountSettingsNotifierProvider(account));
+    final currentLevel =
+        file.compressionLevel ??
+        (settings.keepOriginalUploading
+            ? ImageCompressionLevel.none
+            : settings.defaultImageCompressionLevel);
+    final result = await showRadioDialog<ImageCompressionLevel>(
+      ref.context,
+      title: Text(t.misskey.compress),
+      values: ImageCompressionLevel.values,
+      initialValue: currentLevel,
+      titleBuilder: (context, value) =>
+          Text(imageCompressionLevelDetailedLabel(value)),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null && result != currentLevel) {
+      ref
+          .read(
+            attachesNotifierProvider(
+              account,
+              noteId: noteId,
+              gallery: gallery,
+              chat: chat,
+            ).notifier,
+          )
+          .replace(index, file.copyWith(compressionLevel: result));
     }
     if (!ref.context.mounted) return;
     ref.context.pop();
@@ -470,6 +534,18 @@ class const PostFormAttaches({
                             leading: const Icon(Icons.filter_frames),
                             title: Text(t.misskey.frame),
                             onTap: () => _editImageFrame(ref, index),
+                          ),
+                        if (files[index] is LocalPostFile &&
+                            canCompressImageType(files[index].type))
+                          ListTile(
+                            leading: const Icon(Icons.compress),
+                            title: Text(t.misskey.compress),
+                            trailing: Text(
+                              imageCompressionLevelLabel(
+                                _effectiveCompressionLevel(ref, files[index]),
+                              ),
+                            ),
+                            onTap: () => _selectCompressionLevel(ref, index),
                           ),
                         ListTile(
                           leading: const Icon(Icons.close),

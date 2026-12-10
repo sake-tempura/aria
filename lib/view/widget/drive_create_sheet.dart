@@ -9,6 +9,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
+import '../../model/image_compression_level.dart';
 import '../../provider/account_settings_notifier_provider.dart';
 import '../../provider/api/drive_files_notifier_provider.dart';
 import '../../provider/api/drive_folders_notifier_provider.dart';
@@ -17,6 +18,7 @@ import '../../util/compress_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/randomize_filename.dart';
 import '../dialog/message_dialog.dart';
+import '../dialog/radio_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 
 class const DriveCreateSheet({
@@ -26,7 +28,7 @@ class const DriveCreateSheet({
 }) extends HookConsumerWidget {
   Future<void> _upload(
     WidgetRef ref,
-    bool keepOriginalUploading,
+    ImageCompressionLevel compressionLevel,
     bool keepOriginalFilename,
   ) async {
     final result = await FilePicker.pickFiles(
@@ -40,21 +42,27 @@ class const DriveCreateSheet({
       ref.context,
       Future.wait(
         result.map((file) async {
-          final name = keepOriginalFilename
+          var name = keepOriginalFilename
               ? file.name
               : randomizeFilename(file.name);
           if (file case PlatformFile(:final path?)) {
             final localFile = ref.read(fileSystemProvider).file(path);
             final type = lookupMimeType(path);
-            if (!keepOriginalUploading && canCompressImageType(type)) {
+            if (compressionLevel != ImageCompressionLevel.none &&
+                canCompressImageType(type)) {
               final data = await localFile.readAsBytes();
-              final resized = await compressImage(data, type);
-              if (resized != null) {
+              final compressed = await compressImage(
+                data,
+                type,
+                level: compressionLevel,
+              );
+              if (compressed != null) {
+                name = replaceImageFileExtension(name, compressed.extension);
                 await ref
                     .read(
                       driveFilesNotifierProvider(account, folder?.id).notifier,
                     )
-                    .uploadBinary(resized, name: name);
+                    .uploadBinary(compressed.data, name: name);
                 return;
               }
             }
@@ -63,6 +71,24 @@ class const DriveCreateSheet({
                 .uploadFile(localFile, name: name);
           } else {
             final bytes = await file.readAsBytes();
+            final type = lookupMimeType(file.name);
+            if (compressionLevel != ImageCompressionLevel.none &&
+                canCompressImageType(type)) {
+              final compressed = await compressImage(
+                bytes,
+                type,
+                level: compressionLevel,
+              );
+              if (compressed != null) {
+                name = replaceImageFileExtension(name, compressed.extension);
+                await ref
+                    .read(
+                      driveFilesNotifierProvider(account, folder?.id).notifier,
+                    )
+                    .uploadBinary(compressed.data, name: name);
+                return;
+              }
+            }
             await ref
                 .read(driveFilesNotifierProvider(account, folder?.id).notifier)
                 .uploadBinary(bytes, name: name);
@@ -117,23 +143,49 @@ class const DriveCreateSheet({
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (initialKeepOriginalUploading, initialKeepOriginalFilename) = ref
-        .watch(
-          accountSettingsNotifierProvider(account).select(
-            (settings) =>
-                (settings.keepOriginalUploading, settings.keepOriginalFilename),
-          ),
-        );
-    final keepOriginalUploading = useState(initialKeepOriginalUploading);
+    final (
+      initialKeepOriginalUploading,
+      initialCompressionLevel,
+      initialKeepOriginalFilename,
+    ) = ref.watch(
+      accountSettingsNotifierProvider(account).select(
+        (settings) => (
+          settings.keepOriginalUploading,
+          settings.defaultImageCompressionLevel,
+          settings.keepOriginalFilename,
+        ),
+      ),
+    );
+    final compressionLevel = useState(
+      initialKeepOriginalUploading
+          ? ImageCompressionLevel.none
+          : initialCompressionLevel,
+    );
     final keepOriginalFilename = useState(initialKeepOriginalFilename);
+
+    Future<void> selectCompressionLevel() async {
+      final result = await showRadioDialog<ImageCompressionLevel>(
+        context,
+        title: Text(t.misskey.compress),
+        values: ImageCompressionLevel.values,
+        initialValue: compressionLevel.value,
+        titleBuilder: (context, value) =>
+            Text(imageCompressionLevelDetailedLabel(value)),
+      );
+      if (!context.mounted) return;
+      if (result != null) {
+        compressionLevel.value = result;
+      }
+    }
 
     return ListView(
       shrinkWrap: true,
       children: [
-        SwitchListTile(
-          title: Text(t.misskey.keepOriginalUploading),
-          value: keepOriginalUploading.value,
-          onChanged: (value) => keepOriginalUploading.value = value,
+        ListTile(
+          leading: const Icon(Icons.compress),
+          title: Text(t.misskey.compress),
+          trailing: Text(imageCompressionLevelLabel(compressionLevel.value)),
+          onTap: selectCompressionLevel,
         ),
         SwitchListTile(
           title: Text(t.misskey.keepOriginalFilename),
@@ -143,11 +195,8 @@ class const DriveCreateSheet({
         ListTile(
           leading: const Icon(Icons.upload),
           title: Text(t.misskey.upload),
-          onTap: () => _upload(
-            ref,
-            keepOriginalUploading.value,
-            keepOriginalFilename.value,
-          ),
+          onTap: () =>
+              _upload(ref, compressionLevel.value, keepOriginalFilename.value),
         ),
         ListTile(
           leading: const Icon(Icons.link),

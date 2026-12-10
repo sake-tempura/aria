@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../model/account.dart';
 import '../model/account_settings.dart';
+import '../model/image_compression_level.dart';
 import 'shared_preferences_provider.dart';
 
 part 'account_settings_notifier_provider.g.dart';
@@ -133,6 +134,16 @@ class AccountSettingsNotifier extends _$AccountSettingsNotifier {
 
   Future<void> setKeepOriginalUploading(bool keepOriginalUploading) async {
     state = state.copyWith(keepOriginalUploading: keepOriginalUploading);
+    await _save();
+  }
+
+  Future<void> setDefaultImageCompressionLevel(
+    ImageCompressionLevel level,
+  ) async {
+    state = state.copyWith(
+      defaultImageCompressionLevel: level,
+      keepOriginalUploading: level == ImageCompressionLevel.none,
+    );
     await _save();
   }
 

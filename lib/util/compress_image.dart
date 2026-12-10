@@ -1,32 +1,28 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image/image.dart';
-import 'package:image_compression/image_compression.dart';
+
+import '../i18n/strings.g.dart';
+import '../model/image_compression_level.dart';
 
 const _compressTypeMap = {
-  'image/jpeg': (quality: 90, format: CompressFormat.webp),
-  'image/png': (quality: 100, format: CompressFormat.webp),
-  'image/webp': (quality: 90, format: CompressFormat.webp),
-  'image/svg+xml': (quality: 100, format: CompressFormat.webp),
-  'image/tiff': (quality: 100, format: CompressFormat.webp),
-  'image/heic': (quality: 90, format: CompressFormat.webp),
-  'image/heif': (quality: 90, format: CompressFormat.webp),
+  'image/jpeg': (quality: 85, format: CompressFormat.webp),
+  'image/png': (quality: 85, format: CompressFormat.webp),
+  'image/webp': (quality: 85, format: CompressFormat.webp),
+  'image/svg+xml': (quality: 85, format: CompressFormat.webp),
+  'image/tiff': (quality: 85, format: CompressFormat.webp),
+  'image/heic': (quality: 85, format: CompressFormat.webp),
+  'image/heif': (quality: 85, format: CompressFormat.webp),
 };
 
-const _compressTypeMapFallback = {
-  'image/jpeg': (quality: 85, format: CompressFormat.jpeg),
-  'image/png': (quality: 100, format: CompressFormat.png),
-  'image/webp': (quality: 85, format: CompressFormat.jpeg),
-  'image/svg+xml': (quality: 100, format: CompressFormat.png),
-  'image/tiff': (quality: 100, format: CompressFormat.png),
-  'image/heic': (quality: 85, format: CompressFormat.png),
-  'image/heif': (quality: 85, format: CompressFormat.png),
-};
+class const CompressedImage({
+  required final Uint8List data,
+  required final String extension,
+});
 
 bool canCompressImageType(String? type) {
   final fileType = type?.split(';').first;
-  return _compressTypeMap.containsKey(fileType) ||
-      _compressTypeMapFallback.containsKey(fileType);
+  return _compressTypeMap.containsKey(fileType);
 }
 
 bool _isAnimated(Uint8List image) {
@@ -45,15 +41,59 @@ bool _isAnimated(Uint8List image) {
   return false;
 }
 
-Future<Uint8List?> compressImage(Uint8List image, String? type) async {
-  final fileType = type?.split(';').first;
-  final imgConfig = switch (defaultTargetPlatform) {
-    TargetPlatform.android || TargetPlatform.iOS => _compressTypeMap[fileType],
-    _ => _compressTypeMapFallback[fileType],
+String _extensionForCompressFormat(CompressFormat format) {
+  return switch (format) {
+    CompressFormat.webp => '.webp',
+    CompressFormat.png => '.png',
+    _ => '.jpg',
   };
+}
+
+class const _FallbackCompressionInput({
+  required final Uint8List image,
+  required final int quality,
+  required final int maxDimension,
+});
+
+Uint8List _compressImageFallback(_FallbackCompressionInput input) {
+  final decoded = decodeImage(input.image);
+  if (decoded == null) {
+    throw StateError('Failed to decode image');
+  }
+  var source = bakeOrientation(decoded);
+  if (source.width > input.maxDimension || source.height > input.maxDimension) {
+    source = source.width >= source.height
+        ? copyResize(
+            source,
+            width: input.maxDimension,
+            interpolation: Interpolation.cubic,
+          )
+        : copyResize(
+            source,
+            height: input.maxDimension,
+            interpolation: Interpolation.cubic,
+          );
+  }
+  return WebPEncoder(
+    exact: false,
+    lossless: false,
+    quality: input.quality,
+  ).encode(source);
+}
+
+Future<CompressedImage?> compressImage(
+  Uint8List image,
+  String? type, {
+  ImageCompressionLevel level = ImageCompressionLevel.medium,
+}) async {
+  final maxDimension = level.maxDimension;
+  if (maxDimension == null) return null;
+  final fileType = type?.split(';').first;
+  final imgConfig = _compressTypeMap[fileType];
   if (imgConfig == null || _isAnimated(image)) {
     return null;
   }
+  final extension = _extensionForCompressFormat(imgConfig.format);
   if (defaultTargetPlatform
       case TargetPlatform.android ||
           TargetPlatform.iOS ||
@@ -61,16 +101,16 @@ Future<Uint8List?> compressImage(Uint8List image, String? type) async {
     try {
       final resized = await FlutterImageCompress.compressWithList(
         image,
-        minWidth: 2048,
-        minHeight: 2048,
+        minWidth: maxDimension,
+        minHeight: maxDimension,
         quality: imgConfig.quality,
         format: imgConfig.format,
       );
-      if (fileType case 'image/heic' || 'image/heif') {
-        return resized;
+      if (fileType case 'image/heic' || 'image/heif' || 'image/webp') {
+        return CompressedImage(data: resized, extension: extension);
       }
       if (resized.length < image.length) {
-        return resized;
+        return CompressedImage(data: resized, extension: extension);
       }
     } catch (e) {
       if (kDebugMode) {
@@ -80,22 +120,18 @@ Future<Uint8List?> compressImage(Uint8List image, String? type) async {
   } else {
     try {
       final resized = await compute(
-        compress,
-        ImageFileConfiguration(
-          input: ImageFile(filePath: '', rawBytes: image),
-          config: Configuration(
-            jpgQuality: imgConfig.quality,
-            outputType: imgConfig.format == CompressFormat.jpeg
-                ? OutputType.jpg
-                : OutputType.png,
-          ),
+        _compressImageFallback,
+        _FallbackCompressionInput(
+          image: image,
+          quality: imgConfig.quality,
+          maxDimension: maxDimension,
         ),
       );
-      if (fileType case 'image/heic' || 'image/heif') {
-        return resized.rawBytes;
+      if (fileType case 'image/heic' || 'image/heif' || 'image/webp') {
+        return CompressedImage(data: resized, extension: extension);
       }
-      if (resized.rawBytes.length < image.length) {
-        return resized.rawBytes;
+      if (resized.length < image.length) {
+        return CompressedImage(data: resized, extension: extension);
       }
     } catch (e) {
       if (kDebugMode) {
@@ -104,4 +140,30 @@ Future<Uint8List?> compressImage(Uint8List image, String? type) async {
     }
   }
   return null;
+}
+
+String replaceImageFileExtension(String filename, String extension) {
+  final baseName = filename.replaceFirst(RegExp(r'\.[^/.]+$'), '');
+  return '$baseName$extension';
+}
+
+String imageCompressionLevelLabel(ImageCompressionLevel level) {
+  return switch (level) {
+    ImageCompressionLevel.none => t.misskey.none,
+    ImageCompressionLevel.low => t.misskey.low,
+    ImageCompressionLevel.medium => t.misskey.medium,
+    ImageCompressionLevel.high => t.misskey.high,
+  };
+}
+
+String imageCompressionLevelDetailedLabel(ImageCompressionLevel level) {
+  return switch (level) {
+    ImageCompressionLevel.none => t.misskey.none,
+    ImageCompressionLevel.low =>
+      '${t.misskey.low} (${t.misskey.compression_.quality_.high}; ${t.misskey.compression_.size_.large})',
+    ImageCompressionLevel.medium =>
+      '${t.misskey.medium} (${t.misskey.compression_.quality_.medium}; ${t.misskey.compression_.size_.medium})',
+    ImageCompressionLevel.high =>
+      '${t.misskey.high} (${t.misskey.compression_.quality_.low}; ${t.misskey.compression_.size_.small})',
+  };
 }
