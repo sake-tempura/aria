@@ -151,6 +151,12 @@ class const LoginPage({super.key, final String? query})
                     PopupMenuButton<void>(
                       itemBuilder: (context) => [
                         PopupMenuItem(
+                          onTap: () => context.push(
+                            '/login/password?query=${query.value}',
+                          ),
+                          child: Text(t.aria.loginWithPassword),
+                        ),
+                        PopupMenuItem(
                           onTap: () =>
                               context.push('/login/token?query=${query.value}'),
                           child: Text(t.aria.loginWithAccessToken),

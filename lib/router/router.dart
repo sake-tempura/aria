@@ -57,6 +57,7 @@ import '../view/page/notifications_page.dart';
 import '../view/page/page/page_edit_page.dart';
 import '../view/page/page/page_page.dart';
 import '../view/page/page/pages_page.dart';
+import '../view/page/password_login_page.dart';
 import '../view/page/play/play_edit_page.dart';
 import '../view/page/play/play_page.dart';
 import '../view/page/play/plays_page.dart';
@@ -175,6 +176,11 @@ GoRouter router(Ref ref) {
             path: 'token',
             builder: (_, state) =>
                 TokenLoginPage(query: state.uri.queryParameters['query']),
+          ),
+          GoRoute(
+            path: 'password',
+            builder: (_, state) =>
+                PasswordLoginPage(query: state.uri.queryParameters['query']),
           ),
         ],
       ),
