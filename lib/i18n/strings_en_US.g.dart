@@ -91,6 +91,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Privacy controls'
 	String get tempuraPrivacyControls => 'Privacy controls';
 
+	/// en-US: 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline'
+	String get customTimelineSensitiveDescription => 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline';
+
 	/// en-US: 'Quote / decoration mutes'
 	String get tempuraMuteExtensions => 'Quote / decoration mutes';
 

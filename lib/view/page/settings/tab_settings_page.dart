@@ -768,6 +768,9 @@ class const TabSettingsPage({super.key, final String? tabId})
                               tabSettings.value = tabSettings.value.copyWith(
                                 customTimeline: request,
                               ),
+                          withSensitive: tabSettings.value.withSensitive,
+                          onWithSensitiveChanged: (value) => tabSettings.value =
+                              tabSettings.value.copyWith(withSensitive: value),
                         ),
                       ],
                     ),
@@ -1054,26 +1057,27 @@ class const TabSettingsPage({super.key, final String? tabId})
                     ),
                   ),
                 ),
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                    width: maxContentWidth,
-                    child: SwitchListTile(
-                      title: Text(t.misskey.withSensitive),
-                      value: tabSettings.value.withSensitive,
-                      onChanged: (value) => tabSettings.value = tabSettings
-                          .value
-                          .copyWith(withSensitive: value),
-                      shape: tabType == TabType.notifications
-                          ? const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(8.0),
-                              ),
-                            )
-                          : null,
+                if (tabType != TabType.customTimeline)
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      width: maxContentWidth,
+                      child: SwitchListTile(
+                        title: Text(t.misskey.withSensitive),
+                        value: tabSettings.value.withSensitive,
+                        onChanged: (value) => tabSettings.value = tabSettings
+                            .value
+                            .copyWith(withSensitive: value),
+                        shape: tabType == TabType.notifications
+                            ? const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(8.0),
+                                ),
+                              )
+                            : null,
+                      ),
                     ),
                   ),
-                ),
                 Center(
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 8.0),

@@ -60,6 +60,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get tempuraFeatureUnavailableForRole => 'このロールでは利用できません';
 	@override String get tempuraQuickSettings => '設定ショートカット';
 	@override String get tempuraPrivacyControls => 'プライバシー制御';
+	@override String get customTimelineSensitiveDescription => 'センシティブなメディアをタイムラインから除外せず、タップで表示できる状態に隠します';
 	@override String get tempuraMuteExtensions => '引用/装飾ミュート';
 	@override String get multipartUpload => '分割アップロード';
 	@override String get avatarDecorationSearch => 'アバター装飾検索';

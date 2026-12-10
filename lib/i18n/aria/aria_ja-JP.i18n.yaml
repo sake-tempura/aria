@@ -12,6 +12,7 @@ tempuraFeatureUnavailableOnServer: "このサーバーでは利用できませ�
 tempuraFeatureUnavailableForRole: "このロールでは利用できません"
 tempuraQuickSettings: "設定ショートカット"
 tempuraPrivacyControls: "プライバシー制御"
+customTimelineSensitiveDescription: "センシティブなメディアをタイムラインから除外せず、タップで表示できる状態に隠します"
 tempuraMuteExtensions: "引用/装飾ミュート"
 multipartUpload: "分割アップロード"
 avatarDecorationSearch: "アバター装飾検索"
