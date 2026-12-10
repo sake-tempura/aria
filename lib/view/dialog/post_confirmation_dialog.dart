@@ -7,6 +7,7 @@ import '../../constant/max_content_width.dart';
 import '../../extension/community_channel_extension.dart';
 import '../../extension/me_detailed_extension.dart';
 import '../../extension/note_draft_extension.dart';
+import '../../extension/note_visibility_extension.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/api/channel_notifier_provider.dart';
@@ -15,6 +16,7 @@ import '../../provider/misskey_colors_provider.dart';
 import '../../provider/note_notifier_provider.dart';
 import '../../provider/notes_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/note_visibility_policy.dart';
 import '../widget/note_widget.dart';
 import '../widget/time_widget.dart';
 
@@ -23,10 +25,11 @@ Future<bool> confirmPost(
   Account account,
   NoteDraft draft,
 ) async {
+  var effectiveDraft = draft;
   if (draft.replyId case final replyId?) {
-    final reply = ref.read(noteNotifierProvider(account, replyId));
+    var reply = ref.read(noteNotifierProvider(account, replyId));
     if (reply == null) {
-      final reply = await futureWithDialog(
+      reply = await futureWithDialog(
         ref.context,
         ref.read(notesNotifierProvider(account).notifier).show(replyId),
       );
@@ -34,12 +37,13 @@ Future<bool> confirmPost(
         return false;
       }
     }
+    effectiveDraft = effectiveDraft.copyWith(reply: reply);
   }
   if (draft.renoteId case final renoteId?) {
-    final renote = ref.read(noteNotifierProvider(account, renoteId));
+    var renote = ref.read(noteNotifierProvider(account, renoteId));
     if (renote == null) {
       if (!ref.context.mounted) return false;
-      final renote = await futureWithDialog(
+      renote = await futureWithDialog(
         ref.context,
         ref.read(notesNotifierProvider(account).notifier).show(renoteId),
       );
@@ -47,6 +51,7 @@ Future<bool> confirmPost(
         return false;
       }
     }
+    effectiveDraft = effectiveDraft.copyWith(renote: renote);
   }
   if (!ref.context.mounted) {
     return false;
@@ -54,7 +59,7 @@ Future<bool> confirmPost(
   final result = await showDialog<bool>(
     context: ref.context,
     builder: (context) =>
-        PostConfirmationDialog(account: account, draft: draft),
+        PostConfirmationDialog(account: account, draft: effectiveDraft),
   );
   return result ?? false;
 }
@@ -79,12 +84,24 @@ class const PostConfirmationDialog({
           _ => null,
         };
     final canScheduleNote = i?.canScheduleNote ?? false;
+    final hasChannel = draft.channelId != null;
+    final inputVisibility = hasChannel
+        ? NoteVisibility.public
+        : draft.visibility ?? NoteVisibility.public;
+    final visibility = resolveNoteVisibilityForCreate(
+      visibility: inputVisibility,
+      policies: i?.policies,
+      hasChannel: hasChannel,
+      replyVisibility: draft.reply?.effectiveVisibility,
+      renoteVisibility: draft.renote?.effectiveVisibility,
+    );
     final note = draft
         .copyWith(
           createdAt: DateTime.now(),
           userId: i?.id ?? draft.userId,
           user: i?.toUserLite() ?? draft.user,
           channel: channel,
+          visibility: visibility,
           scheduledAt: canScheduleNote ? draft.scheduledAt : null,
         )
         .toNote();

@@ -200,6 +200,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get deleteWithFilesConfirm => 'このノートと添付ファイルを削除しますか？この操作は取り消せません。';
 	@override String get deliveryTargetExclude => '選択したサーバーを除外';
 	@override String get deliveryTargetInclude => '選択したサーバーにのみ配送';
+	@override String get deliveryTargetIncludeEmptyWarning => '配送先に含めるサーバーを1つ以上選択してください';
 	@override String get deliveryTargets => '配送先制御';
 	@override String get device => 'デバイス';
 	@override String get directRenote => 'ダイレクトリノート';

@@ -14,6 +14,7 @@ import '../../provider/api/misskey_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/notes_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/note_visibility_policy.dart';
 import '../../util/role_permissions.dart';
 import '../dialog/post_confirmation_dialog.dart';
 import '../dialog/user_select_dialog.dart';
@@ -46,9 +47,12 @@ class const RenoteSheet({
       ),
     );
     final visibility = useState(
-      NoteVisibility.min(
-        renoteVisibility,
-        isSilenced ? NoteVisibility.home : note.effectiveVisibility,
+      resolveNoteVisibilityForCreate(
+        visibility: isSilenced
+            ? NoteVisibility.min(renoteVisibility, NoteVisibility.home)
+            : renoteVisibility,
+        policies: i?.policies,
+        renoteVisibility: note.effectiveVisibility,
       ),
     );
     final localOnly = useState(note.localOnly || renoteLocalOnly);
@@ -112,7 +116,11 @@ class const RenoteSheet({
                         (i?.policies?.canPublicNonLtlNote ?? false)) &&
                     (visibility != NoteVisibility.home ||
                         canHomeNoteWithPolicy(i)) &&
-                    (visibility.priority >= note.effectiveVisibility.priority),
+                    canSelectVisibilityForCreate(
+                      visibility: visibility,
+                      policies: i?.policies,
+                      renoteVisibility: note.effectiveVisibility,
+                    ),
               );
               final result = await showModalBottomSheet<NoteVisibility>(
                 context: context,

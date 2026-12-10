@@ -477,6 +477,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Deliver only to selected servers'
 	String get deliveryTargetInclude => 'Deliver only to selected servers';
 
+	/// en-US: 'Select at least one server to deliver to'
+	String get deliveryTargetIncludeEmptyWarning => 'Select at least one server to deliver to';
+
 	/// en-US: 'Delivery targets'
 	String get deliveryTargets => 'Delivery targets';
 
