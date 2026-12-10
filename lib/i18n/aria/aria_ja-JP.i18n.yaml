@@ -454,6 +454,7 @@ showEmojiInReactionNotification: "リアクションの通知に絵文字を表�
 showEntireImage: "全体を表示する"
 showExpandedImage: "拡大して表示する"
 showGapBetweenNotesInTimeline: "タイムラインのノートを離して表示"
+showBehindAvatar: "アイコンの後ろに表示"
 showImage: "画像を表示"
 showImageInNotification: "通知に画像を表示する"
 showLikeButtonInNoteFooter: "ノートのアクションにいいねを追加"

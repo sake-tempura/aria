@@ -4,6 +4,7 @@ import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/tempura_mutes_notifier_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
+import 'package:aria/view/widget/avatar_decorations.dart';
 import 'package:aria/view/widget/cat_avatar.dart';
 import 'package:aria/view/widget/image_widget.dart';
 import 'package:aria/view/widget/online_indicator.dart';
@@ -17,7 +18,10 @@ import '../../test_util/fake_shared_preferences.dart';
 
 const account = Account(host: 'misskey.tld');
 
-UserDetailedNotMeWithRelations createMutedUser({bool isCat = false}) {
+UserDetailedNotMeWithRelations createMutedUser({
+  bool isCat = false,
+  bool isMuted = true,
+}) {
   return UserDetailedNotMeWithRelations(
     id: 'user1',
     username: 'username',
@@ -40,7 +44,7 @@ UserDetailedNotMeWithRelations createMutedUser({bool isCat = false}) {
     hasPendingFollowRequestToYou: false,
     isBlocking: false,
     isBlocked: false,
-    isMuted: true,
+    isMuted: isMuted,
   );
 }
 
@@ -49,6 +53,8 @@ Future<void> setupWidget(
   required User user,
   GeneralSettings generalSettings = const GeneralSettings(),
   bool showOnlineIndicator = false,
+  List<UserAvatarDecoration>? decorations,
+  bool forceShowDecoration = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -70,6 +76,8 @@ Future<void> setupWidget(
             user: user,
             size: 40.0,
             showOnlineIndicator: showOnlineIndicator,
+            decorations: decorations,
+            forceShowDecoration: forceShowDecoration,
           ),
         ),
       ),
@@ -91,6 +99,75 @@ void main() {
     expect(image.blurHash, isNull);
     expect(find.byType(CatAvatar), findsNothing);
     expect(find.byType(OnlineIndicator), findsNothing);
+  });
+
+  testWidgets('renders showBehind decoration below avatar', (tester) async {
+    await setupWidget(
+      tester,
+      user: createMutedUser(isMuted: false),
+      decorations: const [
+        UserAvatarDecoration(
+          id: 'deco1',
+          url: 'https://example.com/deco.png',
+          showBehind: true,
+        ),
+      ],
+      forceShowDecoration: true,
+    );
+
+    final stack = tester.widget<Stack>(
+      find
+          .descendant(of: find.byType(InkWell), matching: find.byType(Stack))
+          .first,
+    );
+    expect(stack.children[0], isA<AvatarDecorations>());
+    expect(stack.children[1], isA<ClipRRect>());
+  });
+
+  testWidgets('keeps showBehind false decoration above avatar', (tester) async {
+    await setupWidget(
+      tester,
+      user: createMutedUser(isMuted: false),
+      decorations: const [
+        UserAvatarDecoration(
+          id: 'deco1',
+          url: 'https://example.com/deco.png',
+          showBehind: false,
+        ),
+      ],
+      forceShowDecoration: true,
+    );
+
+    final stack = tester.widget<Stack>(
+      find
+          .descendant(of: find.byType(InkWell), matching: find.byType(Stack))
+          .first,
+    );
+    expect(stack.children[0], isA<ClipRRect>());
+    expect(stack.children[1], isA<AvatarDecorations>());
+  });
+
+  testWidgets('keeps legacy showBelow decoration below avatar', (tester) async {
+    await setupWidget(
+      tester,
+      user: createMutedUser(isMuted: false),
+      decorations: const [
+        UserAvatarDecoration(
+          id: 'deco1',
+          url: 'https://example.com/deco.png',
+          showBelow: true,
+        ),
+      ],
+      forceShowDecoration: true,
+    );
+
+    final stack = tester.widget<Stack>(
+      find
+          .descendant(of: find.byType(InkWell), matching: find.byType(Stack))
+          .first,
+    );
+    expect(stack.children[0], isA<AvatarDecorations>());
+    expect(stack.children[1], isA<ClipRRect>());
   });
 
   testWidgets('keeps muted user avatar when anonymization is disabled', (

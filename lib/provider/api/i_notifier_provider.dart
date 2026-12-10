@@ -134,6 +134,8 @@ class INotifier extends _$INotifier {
                 flipH: decoration.flipH,
                 offsetX: decoration.offsetX,
                 offsetY: decoration.offsetY,
+                showBelow: decoration.showBelow,
+                showBehind: decoration.showBehind,
               ),
             )
             .toList(),
