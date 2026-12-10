@@ -16,6 +16,7 @@ import '../../provider/cache_manager_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/selected_drive_files_notifier_provider.dart';
 import '../../util/copy_text.dart';
+import '../../util/edit_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/show_toast.dart';
 import '../dialog/confirmation_dialog.dart';
@@ -24,6 +25,7 @@ import '../dialog/gallery_dialog.dart';
 import '../dialog/message_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../page/drive_page.dart';
+import '../page/image_frame_page.dart';
 import 'post_file_thumbnail.dart';
 import 'time_widget.dart';
 
@@ -103,7 +105,42 @@ class const DriveFileSheet({
             .read(driveFilesNotifierProvider(account, file.folderId).notifier)
             .uploadBinary(
               result,
-              name: file.name,
+              name: editedImageFileName(file.name),
+              comment: file.comment,
+              isSensitive: file.isSensitive,
+            ),
+        message: t.aria.uploaded,
+      );
+      if (!ref.context.mounted) return;
+      ref.context.pop();
+    }
+  }
+
+  Future<void> _editImageFrame(WidgetRef ref) async {
+    final localFile = await futureWithDialog(
+      ref.context,
+      ref.read(cacheManagerProvider).getSingleFile(file.url),
+    );
+    if (localFile == null) return;
+    final image = await localFile.readAsBytes();
+    if (!ref.context.mounted) return;
+    final result = await ref.context.push<Uint8List>(
+      '/$account/image/frame',
+      extra: ImageFramePageArgs(
+        image: image,
+        caption: file.comment,
+        filename: file.name,
+      ),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      await futureWithDialog(
+        ref.context,
+        ref
+            .read(driveFilesNotifierProvider(account, file.folderId).notifier)
+            .uploadBinary(
+              result,
+              name: editedImageFileName(file.name),
               comment: file.comment,
               isSensitive: file.isSensitive,
             ),
@@ -261,6 +298,12 @@ class const DriveFileSheet({
             leading: const Icon(Icons.crop),
             title: Text(t.aria.editImage),
             onTap: () => _editImage(ref),
+          ),
+        if (canEditUploadImageType(file.type))
+          ListTile(
+            leading: const Icon(Icons.filter_frames),
+            title: Text(t.misskey.frame),
+            onTap: () => _editImageFrame(ref),
           ),
         ListTile(
           leading: const Icon(Icons.edit_outlined),
