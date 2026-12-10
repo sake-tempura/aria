@@ -16,6 +16,7 @@ import '../../provider/api/misskey_provider.dart';
 import '../../provider/cache_manager_provider.dart';
 import '../../provider/file_system_provider.dart';
 import '../../provider/misskey_colors_provider.dart';
+import '../../util/edit_image.dart';
 import '../../util/future_with_dialog.dart';
 import '../dialog/audio_dialog.dart';
 import '../dialog/file_caption_edit_dialog.dart';
@@ -23,6 +24,7 @@ import '../dialog/image_dialog.dart';
 import '../dialog/image_gallery_dialog.dart';
 import '../dialog/text_field_dialog.dart';
 import '../dialog/video_dialog.dart';
+import '../page/image_frame_page.dart';
 import 'post_file_thumbnail.dart';
 
 class const PostFormAttaches({
@@ -231,7 +233,8 @@ class const PostFormAttaches({
           .read(fileSystemProvider)
           .systemTempDirectory
           .createTemp();
-      final tempFile = tempDirectory.childFile(file.name);
+      final editedName = editedImageFileName(file.name);
+      final tempFile = tempDirectory.childFile(editedName);
       await tempFile.writeAsBytes(result);
       ref
           .read(
@@ -246,7 +249,62 @@ class const PostFormAttaches({
             index,
             LocalPostFile.fromFile(
               tempFile,
-              name: file.name,
+              name: editedName,
+              isSensitive: file.isSensitive,
+              comment: file.comment,
+            ),
+          );
+    }
+    if (!ref.context.mounted) return;
+    ref.context.pop();
+  }
+
+  Future<void> _editImageFrame(WidgetRef ref, int index) async {
+    final file = ref.read(
+      attachesNotifierProvider(
+        account,
+        noteId: noteId,
+        gallery: gallery,
+        chat: chat,
+      ),
+    )[index];
+    final data = await switch (file) {
+      LocalPostFile(:final file) => file,
+      DrivePostFile(:final file) =>
+        await ref.read(cacheManagerProvider).getSingleFile(file.url),
+    }.readAsBytes();
+    if (!ref.context.mounted) return;
+    final result = await ref.context.push<Uint8List>(
+      '/$account/image/frame',
+      extra: ImageFramePageArgs(
+        image: data,
+        caption: file.comment,
+        filename: file.name,
+      ),
+    );
+    if (!ref.context.mounted) return;
+    if (result != null) {
+      final tempDirectory = await ref
+          .read(fileSystemProvider)
+          .systemTempDirectory
+          .createTemp();
+      final editedName = editedImageFileName(file.name);
+      final tempFile = tempDirectory.childFile(editedName);
+      await tempFile.writeAsBytes(result);
+      ref
+          .read(
+            attachesNotifierProvider(
+              account,
+              noteId: noteId,
+              gallery: gallery,
+              chat: chat,
+            ).notifier,
+          )
+          .replace(
+            index,
+            LocalPostFile.fromFile(
+              tempFile,
+              name: editedName,
               isSensitive: file.isSensitive,
               comment: file.comment,
             ),
@@ -406,6 +464,12 @@ class const PostFormAttaches({
                             leading: const Icon(Icons.crop),
                             title: Text(t.aria.editImage),
                             onTap: () => _editImage(ref, index),
+                          ),
+                        if (canEditUploadImageType(files[index].type))
+                          ListTile(
+                            leading: const Icon(Icons.filter_frames),
+                            title: Text(t.misskey.frame),
+                            onTap: () => _editImageFrame(ref, index),
                           ),
                         ListTile(
                           leading: const Icon(Icons.close),

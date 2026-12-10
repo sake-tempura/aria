@@ -43,6 +43,7 @@ import '../view/page/favorites_page.dart';
 import '../view/page/gallery/gallery_edit_page.dart';
 import '../view/page/gallery/gallery_page.dart';
 import '../view/page/gallery/gallery_post_page.dart';
+import '../view/page/image_frame_page.dart';
 import '../view/page/image_page.dart';
 import '../view/page/list/list_page.dart';
 import '../view/page/list/lists_page.dart';
@@ -620,6 +621,13 @@ GoRouter router(Ref ref) {
                   aspectRatio: safeParseDouble(
                     state.uri.queryParameters['ratio'],
                   ),
+                ),
+              ),
+              GoRoute(
+                path: 'frame',
+                builder: (_, state) => ImageFramePage(
+                  account: Account.fromString(state.pathParameters['acct']!),
+                  args: state.extra! as ImageFramePageArgs,
                 ),
               ),
             ],

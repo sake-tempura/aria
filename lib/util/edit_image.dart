@@ -63,3 +63,12 @@ Future<Uint8List> rotate(Uint8List image) async {
     return await compute(encodePng, rotated);
   }
 }
+
+bool canEditUploadImageType(String? type) {
+  return type == 'image/jpeg' || type == 'image/png' || type == 'image/webp';
+}
+
+String editedImageFileName(String filename) {
+  final baseName = filename.replaceFirst(RegExp(r'\.[^/.]+$'), '');
+  return '$baseName-edited.png';
+}
