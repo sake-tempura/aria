@@ -233,7 +233,8 @@ class const PostFormAttaches({
           .read(fileSystemProvider)
           .systemTempDirectory
           .createTemp();
-      final tempFile = tempDirectory.childFile(file.name);
+      final editedName = editedImageFileName(file.name);
+      final tempFile = tempDirectory.childFile(editedName);
       await tempFile.writeAsBytes(result);
       ref
           .read(
@@ -248,7 +249,7 @@ class const PostFormAttaches({
             index,
             LocalPostFile.fromFile(
               tempFile,
-              name: file.name,
+              name: editedName,
               isSensitive: file.isSensitive,
               comment: file.comment,
             ),
@@ -287,7 +288,8 @@ class const PostFormAttaches({
           .read(fileSystemProvider)
           .systemTempDirectory
           .createTemp();
-      final tempFile = tempDirectory.childFile(file.name);
+      final editedName = editedImageFileName(file.name);
+      final tempFile = tempDirectory.childFile(editedName);
       await tempFile.writeAsBytes(result);
       ref
           .read(
@@ -302,7 +304,7 @@ class const PostFormAttaches({
             index,
             LocalPostFile.fromFile(
               tempFile,
-              name: file.name,
+              name: editedName,
               isSensitive: file.isSensitive,
               comment: file.comment,
             ),

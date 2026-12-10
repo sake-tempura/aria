@@ -135,6 +135,47 @@ void main() {
     expect(pixel.a, 255);
   });
 
+  test('centers label text when centered is enabled', () async {
+    final image = img.Image(width: 600, height: 400);
+    img.fill(image, color: img.ColorRgb8(255, 0, 0));
+    final source = Uint8List.fromList(img.encodePng(image));
+
+    Future<double> renderTextCenterX({required bool centered}) async {
+      final rendered = await renderImageFrame(
+        imageData: source,
+        params: ImageFrameParams(
+          borderThickness: 0,
+          labelBottom: ImageFrameLabelParams(
+            enabled: true,
+            textBig: 'CENTER',
+            centered: centered,
+          ),
+        ),
+      );
+      final decoded = img.decodePng(rendered!)!;
+      var weightedX = 0.0;
+      var count = 0;
+      for (var y = 400; y < decoded.height; y++) {
+        for (var x = 0; x < decoded.width; x++) {
+          final pixel = decoded.getPixel(x, y);
+          if (pixel.r < 100 && pixel.g < 100 && pixel.b < 100) {
+            weightedX += x;
+            count++;
+          }
+        }
+      }
+      expect(count, greaterThan(0));
+      return weightedX / count;
+    }
+
+    final centeredX = await renderTextCenterX(centered: true);
+    final leftX = await renderTextCenterX(centered: false);
+
+    expect(centeredX, closeTo(300, 20));
+    expect(leftX, lessThan(150));
+    expect(centeredX, greaterThan(leftX));
+  });
+
   test('creates Tempura-style edited png filename', () {
     expect(editedImageFileName('photo.jpg'), 'photo-edited.png');
     expect(editedImageFileName('photo'), 'photo-edited.png');

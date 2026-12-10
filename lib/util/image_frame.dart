@@ -344,7 +344,7 @@ void _paintImageFrameLabel({
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: maxWidth);
     final x = params.centered
-        ? rect.center.dx - maxWidth / 2.0
+        ? rect.center.dx - painter.width / 2.0
         : rect.left + textsMarginLeft;
     painter.paint(canvas, Offset(x, rect.top + centerY - painter.height / 2.0));
     painter.dispose();
