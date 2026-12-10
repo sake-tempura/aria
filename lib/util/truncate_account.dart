@@ -4,10 +4,12 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../i18n/strings.g.dart';
 import '../model/account.dart';
+import '../provider/api/meta_notifier_provider.dart';
 import '../provider/api/misskey_provider.dart';
 import '../provider/dio_provider.dart';
 import '../provider/server_url_notifier_provider.dart';
 import '../provider/token_provider.dart';
+import 'captcha.dart';
 
 class UnsupportedSigninFlowException implements Exception {
   const new(this.next);
@@ -63,12 +65,73 @@ String? _finishedToken(Map<String, dynamic> response) {
   return null;
 }
 
+typedef SecureSigninCaptchaRequest = Future<String?> Function(
+  TempuraCaptchaProvider provider,
+  MetaResponse meta,
+);
+
+Future<String?> authenticateWithSigninFlow({
+  required Dio dio,
+  required Uri serverUrl,
+  required String username,
+  required String password,
+  required MetaResponse meta,
+  required Future<String?> Function() requestEmailCode,
+  required SecureSigninCaptchaRequest requestCaptcha,
+  required bool twoFactorEnabled,
+  String? token,
+}) async {
+  // signin-flow requires captcha in the same password request. Probing first
+  // would consume the endpoint's short-interval request budget.
+  final captchaFields = <String, dynamic>{};
+  if (!twoFactorEnabled) {
+    final captchaProvider = tempuraCaptchaProvider(meta);
+    if (captchaProvider != null) {
+      final captchaResponse = await requestCaptcha(captchaProvider, meta);
+      if (captchaResponse == null || captchaResponse.isEmpty) {
+        return null;
+      }
+      captchaFields.addAll(
+        signinCaptchaResponseFields(captchaProvider, captchaResponse),
+      );
+    }
+  }
+
+  var signinResponse = await _postSigninFlow(dio, serverUrl, {
+    'username': username,
+    'password': password,
+    'token': ?token,
+    ...captchaFields,
+  });
+  var nativeToken = _finishedToken(signinResponse);
+
+  if (nativeToken == null && signinResponse['next'] == 'emailCode') {
+    final emailCode = await requestEmailCode();
+    if (emailCode == null || emailCode.isEmpty) {
+      return null;
+    }
+    signinResponse = await _postSigninFlow(dio, serverUrl, {
+      'username': username,
+      'challengeId': signinResponse['challengeId'],
+      'emailCode': emailCode,
+    });
+    nativeToken = _finishedToken(signinResponse);
+  }
+
+  if (nativeToken == null) {
+    throw UnsupportedSigninFlowException(signinResponse['next'] as String?);
+  }
+  return nativeToken;
+}
+
 Future<bool> truncateAccountWithSecureAuthentication(
   WidgetRef ref,
   Account account, {
   required String password,
   String? token,
   required Future<String?> Function() requestEmailCode,
+  required SecureSigninCaptchaRequest requestCaptcha,
+  required bool twoFactorEnabled,
 }) async {
   final request = ITruncateAccountRequest(password: password, token: token);
   if ((ref.read(tokenProvider(account)) ?? '').length == 16) {
@@ -94,28 +157,20 @@ Future<bool> truncateAccountWithSecureAuthentication(
   final serverUrl = ref.read(serverUrlNotifierProvider(account.host));
   final dio = ref.read(dioProvider);
 
-  var signinResponse = await _postSigninFlow(dio, serverUrl, {
-    'username': username,
-    'password': password,
-    'token': ?token,
-  });
-  var nativeToken = _finishedToken(signinResponse);
-
-  if (nativeToken == null && signinResponse['next'] == 'emailCode') {
-    final emailCode = await requestEmailCode();
-    if (emailCode == null || emailCode.isEmpty) {
-      return false;
-    }
-    signinResponse = await _postSigninFlow(dio, serverUrl, {
-      'username': username,
-      'challengeId': signinResponse['challengeId'],
-      'emailCode': emailCode,
-    });
-    nativeToken = _finishedToken(signinResponse);
-  }
-
+  final meta = await ref.read(metaNotifierProvider(account.host).future);
+  final nativeToken = await authenticateWithSigninFlow(
+    dio: dio,
+    serverUrl: serverUrl,
+    username: username,
+    password: password,
+    token: token,
+    meta: meta,
+    requestEmailCode: requestEmailCode,
+    requestCaptcha: requestCaptcha,
+    twoFactorEnabled: twoFactorEnabled,
+  );
   if (nativeToken == null) {
-    throw UnsupportedSigninFlowException(signinResponse['next'] as String?);
+    return false;
   }
 
   try {

@@ -14,7 +14,7 @@ enum TempuraCaptchaProvider {
 const testcaptchaAnswer = 'ai-chan-kawaii';
 const testcaptchaPassedToken = 'testcaptcha-passed';
 
-TempuraCaptchaProvider? contactFormCaptchaProvider(MetaResponse meta) {
+TempuraCaptchaProvider? tempuraCaptchaProvider(MetaResponse meta) {
   if (meta.enableHcaptcha ?? false) {
     return TempuraCaptchaProvider.hcaptcha;
   }
@@ -34,6 +34,21 @@ TempuraCaptchaProvider? contactFormCaptchaProvider(MetaResponse meta) {
     return TempuraCaptchaProvider.testcaptcha;
   }
   return null;
+}
+
+Map<String, dynamic> signinCaptchaResponseFields(
+  TempuraCaptchaProvider provider,
+  String token,
+) {
+  final key = switch (provider) {
+    TempuraCaptchaProvider.hcaptcha => 'hcaptcha-response',
+    TempuraCaptchaProvider.recaptcha => 'g-recaptcha-response',
+    TempuraCaptchaProvider.turnstile => 'turnstile-response',
+    TempuraCaptchaProvider.mcaptcha => 'm-captcha-response',
+    TempuraCaptchaProvider.cap => 'cap-response',
+    TempuraCaptchaProvider.testcaptcha => 'testcaptcha-response',
+  };
+  return {key: token};
 }
 
 Uri mcaptchaWidgetUrl(Uri instanceUrl, String sitekey) {

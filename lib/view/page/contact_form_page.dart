@@ -35,9 +35,7 @@ class const ContactFormPage({super.key, required final Account account})
     final categories = enabledContactFormCategories(
       meta?.contactFormCategories ?? const <MetaContactFormCategory>[],
     );
-    final captchaProvider = meta == null
-        ? null
-        : contactFormCaptchaProvider(meta);
+    final captchaProvider = meta == null ? null : tempuraCaptchaProvider(meta);
     final captchaToken = useState<String?>(null);
     final captchaResetKey = useState(0);
     final serverUrl = ref.watch(serverUrlNotifierProvider(account.host));
