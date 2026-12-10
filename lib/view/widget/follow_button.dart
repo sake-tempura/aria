@@ -10,6 +10,7 @@ import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/role_permissions.dart';
 import '../dialog/confirmation_dialog.dart';
 import 'user_avatar.dart';
 import 'username_widget.dart';
@@ -107,65 +108,75 @@ class const FollowButton({
       );
     } else {
       final i = ref.watch(iNotifierProvider(account)).value;
+      final canFollow = canFollowWithPolicy(i);
       final theme = Theme.of(context);
 
-      return ElevatedButton(
+      final button = ElevatedButton(
         style: ElevatedButton.styleFrom(
           foregroundColor: theme.colorScheme.primary,
           backgroundColor: theme.colorScheme.surface,
           side: BorderSide(color: theme.colorScheme.primary),
         ),
-        onPressed: () async {
-          if (ref.read(generalSettingsNotifierProvider).confirmBeforeFollow) {
-            final confirmed = await confirm(
-              context,
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (i != null)
-                    UserAvatar(
+        onPressed: canFollow
+            ? () async {
+                if (ref
+                    .read(generalSettingsNotifierProvider)
+                    .confirmBeforeFollow) {
+                  final confirmed = await confirm(
+                    context,
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (i != null)
+                          UserAvatar(
+                            account: account,
+                            user: i,
+                            size: 48.0,
+                            onTap: () =>
+                                context.push('/$account/users/${i.id}'),
+                          )
+                        else
+                          const Icon(Icons.person, size: 48.0),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.arrow_forward, size: 36.0),
+                        ),
+                        UserAvatar(
+                          account: account,
+                          user: user,
+                          size: 48.0,
+                          onTap: () => context.push('/$account/users/$userId'),
+                        ),
+                      ],
+                    ),
+                    content: UsernameWidget(
                       account: account,
-                      user: i,
-                      size: 48.0,
-                      onTap: () => context.push('/$account/users/${i.id}'),
-                    )
-                  else
-                    const Icon(Icons.person, size: 48.0),
-                  const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: Icon(Icons.arrow_forward, size: 36.0),
-                  ),
-                  UserAvatar(
-                    account: account,
-                    user: user,
-                    size: 48.0,
-                    onTap: () => context.push('/$account/users/$userId'),
-                  ),
-                ],
-              ),
-              content: UsernameWidget(
-                account: account,
-                user: user,
-                builder: (context, span) =>
-                    Text.rich(t.aria.followConfirm(name: span)),
-              ),
-              okText: user.isLocked
-                  ? t.misskey.followRequest
-                  : t.misskey.follow,
-            );
-            if (!confirmed) return;
-          }
-          if (!context.mounted) return;
-          initialUser.value = null;
-          await futureWithDialog(
-            context,
-            ref
-                .read(userNotifierProvider(account, userId: userId).notifier)
-                .follow(),
-          );
-        },
+                      user: user,
+                      builder: (context, span) =>
+                          Text.rich(t.aria.followConfirm(name: span)),
+                    ),
+                    okText: user.isLocked
+                        ? t.misskey.followRequest
+                        : t.misskey.follow,
+                  );
+                  if (!confirmed) return;
+                }
+                if (!context.mounted) return;
+                initialUser.value = null;
+                await futureWithDialog(
+                  context,
+                  ref
+                      .read(
+                        userNotifierProvider(account, userId: userId).notifier,
+                      )
+                      .follow(),
+                );
+              }
+            : null,
         child: Text(user.isLocked ? t.misskey.followRequest : t.misskey.follow),
       );
+      if (canFollow) return button;
+      return Tooltip(message: t.aria.followNotAllowed, child: button);
     }
   }
 }

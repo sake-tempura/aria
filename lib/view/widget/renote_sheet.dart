@@ -14,6 +14,7 @@ import '../../provider/api/misskey_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
 import '../../provider/notes_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/role_permissions.dart';
 import '../dialog/post_confirmation_dialog.dart';
 import '../dialog/user_select_dialog.dart';
 import '../page/channel/channels_page.dart';
@@ -52,10 +53,16 @@ class const RenoteSheet({
     );
     final localOnly = useState(note.localOnly || renoteLocalOnly);
     final visibleUsers = useState<List<User>>([]);
+    final canCreateNote = canCreateNoteWithPolicy(i);
 
     return ListView(
       shrinkWrap: true,
       children: [
+        if (!canCreateNote)
+          ListTile(
+            leading: const Icon(Icons.warning_amber_rounded),
+            title: Text(t.aria.noteCreationNotAllowed),
+          ),
         SwitchListTile(
           title: Text(t.aria.renoteToChannel),
           value: renoteToChannel.value,
@@ -103,6 +110,8 @@ class const RenoteSheet({
                         !i.isSilenced) &&
                     (visibility != NoteVisibility.publicNonLtl ||
                         (i?.policies?.canPublicNonLtlNote ?? false)) &&
+                    (visibility != NoteVisibility.home ||
+                        canHomeNoteWithPolicy(i)) &&
                     (visibility.priority >= note.effectiveVisibility.priority),
               );
               final result = await showModalBottomSheet<NoteVisibility>(
@@ -184,7 +193,9 @@ class const RenoteSheet({
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: ElevatedButton.icon(
-            onPressed: !renoteToChannel.value || channel.value != null
+            onPressed:
+                canCreateNote &&
+                    (!renoteToChannel.value || channel.value != null)
                 ? () async {
                     final request = NotesCreateRequest(renoteId: note.id);
                     if (ref

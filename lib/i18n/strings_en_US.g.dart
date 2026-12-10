@@ -2141,6 +2141,18 @@ class Translations$aria$en_US {
 
 	/// en-US: '{count} layer(s)'
 	String watermarkLayerCount({required Object count}) => '${count} layer(s)';
+
+	/// en-US: 'Your role does not allow posting notes'
+	String get noteCreationNotAllowed => 'Your role does not allow posting notes';
+
+	/// en-US: 'Your role does not allow following users'
+	String get followNotAllowed => 'Your role does not allow following users';
+
+	/// en-US: 'Search is not available for your role'
+	String get searchNotAllowed => 'Search is not available for your role';
+
+	/// en-US: 'You can add up to {limit} reactions per note'
+	String reactionLimitReached({required Object limit}) => 'You can add up to ${limit} reactions per note';
 }
 
 // Path: misskey

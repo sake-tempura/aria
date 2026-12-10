@@ -19,6 +19,7 @@ import '../../provider/notes_notifier_provider.dart';
 import '../../util/check_reaction_permissions.dart';
 import '../../util/decode_custom_emoji.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/role_permissions.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/reaction_confirmation_dialog.dart';
 import 'emoji_widget.dart';
@@ -63,12 +64,11 @@ class const ReactionButton({
         !account.isGuest &&
         (!isCustomEmoji ||
             data != null && checkReactionPermissions(i, note, data));
-    final myReactions = [
-      ...?note.myReactions,
-      if (note.myReactions == null && note.myReaction != null) note.myReaction!,
-    ];
+    final myReactions = noteMyReactions(note);
     final hasMyReaction = myReactions.isNotEmpty;
     final isMyReaction = myReactions.contains(emoji);
+    final canAddReaction = canAddReactionWithPolicy(i, note);
+
     // In v12, `note.emojis` contains emoji urls for both text and reactions.
     final emojis = {...note.emojis, ...note.reactionEmojis};
     final isMyNote =
@@ -94,6 +94,10 @@ class const ReactionButton({
           ? () async {
               if (note.id.isEmpty) return;
               if (!hasMyReaction) {
+                if (!canAddReaction) {
+                  showReactionLimitMessage(context, i);
+                  return;
+                }
                 final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 if (ref
                         .read(generalSettingsNotifierProvider)
@@ -137,6 +141,10 @@ class const ReactionButton({
                   overlay: false,
                 );
               } else if (note.myReactions != null) {
+                if (!canAddReaction) {
+                  showReactionLimitMessage(context, i);
+                  return;
+                }
                 final localEmoji = isCustomEmoji ? ':$name@.:' : emoji;
                 if (ref
                         .read(generalSettingsNotifierProvider)

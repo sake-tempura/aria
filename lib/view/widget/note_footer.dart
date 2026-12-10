@@ -36,6 +36,7 @@ import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
 import '../../util/llm.dart';
 import '../../util/note_footer_actions.dart';
+import '../../util/role_permissions.dart';
 import '../../util/show_toast.dart';
 import '../dialog/clip_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
@@ -423,6 +424,12 @@ class const _RenoteButton({
                     accountSettingsNotifierProvider(account),
                   );
                   final i = ref.read(iNotifierProvider(account)).value;
+                  if (!canCreateNoteWithPolicy(i)) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(t.aria.noteCreationNotAllowed)),
+                    );
+                    return;
+                  }
                   final channel = note.channel;
                   final renoteToChannel =
                       channel != null && !channel.allowRenoteToExternal;
@@ -592,11 +599,17 @@ class const _LikeButton({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final i = ref.watch(iNotifierProvider(account)).value;
+
     return IconButton(
       tooltip: t.misskey.like,
       onPressed: !account.isGuest
           ? () async {
               if (note.id.isEmpty) return;
+              if (!canAddReactionWithPolicy(i, note)) {
+                showReactionLimitMessage(ref.context, i);
+                return;
+              }
               final defaultReaction = ref
                   .read(accountSettingsNotifierProvider(account))
                   .defaultReaction;
@@ -643,6 +656,7 @@ class const _AddReactionButton({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final i = ref.watch(iNotifierProvider(account)).value;
     final (showReactionsCount, hideReactionUsers) = ref.watch(
       generalSettingsNotifierProvider.select(
         (settings) => (settings.showReactionsCount, settings.hideReactionUsers),
@@ -683,6 +697,10 @@ class const _AddReactionButton({
         onPressed: !account.isGuest
             ? () async {
                 if (note.id.isEmpty) return;
+                if (!canAddReactionWithPolicy(i, note)) {
+                  showReactionLimitMessage(ref.context, i);
+                  return;
+                }
                 final settings = ref.read(generalSettingsNotifierProvider);
                 final confirmBeforeReact =
                     note.reactionAcceptance == ReactionAcceptance.likeOnly
