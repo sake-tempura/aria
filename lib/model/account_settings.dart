@@ -3,6 +3,7 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../constant/default_pinned_emojis.dart';
 import 'image_compression_level.dart';
+import 'watermark.dart';
 
 part 'account_settings.freezed.dart';
 part 'account_settings.g.dart';
@@ -36,6 +37,8 @@ class const AccountSettings({
   final ImageCompressionLevel defaultImageCompressionLevel =
       ImageCompressionLevel.medium,
   final bool keepOriginalFilename = true,
+  final List<WatermarkPreset> watermarkPresets = const [],
+  final String? defaultWatermarkPresetId,
 
   // Mute
   final List<MuteWord> mutedWords = const [],

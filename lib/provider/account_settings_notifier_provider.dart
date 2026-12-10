@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../model/account.dart';
 import '../model/account_settings.dart';
 import '../model/image_compression_level.dart';
+import '../model/watermark.dart';
 import 'shared_preferences_provider.dart';
 
 part 'account_settings_notifier_provider.g.dart';
@@ -144,6 +145,23 @@ class AccountSettingsNotifier extends _$AccountSettingsNotifier {
       defaultImageCompressionLevel: level,
       keepOriginalUploading: level == ImageCompressionLevel.none,
     );
+    await _save();
+  }
+
+  Future<void> setWatermarkPresets(List<WatermarkPreset> presets) async {
+    final defaultId = state.defaultWatermarkPresetId;
+    state = state.copyWith(
+      watermarkPresets: presets,
+      defaultWatermarkPresetId:
+          defaultId != null && presets.any((preset) => preset.id == defaultId)
+          ? defaultId
+          : null,
+    );
+    await _save();
+  }
+
+  Future<void> setDefaultWatermarkPresetId(String? presetId) async {
+    state = state.copyWith(defaultWatermarkPresetId: presetId);
     await _save();
   }
 

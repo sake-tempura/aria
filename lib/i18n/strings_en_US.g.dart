@@ -2090,6 +2090,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Suspended'
 	String get earthquakeWarningStatusSuspended => 'Suspended';
+
+	/// en-US: '{count} layer(s)'
+	String watermarkLayerCount({required Object count}) => '${count} layer(s)';
 }
 
 // Path: misskey

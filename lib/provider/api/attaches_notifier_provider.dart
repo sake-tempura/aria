@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:collection/collection.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -5,11 +9,16 @@ import '../../model/account.dart';
 import '../../model/image_compression_level.dart';
 import '../../model/post_file.dart';
 import '../../util/compress_image.dart';
+import '../../util/edit_image.dart';
 import '../../util/multipart_upload.dart';
 import '../../util/randomize_filename.dart';
+import '../../util/watermark.dart';
 import '../account_settings_notifier_provider.dart';
+import '../cache_manager_provider.dart';
 import '../note_notifier_provider.dart';
+import '../server_url_notifier_provider.dart';
 import 'endpoints_notifier_provider.dart';
+import 'i_notifier_provider.dart';
 import 'misskey_provider.dart';
 
 part 'attaches_notifier_provider.g.dart';
@@ -93,17 +102,69 @@ class AttachesNotifier extends _$AttachesNotifier {
             (settings.keepOriginalUploading
                 ? ImageCompressionLevel.none
                 : settings.defaultImageCompressionLevel);
+        final canEditImage = canEditUploadImageType(file.type);
+        final defaultWatermarkPreset = settings.watermarkPresets
+            .where((preset) => preset.id == settings.defaultWatermarkPresetId)
+            .firstOrNull;
+        final watermarkLayers = file.watermarkDisabled
+            ? null
+            : (file.watermarkLayers ?? defaultWatermarkPreset?.layers);
+        final i = watermarkLayers != null && watermarkLayers.isNotEmpty
+            ? await ref.read(iNotifierProvider(account).future)
+            : null;
+        final needsWatermark =
+            canEditImage &&
+            watermarkLayers != null &&
+            watermarkLayers.isNotEmpty &&
+            (i?.policies?.watermarkAvailable ?? false);
+        final needsCompression =
+            compressionLevel != ImageCompressionLevel.none &&
+            canCompressImageType(file.type);
+        Uint8List? data;
+        var watermarked = false;
+        var effectiveType = file.type;
+        if (needsWatermark || needsCompression) {
+          data = await file.file.readAsBytes();
+        }
+        if (needsWatermark && data != null) {
+          Future<ui.Image?> loadImage(String url) async {
+            try {
+              final imageFile = await ref
+                  .read(cacheManagerProvider)
+                  .getSingleFile(url);
+              return await decodeUiImage(await imageFile.readAsBytes());
+            } catch (_) {
+              return null;
+            }
+          }
+
+          final serverUrl = ref.read(serverUrlNotifierProvider(account.host));
+          final rendered = await renderWatermarkImage(
+            imageData: data,
+            layers: watermarkLayers,
+            imageLoader: loadImage,
+            avatarLoader: i?.avatarUrl == null
+                ? null
+                : () => loadImage(i!.avatarUrl!.toString()),
+            qrDataFallback: i == null
+                ? null
+                : serverUrl.replace(path: 'users/${i.id}').toString(),
+          );
+          if (rendered != null) {
+            data = rendered;
+            watermarked = true;
+            effectiveType = 'image/png';
+          }
+        }
         CompressedImage? compressedImage;
-        if (compressionLevel != ImageCompressionLevel.none &&
-            canCompressImageType(file.type)) {
-          final data = await file.file.readAsBytes();
+        if (needsCompression && data != null) {
           compressedImage = await compressImage(
             data,
-            file.type,
+            effectiveType,
             level: compressionLevel,
           );
         }
-        final uploadData = compressedImage?.data;
+        final uploadData = compressedImage?.data ?? (watermarked ? data : null);
         final useOriginalFile = uploadData == null;
         final totalSize = useOriginalFile
             ? await file.file.length()

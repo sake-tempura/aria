@@ -4,6 +4,7 @@ import 'package:mime/mime.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import 'image_compression_level.dart';
+import 'watermark.dart';
 
 part 'post_file.freezed.dart';
 
@@ -22,6 +23,9 @@ class const LocalPostFile({
   @override final String? comment,
   @override final String? type,
   final ImageCompressionLevel? compressionLevel,
+  final List<WatermarkLayer>? watermarkLayers,
+  final String? watermarkPresetId,
+  final bool watermarkDisabled = false,
   final bool uploading = false,
   final double? uploadProgress,
 }) with _$LocalPostFile implements PostFile {
@@ -31,6 +35,9 @@ class const LocalPostFile({
     bool? isSensitive,
     String? comment,
     ImageCompressionLevel? compressionLevel,
+    List<WatermarkLayer>? watermarkLayers,
+    String? watermarkPresetId,
+    bool watermarkDisabled = false,
   }) {
     return LocalPostFile(
       file: file,
@@ -39,6 +46,9 @@ class const LocalPostFile({
       comment: comment,
       type: lookupMimeType(file.path) ?? 'application/octet-stream',
       compressionLevel: compressionLevel,
+      watermarkLayers: watermarkLayers,
+      watermarkPresetId: watermarkPresetId,
+      watermarkDisabled: watermarkDisabled,
     );
   }
 }
