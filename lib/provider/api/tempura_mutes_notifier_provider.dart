@@ -44,22 +44,22 @@ class QuoteMutesNotifier extends _$QuoteMutesNotifier {
   }
 
   Future<void> create(String userId, {DateTime? expiresAt}) async {
-    await _misskey.quoteMute.create(
+    final misskey = ref.read(misskeyProvider(account));
+    await misskey.quoteMute.create(
       QuoteMuteCreateRequest(userId: userId, expiresAt: expiresAt),
     );
-    ref.invalidateSelf();
   }
 
   Future<void> deleteByUserId(String userId) async {
+    final misskey = ref.read(misskeyProvider(account));
     String? untilId;
     while (true) {
-      final items = await _misskey.quoteMute.list(
+      final items = await misskey.quoteMute.list(
         QuoteMuteListRequest(untilId: untilId, limit: 100),
       );
       final item = items.firstWhereOrNull((item) => item.muteeId == userId);
       if (item != null) {
-        await _misskey.quoteMute.delete(QuoteMuteDeleteRequest(userId: userId));
-        ref.invalidateSelf();
+        await misskey.quoteMute.delete(QuoteMuteDeleteRequest(userId: userId));
         return;
       }
       if (items.length < 100) return;
@@ -119,25 +119,24 @@ class AvatarDecorationMutingsNotifier
   }
 
   Future<void> create(String userId, {DateTime? expiresAt}) async {
-    await _misskey.avatarDecorationMuting.create(
+    final misskey = ref.read(misskeyProvider(account));
+    await misskey.avatarDecorationMuting.create(
       AvatarDecorationMutingCreateRequest(userId: userId, expiresAt: expiresAt),
     );
-    ref.invalidateSelf();
   }
 
   Future<void> deleteByUserId(String userId) async {
+    final misskey = ref.read(misskeyProvider(account));
     String? untilId;
     while (true) {
-      final items = await _misskey.avatarDecorationMuting.list(
+      final items = await misskey.avatarDecorationMuting.list(
         AvatarDecorationMutingListRequest(untilId: untilId, limit: 100),
       );
       final item = items.firstWhereOrNull((item) => item.muteeId == userId);
       if (item != null) {
-        await _misskey.avatarDecorationMuting.delete(
+        await misskey.avatarDecorationMuting.delete(
           AvatarDecorationMutingDeleteRequest(userId: userId),
         );
-        ref.invalidateSelf();
-        ref.invalidate(avatarDecorationMutedUserIdsProvider(account));
         return;
       }
       if (items.length < 100) return;

@@ -428,15 +428,26 @@ class const UserSheet({
                         ListTile(
                           leading: const Icon(Icons.format_quote),
                           title: Text(t.aria.quoteUnmute),
-                          onTap: () => futureWithDialog(
-                            context,
-                            ref
-                                .read(
-                                  quoteMutesNotifierProvider(account).notifier,
-                                )
-                                .deleteByUserId(userId)
-                                .then((_) => ()),
-                          ),
+                          onTap: () async {
+                            final result = await futureWithDialog(
+                              context,
+                              ref
+                                  .read(
+                                    quoteMutesNotifierProvider(
+                                      account,
+                                    ).notifier,
+                                  )
+                                  .deleteByUserId(userId)
+                                  .then((_) => true),
+                            );
+                            if (!context.mounted || !(result ?? false)) return;
+                            ref.invalidate(
+                              quoteMutesNotifierProvider(account),
+                            );
+                            ref.invalidate(
+                              userNotifierProvider(account, userId: userId),
+                            );
+                          },
                         )
                       else
                         ListTile(
@@ -461,17 +472,29 @@ class const UserSheet({
                         ListTile(
                           leading: const Icon(Icons.hide_image),
                           title: Text(t.aria.avatarDecorationUnmute),
-                          onTap: () => futureWithDialog(
-                            context,
-                            ref
-                                .read(
-                                  avatarDecorationMutingsNotifierProvider(
-                                    account,
-                                  ).notifier,
-                                )
-                                .deleteByUserId(userId)
-                                .then((_) => ()),
-                          ),
+                          onTap: () async {
+                            final result = await futureWithDialog(
+                              context,
+                              ref
+                                  .read(
+                                    avatarDecorationMutingsNotifierProvider(
+                                      account,
+                                    ).notifier,
+                                  )
+                                  .deleteByUserId(userId)
+                                  .then((_) => true),
+                            );
+                            if (!context.mounted || !(result ?? false)) return;
+                            ref.invalidate(
+                              avatarDecorationMutingsNotifierProvider(account),
+                            );
+                            ref.invalidate(
+                              avatarDecorationMutedUserIdsProvider(account),
+                            );
+                            ref.invalidate(
+                              userNotifierProvider(account, userId: userId),
+                            );
+                          },
                         )
                       else
                         ListTile(

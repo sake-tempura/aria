@@ -55,7 +55,7 @@ final class NotificationsNotifierProvider
 }
 
 String _$notificationsNotifierHash() =>
-    r'f9e45212ad6cb26eced89d9f60d8e124b4bbd093';
+    r'd51abe3272e49e2ba0282057680caa84703d2af5';
 
 final class NotificationsNotifierFamily extends $Family
     with

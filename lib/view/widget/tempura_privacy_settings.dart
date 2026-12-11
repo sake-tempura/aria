@@ -177,6 +177,17 @@ class const TempuraPrivacySettings({super.key, required final Account account})
               '/settings/accounts/$account/privacy/follow-history',
             ),
           ),
+        if (_hasParameter(ref, 'carefulBot'))
+          SwitchListTile(
+            title: Text(t.aria.carefulBot),
+            subtitle: Text(t.aria.carefulBotDescription),
+            value: i.carefulBot,
+            onChanged: (value) => update(
+              ref
+                  .read(iNotifierProvider(account).notifier)
+                  .setCarefulBot(value),
+            ),
+          ),
         if (_hasParameter(ref, 'autoRejectFollowRequest'))
           SwitchListTile(
             title: Text(t.aria.autoRejectFollowRequest),
