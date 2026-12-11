@@ -6,7 +6,6 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tempura/llm_settings.dart';
-import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/llm/llm_service_provider.dart';
 import '../../provider/llm/llm_settings_notifier_provider.dart';
@@ -15,7 +14,6 @@ import '../../util/future_with_dialog.dart';
 import '../../util/llm.dart';
 import '../../util/notification_digest.dart';
 import '../dialog/notification_digest_dialog.dart';
-import '../widget/follow_requests_list_view.dart';
 import '../widget/notifications_list_view.dart';
 import '../widget/timeline_list_view.dart';
 
@@ -23,13 +21,11 @@ class const NotificationsPage({super.key, required final Account account})
     extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final i = ref.watch(iNotifierProvider(account)).value;
-    final isLocked = i?.isLocked ?? false;
     final capabilities = ref.watch(tempuraCapabilitiesProvider(account)).value;
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
     final canUseLlm = canUseLlmMode(llmSettings.mode, capabilities);
     return DefaultTabController(
-      length: 3 + (isLocked ? 1 : 0),
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(t.misskey.notifications),
@@ -121,7 +117,6 @@ class const NotificationsPage({super.key, required final Account account})
               Tab(text: t.misskey.all),
               Tab(text: t.misskey.mentions),
               Tab(text: t.misskey.directNotes),
-              if (isLocked) Tab(text: t.misskey.followRequests),
             ],
           ),
         ),
@@ -130,7 +125,6 @@ class const NotificationsPage({super.key, required final Account account})
             NotificationsListView(account: account),
             TimelineListView(tabSettings: TabSettings.mention(account)),
             TimelineListView(tabSettings: TabSettings.direct(account)),
-            if (isLocked) FollowRequestsListView(account: account),
           ],
         ),
       ),
