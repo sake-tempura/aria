@@ -850,6 +850,47 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get alreadyReacted => 'このノートにはすでに同じリアクションを付けています';
 	@override String get tooManyReactions => 'このノートにはこれ以上リアクションを追加できません';
 	@override String get notReacted => 'このノートにはこのリアクションを付けていません';
+	@override String get tlDigest => 'TLダイジェスト';
+	@override String get tlDigestDescription => '設定したLLMでタイムライン上の注目話題を要約します。';
+	@override String get tlDigestOpen => 'TLダイジェストを開く';
+	@override String get tlDigestSettings => 'TLダイジェスト設定';
+	@override String get tlDigestRunRecent => '直近24時間を要約';
+	@override String get tlDigestRunSinceLastUse => '前回利用時から要約';
+	@override String get tlDigestGenerating => 'ダイジェストを生成中…';
+	@override String tlDigestPendingCount({required Object count}) => '前回利用時から${count}件';
+	@override String tlDigestPendingCountTruncated({required Object count}) => '前回利用時から${count}件以上';
+	@override String get tlDigestResultEmpty => '注目すべき話題は見つかりませんでした。';
+	@override String tlDigestNoteCount({required Object count}) => '${count}件を解析';
+	@override String get tlDigestScanTruncated => '期間の開始地点に到達する前に走査を終了しました。';
+	@override String get tlDigestConfigError => 'ダイジェストを生成する前にLLM設定を行ってください。';
+	@override String get tlDigestOpenLlmSettings => 'LLM設定を開く';
+	@override String get tlDigestSettingsChanged => '送信前にTLダイジェストまたはLLM設定が変更されたため、生成を中止しました。';
+	@override String get tlDigestInvalidResponse => 'LLM応答を解析できませんでした。';
+	@override String get tlDigestSinceLastUseUnavailable => '前回の利用時刻がありません。直近24時間を使用してください。';
+	@override String get tlDigestAbsenceThreshold => '不在とみなす時間（分）';
+	@override String get tlDigestAutoGenerate => '不在後に自動生成する';
+	@override String get tlDigestVisibilities => '対象の公開範囲';
+	@override String get tlDigestVisibilityPublic => 'パブリック';
+	@override String get tlDigestVisibilityPublicNonLtl => 'パブリック（LTL非掲載）';
+	@override String get tlDigestVisibilityHome => 'ホーム';
+	@override String get tlDigestVisibilityFollowers => 'フォロワー';
+	@override String get tlDigestFollowersConsent => 'このLLM送信先へのフォロワー限定投稿の送信を許可';
+	@override String get tlDigestFollowersConsentDescription => 'LLM送信先が変わるたびに同意が必要です。オフにすると同意を撤回できます。';
+	@override String get tlDigestFollowersConsentGranted => '現在のLLM送信先で許可済み';
+	@override String get tlDigestFollowersConsentNotGranted => '現在のLLM送信先では未許可';
+	@override String get tlDigestCwMode => 'CW付き投稿';
+	@override String get tlDigestCwModeCwOnly => 'CWラベルのみ送信';
+	@override String get tlDigestCwModeExclude => 'CW付き投稿を除外';
+	@override String get tlDigestCwModeInclude => 'CWラベルと本文を送信';
+	@override String get tlDigestIncludeRenotes => 'リノートを含める';
+	@override String get tlDigestUserFilterMode => 'ユーザーフィルター';
+	@override String get tlDigestUserFilterOff => 'オフ';
+	@override String get tlDigestUserFilterBlock => '指定ユーザーを除外';
+	@override String get tlDigestUserFilterAllow => '指定ユーザーのみ含める';
+	@override String get tlDigestUserIds => 'ユーザーID';
+	@override String get tlDigestUserIdsDescription => '対象に含めるまたは除外するユーザーを選択します。';
+	@override String get tlDigestPrompt => '追加のダイジェスト指示';
+	@override String get tlDigestMaxNotes => '解析する最大投稿数';
 }
 
 // Path: misskey

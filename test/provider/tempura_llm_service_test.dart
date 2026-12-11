@@ -169,6 +169,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
+    var verifications = 0;
     final result = await container
         .read(tempuraLlmServiceProvider(account))
         .generate(
@@ -177,10 +178,12 @@ void main() {
           fileUris: [
             'http://${InternetAddress.loopbackIPv4.address}:${server.port}/image.png',
           ],
+          verifyBeforeSend: () => verifications++,
         );
 
     expect(result, 'direct result');
     expect(payloads, hasLength(2));
+    expect(verifications, 2);
     final payload = payloads.first;
     expect(payloads[1], payload);
     expect(payload['model'], 'direct-model');

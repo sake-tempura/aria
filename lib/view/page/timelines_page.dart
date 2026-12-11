@@ -24,6 +24,7 @@ import '../../provider/misskey_colors_provider.dart';
 import '../../provider/misskey_sfx_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_recommended_preferences_provider.dart';
+import '../../provider/tempura/tl_digest_settings_notifier_provider.dart';
 import '../../provider/timeline_center_notifier_provider.dart';
 import '../../provider/timeline_notes_queue_notifier_provider.dart';
 import '../../provider/timeline_scroll_controller_provider.dart';
@@ -128,6 +129,39 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
       }
     });
     final account = tabSettings?.account;
+    useEffect(() {
+      if (account == null || account.isGuest) return null;
+      void evaluateActive() {
+        unawaited(
+          ref
+              .read(tempuraTlDigestActivityNotifierProvider(account).notifier)
+              .evaluateActive(),
+        );
+      }
+
+      void touchBackground() {
+        unawaited(
+          ref
+              .read(tempuraTlDigestActivityNotifierProvider(account).notifier)
+              .touchBackground(),
+        );
+      }
+
+      final observer = _TlDigestActivityObserver(
+        onForeground: evaluateActive,
+        onBackground: touchBackground,
+      );
+      evaluateActive();
+      final heartbeat = Timer.periodic(
+        const Duration(minutes: 1),
+        (_) => evaluateActive(),
+      );
+      WidgetsBinding.instance.addObserver(observer);
+      return () {
+        heartbeat.cancel();
+        WidgetsBinding.instance.removeObserver(observer);
+      };
+    }, [account]);
     final recommendations = account != null && !account.isGuest
         ? ref.watch(serverRecommendedPreferencesProvider(account))
         : null;
@@ -784,5 +818,23 @@ class const _TimelinesPageScrollPhysics({
       minFlingDistance: minFlingDistance,
       minFlingVelocity: minFlingVelocity,
     );
+  }
+}
+
+class _TlDigestActivityObserver extends WidgetsBindingObserver {
+  new({required this.onForeground, required this.onBackground});
+
+  final void Function() onForeground;
+  final void Function() onBackground;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      onForeground();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      onBackground();
+    }
   }
 }

@@ -60,7 +60,7 @@ final class ReactionPendingNotifierProvider
 }
 
 String _$reactionPendingNotifierHash() =>
-    r'0c59666a470fead487e2e1a1011bc82f58b5ff1f';
+    r'74ad1c51abd6338b5ecfb65a4d86735a3ed4be2f';
 
 final class ReactionPendingNotifierFamily extends $Family
     with
