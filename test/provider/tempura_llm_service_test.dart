@@ -206,6 +206,37 @@ void main() {
     );
   });
 
+  test('api key provider remains readable after future resolution', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        tempuraLlmApiKeyNotifierProvider(
+          account,
+          'https://llm.example/v1',
+        ).overrideWithBuild((_, _) => 'user-api-key'),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final key = await container.read(
+      tempuraLlmApiKeyNotifierProvider(
+        account,
+        'https://llm.example/v1',
+      ).future,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(key, 'user-api-key');
+    expect(
+      container
+          .read(
+            tempuraLlmApiKeyNotifierProvider(account, 'https://llm.example/v1'),
+          )
+          .asData
+          ?.value,
+      'user-api-key',
+    );
+  });
+
   test(
     'server-relayed mode requires its own privacy acknowledgement',
     () async {
