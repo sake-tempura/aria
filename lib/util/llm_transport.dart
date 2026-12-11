@@ -182,12 +182,15 @@ Future<T> withLlmRetry<T>({
   required Future<T> Function(CancelToken cancelToken) request,
   required bool idempotent,
   required Duration totalTimeout,
+  CancelToken? callerCancelToken,
   void Function()? verifyBeforeAttempt,
   Future<void> Function(Duration delay)? sleep,
   Random? random,
 }) async {
   final stopwatch = Stopwatch()..start();
   for (var attempt = 0; attempt < llmMaxAttempts; attempt++) {
+    final callerCancelError = callerCancelToken?.cancelError;
+    if (callerCancelError != null) throw callerCancelError;
     verifyBeforeAttempt?.call();
     final remaining = totalTimeout - stopwatch.elapsed;
     if (remaining <= Duration.zero) {
@@ -195,14 +198,26 @@ Future<T> withLlmRetry<T>({
     }
     final cancelToken = CancelToken();
     final completer = Completer<T>();
+    if (callerCancelToken != null) {
+      unawaited(
+        callerCancelToken.whenCancel.then((cancelError) {
+          if (!cancelToken.isCancelled) {
+            cancelToken.cancel(cancelError.error);
+          }
+          if (!completer.isCompleted) {
+            completer.completeError(cancelError);
+          }
+        }),
+      );
+    }
     final timer = Timer(remaining, () {
-      if (!cancelToken.isCancelled) {
-        cancelToken.cancel('LLM request timeout');
-      }
       if (!completer.isCompleted) {
         completer.completeError(
           TimeoutException('LLM request timeout', totalTimeout),
         );
+      }
+      if (!cancelToken.isCancelled) {
+        cancelToken.cancel('LLM request timeout');
       }
     });
     unawaited(() async {
@@ -218,6 +233,9 @@ Future<T> withLlmRetry<T>({
     try {
       return await completer.future;
     } catch (error) {
+      if (error is DioException && error.type == DioExceptionType.cancel) {
+        rethrow;
+      }
       final status = error is DioException
           ? error.response?.statusCode ?? 0
           : 0;
@@ -236,7 +254,16 @@ Future<T> withLlmRetry<T>({
       final delay = Duration(milliseconds: delayMs);
       if (totalTimeout - stopwatch.elapsed <= delay) rethrow;
       if (delay > Duration.zero) {
-        await (sleep ?? Future.delayed).call(delay);
+        if (sleep != null) {
+          await sleep(delay);
+        } else if (callerCancelToken != null) {
+          await Future.any<void>([
+            Future<void>.delayed(delay),
+            callerCancelToken.whenCancel.then((_) {}),
+          ]);
+        } else {
+          await Future<void>.delayed(delay);
+        }
       }
     } finally {
       timer.cancel();

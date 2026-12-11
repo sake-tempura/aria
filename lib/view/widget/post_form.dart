@@ -1204,12 +1204,13 @@ Future<void> improvePostDraftWithLlm({
 
   while (true) {
     final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
-    final result = await futureWithDialog(
+    final result = await futureWithCancelableDialog(
       uiContext,
-      llmService.generate(
+      (cancelToken) => llmService.generate(
         text: text,
         prompt: tempuraLlmPrompt(settings, styleKey),
         purpose: 'text-transform',
+        cancelToken: cancelToken,
       ),
       overlayState: overlayState,
     );
@@ -1300,45 +1301,43 @@ Future<void> reviewPostDraftWithLlm({
   );
   if (!uiContext.mounted || !confirmed) return;
   final mediaFiles = selectPostReviewMediaFiles(files);
-  final review = await futureWithDialog(
-    uiContext,
-    Future(() async {
-      final response = await llmService.generate(
-        text: buildPostReviewUserContent(
-          text: draft.text ?? '',
-          cw: draft.cw,
-          files: mediaFiles,
-        ),
-        prompt: buildPostReviewPrompt(),
-        purpose: 'post-review',
-        fileUris: sendImageUris
-            ? mediaFiles.map((media) => media.file.url).toList()
-            : null,
-      );
-      final parsed = parsePostReviewResponse(response);
-      if (parsed == null) {
-        throw const TempuraLlmException('invalid post review response');
-      }
-      final altTargetIndexes = mediaFiles
-          .where(
-            (media) =>
-                (media.file.comment?.trim().isNotEmpty ?? false) == false,
-          )
-          .map((media) => media.fileIndex)
-          .toSet();
-      return PostReviewResult(
-        summary: parsed.summary,
-        suggestions: parsed.suggestions,
-        cw: parsed.cw,
-        altTexts: sendImageUris
-            ? parsed.altTexts
-                  .where((alt) => altTargetIndexes.contains(alt.fileIndex))
-                  .toList()
-            : const [],
-      );
-    }),
-    overlayState: overlayState,
-  );
+  final review = await futureWithCancelableDialog(uiContext, (
+    cancelToken,
+  ) async {
+    final response = await llmService.generate(
+      text: buildPostReviewUserContent(
+        text: draft.text ?? '',
+        cw: draft.cw,
+        files: mediaFiles,
+      ),
+      prompt: buildPostReviewPrompt(),
+      purpose: 'post-review',
+      fileUris: sendImageUris
+          ? mediaFiles.map((media) => media.file.url).toList()
+          : null,
+      cancelToken: cancelToken,
+    );
+    final parsed = parsePostReviewResponse(response);
+    if (parsed == null) {
+      throw const TempuraLlmException('invalid post review response');
+    }
+    final altTargetIndexes = mediaFiles
+        .where(
+          (media) => (media.file.comment?.trim().isNotEmpty ?? false) == false,
+        )
+        .map((media) => media.fileIndex)
+        .toSet();
+    return PostReviewResult(
+      summary: parsed.summary,
+      suggestions: parsed.suggestions,
+      cw: parsed.cw,
+      altTexts: sendImageUris
+          ? parsed.altTexts
+                .where((alt) => altTargetIndexes.contains(alt.fileIndex))
+                .toList()
+          : const [],
+    );
+  }, overlayState: overlayState);
   if (!uiContext.mounted || review == null) {
     return;
   }

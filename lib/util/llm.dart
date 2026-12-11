@@ -129,9 +129,9 @@ Future<void> showNoteLlmSummary({
     localOnly: note.localOnly,
   );
   if (!uiContext.mounted || !confirmed) return;
-  final result = await futureWithDialog(
+  final result = await futureWithCancelableDialog(
     uiContext,
-    llmService.generate(
+    (cancelToken) => llmService.generate(
       text: text,
       prompt: () {
         final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
@@ -142,6 +142,7 @@ Future<void> showNoteLlmSummary({
       }(),
       purpose: 'note-summary',
       fileUris: fileUris.isEmpty ? null : fileUris,
+      cancelToken: cancelToken,
     ),
     overlayState: overlayState,
   );
@@ -251,15 +252,16 @@ Future<void> showUserProfileLlmSummary({
   );
   if (!uiContext.mounted || !confirmed) return;
   final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
-  final result = await futureWithDialog(
+  final result = await futureWithCancelableDialog(
     uiContext,
-    llmService.generate(
+    (cancelToken) => llmService.generate(
       text: input.userContent,
       prompt: tempuraLlmPromptWithSystem(
         settings,
         tempuraLlmPrompt(settings, tempuraLlmProfileSummaryPromptKey),
       ),
       purpose: 'profile-summary',
+      cancelToken: cancelToken,
     ),
     overlayState: overlayState,
   );

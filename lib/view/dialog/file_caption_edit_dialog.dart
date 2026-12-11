@@ -158,15 +158,16 @@ class const FileCaptionEditDialog({
               );
               if (!context.mounted || !confirmed) return;
               final driveFile = (file as DrivePostFile).file;
-              final result = await futureWithDialog(
+              final result = await futureWithCancelableDialog(
                 context,
-                ref
+                (cancelToken) => ref
                     .read(tempuraLlmServiceProvider(account))
                     .generate(
                       text: 'Generate concise alt text for this image. Describe visible content objectively and do not identify people.',
                       prompt: 'Return only alt text suitable for a Misskey image caption, without a leading "ALT" label.',
                       purpose: 'other',
                       fileUris: [driveFile.url],
+                      cancelToken: cancelToken,
                     ),
               );
               if (result != null && result.trim().isNotEmpty) {

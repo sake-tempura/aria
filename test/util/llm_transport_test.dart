@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:aria/util/llm_transport.dart';
@@ -269,6 +270,63 @@ void main() {
       expect(verifications, 2);
     });
 
+    test('forwards caller cancellation without retrying', () async {
+      final callerCancelToken = CancelToken();
+      CancelToken? attemptCancelToken;
+      var calls = 0;
+      final result = withLlmRetry(
+        request: (cancelToken) {
+          calls++;
+          attemptCancelToken = cancelToken;
+          return Completer<String>().future;
+        },
+        idempotent: true,
+        totalTimeout: const Duration(seconds: 10),
+        callerCancelToken: callerCancelToken,
+        sleep: (_) async {},
+        random: ZeroRandom(),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      callerCancelToken.cancel('cancelled by user');
+
+      await expectLater(
+        result,
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
+      expect(attemptCancelToken?.isCancelled, isTrue);
+      expect(calls, 1);
+    });
+
+    test(
+      'does not start a request when caller token is already cancelled',
+      () async {
+        final callerCancelToken = CancelToken()..cancel('cancelled by user');
+        var calls = 0;
+
+        await expectLater(
+          withLlmRetry(
+            request: (_) {
+              calls++;
+              return Future.value('ok');
+            },
+            idempotent: true,
+            totalTimeout: const Duration(seconds: 10),
+            callerCancelToken: callerCancelToken,
+            sleep: (_) async {},
+            random: ZeroRandom(),
+          ),
+          throwsA(isA<DioException>()),
+        );
+        expect(calls, 0);
+      },
+    );
     test('stops after three attempts', () async {
       var calls = 0;
       await expectLater(
