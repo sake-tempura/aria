@@ -330,6 +330,12 @@ class Translations$aria$en_US {
 		const TextSpan(text: '?'),
 	]);
 
+	/// en-US: 'Require approval for follows from bots'
+	String get carefulBot => 'Require approval for follows from bots';
+
+	/// en-US: 'When enabled, follow requests from bot accounts require approval.'
+	String get carefulBotDescription => 'When enabled, follow requests from bot accounts require approval.';
+
 	/// en-US: 'Category'
 	String get category => 'Category';
 

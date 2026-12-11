@@ -250,6 +250,11 @@ class INotifier extends _$INotifier {
     state = AsyncValue.data(i);
   }
 
+  Future<void> setCarefulBot(bool carefulBot) async {
+    final i = await _misskey.i.update(IUpdateRequest(carefulBot: carefulBot));
+    state = AsyncValue.data(i);
+  }
+
   Future<void> setAutoRejectFollowRequest(bool autoRejectFollowRequest) async {
     final i = await _misskey.i.update(
       IUpdateRequest(autoRejectFollowRequest: autoRejectFollowRequest),

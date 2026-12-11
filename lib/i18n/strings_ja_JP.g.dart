@@ -147,6 +147,8 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 		name,
 		const TextSpan(text: 'へのフォロー申請をキャンセルしますか？'),
 	]);
+	@override String get carefulBot => 'Botからのフォローを承認制にする';
+	@override String get carefulBotDescription => 'この設定を有効にすると、Botからのフォローリクエストを承認制にします。';
 	@override String get category => 'カテゴリ';
 	@override String get channelFilter => 'チャンネルフィルター';
 	@override String get checkInviteCode => '招待コードを確認';

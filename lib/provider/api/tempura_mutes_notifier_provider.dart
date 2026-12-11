@@ -47,7 +47,6 @@ class QuoteMutesNotifier extends _$QuoteMutesNotifier {
     await _misskey.quoteMute.create(
       QuoteMuteCreateRequest(userId: userId, expiresAt: expiresAt),
     );
-    ref.invalidateSelf();
   }
 
   Future<void> deleteByUserId(String userId) async {
@@ -59,7 +58,6 @@ class QuoteMutesNotifier extends _$QuoteMutesNotifier {
       final item = items.firstWhereOrNull((item) => item.muteeId == userId);
       if (item != null) {
         await _misskey.quoteMute.delete(QuoteMuteDeleteRequest(userId: userId));
-        ref.invalidateSelf();
         return;
       }
       if (items.length < 100) return;
@@ -122,7 +120,6 @@ class AvatarDecorationMutingsNotifier
     await _misskey.avatarDecorationMuting.create(
       AvatarDecorationMutingCreateRequest(userId: userId, expiresAt: expiresAt),
     );
-    ref.invalidateSelf();
   }
 
   Future<void> deleteByUserId(String userId) async {
@@ -136,7 +133,6 @@ class AvatarDecorationMutingsNotifier
         await _misskey.avatarDecorationMuting.delete(
           AvatarDecorationMutingDeleteRequest(userId: userId),
         );
-        ref.invalidateSelf();
         ref.invalidate(avatarDecorationMutedUserIdsProvider(account));
         return;
       }

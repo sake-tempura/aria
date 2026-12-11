@@ -119,7 +119,19 @@ class const TempuraUserMuteDialog({
               }).then((_) => true),
             );
             if (!context.mounted) return;
-            if (result ?? false) context.pop();
+            if (result ?? false) {
+              switch (type) {
+                case TempuraUserMuteType.quote:
+                  ref.invalidate(quoteMutesNotifierProvider(account));
+                case TempuraUserMuteType.avatarDecoration:
+                  ref.invalidate(
+                    avatarDecorationMutingsNotifierProvider(account),
+                  );
+                  ref.invalidate(avatarDecorationMutedUserIdsProvider(account));
+                case TempuraUserMuteType.renote:
+              }
+              context.pop();
+            }
           },
           child: Text(t.misskey.ok),
         ),

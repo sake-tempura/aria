@@ -55,7 +55,7 @@ final class QuoteMutesNotifierProvider
 }
 
 String _$quoteMutesNotifierHash() =>
-    r'fe0feb984c8fb2d0e8553af416a5cff1e9ae24fa';
+    r'f2022c8a9370d9a95ebef1d6bc1745bb0197af6a';
 
 final class QuoteMutesNotifierFamily extends $Family
     with
@@ -160,7 +160,7 @@ final class AvatarDecorationMutingsNotifierProvider
 }
 
 String _$avatarDecorationMutingsNotifierHash() =>
-    r'114f9d74dca51169109dd3f186a7a923558cef57';
+    r'fbae319d7f7112d8f0779ee4a95453f19d1ac24b';
 
 final class AvatarDecorationMutingsNotifierFamily extends $Family
     with

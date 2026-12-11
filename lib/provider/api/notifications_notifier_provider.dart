@@ -140,7 +140,11 @@ class NotificationsNotifier extends _$NotificationsNotifier {
               .read(misskeyProvider(account))
               .i
               .notificationsGrouped(
-                INotificationsGroupedRequest(untilId: untilId, limit: 20),
+                INotificationsGroupedRequest(
+                  untilId: untilId,
+                  limit: 20,
+                  groupNote: true,
+                ),
               );
         }
       } catch (_) {}
