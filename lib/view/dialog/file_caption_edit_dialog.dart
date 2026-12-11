@@ -33,8 +33,7 @@ class const FileCaptionEditDialog({
     final canGenerateAltText =
         file is DrivePostFile &&
         (file.type?.startsWith('image/') ?? false) &&
-        (llmSettings.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        canUseLlmMode(llmSettings.mode, capabilities);
     final aspectRatio = switch (file) {
       DrivePostFile(
         file: DriveFile(

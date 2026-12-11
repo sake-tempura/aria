@@ -122,9 +122,7 @@ class const NoteFooter({
     final signedIn = !account.isGuest;
     final isMyNoteById = signedIn && appearNote.userId == i?.id;
     final canUseLlm =
-        signedIn &&
-        (llmSettings?.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        signedIn && canUseLlmMode(llmSettings?.mode, capabilities);
     final canUseMakePrivate =
         (capabilities?.makePrivate ?? false) &&
         (i?.policies?.canUseMakePrivate ?? false);
@@ -1166,9 +1164,7 @@ class const _NoteFooterMenuActionButton({
     final signedIn = !account.isGuest;
     final isMyNote = signedIn && note.userId == i?.id;
     final canUseLlm =
-        signedIn &&
-        (llmSettings?.mode == TempuraLlmMode.direct ||
-            (capabilities?.serverLlm ?? false));
+        signedIn && canUseLlmMode(llmSettings?.mode, capabilities);
     final available = isNoteFooterMenuActionAvailable(
       action: action,
       note: note,

@@ -149,7 +149,7 @@ class const TempuraSettingsPage({super.key, required final Account account})
               ),
               featureTile(
                 icon: Icons.smart_toy,
-                title: t.aria.llmServerMode,
+                title: t.aria.llmSettings,
                 serverAvailable: hasEndpoint('notes/llm-gen'),
                 roleAvailable: canUseLlm,
                 location: '$accountPath/llm',

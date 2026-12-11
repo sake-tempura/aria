@@ -83,10 +83,25 @@ class const LlmSettingsPage({super.key, required final Account account})
                   children: [
                     RadioGroup<TempuraLlmMode>(
                       groupValue: settings.mode,
-                      onChanged: (value) {
-                        if (value != null) {
-                          update(settings.copyWith(mode: value));
+                      onChanged: (value) async {
+                        if (value == null) return;
+                        if (value == TempuraLlmMode.serverRelayedUser &&
+                            settings.serverRelayedAcknowledgedAt == null) {
+                          final confirmed = await confirm(
+                            context,
+                            title: Text(t.aria.llmServerRelayedPrivacyTitle),
+                            message: t.aria.llmServerRelayedPrivacyDescription,
+                          );
+                          if (!confirmed) return;
+                          update(
+                            settings.copyWith(
+                              mode: value,
+                              serverRelayedAcknowledgedAt: DateTime.now(),
+                            ),
+                          );
+                          return;
                         }
+                        update(settings.copyWith(mode: value));
                       },
                       child: Column(
                         children: [
@@ -105,10 +120,20 @@ class const LlmSettingsPage({super.key, required final Account account})
                             title: Text(t.aria.llmDirectMode),
                             subtitle: Text(t.aria.llmDirectModeDescription),
                           ),
+                          RadioListTile<TempuraLlmMode>(
+                            value: TempuraLlmMode.serverRelayedUser,
+                            enabled: capabilities?.relayedUserLlm ?? false,
+                            title: Text(t.aria.llmServerRelayedMode),
+                            subtitle: Text(
+                              (capabilities?.relayedUserLlm ?? false)
+                                  ? t.aria.llmServerRelayedModeDescription
+                                  : t.aria.llmServerModeUnavailable,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    if (settings.mode == TempuraLlmMode.direct) ...[
+                    if (isUserConfiguredLlmMode(settings.mode)) ...[
                       ListTile(
                         leading: const Icon(Icons.link),
                         title: Text(t.aria.llmBaseUrl),
@@ -142,6 +167,34 @@ class const LlmSettingsPage({super.key, required final Account account})
                             _editApiKey(context, ref, settings.baseUrl),
                       ),
                     ],
+                    if (settings.mode == TempuraLlmMode.serverRelayedUser)
+                      ListTile(
+                        leading: Icon(
+                          settings.serverRelayedAcknowledgedAt != null
+                              ? Icons.privacy_tip
+                              : Icons.warning,
+                        ),
+                        title: Text(t.aria.llmServerRelayedPrivacyTitle),
+                        subtitle: Text(
+                          settings.serverRelayedAcknowledgedAt != null
+                              ? t.aria.llmPrivacyAcknowledged
+                              : t.aria.llmServerRelayedPrivacyDescription,
+                        ),
+                        onTap: () async {
+                          final confirmed = await confirm(
+                            context,
+                            title: Text(t.aria.llmServerRelayedPrivacyTitle),
+                            message: t.aria.llmServerRelayedPrivacyDescription,
+                          );
+                          if (confirmed) {
+                            update(
+                              settings.copyWith(
+                                serverRelayedAcknowledgedAt: DateTime.now(),
+                              ),
+                            );
+                          }
+                        },
+                      ),
                     ListTile(
                       leading: const Icon(Icons.smart_toy),
                       title: Text(t.aria.llmModel),

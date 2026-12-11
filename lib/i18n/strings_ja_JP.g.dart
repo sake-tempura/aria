@@ -362,6 +362,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmServerMode => 'サーバー提供LLM';
 	@override String get llmServerModeDescription => 'このMisskeyサーバーに設定されたLLMサービスを使います';
 	@override String get llmServerModeUnavailable => 'このサーバーまたはロールでは利用できません';
+	@override String get llmServerRelayedMode => 'サーバー経由のユーザーLLM';
+	@override String get llmServerRelayedModeDescription => 'APIキーとリクエストをこのMisskeyサーバー経由で設定したAPIへ送信します';
+	@override String get llmServerRelayedPrivacyTitle => 'サーバー経由のユーザーLLMを使いますか？';
+	@override String get llmServerRelayedPrivacyDescription => 'APIキー、プロンプト、ノート本文、画像URLがこのMisskeyサーバーを経由して送信されます。サーバー運営者を信頼できる場合だけ使用してください。';
 	@override String get llmSettings => 'LLM';
 	@override String get llmSummarize => 'LLMで要約';
 	@override String get llmSummary => 'LLM要約';
