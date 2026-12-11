@@ -881,6 +881,57 @@ class Translations$aria$en_US {
 	/// en-US: 'Improve draft with LLM'
 	String get llmImproveDraft => 'Improve draft with LLM';
 
+	/// en-US: 'Transformation style'
+	String get llmTransformStyle => 'Transformation style';
+
+	/// en-US: 'Long'
+	String get llmTransformLong => 'Long';
+
+	/// en-US: 'Short'
+	String get llmTransformShort => 'Short';
+
+	/// en-US: 'Simple'
+	String get llmTransformSimple => 'Simple';
+
+	/// en-US: 'Casual'
+	String get llmTransformCasual => 'Casual';
+
+	/// en-US: 'Professional'
+	String get llmTransformProfessional => 'Professional';
+
+	/// en-US: 'Cat-like'
+	String get llmTransformCat => 'Cat-like';
+
+	/// en-US: 'Custom'
+	String get llmTransformCustom => 'Custom';
+
+	/// en-US: 'Transformation result'
+	String get llmTransformResult => 'Transformation result';
+
+	/// en-US: 'LLM prompts'
+	String get llmPromptSettings => 'LLM prompts';
+
+	/// en-US: 'Common system prompt'
+	String get llmSystemPrompt => 'Common system prompt';
+
+	/// en-US: 'Note summary prompt'
+	String get llmNoteSummaryPrompt => 'Note summary prompt';
+
+	/// en-US: 'Profile summary prompt'
+	String get llmProfileSummaryPrompt => 'Profile summary prompt';
+
+	/// en-US: 'Number of recent notes'
+	String get llmProfileNotesLimit => 'Number of recent notes';
+
+	/// en-US: 'Enter a number from 1 to 1000'
+	String get llmProfileNotesLimitInvalid => 'Enter a number from 1 to 1000';
+
+	/// en-US: 'Include followers-only notes'
+	String get llmProfileIncludeFollowers => 'Include followers-only notes';
+
+	/// en-US: 'Followers-only note text is sent to the configured LLM only after confirmation.'
+	String get llmProfileIncludeFollowersDescription => 'Followers-only note text is sent to the configured LLM only after confirmation.';
+
 	/// en-US: 'Maximum output tokens'
 	String get llmMaxOutputTokens => 'Maximum output tokens';
 

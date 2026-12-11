@@ -44,6 +44,10 @@ void main() {
     () async {
       final dio = Dio();
       final dioAdapter = DioAdapter(dio: dio);
+      final expectedPrompt = tempuraLlmPromptWithSystem(
+        relayedSettings,
+        'summarize',
+      );
       dioAdapter.onPost(
         'notes/llm-gen',
         (server) => server.reply(200, {
@@ -55,7 +59,7 @@ void main() {
         }),
         data: {
           'text': 'note text',
-          'prompt': 'summarize',
+          'prompt': expectedPrompt,
           'baseUrl': 'https://llm.example/v1',
           'apiKey': 'user-api-key',
           'model': 'user-model',
@@ -146,5 +150,35 @@ void main() {
     expect(decoded.mode, TempuraLlmMode.serverRelayedUser);
     expect(decoded.serverRelayedAcknowledgedAt, acknowledgedAt);
     expect(isUserConfiguredLlmMode(decoded.mode), isTrue);
+  });
+
+  test('llm settings preserve prompt overrides', () {
+    final settings = relayedSettings.copyWith(
+      promptOverrides: const {
+        tempuraLlmSystemPromptKey: 'custom system',
+        tempuraLlmNoteLongPromptKey: 'custom transform',
+      },
+    );
+    final decoded = TempuraLlmSettings.decode(settings.encode());
+
+    expect(decoded.promptOverrides, settings.promptOverrides);
+    expect(
+      tempuraLlmPrompt(decoded, tempuraLlmSystemPromptKey),
+      'custom system',
+    );
+    expect(
+      tempuraLlmPromptWithSystem(decoded, 'purpose prompt'),
+      'purpose prompt\n\ncustom system',
+    );
+  });
+
+  test('llm prompt falls back to Tempura defaults', () {
+    const settings = TempuraLlmSettings();
+
+    expect(
+      tempuraLlmPrompt(settings, tempuraLlmNoteLongPromptKey),
+      '以下の文章を長文にしてください。',
+    );
+    expect(tempuraLlmPrompt(settings, tempuraLlmNoteCustomPromptKey), isEmpty);
   });
 }

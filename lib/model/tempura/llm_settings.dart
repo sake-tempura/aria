@@ -18,6 +18,57 @@ bool canUseLlmMode(TempuraLlmMode? mode, TempuraCapabilities? capabilities) {
   };
 }
 
+const tempuraLlmSystemPromptKey = 'system';
+const tempuraLlmNoteSummaryPromptKey = 'noteSummary';
+const tempuraLlmProfileSummaryPromptKey = 'profileSummary';
+const tempuraLlmNoteLongPromptKey = 'noteLong';
+const tempuraLlmNoteShortPromptKey = 'noteShort';
+const tempuraLlmNoteSimplePromptKey = 'noteSimple';
+const tempuraLlmNoteCasualPromptKey = 'noteCasual';
+const tempuraLlmNoteProfessionalPromptKey = 'noteProfessional';
+const tempuraLlmNoteCatPromptKey = 'noteCat';
+const tempuraLlmNoteCustomPromptKey = 'noteCustom';
+
+const tempuraLlmTransformationPromptKeys = [
+  tempuraLlmNoteLongPromptKey,
+  tempuraLlmNoteShortPromptKey,
+  tempuraLlmNoteSimplePromptKey,
+  tempuraLlmNoteCasualPromptKey,
+  tempuraLlmNoteProfessionalPromptKey,
+  tempuraLlmNoteCatPromptKey,
+  tempuraLlmNoteCustomPromptKey,
+];
+
+const tempuraLlmDefaultPrompts = {
+  tempuraLlmSystemPromptKey:
+      'リスト記法は対応しておらず、パーサーが壊れるため使用禁止です。列挙する場合は「・」を使ってください。',
+  tempuraLlmNoteSummaryPromptKey: 'あなたはSNS投稿の要約アシスタントです。投稿の要点を3文以内でまとめてください。専門用語や固有名詞はそのまま使います。前置きや説明を出力せず、要約本文のみを出力してください。',
+  tempuraLlmProfileSummaryPromptKey: 'プロフィール情報と投稿からこのユーザーの特徴を簡潔に教えて。',
+  tempuraLlmNoteLongPromptKey: '以下の文章を長文にしてください。',
+  tempuraLlmNoteShortPromptKey: '以下の文章を短文にしてください。',
+  tempuraLlmNoteSimplePromptKey: '以下の文章を簡潔にしてください。',
+  tempuraLlmNoteCasualPromptKey: '以下の文章をカジュアルにしてください。',
+  tempuraLlmNoteProfessionalPromptKey: '以下の文章を専門的にしてください。',
+  tempuraLlmNoteCatPromptKey: '以下の文章を猫っぽくしてください。',
+  tempuraLlmNoteCustomPromptKey: '',
+};
+
+String tempuraLlmPrompt(TempuraLlmSettings settings, String key) {
+  final override = settings.promptOverrides[key];
+  if (override != null) return override;
+  return tempuraLlmDefaultPrompts[key] ?? '';
+}
+
+String tempuraLlmPromptWithSystem(TempuraLlmSettings settings, String prompt) {
+  final systemPrompt = tempuraLlmPrompt(
+    settings,
+    tempuraLlmSystemPromptKey,
+  ).trim();
+  if (systemPrompt.isEmpty) return prompt;
+  if (prompt.trim().isEmpty) return systemPrompt;
+  return '$prompt\n\n$systemPrompt';
+}
+
 class const TempuraLlmSettings({
   final TempuraLlmMode mode = TempuraLlmMode.server,
   final String baseUrl = '',
@@ -28,6 +79,7 @@ class const TempuraLlmSettings({
   final double? presencePenalty,
   final double? frequencyPenalty,
   final String additionalParametersJson = '',
+  final Map<String, String> promptOverrides = const {},
   final bool assumeImageInputCapable = false,
   final DateTime? privacyAcknowledgedAt,
   final DateTime? serverRelayedAcknowledgedAt,
@@ -42,6 +94,7 @@ class const TempuraLlmSettings({
     Object? presencePenalty = _sentinel,
     Object? frequencyPenalty = _sentinel,
     String? additionalParametersJson,
+    Map<String, String>? promptOverrides,
     bool? assumeImageInputCapable,
     Object? privacyAcknowledgedAt = _sentinel,
     Object? serverRelayedAcknowledgedAt = _sentinel,
@@ -65,6 +118,7 @@ class const TempuraLlmSettings({
           : frequencyPenalty as double?,
       additionalParametersJson:
           additionalParametersJson ?? this.additionalParametersJson,
+      promptOverrides: promptOverrides ?? this.promptOverrides,
       assumeImageInputCapable:
           assumeImageInputCapable ?? this.assumeImageInputCapable,
       privacyAcknowledgedAt: identical(privacyAcknowledgedAt, _sentinel)
@@ -89,6 +143,7 @@ class const TempuraLlmSettings({
     if (presencePenalty != null) 'presencePenalty': presencePenalty,
     if (frequencyPenalty != null) 'frequencyPenalty': frequencyPenalty,
     'additionalParametersJson': additionalParametersJson,
+    'promptOverrides': promptOverrides,
     'assumeImageInputCapable': assumeImageInputCapable,
     if (privacyAcknowledgedAt != null)
       'privacyAcknowledgedAt': privacyAcknowledgedAt!.toIso8601String(),
@@ -112,6 +167,13 @@ class const TempuraLlmSettings({
       frequencyPenalty: (json['frequencyPenalty'] as num?)?.toDouble(),
       additionalParametersJson:
           json['additionalParametersJson'] as String? ?? '',
+      promptOverrides: switch (json['promptOverrides']) {
+        final Map<String, dynamic> overrides => {
+          for (final MapEntry(:key, :value) in overrides.entries)
+            if (value is String) key: value,
+        },
+        _ => const {},
+      },
       assumeImageInputCapable:
           json['assumeImageInputCapable'] as bool? ?? false,
       privacyAcknowledgedAt: json['privacyAcknowledgedAt'] is String

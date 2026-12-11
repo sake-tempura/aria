@@ -16,7 +16,6 @@ import '../../provider/api/misskey_provider.dart';
 import '../../provider/api/tempura_mutes_notifier_provider.dart';
 import '../../provider/api/user_notifier_provider.dart';
 import '../../provider/general_settings_notifier_provider.dart';
-import '../../provider/llm/llm_service_provider.dart';
 import '../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../provider/post_notifier_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
@@ -29,6 +28,7 @@ import '../../util/open_as_guest.dart';
 import '../dialog/antenna_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/list_dialog.dart';
+import '../dialog/llm_profile_summary_dialog.dart';
 import '../dialog/mute_dialog.dart';
 import '../dialog/tempura_user_mute_dialog.dart';
 import '../dialog/text_field_dialog.dart';
@@ -398,43 +398,17 @@ class const UserSheet({
                         leading: const Icon(Icons.smart_toy),
                         title: Text(t.aria.llmProfileSummary),
                         onTap: () async {
-                          final profileText = [
-                            'Name: ${user.nameOrUsername}',
-                            'Acct: ${user.acct}',
-                            if (user case UserDetailedNotMe(:final description?)
-                                when description.isNotEmpty)
-                              'Description: $description',
-                            if (user case MeDetailed(:final description?)
-                                when description.isNotEmpty)
-                              'Description: $description',
-                            if (user case UserDetailedNotMe(
-                              :final followersCount,
-                              :final followingCount,
-                              :final notesCount,
-                            ))
-                              'Counts: $followersCount followers, $followingCount following, $notesCount notes',
-                            if (user case MeDetailed(
-                              :final followersCount,
-                              :final followingCount,
-                              :final notesCount,
-                            ))
-                              'Counts: $followersCount followers, $followingCount following, $notesCount notes',
-                          ].join('\n');
-                          final result = await futureWithDialog(
+                          final options = await showLlmProfileSummaryDialog(
                             context,
-                            ref
-                                .read(tempuraLlmServiceProvider(account))
-                                .generate(
-                                  text: profileText,
-                                  prompt: 'Summarize this Misskey profile accurately and neutrally in the same language as the profile. Do not infer sensitive attributes.',
-                                  purpose: 'profile-summary',
-                                ),
                           );
-                          if (!context.mounted || result == null) return;
-                          await showLlmTextResult(
+                          if (!context.mounted || options == null) return;
+                          await showUserProfileLlmSummary(
                             context: context,
-                            title: t.aria.llmProfileSummary,
-                            result: result,
+                            ref: ref,
+                            account: account,
+                            userId: userId,
+                            notesLimit: options.notesLimit,
+                            includeFollowers: options.includeFollowers,
                           );
                         },
                       ),

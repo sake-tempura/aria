@@ -1181,30 +1181,70 @@ Future<void> improvePostDraftWithLlm({
   );
   final text = draft.text;
   if (text == null || text.isEmpty) return;
+  final styleKey = await showDialog<String>(
+    context: uiContext,
+    builder: (context) => SimpleDialog(
+      title: Text(t.aria.llmTransformStyle),
+      children: [
+        for (final key in tempuraLlmTransformationPromptKeys)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(key),
+            child: Text(llmTransformationStyleLabel(key)),
+          ),
+      ],
+    ),
+  );
+  if (!uiContext.mounted || styleKey == null) return;
   final confirmed = await confirmLlmUse(
     context: uiContext,
     visibility: draft.visibility,
     localOnly: draft.localOnly ?? false,
   );
   if (!uiContext.mounted || !confirmed) return;
-  final result = await futureWithDialog(
-    uiContext,
-    llmService.generate(
-      text: text,
-      prompt: 'Improve this Misskey post draft while preserving its meaning, tone, mentions, hashtags, and language. Return only the improved draft.',
-      purpose: 'text-transform',
-    ),
-    overlayState: overlayState,
-  );
-  if (!uiContext.mounted || result == null || result.isEmpty) {
-    return;
+
+  while (true) {
+    final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
+    final result = await futureWithDialog(
+      uiContext,
+      llmService.generate(
+        text: text,
+        prompt: tempuraLlmPrompt(settings, styleKey),
+        purpose: 'text-transform',
+      ),
+      overlayState: overlayState,
+    );
+    if (!uiContext.mounted || result == null || result.isEmpty) {
+      return;
+    }
+    final action = await showDialog<String>(
+      context: uiContext,
+      builder: (context) => AlertDialog(
+        title: Text(t.aria.llmTransformResult),
+        content: SingleChildScrollView(child: SelectableText(result)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop('cancel'),
+            child: Text(t.misskey.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop('regenerate'),
+            child: Text(t.misskey.regenerate),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop('apply'),
+            child: Text(t.misskey.apply),
+          ),
+        ],
+      ),
+    );
+    if (!uiContext.mounted || action == null || action == 'cancel') {
+      return;
+    }
+    if (action == 'apply') {
+      postNotifier.setText(result);
+      return;
+    }
   }
-  await showLlmTextResult(
-    context: uiContext,
-    title: t.aria.llmImproveDraft,
-    result: result,
-    onApply: () => postNotifier.setText(result),
-  );
 }
 
 Future<void> reviewPostDraftWithLlm({
