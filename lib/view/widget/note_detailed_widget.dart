@@ -582,6 +582,35 @@ class const _NoteDetailedContent({
           ),
           child: TimeWidget(time: appearNote.createdAt, detailed: true),
         ),
+        if (appearNote.deleteAt case final deleteAt?)
+          Padding(
+            padding: const EdgeInsets.only(top: 2.0),
+            child: DefaultTextStyle.merge(
+              style: style.apply(
+                color: style.color?.withValues(alpha: 0.7),
+                fontSizeFactor: 0.9,
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(size: style.lineHeight),
+                child: Row(
+                  children: [
+                    const Icon(Icons.auto_delete),
+                    const SizedBox(width: 4.0),
+                    Expanded(
+                      child: TimeWidget(
+                        time: deleteAt,
+                        builder: (context, absolute, relative) => Text(
+                          t.aria.scheduledNoteDeleteAt(
+                            time: '$absolute ($relative)',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (appearNote.reactionAcceptance != ReactionAcceptance.likeOnly) ...[
           if (appearNote.reactions.isNotEmpty) const SizedBox(height: 4.0),
           ReactionsViewer(

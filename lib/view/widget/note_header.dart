@@ -151,6 +151,16 @@ class const NoteHeader({
                     child: const Icon(Icons.edit),
                   ),
                 ),
+              if (note.deleteAt case final deleteAt?)
+                TimeWidget(
+                  time: deleteAt,
+                  builder: (context, absolute, relative) => Tooltip(
+                    message: t.aria.scheduledNoteDeleteAt(
+                      time: '$absolute ($relative)',
+                    ),
+                    child: const Icon(Icons.auto_delete),
+                  ),
+                ),
               if (note.effectiveVisibility != NoteVisibility.public)
                 NoteVisibilityIcon(visibility: note.effectiveVisibility),
               if (note.localOnly)

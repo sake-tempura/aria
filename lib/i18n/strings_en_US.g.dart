@@ -1357,6 +1357,15 @@ class Translations$aria$en_US {
 	/// en-US: 'Unique reaction types'
 	String get reactionStatsUnique => 'Unique reaction types';
 
+	/// en-US: 'List'
+	String get reactionStatsListView => 'List';
+
+	/// en-US: 'Chart'
+	String get reactionStatsChartView => 'Chart';
+
+	/// en-US: '{count} more reaction types'
+	String reactionStatsHiddenTypes({required Object count}) => '${count} more reaction types';
+
 	/// en-US: 'Accept direct notes from'
 	String get receiveSpecifiedNotesFrom => 'Accept direct notes from';
 
@@ -1432,6 +1441,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Change the note visibility to direct at the selected time'
 	String get scheduledDeletePrivateDescription => 'Change the note visibility to direct at the selected time';
+
+	/// en-US: 'Expires at {time}'
+	String scheduledNoteDeleteAt({required Object time}) => 'Expires at ${time}';
 
 	/// en-US: 'Search avatar decorations'
 	String get searchAvatarDecorations => 'Search avatar decorations';

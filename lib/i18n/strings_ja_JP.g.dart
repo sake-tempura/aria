@@ -511,6 +511,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get reactionStats => 'リアクション統計';
 	@override String get reactionStatsTotal => '総リアクション数';
 	@override String get reactionStatsUnique => 'リアクション種類数';
+	@override String get reactionStatsListView => 'リスト';
+	@override String get reactionStatsChartView => 'チャート';
+	@override String reactionStatsHiddenTypes({required Object count}) => 'ほか ${count} 種類';
 	@override String get receiveSpecifiedNotesFrom => 'ダイレクト投稿を受け取る範囲';
 	@override String get recentlyUsedEmojis => '最近使用した絵文字';
 	@override TextSpan rejectFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
@@ -540,6 +543,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get scheduledDeleteDeleteDescription => '選択した日時にノートと添付ファイルを削除します';
 	@override String get scheduledDeletePrivate => 'ノートを非公開化';
 	@override String get scheduledDeletePrivateDescription => '選択した日時に公開範囲をダイレクトへ変更します';
+	@override String scheduledNoteDeleteAt({required Object time}) => '${time} に自動削除/非公開化';
 	@override String get searchAvatarDecorations => 'アバター装飾を検索';
 	@override String get searchAvatarDecorationsHint => 'ローカル/リモートのアバター装飾を検索できます。';
 	@override String get searchHasCw => 'CW';
