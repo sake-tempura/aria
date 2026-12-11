@@ -151,7 +151,7 @@ class const TimelinesPage({super.key}) extends HookConsumerWidget {
         onForeground: evaluateActive,
         onBackground: touchBackground,
       );
-      evaluateActive();
+      WidgetsBinding.instance.addPostFrameCallback((_) => evaluateActive());
       final heartbeat = Timer.periodic(
         const Duration(minutes: 1),
         (_) => evaluateActive(),

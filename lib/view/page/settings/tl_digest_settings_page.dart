@@ -13,6 +13,7 @@ import '../../../provider/api/misskey_provider.dart';
 import '../../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../../provider/tempura/tl_digest_service_provider.dart';
 import '../../../provider/tempura/tl_digest_settings_notifier_provider.dart';
+import '../../../provider/tempura_capabilities_provider.dart';
 import '../../dialog/confirmation_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../dialog/user_select_dialog.dart';
@@ -28,6 +29,7 @@ class const TlDigestSettingsPage({super.key, required final Account account})
     );
     final llmSettings = ref.watch(tempuraLlmSettingsNotifierProvider(account));
     final service = ref.watch(tempuraTlDigestServiceProvider(account));
+    ref.watch(tempuraCapabilitiesProvider(account));
     final destination = useFuture(
       useMemoized(service.llmDestination, [service, settings, llmSettings]),
     ).data;

@@ -11,6 +11,7 @@ import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../provider/tempura/tl_digest_service_provider.dart';
 import '../../provider/tempura/tl_digest_settings_notifier_provider.dart';
+import '../../provider/tempura_capabilities_provider.dart';
 import '../../util/tl_digest.dart';
 
 class const TlDigestPage({super.key, required final Account account})
@@ -18,6 +19,7 @@ class const TlDigestPage({super.key, required final Account account})
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final service = ref.watch(tempuraTlDigestServiceProvider(account));
+    ref.watch(tempuraCapabilitiesProvider(account));
     final settings = ref.watch(
       tempuraTlDigestSettingsNotifierProvider(account),
     );
@@ -71,6 +73,7 @@ class const TlDigestPage({super.key, required final Account account})
         final generated = await service.run(window: window, cancelToken: token);
         if (!context.mounted || token.isCancelled) return;
         result.value = generated;
+        pendingCount.value = null;
         await ref
             .read(tempuraTlDigestActivityNotifierProvider(account).notifier)
             .dismissPending(window.since, window.until);

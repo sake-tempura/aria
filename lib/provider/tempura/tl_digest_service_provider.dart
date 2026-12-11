@@ -187,17 +187,20 @@ class TempuraTlDigestService {
 
   Future<String?> llmDestination() async {
     final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
-    final capabilities = await ref.read(
-      tempuraCapabilitiesProvider(account).future,
-    );
     switch (settings.mode) {
       case TempuraLlmMode.server:
+        final capabilities = await ref.read(
+          tempuraCapabilitiesProvider(account).future,
+        );
         if (!capabilities.serverLlm ||
             capabilities.serverOpenAIDestinationId == null) {
           return null;
         }
         return 'server:${capabilities.serverOpenAIDestinationId}';
       case TempuraLlmMode.serverRelayedUser:
+        final capabilities = await ref.read(
+          tempuraCapabilitiesProvider(account).future,
+        );
         if (!capabilities.relayedUserLlm ||
             !_isValidDirectBaseUrl(settings.baseUrl)) {
           return null;
