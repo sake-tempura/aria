@@ -130,6 +130,7 @@ class const TempuraUserMuteDialog({
                   ref.invalidate(avatarDecorationMutedUserIdsProvider(account));
                 case TempuraUserMuteType.renote:
               }
+              ref.invalidate(userNotifierProvider(account, userId: userId));
               context.pop();
             }
           },

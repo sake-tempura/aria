@@ -444,6 +444,9 @@ class const UserSheet({
                             ref.invalidate(
                               quoteMutesNotifierProvider(account),
                             );
+                            ref.invalidate(
+                              userNotifierProvider(account, userId: userId),
+                            );
                           },
                         )
                       else
@@ -487,6 +490,9 @@ class const UserSheet({
                             );
                             ref.invalidate(
                               avatarDecorationMutedUserIdsProvider(account),
+                            );
+                            ref.invalidate(
+                              userNotifierProvider(account, userId: userId),
                             );
                           },
                         )
