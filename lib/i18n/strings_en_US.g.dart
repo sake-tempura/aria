@@ -938,6 +938,18 @@ class Translations$aria$en_US {
 	/// en-US: 'Model'
 	String get llmModel => 'Model';
 
+	/// en-US: 'This model supports image input.'
+	String get llmModelImageSupported => 'This model supports image input.';
+
+	/// en-US: 'This model does not support image input. Only text is sent for media notes.'
+	String get llmModelImageUnsupported => 'This model does not support image input. Only text is sent for media notes.';
+
+	/// en-US: 'This model supports reasoning parameters.'
+	String get llmModelReasoningSupported => 'This model supports reasoning parameters.';
+
+	/// en-US: 'This model does not support reasoning parameters. Setting one may cause an API error or be ignored.'
+	String get llmModelReasoningUnsupported => 'This model does not support reasoning parameters. Setting one may cause an API error or be ignored.';
+
 	/// en-US: 'New item in the LLM moderation queue'
 	String get llmModerationQueueNotification => 'New item in the LLM moderation queue';
 
@@ -977,8 +989,14 @@ class Translations$aria$en_US {
 	/// en-US: 'Summarize profile with LLM'
 	String get llmProfileSummary => 'Summarize profile with LLM';
 
+	/// en-US: 'Reasoning effort'
+	String get llmReasoningEffort => 'Reasoning effort';
+
 	/// en-US: 'Review draft with LLM'
 	String get llmReviewDraft => 'Review draft with LLM';
+
+	/// en-US: 'Seed'
+	String get llmSeed => 'Seed';
 
 	/// en-US: 'Server-provided LLM'
 	String get llmServerMode => 'Server-provided LLM';
@@ -1015,6 +1033,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Top-p'
 	String get llmTopP => 'Top-p';
+
+	/// en-US: 'Use images with LLM'
+	String get llmUseMedia => 'Use images with LLM';
 
 	/// en-US: 'Load from Drive'
 	String get loadFromDrive => 'Load from Drive';

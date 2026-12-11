@@ -36,7 +36,7 @@ class TempuraLlmSettingsNotifier extends _$TempuraLlmSettingsNotifier {
 @Riverpod(keepAlive: true)
 FlutterSecureStorage secureStorage(Ref ref) => const FlutterSecureStorage();
 
-@riverpod
+@Riverpod(keepAlive: true)
 class TempuraLlmApiKeyNotifier extends _$TempuraLlmApiKeyNotifier {
   @override
   FutureOr<String?> build(Account account, String baseUrl) {

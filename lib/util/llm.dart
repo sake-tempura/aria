@@ -166,8 +166,6 @@ String llmTransformationStyleLabel(String key) {
   };
 }
 
-const fallbackLlmInputCharBudget = 96000;
-
 Future<void> showUserProfileLlmSummary({
   required BuildContext context,
   required WidgetRef ref,
@@ -237,8 +235,9 @@ Future<void> showUserProfileLlmSummary({
     location: profile.location,
     description: profile.description,
     notesTexts: notesTexts,
-    maxChars: fallbackLlmInputCharBudget,
+    maxChars: await llmService.inputCharBudget(),
   );
+  if (!uiContext.mounted) return;
   final privacyVisibility =
       filteredNotes.any((note) => note.visibility == NoteVisibility.followers)
       ? NoteVisibility.followers

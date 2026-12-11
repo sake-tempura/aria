@@ -78,8 +78,11 @@ class const TempuraLlmSettings({
   final double? topP,
   final double? presencePenalty,
   final double? frequencyPenalty,
+  final int? seed,
+  final String reasoningEffort = '',
   final String additionalParametersJson = '',
   final Map<String, String> promptOverrides = const {},
+  final bool useMedia = true,
   final bool assumeImageInputCapable = false,
   final DateTime? privacyAcknowledgedAt,
   final DateTime? serverRelayedAcknowledgedAt,
@@ -93,8 +96,11 @@ class const TempuraLlmSettings({
     Object? topP = _sentinel,
     Object? presencePenalty = _sentinel,
     Object? frequencyPenalty = _sentinel,
+    Object? seed = _sentinel,
+    String? reasoningEffort,
     String? additionalParametersJson,
     Map<String, String>? promptOverrides,
+    bool? useMedia,
     bool? assumeImageInputCapable,
     Object? privacyAcknowledgedAt = _sentinel,
     Object? serverRelayedAcknowledgedAt = _sentinel,
@@ -116,9 +122,12 @@ class const TempuraLlmSettings({
       frequencyPenalty: identical(frequencyPenalty, _sentinel)
           ? this.frequencyPenalty
           : frequencyPenalty as double?,
+      seed: identical(seed, _sentinel) ? this.seed : seed as int?,
+      reasoningEffort: reasoningEffort ?? this.reasoningEffort,
       additionalParametersJson:
           additionalParametersJson ?? this.additionalParametersJson,
       promptOverrides: promptOverrides ?? this.promptOverrides,
+      useMedia: useMedia ?? this.useMedia,
       assumeImageInputCapable:
           assumeImageInputCapable ?? this.assumeImageInputCapable,
       privacyAcknowledgedAt: identical(privacyAcknowledgedAt, _sentinel)
@@ -142,8 +151,11 @@ class const TempuraLlmSettings({
     if (topP != null) 'topP': topP,
     if (presencePenalty != null) 'presencePenalty': presencePenalty,
     if (frequencyPenalty != null) 'frequencyPenalty': frequencyPenalty,
+    if (seed != null) 'seed': seed,
+    'reasoningEffort': reasoningEffort,
     'additionalParametersJson': additionalParametersJson,
     'promptOverrides': promptOverrides,
+    'useMedia': useMedia,
     'assumeImageInputCapable': assumeImageInputCapable,
     if (privacyAcknowledgedAt != null)
       'privacyAcknowledgedAt': privacyAcknowledgedAt!.toIso8601String(),
@@ -165,6 +177,8 @@ class const TempuraLlmSettings({
       topP: (json['topP'] as num?)?.toDouble(),
       presencePenalty: (json['presencePenalty'] as num?)?.toDouble(),
       frequencyPenalty: (json['frequencyPenalty'] as num?)?.toDouble(),
+      seed: (json['seed'] as num?)?.toInt(),
+      reasoningEffort: json['reasoningEffort'] as String? ?? '',
       additionalParametersJson:
           json['additionalParametersJson'] as String? ?? '',
       promptOverrides: switch (json['promptOverrides']) {
@@ -174,6 +188,7 @@ class const TempuraLlmSettings({
         },
         _ => const {},
       },
+      useMedia: json['useMedia'] as bool? ?? true,
       assumeImageInputCapable:
           json['assumeImageInputCapable'] as bool? ?? false,
       privacyAcknowledgedAt: json['privacyAcknowledgedAt'] is String

@@ -167,7 +167,7 @@ final class TempuraLlmApiKeyNotifierProvider
   }) : super(
          retry: null,
          name: r'tempuraLlmApiKeyNotifierProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -199,7 +199,7 @@ final class TempuraLlmApiKeyNotifierProvider
 }
 
 String _$tempuraLlmApiKeyNotifierHash() =>
-    r'223ab605c1736f0798df4e71564a3c2bdaa64065';
+    r'380b08eafc86eba8bf6adc41d3c30c96224f6b67';
 
 final class TempuraLlmApiKeyNotifierFamily extends $Family
     with
@@ -216,7 +216,7 @@ final class TempuraLlmApiKeyNotifierFamily extends $Family
         name: r'tempuraLlmApiKeyNotifierProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
 
   TempuraLlmApiKeyNotifierProvider call(Account account, String baseUrl) =>
