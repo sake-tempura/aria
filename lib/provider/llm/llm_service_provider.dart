@@ -167,7 +167,10 @@ class TempuraLlmService {
     return detectLlmImageInputSupport(NotesLlmModel(id: effectiveModel));
   }
 
-  Future<String?> _imageUrlAsDataUrl(String uri) async {
+  Future<String?> _imageUrlAsDataUrl(
+    String uri, {
+    CancelToken? cancelToken,
+  }) async {
     if (uri.startsWith('data:image/')) return uri;
     final parsed = Uri.tryParse(uri);
     if (parsed == null ||
@@ -177,6 +180,7 @@ class TempuraLlmService {
     try {
       final response = await Dio().get<List<int>>(
         uri,
+        cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.bytes,
           receiveTimeout: const Duration(seconds: 20),
@@ -188,6 +192,9 @@ class TempuraLlmService {
           response.headers.value('content-type')?.split(';').firstOrNull ??
           'image/jpeg';
       return 'data:$contentType;base64,${base64Encode(bytes)}';
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel) rethrow;
+      return null;
     } catch (_) {
       return null;
     }
@@ -195,8 +202,9 @@ class TempuraLlmService {
 
   Future<List<String>> _directImageDataUrls(
     TempuraLlmSettings settings,
-    List<String>? fileUris,
-  ) async {
+    List<String>? fileUris, {
+    CancelToken? cancelToken,
+  }) async {
     if (!settings.useMedia || fileUris == null || fileUris.isEmpty) {
       return const [];
     }
@@ -207,7 +215,7 @@ class TempuraLlmService {
     }
     final result = <String>[];
     for (final uri in fileUris.take(4)) {
-      final dataUrl = await _imageUrlAsDataUrl(uri);
+      final dataUrl = await _imageUrlAsDataUrl(uri, cancelToken: cancelToken);
       if (dataUrl != null) result.add(dataUrl);
     }
     return result;
@@ -244,6 +252,7 @@ class TempuraLlmService {
     required String prompt,
     String? purpose,
     List<String>? fileUris,
+    CancelToken? cancelToken,
   }) async {
     final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
     if (settings.privacyAcknowledgedAt == null) {
@@ -270,6 +279,7 @@ class TempuraLlmService {
                 expectedDestinationId: meta.serverOpenAIDestinationId,
                 fileUris: sendImages ? fileUris!.take(4).toList() : null,
               ),
+              cancelToken: cancelToken,
             );
         return _extractContent(response);
       case TempuraLlmMode.serverRelayedUser:
@@ -293,6 +303,7 @@ class TempuraLlmService {
                 purpose: purpose,
                 fileUris: sendImages ? fileUris!.take(4).toList() : null,
               ),
+              cancelToken: cancelToken,
             );
         return _extractContent(response);
       case TempuraLlmMode.direct:
@@ -313,7 +324,11 @@ class TempuraLlmService {
           }
         }
 
-        final imageDataUrls = await _directImageDataUrls(settings, fileUris);
+        final imageDataUrls = await _directImageDataUrls(
+          settings,
+          fileUris,
+          cancelToken: cancelToken,
+        );
         final userContent = [
           {'type': 'text', 'text': wrappedText},
           for (final uri in imageDataUrls)
@@ -358,6 +373,7 @@ class TempuraLlmService {
           ),
           idempotent: false,
           totalTimeout: const Duration(minutes: 2),
+          callerCancelToken: cancelToken,
           verifyBeforeAttempt: verifyTransportUnchanged,
         );
         final data = response.data;
@@ -368,7 +384,7 @@ class TempuraLlmService {
     }
   }
 
-  Future<List<NotesLlmModel>> models() async {
+  Future<List<NotesLlmModel>> models({CancelToken? cancelToken}) async {
     final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
     List<NotesLlmModel> store(List<NotesLlmModel> models) {
       _modelsCache[_modelsCacheKey(settings)] = models;
@@ -380,7 +396,7 @@ class TempuraLlmService {
         final response = await ref
             .read(misskeyProvider(account))
             .notes
-            .llmModels(const NotesLlmModelsRequest());
+            .llmModels(const NotesLlmModelsRequest(), cancelToken: cancelToken);
         return store(response.models);
       case TempuraLlmMode.serverRelayedUser:
         if (settings.serverRelayedAcknowledgedAt == null) {
@@ -397,6 +413,7 @@ class TempuraLlmService {
                 baseUrl: _baseEndpoint(settings.baseUrl),
                 apiKey: apiKey,
               ),
+              cancelToken: cancelToken,
             );
         return store(response.models);
       case TempuraLlmMode.direct:
@@ -420,6 +437,7 @@ class TempuraLlmService {
           ),
           idempotent: true,
           totalTimeout: const Duration(seconds: 30),
+          callerCancelToken: cancelToken,
         );
         final data = response.data?['data'];
         if (data is! List) return store([]);

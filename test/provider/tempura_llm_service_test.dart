@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -203,6 +204,56 @@ void main() {
     expect(
       (((userContent[1] as Map)['image_url']) as Map)['url'],
       'data:image/png;base64,${base64Encode(utf8.encode('png-bytes'))}',
+    );
+  });
+
+  test('direct mode cancellation aborts in-flight generation', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final requestSeen = Completer<void>();
+    server.listen((request) {
+      if (!requestSeen.isCompleted) requestSeen.complete();
+    });
+    final baseUrl =
+        'http://${InternetAddress.loopbackIPv4.address}:${server.port}/v1';
+    final settings = TempuraLlmSettings(
+      mode: TempuraLlmMode.direct,
+      baseUrl: baseUrl,
+      model: 'direct-model',
+      privacyAcknowledgedAt: acknowledgedAt,
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        tempuraLlmSettingsNotifierProvider(account).overrideWithValue(settings),
+        tempuraLlmApiKeyNotifierProvider(
+          account,
+          baseUrl,
+        ).overrideWithBuild((_, _) => 'user-api-key'),
+      ],
+    );
+    addTearDown(container.dispose);
+    final cancelToken = CancelToken();
+
+    final result = container
+        .read(tempuraLlmServiceProvider(account))
+        .generate(
+          text: 'note text',
+          prompt: 'summarize',
+          cancelToken: cancelToken,
+        );
+    await requestSeen.future.timeout(const Duration(seconds: 5));
+
+    cancelToken.cancel('cancelled by user');
+
+    await expectLater(
+      result,
+      throwsA(
+        isA<DioException>().having(
+          (error) => error.type,
+          'type',
+          DioExceptionType.cancel,
+        ),
+      ),
     );
   });
 

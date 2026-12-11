@@ -81,13 +81,14 @@ class const NotificationsPage({super.key, required final Account account})
                     );
                     if (!uiContext.mounted || !confirmed) return;
                   }
-                  final digest = await futureWithDialog(
+                  final digest = await futureWithCancelableDialog(
                     uiContext,
-                    llmService
+                    (cancelToken) => llmService
                         .generate(
                           text: prepared.promptInput,
                           prompt: buildNotificationDigestPrompt(),
                           purpose: 'notification-digest',
+                          cancelToken: cancelToken,
                         )
                         .then((response) {
                           final parsed = parseNotificationDigestResponse(
