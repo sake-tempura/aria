@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../../constant/max_content_width.dart';
 import '../../../i18n/strings.g.dart';
@@ -11,6 +12,7 @@ import '../../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../../provider/tempura_capabilities_provider.dart';
 import '../../../util/future_with_dialog.dart';
 import '../../../util/llm.dart';
+import '../../../util/llm_transport.dart';
 import '../../dialog/confirmation_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../widget/account_settings_scaffold.dart';
@@ -258,28 +260,61 @@ class const LlmSettingsPage({super.key, required final Account account})
                         if (!context.mounted || models == null) return;
                         await showDialog<void>(
                           context: context,
-                          builder: (context) => SimpleDialog(
-                            title: Text(t.aria.llmModel),
-                            children: [
-                              for (final model in models)
-                                SimpleDialogOption(
-                                  onPressed: () {
-                                    final supportsImageInput =
-                                        llmModelSupportsImageInput(model);
-                                    update(
-                                      settings.copyWith(
-                                        model: model.id,
-                                        assumeImageInputCapable:
-                                            supportsImageInput ??
-                                            settings.assumeImageInputCapable,
-                                      ),
-                                    );
-                                    context.pop();
-                                  },
-                                  child: Text(model.id),
-                                ),
-                            ],
-                          ),
+                          builder: (context) {
+                            String hintsFor(NotesLlmModel model) {
+                              final imageSupport = detectLlmImageInputSupport(
+                                model,
+                              );
+                              final reasoningSupport =
+                                  detectLlmReasoningSupport(model);
+                              return [
+                                switch (imageSupport) {
+                                  LlmImageInputSupport.supported =>
+                                    t.aria.llmModelImageSupported,
+                                  LlmImageInputSupport.unsupported =>
+                                    t.aria.llmModelImageUnsupported,
+                                  LlmImageInputSupport.unknown => null,
+                                },
+                                switch (reasoningSupport) {
+                                  LlmReasoningSupport.supported =>
+                                    t.aria.llmModelReasoningSupported,
+                                  LlmReasoningSupport.unsupported =>
+                                    t.aria.llmModelReasoningUnsupported,
+                                  LlmReasoningSupport.unknown => null,
+                                },
+                              ].whereType<String>().join('\n');
+                            }
+
+                            return SimpleDialog(
+                              title: Text(t.aria.llmModel),
+                              children: [
+                                for (final model in models)
+                                  SimpleDialogOption(
+                                    onPressed: () {
+                                      update(
+                                        settings.copyWith(model: model.id),
+                                      );
+                                      context.pop();
+                                    },
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(model.id),
+                                        if (hintsFor(model) case final hints
+                                            when hints.isNotEmpty)
+                                          Text(
+                                            hints,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         );
                       },
                     ),
@@ -391,6 +426,47 @@ class const LlmSettingsPage({super.key, required final Account account})
                         },
                       ),
                       ListTile(
+                        leading: const Icon(Icons.pin),
+                        title: Text(t.aria.llmSeed),
+                        subtitle: Text(
+                          settings.seed?.toString() ?? t.misskey.notSet,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmSeed),
+                            initialText: settings.seed?.toString() ?? '',
+                          );
+                          if (result == null) return;
+                          update(
+                            settings.copyWith(
+                              seed: int.tryParse(result.trim()),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.psychology),
+                        title: Text(t.aria.llmReasoningEffort),
+                        subtitle: Text(
+                          settings.reasoningEffort.isEmpty
+                              ? t.misskey.notSet
+                              : settings.reasoningEffort,
+                        ),
+                        onTap: () async {
+                          final result = await showTextFieldDialog(
+                            context,
+                            title: Text(t.aria.llmReasoningEffort),
+                            initialText: settings.reasoningEffort,
+                          );
+                          if (result != null) {
+                            update(
+                              settings.copyWith(reasoningEffort: result.trim()),
+                            );
+                          }
+                        },
+                      ),
+                      ListTile(
                         leading: const Icon(Icons.tune),
                         title: Text(t.aria.llmAdditionalParameters),
                         subtitle: Text(
@@ -419,6 +495,13 @@ class const LlmSettingsPage({super.key, required final Account account})
                         },
                       ),
                     ],
+                    SwitchListTile(
+                      secondary: const Icon(Icons.photo_library),
+                      title: Text(t.aria.llmUseMedia),
+                      value: settings.useMedia,
+                      onChanged: (value) =>
+                          update(settings.copyWith(useMedia: value)),
+                    ),
                     SwitchListTile(
                       secondary: const Icon(Icons.image),
                       title: Text(t.aria.assumeImageInputCapable),

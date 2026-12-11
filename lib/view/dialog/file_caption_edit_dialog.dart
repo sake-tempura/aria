@@ -33,6 +33,7 @@ class const FileCaptionEditDialog({
     final canGenerateAltText =
         file is DrivePostFile &&
         (file.type?.startsWith('image/') ?? false) &&
+        !(file.type?.toLowerCase().contains('gif') ?? false) &&
         canUseLlmMode(llmSettings.mode, capabilities);
     final aspectRatio = switch (file) {
       DrivePostFile(

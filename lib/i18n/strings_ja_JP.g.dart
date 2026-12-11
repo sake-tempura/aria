@@ -362,6 +362,10 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmProfileIncludeFollowersDescription => 'フォロワー限定ノート本文は確認後にのみ設定済みLLMへ送信されます。';
 	@override String get llmMaxOutputTokens => '最大出力トークン数';
 	@override String get llmModel => 'モデル';
+	@override String get llmModelImageSupported => 'このモデルは画像入力に対応していると判定されました。';
+	@override String get llmModelImageUnsupported => 'このモデルは画像入力に非対応です。メディア付きノートではテキストのみが送られます。';
+	@override String get llmModelReasoningSupported => 'このモデルはreasoning系パラメータに対応していると判定されました。';
+	@override String get llmModelReasoningUnsupported => 'このモデルはreasoning非対応と判定されました。設定するとAPIエラーになるか無視される可能性があります。';
 	@override String get llmModerationQueueNotification => 'LLMモデレーションキューに新しい項目があります';
 	@override String get llmNotificationDigest => '通知をLLMで要約';
 	@override String get llmNotificationDigestEmpty => '重要な通知はありません。';
@@ -375,7 +379,9 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmPrivacyDescription => '本文と選択した画像URLが設定されたLLMサービスへ送信されます。非公開またはローカル限定の内容は使用前に明示確認が必要です。';
 	@override String get llmPrivateContentConfirm => 'この内容は非公開またはローカル限定です。設定されたLLMサービスへ送信しますか？';
 	@override String get llmProfileSummary => 'プロフィールをLLMで要約';
+	@override String get llmReasoningEffort => 'Reasoning effort';
 	@override String get llmReviewDraft => 'LLMで投稿前レビュー';
+	@override String get llmSeed => 'Seed';
 	@override String get llmServerMode => 'サーバー提供LLM';
 	@override String get llmServerModeDescription => 'このMisskeyサーバーに設定されたLLMサービスを使います';
 	@override String get llmServerModeUnavailable => 'このサーバーまたはロールでは利用できません';
@@ -388,6 +394,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get llmSummary => 'LLM要約';
 	@override String get llmTemperature => 'Temperature';
 	@override String get llmTopP => 'Top-p';
+	@override String get llmUseMedia => 'LLMで画像を使う';
 	@override String get loadFromDrive => 'ドライブから読み込み';
 	@override String get localOnlyFilter => 'ローカル限定フィルター';
 	@override String get loginRiskChallengeEmailCode => '確認コードを要求';
