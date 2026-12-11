@@ -155,6 +155,12 @@ class const TempuraSettingsPage({super.key, required final Account account})
                 location: '$accountPath/llm',
               ),
               featureTile(
+                icon: Icons.auto_awesome,
+                title: t.aria.tlDigest,
+                serverAvailable: true,
+                location: '/tl-digest/$account',
+              ),
+              featureTile(
                 icon: Icons.visibility_off,
                 title: t.aria.publicNonLtl,
                 serverAvailable: capabilities?.isTempuraServer ?? false,

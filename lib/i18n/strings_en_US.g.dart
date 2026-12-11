@@ -2324,6 +2324,129 @@ class Translations$aria$en_US {
 
 	/// en-US: 'You have not added this reaction to this note'
 	String get notReacted => 'You have not added this reaction to this note';
+
+	/// en-US: 'Timeline digest'
+	String get tlDigest => 'Timeline digest';
+
+	/// en-US: 'Summarize notable timeline topics with the configured LLM.'
+	String get tlDigestDescription => 'Summarize notable timeline topics with the configured LLM.';
+
+	/// en-US: 'Open timeline digest'
+	String get tlDigestOpen => 'Open timeline digest';
+
+	/// en-US: 'Timeline digest settings'
+	String get tlDigestSettings => 'Timeline digest settings';
+
+	/// en-US: 'Digest the last 24 hours'
+	String get tlDigestRunRecent => 'Digest the last 24 hours';
+
+	/// en-US: 'Digest since last use'
+	String get tlDigestRunSinceLastUse => 'Digest since last use';
+
+	/// en-US: 'Generating digest…'
+	String get tlDigestGenerating => 'Generating digest…';
+
+	/// en-US: '{count} post(s) since last use'
+	String tlDigestPendingCount({required Object count}) => '${count} post(s) since last use';
+
+	/// en-US: '{count}+ posts since last use'
+	String tlDigestPendingCountTruncated({required Object count}) => '${count}+ posts since last use';
+
+	/// en-US: 'No notable topics were found.'
+	String get tlDigestResultEmpty => 'No notable topics were found.';
+
+	/// en-US: '{count} post(s) analyzed'
+	String tlDigestNoteCount({required Object count}) => '${count} post(s) analyzed';
+
+	/// en-US: 'The scan stopped before reaching the start of the window.'
+	String get tlDigestScanTruncated => 'The scan stopped before reaching the start of the window.';
+
+	/// en-US: 'Configure LLM settings before generating a digest.'
+	String get tlDigestConfigError => 'Configure LLM settings before generating a digest.';
+
+	/// en-US: 'Open LLM settings'
+	String get tlDigestOpenLlmSettings => 'Open LLM settings';
+
+	/// en-US: 'Timeline digest or LLM settings changed before sending. Generation was stopped.'
+	String get tlDigestSettingsChanged => 'Timeline digest or LLM settings changed before sending. Generation was stopped.';
+
+	/// en-US: 'The LLM response could not be parsed.'
+	String get tlDigestInvalidResponse => 'The LLM response could not be parsed.';
+
+	/// en-US: 'No previous activity time is available. Use the last 24 hours instead.'
+	String get tlDigestSinceLastUseUnavailable => 'No previous activity time is available. Use the last 24 hours instead.';
+
+	/// en-US: 'Absence threshold (minutes)'
+	String get tlDigestAbsenceThreshold => 'Absence threshold (minutes)';
+
+	/// en-US: 'Generate automatically after absence'
+	String get tlDigestAutoGenerate => 'Generate automatically after absence';
+
+	/// en-US: 'Visibilities to include'
+	String get tlDigestVisibilities => 'Visibilities to include';
+
+	/// en-US: 'Public'
+	String get tlDigestVisibilityPublic => 'Public';
+
+	/// en-US: 'Public (not on local timeline)'
+	String get tlDigestVisibilityPublicNonLtl => 'Public (not on local timeline)';
+
+	/// en-US: 'Home'
+	String get tlDigestVisibilityHome => 'Home';
+
+	/// en-US: 'Followers'
+	String get tlDigestVisibilityFollowers => 'Followers';
+
+	/// en-US: 'Allow followers-only posts for this LLM destination'
+	String get tlDigestFollowersConsent => 'Allow followers-only posts for this LLM destination';
+
+	/// en-US: 'Required every time the LLM destination changes. You can withdraw consent by turning this off.'
+	String get tlDigestFollowersConsentDescription => 'Required every time the LLM destination changes. You can withdraw consent by turning this off.';
+
+	/// en-US: 'Allowed for the current LLM destination'
+	String get tlDigestFollowersConsentGranted => 'Allowed for the current LLM destination';
+
+	/// en-US: 'Not allowed for the current LLM destination'
+	String get tlDigestFollowersConsentNotGranted => 'Not allowed for the current LLM destination';
+
+	/// en-US: 'CW posts'
+	String get tlDigestCwMode => 'CW posts';
+
+	/// en-US: 'Send only the CW label'
+	String get tlDigestCwModeCwOnly => 'Send only the CW label';
+
+	/// en-US: 'Exclude CW posts'
+	String get tlDigestCwModeExclude => 'Exclude CW posts';
+
+	/// en-US: 'Send the CW label and body'
+	String get tlDigestCwModeInclude => 'Send the CW label and body';
+
+	/// en-US: 'Include renotes'
+	String get tlDigestIncludeRenotes => 'Include renotes';
+
+	/// en-US: 'User filter'
+	String get tlDigestUserFilterMode => 'User filter';
+
+	/// en-US: 'Off'
+	String get tlDigestUserFilterOff => 'Off';
+
+	/// en-US: 'Exclude listed users'
+	String get tlDigestUserFilterBlock => 'Exclude listed users';
+
+	/// en-US: 'Include only listed users'
+	String get tlDigestUserFilterAllow => 'Include only listed users';
+
+	/// en-US: 'User IDs'
+	String get tlDigestUserIds => 'User IDs';
+
+	/// en-US: 'Choose users to include or exclude.'
+	String get tlDigestUserIdsDescription => 'Choose users to include or exclude.';
+
+	/// en-US: 'Additional digest instructions'
+	String get tlDigestPrompt => 'Additional digest instructions';
+
+	/// en-US: 'Maximum posts to analyze'
+	String get tlDigestMaxNotes => 'Maximum posts to analyze';
 }
 
 // Path: misskey

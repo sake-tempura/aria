@@ -103,6 +103,7 @@ import '../view/page/settings/tempura_settings_page.dart';
 import '../view/page/settings/theme_manage_page.dart';
 import '../view/page/settings/theme_page.dart';
 import '../view/page/settings/timeline_buttons_page.dart';
+import '../view/page/settings/tl_digest_settings_page.dart';
 import '../view/page/share_page.dart';
 import '../view/page/signup_page.dart';
 import '../view/page/splash_page.dart';
@@ -110,6 +111,7 @@ import '../view/page/tag/tag_page.dart';
 import '../view/page/tempura_feature_catalog_page.dart';
 import '../view/page/timeline_page.dart';
 import '../view/page/timelines_page.dart';
+import '../view/page/tl_digest_page.dart';
 import '../view/page/token_login_page.dart';
 import '../view/page/user/followers_page.dart';
 import '../view/page/user/following_page.dart';
@@ -242,6 +244,14 @@ GoRouter router(Ref ref) {
                   GoRoute(
                     path: 'llm',
                     builder: (_, state) => LlmSettingsPage(
+                      account: Account.fromString(
+                        state.pathParameters['acct']!,
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'tl-digest',
+                    builder: (_, state) => TlDigestSettingsPage(
                       account: Account.fromString(
                         state.pathParameters['acct']!,
                       ),
@@ -426,6 +436,12 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(path: '/share', builder: (_, _) => const SharePage()),
       GoRoute(path: '/timelines', builder: (_, _) => const TimelinesPage()),
+      GoRoute(
+        path: '/tl-digest/:acct',
+        builder: (_, state) => TlDigestPage(
+          account: Account.fromString(state.pathParameters['acct']!),
+        ),
+      ),
       GoRoute(
         path: '/:acct',
         builder: (_, _) => const TimelinesPage(),

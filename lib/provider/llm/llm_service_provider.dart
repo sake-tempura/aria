@@ -253,6 +253,7 @@ class TempuraLlmService {
     String? purpose,
     List<String>? fileUris,
     CancelToken? cancelToken,
+    void Function()? verifyBeforeSend,
   }) async {
     final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
     if (settings.privacyAcknowledgedAt == null) {
@@ -267,6 +268,7 @@ class TempuraLlmService {
       case TempuraLlmMode.server:
         final meta = await ref.read(metaNotifierProvider(account.host).future);
         final sendImages = _serverImageInputAllowed(settings, fileUris);
+        verifyBeforeSend?.call();
         final response = await ref
             .read(misskeyProvider(account))
             .notes
@@ -290,6 +292,7 @@ class TempuraLlmService {
         }
         final apiKey = await _requireUserApiKey(settings);
         final sendImages = _serverImageInputAllowed(settings, fileUris);
+        verifyBeforeSend?.call();
         final response = await ref
             .read(misskeyProvider(account))
             .notes
@@ -374,7 +377,10 @@ class TempuraLlmService {
           idempotent: false,
           totalTimeout: const Duration(minutes: 2),
           callerCancelToken: cancelToken,
-          verifyBeforeAttempt: verifyTransportUnchanged,
+          verifyBeforeAttempt: () {
+            verifyTransportUnchanged();
+            verifyBeforeSend?.call();
+          },
         );
         final data = response.data;
         if (data == null) {
