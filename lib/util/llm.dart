@@ -133,10 +133,13 @@ Future<void> showNoteLlmSummary({
     uiContext,
     llmService.generate(
       text: text,
-      prompt: tempuraLlmPrompt(
-        ref.read(tempuraLlmSettingsNotifierProvider(account)),
-        tempuraLlmNoteSummaryPromptKey,
-      ),
+      prompt: () {
+        final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
+        return tempuraLlmPromptWithSystem(
+          settings,
+          tempuraLlmPrompt(settings, tempuraLlmNoteSummaryPromptKey),
+        );
+      }(),
       purpose: 'note-summary',
       fileUris: fileUris.isEmpty ? null : fileUris,
     ),
@@ -253,7 +256,10 @@ Future<void> showUserProfileLlmSummary({
     uiContext,
     llmService.generate(
       text: input.userContent,
-      prompt: tempuraLlmPrompt(settings, tempuraLlmProfileSummaryPromptKey),
+      prompt: tempuraLlmPromptWithSystem(
+        settings,
+        tempuraLlmPrompt(settings, tempuraLlmProfileSummaryPromptKey),
+      ),
       purpose: 'profile-summary',
     ),
     overlayState: overlayState,

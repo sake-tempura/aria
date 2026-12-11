@@ -89,7 +89,7 @@ class const LlmSettingsPage({super.key, required final Account account})
       if (result == null) return;
       final overrides = Map<String, String>.of(currentSettings.promptOverrides);
       final defaultPrompt = tempuraLlmDefaultPrompts[key] ?? '';
-      if (result.trim().isEmpty || result == defaultPrompt) {
+      if (result == defaultPrompt) {
         overrides.remove(key);
       } else {
         overrides[key] = result;

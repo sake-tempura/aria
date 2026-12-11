@@ -44,10 +44,6 @@ void main() {
     () async {
       final dio = Dio();
       final dioAdapter = DioAdapter(dio: dio);
-      final expectedPrompt = tempuraLlmPromptWithSystem(
-        relayedSettings,
-        'summarize',
-      );
       dioAdapter.onPost(
         'notes/llm-gen',
         (server) => server.reply(200, {
@@ -59,7 +55,7 @@ void main() {
         }),
         data: {
           'text': 'note text',
-          'prompt': expectedPrompt,
+          'prompt': 'summarize',
           'baseUrl': 'https://llm.example/v1',
           'apiKey': 'user-api-key',
           'model': 'user-model',

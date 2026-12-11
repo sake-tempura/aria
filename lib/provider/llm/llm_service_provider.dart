@@ -127,7 +127,6 @@ class TempuraLlmService {
     if (settings.privacyAcknowledgedAt == null) {
       throw const TempuraLlmException('LLM privacy is not acknowledged');
     }
-    final effectivePrompt = tempuraLlmPromptWithSystem(settings, prompt);
     switch (settings.mode) {
       case TempuraLlmMode.server:
         final meta = await ref.read(metaNotifierProvider(account.host).future);
@@ -137,7 +136,7 @@ class TempuraLlmService {
             .llmGen(
               NotesLlmGenRequest(
                 text: text,
-                prompt: effectivePrompt,
+                prompt: prompt,
                 model: settings.model.isEmpty ? null : settings.model,
                 purpose: purpose,
                 expectedDestinationId: meta.serverOpenAIDestinationId,
@@ -159,7 +158,7 @@ class TempuraLlmService {
             .llmGen(
               NotesLlmGenRequest(
                 text: text,
-                prompt: effectivePrompt,
+                prompt: prompt,
                 baseUrl: _baseEndpoint(settings.baseUrl),
                 apiKey: apiKey,
                 model: settings.model,
@@ -179,14 +178,14 @@ class TempuraLlmService {
         }
         final userContent = hasFiles
             ? [
-                {'type': 'text', 'text': '$effectivePrompt\n\n<data>\n$text\n</data>'},
+                {'type': 'text', 'text': '$prompt\n\n<data>\n$text\n</data>'},
                 for (final uri in fileUris ?? const <String>[])
                   {
                     'type': 'image_url',
                     'image_url': {'url': uri},
                   },
               ]
-            : '$effectivePrompt\n\n<data>\n$text\n</data>';
+            : '$prompt\n\n<data>\n$text\n</data>';
         final dio = Dio(
           BaseOptions(
             connectTimeout: const Duration(seconds: 20),
