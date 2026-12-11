@@ -147,4 +147,34 @@ void main() {
     expect(decoded.serverRelayedAcknowledgedAt, acknowledgedAt);
     expect(isUserConfiguredLlmMode(decoded.mode), isTrue);
   });
+
+  test('llm settings preserve prompt overrides', () {
+    final settings = relayedSettings.copyWith(
+      promptOverrides: const {
+        tempuraLlmSystemPromptKey: 'custom system',
+        tempuraLlmNoteLongPromptKey: 'custom transform',
+      },
+    );
+    final decoded = TempuraLlmSettings.decode(settings.encode());
+
+    expect(decoded.promptOverrides, settings.promptOverrides);
+    expect(
+      tempuraLlmPrompt(decoded, tempuraLlmSystemPromptKey),
+      'custom system',
+    );
+    expect(
+      tempuraLlmPromptWithSystem(decoded, 'purpose prompt'),
+      'purpose prompt\n\ncustom system',
+    );
+  });
+
+  test('llm prompt falls back to Tempura defaults', () {
+    const settings = TempuraLlmSettings();
+
+    expect(
+      tempuraLlmPrompt(settings, tempuraLlmNoteLongPromptKey),
+      '以下の文章を長文にしてください。',
+    );
+    expect(tempuraLlmPrompt(settings, tempuraLlmNoteCustomPromptKey), isEmpty);
+  });
 }

@@ -10,6 +10,7 @@ import '../../../provider/llm/llm_service_provider.dart';
 import '../../../provider/llm/llm_settings_notifier_provider.dart';
 import '../../../provider/tempura_capabilities_provider.dart';
 import '../../../util/future_with_dialog.dart';
+import '../../../util/llm.dart';
 import '../../dialog/confirmation_dialog.dart';
 import '../../dialog/text_field_dialog.dart';
 import '../../widget/account_settings_scaffold.dart';
@@ -63,6 +64,37 @@ class const LlmSettingsPage({super.key, required final Account account})
       ref
           .read(tempuraLlmSettingsNotifierProvider(account).notifier)
           .update(next);
+    }
+
+    String promptLabel(String key) {
+      return switch (key) {
+        tempuraLlmSystemPromptKey => t.aria.llmSystemPrompt,
+        tempuraLlmNoteSummaryPromptKey => t.aria.llmNoteSummaryPrompt,
+        tempuraLlmProfileSummaryPromptKey => t.aria.llmProfileSummaryPrompt,
+        _ => llmTransformationStyleLabel(key),
+      };
+    }
+
+    Future<void> editPrompt(String key) async {
+      final currentSettings = ref.read(
+        tempuraLlmSettingsNotifierProvider(account),
+      );
+      final result = await showTextFieldDialog(
+        context,
+        title: Text(promptLabel(key)),
+        initialText: tempuraLlmPrompt(currentSettings, key),
+        minLines: 3,
+        maxLines: null,
+      );
+      if (result == null) return;
+      final overrides = Map<String, String>.of(currentSettings.promptOverrides);
+      final defaultPrompt = tempuraLlmDefaultPrompts[key] ?? '';
+      if (result == defaultPrompt) {
+        overrides.remove(key);
+      } else {
+        overrides[key] = result;
+      }
+      update(currentSettings.copyWith(promptOverrides: overrides));
     }
 
     return AccountSettingsScaffold(
@@ -395,6 +427,35 @@ class const LlmSettingsPage({super.key, required final Account account})
                         settings.copyWith(assumeImageInputCapable: value),
                       ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          t.aria.llmPromptSettings,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                    ),
+                    for (final key in [
+                      tempuraLlmSystemPromptKey,
+                      tempuraLlmNoteSummaryPromptKey,
+                      tempuraLlmProfileSummaryPromptKey,
+                      ...tempuraLlmTransformationPromptKeys,
+                    ])
+                      ListTile(
+                        leading: const Icon(Icons.edit_note),
+                        title: Text(promptLabel(key)),
+                        subtitle: Text(
+                          tempuraLlmPrompt(settings, key).isEmpty
+                              ? t.misskey.notSet
+                              : tempuraLlmPrompt(settings, key),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: const Icon(Icons.navigate_next),
+                        onTap: () => editPrompt(key),
+                      ),
                     ListTile(
                       leading: Icon(
                         settings.privacyAcknowledgedAt != null
