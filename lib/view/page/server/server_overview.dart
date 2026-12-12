@@ -11,11 +11,13 @@ import '../../../i18n/strings.g.dart';
 import '../../../model/account.dart';
 import '../../../provider/api/federation_instance_provider.dart';
 import '../../../provider/api/meta_notifier_provider.dart';
+import '../../../provider/api/server_info_provider.dart';
 import '../../../provider/api/stats_provider.dart';
 import '../../../provider/misskey_colors_provider.dart';
 import '../../../provider/node_info_provider.dart';
 import '../../../provider/server_url_notifier_provider.dart';
 import '../../../util/launch_url.dart';
+import '../../../util/pretty_bytes.dart';
 import '../../widget/error_message.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 import '../../widget/image_widget.dart';
@@ -39,6 +41,7 @@ class const ServerOverview({
     final stats = meta != null
         ? ref.watch(statsProvider(Account(host: host)))
         : null;
+    final serverInfo = ref.watch(serverInfoProvider(host));
     final serverUrl = ref.watch(serverUrlNotifierProvider(host));
     final colors = ref.watch(
       misskeyColorsProvider(Theme.of(context).brightness),
@@ -304,6 +307,75 @@ class const ServerOverview({
                 builder: (context) => UrlSheet(url: feedbackUrl),
               ),
             ),
+          switch (serverInfo) {
+            AsyncValue(value: final serverInfo?) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8.0,
+                    horizontal: 16.0,
+                  ),
+                  child: Text(t.misskey.cpuAndMemory),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8.0,
+                    horizontal: 16.0,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8.0,
+                    children: [
+                      Expanded(
+                        child: KeyValueWidget(
+                          label: t.aria.serverMachine,
+                          text: serverInfo.machine,
+                        ),
+                      ),
+                      Expanded(
+                        child: KeyValueWidget(
+                          label: 'CPU',
+                          text:
+                              '${serverInfo.cpu.model} / ${serverInfo.cpu.cores == 0 ? '?' : serverInfo.cpu.cores}',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8.0,
+                    horizontal: 16.0,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8.0,
+                    children: [
+                      Expanded(
+                        child: KeyValueWidget(
+                          label: t.aria.memory,
+                          text: serverInfo.mem.total == 0
+                              ? '?'
+                              : prettyBytes(serverInfo.mem.total),
+                        ),
+                      ),
+                      Expanded(
+                        child: KeyValueWidget(
+                          label: t.misskey.disk,
+                          text: serverInfo.fs.total == 0
+                              ? '?'
+                              : '${prettyBytes(serverInfo.fs.used)} / ${prettyBytes(serverInfo.fs.total)}',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            _ => const SizedBox.shrink(),
+          },
           if (stats != null) ...[
             const Divider(),
             Padding(

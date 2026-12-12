@@ -71,6 +71,12 @@ class const ServerPage({
                   title: Text(t.misskey.explore),
                   onTap: () => context.push('/$host/explore'),
                 ),
+                if (account.host == host)
+                  ListTile(
+                    leading: const Icon(Icons.hub),
+                    title: Text(t.aria.federationInstances),
+                    onTap: () => context.push('/$account/federation'),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.campaign),
                   title: Text(t.misskey.announcements),

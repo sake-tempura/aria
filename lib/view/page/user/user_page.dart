@@ -60,6 +60,9 @@ class const UserPage({
     final instanceBlockedByError =
         userError is MisskeyException &&
         userError.code == 'INSTANCE_BLOCKED_BY_USER';
+    final suspendedByError =
+        userError is MisskeyException &&
+        userError.id == 'c1e1b0d6-2b7c-4c1d-9f1d-2d3d6e8d7e7f';
     final userId = this.userId ?? user?.id;
     final now = DateTime.now();
     final isLocal = user != null && user.host == null;
@@ -98,6 +101,35 @@ class const UserPage({
       controller.addListener(callback);
       return () => controller.removeListener(callback);
     }, [controller]);
+
+    if (suspendedByError) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.block,
+                  size: 64.0,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(height: 16.0),
+                Text(
+                  t.misskey.userSuspended,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8.0),
+                Text(t.aria.suspendedUserMessage, textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     if (requestedInstanceBlocked || instanceBlockedByError) {
       return Scaffold(

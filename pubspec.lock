@@ -1452,9 +1452,11 @@ packages:
   misskey_dart:
     dependency: "direct main"
     description:
-      path: "/home/ubuntu/repos/misskey_dart"
-      relative: false
-    source: path
+      path: "."
+      ref: "8a4c6495920e73f1b32d21aefd16c98c341fb659"
+      resolved-ref: "8a4c6495920e73f1b32d21aefd16c98c341fb659"
+      url: "https://github.com/sake-tempura/misskey_dart"
+    source: git
     version: "1.0.0"
   mobile_scanner:
     dependency: "direct main"

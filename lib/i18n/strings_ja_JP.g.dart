@@ -908,6 +908,27 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get tlDigestUserIdsDescription => '対象に含めるまたは除外するユーザーを選択します。';
 	@override String get tlDigestPrompt => '追加のダイジェスト指示';
 	@override String get tlDigestMaxNotes => '解析する最大投稿数';
+	@override String get copyInviteUrl => '招待URLをコピー';
+	@override String get copyInviteCode => '招待コードをコピー';
+	@override String get skipInviteEmailAuth => 'メール認証をスキップ';
+	@override String get skipInviteApproval => '承認をスキップ';
+	@override String get secureEndpointUnavailable => 'この機能はパスワードでログインした場合のみ利用できます。このサーバーではMiAuth/アプリトークンでは利用できません。';
+	@override String get communityRoles => 'コミュニティロール';
+	@override String get joinCommunityRole => '参加';
+	@override String get leaveCommunityRole => '脱退';
+	@override String get createCommunityRole => 'コミュニティロールを作成';
+	@override String get editCommunityRole => 'コミュニティロールを編集';
+	@override String get publicRole => 'ロールを公開';
+	@override String get federationInstances => '連合サーバー';
+	@override String get softwareNameFilter => 'ソフトウェア名';
+	@override String get hostFilter => 'ホスト';
+	@override String get quarantined => '隔離済み';
+	@override String get suspendedUserMessage => 'このアカウントは凍結されています。一部の情報や操作は利用できません。';
+	@override String get assignedRoles => '参加中のロール';
+	@override String get assignableRoles => '参加できるロール';
+	@override String get featureNotSupported => 'この機能はサーバーでサポートされていません。';
+	@override String get serverMachine => 'サーバーマシン';
+	@override String get memory => 'メモリ';
 }
 
 // Path: misskey

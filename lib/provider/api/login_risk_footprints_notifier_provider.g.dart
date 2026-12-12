@@ -61,7 +61,7 @@ final class LoginRiskFootprintsAvailableProvider
 }
 
 String _$loginRiskFootprintsAvailableHash() =>
-    r'f6abd403e2452b752f4f009af0901120d8ac4384';
+    r'201169a55be041c19972b1a2e22866cd675fa5af';
 
 final class LoginRiskFootprintsAvailableFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<bool>, Account> {
