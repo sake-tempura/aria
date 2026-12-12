@@ -35,7 +35,7 @@ final class LocalNoteDraftsNotifierProvider
 }
 
 String _$localNoteDraftsNotifierHash() =>
-    r'737120f23da3b9237d233b47b60fa38233043519';
+    r'84a097c27ef0382d8c000156e9fb72cad28f8b5a';
 
 abstract class _$LocalNoteDraftsNotifier
     extends $StreamNotifier<List<LocalNoteDraft>> {

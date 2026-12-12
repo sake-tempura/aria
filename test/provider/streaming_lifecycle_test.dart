@@ -5,6 +5,9 @@ import 'dart:io';
 import 'package:aria/model/account.dart';
 import 'package:aria/model/tab_settings.dart';
 import 'package:aria/model/tab_type.dart';
+import 'package:aria/provider/api/timeline_notes_notifier_provider.dart';
+import 'package:aria/provider/isar_provider.dart';
+import 'package:aria/provider/local_note_drafts_notifier_provider.dart';
 import 'package:aria/provider/server_url_notifier_provider.dart';
 import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:aria/provider/streaming/broadcast_provider.dart';
@@ -15,6 +18,7 @@ import 'package:aria/provider/streaming/web_socket_channel_provider.dart';
 import 'package:aria/provider/timeline_last_viewed_note_id_notifier_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:isar_community/isar.dart';
 import 'package:web_socket_channel/io.dart';
 
 import '../test_util/fake_shared_preferences.dart';
@@ -119,6 +123,57 @@ void main() {
     expect(upgradeStarted, isTrue);
   });
 
+  test(
+    'disposing timeline notes before the initial response is a no-op',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        request.response.headers.contentType = ContentType.json;
+        request.response.write('[]');
+        await request.response.close();
+      });
+
+      const guestAccount = Account(host: 'misskey.tld');
+      final container = ProviderContainer.test(
+        overrides: [
+          serverUrlNotifierProvider(guestAccount.host)
+              .overrideWithValue(Uri.parse('http://127.0.0.1:${server.port}')),
+        ],
+      );
+      addTearDown(container.dispose);
+      const tabSettings = TabSettings(
+        tabType: TabType.localTimeline,
+        account: guestAccount,
+      );
+      final subscription = container.listen(
+        timelineNotesNotifierProvider(tabSettings),
+        (_, _) {},
+      );
+
+      subscription.close();
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    },
+  );
+
+  test('disposing note drafts before Isar resolves is a no-op', () async {
+    final isarCompleter = Completer<Isar>();
+    final container = ProviderContainer.test(
+      overrides: [isarProvider.overrideWith((ref) => isarCompleter.future)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      localNoteDraftsNotifierProvider,
+      (_, _) {},
+    );
+
+    subscription.close();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    isarCompleter.complete(_FakeIsar());
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  });
+
   test('saving a disposed last-viewed notifier is a no-op', () async {
     final container = ProviderContainer.test(
       overrides: [
@@ -140,3 +195,5 @@ void main() {
     notifier.save('note-id');
   });
 }
+
+class _FakeIsar extends Fake implements Isar;

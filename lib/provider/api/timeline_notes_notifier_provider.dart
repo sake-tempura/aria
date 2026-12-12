@@ -24,6 +24,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     TabSettings tabSettings, {
     String? untilId,
   }) async* {
+    if (!ref.mounted) {
+      return;
+    }
     if (tabSettings.tabType == TabType.antenna) {
       ref.listen(
         antennaRemovedNoteIdsNotifierProvider(
@@ -73,8 +76,6 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
   String? _customTimelineCursor;
   bool _customTimelineExhausted = false;
 
-  Misskey get _misskey => ref.read(misskeyProvider(tabSettings.account));
-
   bool _isRemovedFromAntenna(Note note) {
     if (tabSettings.tabType != TabType.antenna) return false;
     final removedNoteIds = ref.read(
@@ -96,11 +97,15 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     DateTime? untilDate,
     int? limit,
   }) async {
+    if (!ref.mounted) {
+      return const [];
+    }
+    final misskey = ref.read(misskeyProvider(tabSettings.account));
     final endpoint = tabSettings.endpoint;
     if (endpoint == null || endpoint.contains('//')) {
       return [];
     }
-    final response = await _misskey.apiService.post<List<dynamic>>(endpoint, {
+    final response = await misskey.apiService.post<List<dynamic>>(endpoint, {
       'untilId': ?untilId,
       'sinceDate': ?sinceDate?.millisecondsSinceEpoch,
       'untilDate': ?untilDate?.millisecondsSinceEpoch,
@@ -119,13 +124,17 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     DateTime? untilDate,
     int? limit,
   }) async {
+    if (!ref.mounted) {
+      return const [];
+    }
+    final misskey = ref.read(misskeyProvider(tabSettings.account));
     final matches = <Note>[];
     var cursor = _customTimelineCursor ?? untilId;
     for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
       if (!ref.mounted) {
         return const [];
       }
-      final rawNotes = await _misskey.notes.customTimeline(
+      final rawNotes = await misskey.notes.customTimeline(
         _customTimelineRequest.copyWith(
           sinceId: null,
           untilId: cursor,
@@ -172,8 +181,12 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     DateTime? untilDate,
     int? limit,
   }) async {
+    if (!ref.mounted) {
+      return const [];
+    }
+    final misskey = ref.read(misskeyProvider(tabSettings.account));
     final notes = await switch (tabSettings.tabType) {
-      TabType.homeTimeline => _misskey.notes.homeTimeline(
+      TabType.homeTimeline => misskey.notes.homeTimeline(
         NotesTimelineRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -184,7 +197,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       ),
-      TabType.localTimeline => _misskey.notes.localTimeline(
+      TabType.localTimeline => misskey.notes.localTimeline(
         NotesLocalTimelineRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -196,7 +209,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       ),
-      TabType.hybridTimeline => _misskey.notes.hybridTimeline(
+      TabType.hybridTimeline => misskey.notes.hybridTimeline(
         NotesHybridTimelineRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -208,7 +221,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       ),
-      TabType.globalTimeline => _misskey.notes.globalTimeline(
+      TabType.globalTimeline => misskey.notes.globalTimeline(
         NotesGlobalTimelineRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -218,7 +231,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           withFiles: tabSettings.withFiles,
         ),
       ),
-      TabType.roleTimeline => _misskey.roles.notes(
+      TabType.roleTimeline => misskey.roles.notes(
         RolesNotesRequest(
           roleId: tabSettings.roleId!,
           untilId: untilId,
@@ -227,7 +240,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           limit: limit,
         ),
       ),
-      TabType.userList => _misskey.notes.userListTimeline(
+      TabType.userList => misskey.notes.userListTimeline(
         UserListTimelineRequest(
           listId: tabSettings.listId!,
           untilId: untilId,
@@ -239,7 +252,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       ),
-      TabType.antenna => _misskey.antennas.notes(
+      TabType.antenna => misskey.antennas.notes(
         AntennasNotesRequest(
           antennaId: tabSettings.antennaId!,
           untilId: untilId,
@@ -251,7 +264,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
               : null,
         ),
       ),
-      TabType.channel => _misskey.channels.timeline(
+      TabType.channel => misskey.channels.timeline(
         ChannelsTimelineRequest(
           channelId: tabSettings.channelId!,
           untilId: untilId,
@@ -261,7 +274,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           allowPartial: true,
         ),
       ),
-      TabType.hashtag => _misskey.notes.searchByTag(
+      TabType.hashtag => misskey.notes.searchByTag(
         NotesSearchByTagRequest(
           tag: tabSettings.hashtag!,
           untilId: untilId,
@@ -272,7 +285,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           withFiles: tabSettings.withFiles,
         ),
       ),
-      TabType.mention => _misskey.notes.mentions(
+      TabType.mention => misskey.notes.mentions(
         NotesMentionsRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -280,7 +293,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           limit: limit,
         ),
       ),
-      TabType.direct => _misskey.notes.mentions(
+      TabType.direct => misskey.notes.mentions(
         NotesMentionsRequest(
           untilId: untilId,
           sinceDate: sinceDate,
@@ -289,7 +302,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           visibility: NoteVisibility.specified,
         ),
       ),
-      TabType.user => _misskey.users.notes(
+      TabType.user => misskey.users.notes(
         UsersNotesRequest(
           userId: tabSettings.userId!,
           untilId: untilId,
