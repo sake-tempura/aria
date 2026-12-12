@@ -451,7 +451,7 @@ class TempuraLlmService {
                 text: wrappedText,
                 prompt: systemInstruction,
                 model: settings.model.isEmpty ? null : settings.model,
-                purpose: purpose,
+                purpose: purpose == 'note-translation' ? 'other' : purpose,
                 expectedDestinationId: meta.serverOpenAIDestinationId,
                 fileUris: sendImages ? fileUris!.take(4).toList() : null,
               ),

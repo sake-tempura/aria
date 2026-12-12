@@ -20,6 +20,7 @@ const configurableNotificationReceiveTypes = [
   'login',
   'createToken',
   'llmModerationQueue',
+  'llmJobCompleted',
 ];
 
 const onOffNotificationReceiveTypes = {
@@ -28,6 +29,7 @@ const onOffNotificationReceiveTypes = {
   'login',
   'createToken',
   'llmModerationQueue',
+  'llmJobCompleted',
   'scheduledNotePosted',
   'scheduledNotePostFailed',
 };
@@ -63,6 +65,7 @@ NotificationRecieveConfig? notificationReceiveConfigFor(
     'login' => configs.login,
     'createToken' => configs.createToken,
     'llmModerationQueue' => configs.llmModerationQueue,
+    'llmJobCompleted' => configs.llmJobCompleted,
     _ => null,
   };
 }
@@ -103,6 +106,7 @@ NotificationRecieveConfigs setNotificationReceiveConfigValue(
     'login' => configs.copyWith(login: config),
     'createToken' => configs.copyWith(createToken: config),
     'llmModerationQueue' => configs.copyWith(llmModerationQueue: config),
+    'llmJobCompleted' => configs.copyWith(llmJobCompleted: config),
     _ => configs,
   };
 }

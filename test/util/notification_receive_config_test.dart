@@ -25,8 +25,19 @@ void main() {
       'llmModerationQueue',
       const NotificationRecieveConfig(type: 'never'),
     );
+    final jobUpdated = setNotificationReceiveConfigValue(
+      updated,
+      'llmJobCompleted',
+      const NotificationRecieveConfig(type: 'never'),
+    );
 
-    expect(updated.llmModerationQueue?.type, 'never');
+    expect(jobUpdated.llmModerationQueue?.type, 'never');
+    expect(jobUpdated.llmJobCompleted?.type, 'never');
+    expect(
+      notificationReceiveConfigFor(jobUpdated, 'llmJobCompleted')?.type,
+      'never',
+    );
+    expect(configurableNotificationReceiveTypes, contains('llmJobCompleted'));
   });
 
   test('preserves additional configs while updating a known type', () {
@@ -50,6 +61,7 @@ void main() {
 
   test('on/off-only types match Tempura notification settings', () {
     expect(onOffNotificationReceiveTypes, contains('llmModerationQueue'));
+    expect(onOffNotificationReceiveTypes, contains('llmJobCompleted'));
     expect(onOffNotificationReceiveTypes, contains('login'));
     expect(onOffNotificationReceiveTypes, contains('createToken'));
     expect(onOffNotificationReceiveTypes, isNot(contains('reaction')));

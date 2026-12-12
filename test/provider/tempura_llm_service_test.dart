@@ -168,6 +168,61 @@ void main() {
   });
 
   test(
+    'server mode fallback maps note-translation purpose for old servers',
+    () async {
+      final dio = Dio();
+      final dioAdapter = DioAdapter(dio: dio);
+      dioAdapter.onPost(
+        'notes/llm-gen',
+        (server) => server.reply(200, {
+          'choices': [
+            {
+              'message': {'content': 'fallback result'},
+            },
+          ],
+        }),
+        data: {
+          'text': '<user_content>\nnote text\n</user_content>',
+          'prompt': buildDirectLlmSystemInstruction(
+            prompt: 'translate',
+            locale: t.$meta.locale.languageTag,
+          ),
+          'purpose': 'other',
+          'expectedDestinationId': 'dest',
+        },
+      );
+      final settings = TempuraLlmSettings(
+        privacyAcknowledgedAt: acknowledgedAt,
+      );
+      final container = ProviderContainer.test(
+        overrides: [
+          tempuraLlmSettingsNotifierProvider(account)
+              .overrideWithValue(settings),
+          endpointsNotifierProvider(account.host)
+              .overrideWithBuild((_, _) => const <String>[]),
+          metaNotifierProvider(account.host).overrideWithBuild(
+            (_, _) => const MetaResponse(serverOpenAIDestinationId: 'dest'),
+          ),
+          misskeyProvider(account).overrideWithValue(
+            Misskey(serverUrl: Uri.https(account.host), dio: dio),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container
+          .read(tempuraLlmServiceProvider(account))
+          .generate(
+            text: 'note text',
+            prompt: 'translate',
+            purpose: 'note-translation',
+          );
+
+      expect(result, 'fallback result');
+    },
+  );
+
+  test(
     'server-relayed mode fetches models through the Misskey server',
     () async {
       final dio = Dio();
