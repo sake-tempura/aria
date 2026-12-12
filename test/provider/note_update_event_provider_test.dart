@@ -16,6 +16,7 @@ void main() {
   Future<(ProviderContainer, List<WebSocket>)> createContainer({
     Duration upgradeDelay = Duration.zero,
     void Function(Object? message)? onMessage,
+    bool disposeWithTest = true,
   }) async {
     final sockets = <WebSocket>[];
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -48,9 +49,24 @@ void main() {
         }),
       ],
     );
-    addTearDown(container.dispose);
+    if (disposeWithTest) {
+      addTearDown(container.dispose);
+    }
     return (container, sockets);
   }
+
+  test('does not throw when disposed before the stream starts', () async {
+    final (container, _) = await createContainer(disposeWithTest: false);
+
+    final subscription = container.listen(
+      noteUpdateEventProvider(account, 'note-id'),
+      (_, _) {},
+    );
+    subscription.close();
+    container.dispose();
+
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  });
 
   test(
     'does not subscribe after the listener is removed before ready',
