@@ -230,6 +230,21 @@ class Translations$aria$en_US {
 	/// en-US: 'Regular expression (RE2)'
 	String get antennaKeywordModeRegex => 'Regular expression (RE2)';
 
+	/// en-US: 'Invalid regular expression'
+	String get antennaInvalidRegex => 'Invalid regular expression';
+
+	/// en-US: 'Too many keyword groups (maximum 32)'
+	String get antennaRegexTooManyGroups => 'Too many keyword groups (maximum 32)';
+
+	/// en-US: 'Too many keywords in a group (maximum 32)'
+	String get antennaRegexTooManyKeywords => 'Too many keywords in a group (maximum 32)';
+
+	/// en-US: 'Regular expression is too long (maximum 512 characters)'
+	String get antennaRegexPatternTooLong => 'Regular expression is too long (maximum 512 characters)';
+
+	/// en-US: 'Regular expression repetition must be 32 or less'
+	String get antennaRegexRepetitionTooLarge => 'Regular expression repetition must be 32 or less';
+
 	/// en-US: 'Antenna match info'
 	String get antennaMatchInfo => 'Antenna match info';
 
@@ -958,6 +973,36 @@ class Translations$aria$en_US {
 
 	/// en-US: 'New item in the LLM moderation queue'
 	String get llmModerationQueueNotification => 'New item in the LLM moderation queue';
+
+	/// en-US: 'Translate with LLM'
+	String get llmTranslateNote => 'Translate with LLM';
+
+	/// en-US: 'LLM tasks'
+	String get llmTasks => 'LLM tasks';
+
+	/// en-US: 'Server jobs'
+	String get llmServerTasks => 'Server jobs';
+
+	/// en-US: 'Client-side history'
+	String get llmLocalTasks => 'Client-side history';
+
+	/// en-US: 'No LLM tasks yet'
+	String get llmNoTasks => 'No LLM tasks yet';
+
+	/// en-US: 'Server job history is unavailable'
+	String get llmServerTasksUnavailable => 'Server job history is unavailable';
+
+	/// en-US: 'Input'
+	String get llmTaskInput => 'Input';
+
+	/// en-US: 'Result'
+	String get llmTaskResult => 'Result';
+
+	/// en-US: 'LLM job completed'
+	String get llmJobCompletedNotification => 'LLM job completed';
+
+	/// en-US: 'LLM job completion'
+	String get notificationLlmJobCompleted => 'LLM job completion';
 
 	/// en-US: 'Digest notifications with LLM'
 	String get llmNotificationDigest => 'Digest notifications with LLM';

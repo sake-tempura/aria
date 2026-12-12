@@ -294,6 +294,21 @@ class const NotificationWidget({
           title: Text(t.aria.llmModerationQueueNotification),
           createdAt: notification.createdAt,
         );
+      case NotificationType.llmJobCompleted:
+        return _NotificationTile(
+          account: account,
+          user: i,
+          icon: const Icon(Icons.smart_toy),
+          iconBackgroundColor: eventOther,
+          title: Text(t.aria.llmJobCompletedNotification),
+          subtitle: notification.purpose != null
+              ? Text(
+                  '${notification.purpose} · ${notification.jobStatus ?? ''}',
+                )
+              : null,
+          createdAt: notification.createdAt,
+          onTap: () => context.push('/settings/accounts/$account/llm/tasks'),
+        );
       case NotificationType.app:
         if (notification case INotificationsResponse(
           :final icon,

@@ -408,6 +408,18 @@ class const NoteSheet({
                 note: appearNote,
               ),
             ),
+          if (canUseLlm &&
+              ((appearNote.text?.isNotEmpty ?? false) || appearNote.cw != null))
+            ListTile(
+              leading: const Icon(Icons.translate),
+              title: Text(t.aria.llmTranslateNote),
+              onTap: () => showNoteLlmTranslation(
+                context: context,
+                ref: ref,
+                account: account,
+                note: appearNote,
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.repeat_rounded),
             title: Text(t.aria.notesAfterRenotes),

@@ -151,6 +151,17 @@ extension NoteDraftExtension on NoteDraft {
         localOnly: localOnly,
         poll: poll?.toNotesCreatePollRequest(),
         scheduleNote: ScheduleNote(scheduledAt: scheduledAt!),
+        scheduledDelete: switch (scheduledDelete) {
+          final delete? => ScheduledDelete(
+            deleteAt: delete.deleteAt,
+            deleteAfter: switch (delete.deleteAfter) {
+              final deleteAfter? => Duration(milliseconds: deleteAfter),
+              null => null,
+            },
+          ),
+          null => null,
+        },
+        deliveryTargets: deliveryTargets,
       );
 
   NotesUpdateRequest toNotesUpdateRequest(String noteId) => NotesUpdateRequest(
@@ -209,5 +220,7 @@ extension NoteDraftExtension on NoteDraft {
         poll: poll?.toNotesCreatePollRequest(),
         scheduledAt: scheduledAt,
         isActuallyScheduled: isActuallyScheduled,
+        scheduledDelete: scheduledDelete,
+        deliveryTargets: deliveryTargets,
       );
 }

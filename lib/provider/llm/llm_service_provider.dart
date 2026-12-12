@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -7,10 +8,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../i18n/strings.g.dart';
 import '../../model/account.dart';
 import '../../model/tempura/llm_settings.dart';
+import '../../model/tempura/llm_task.dart';
 import '../../util/llm_transport.dart';
+import '../api/endpoints_notifier_provider.dart';
 import '../api/meta_notifier_provider.dart';
 import '../api/misskey_provider.dart';
 import 'llm_settings_notifier_provider.dart';
+import 'llm_tasks_notifier_provider.dart';
 
 part 'llm_service_provider.g.dart';
 
@@ -247,7 +251,163 @@ class TempuraLlmService {
     );
   }
 
+  bool _isCanceled(CancelToken? cancelToken) =>
+      cancelToken?.isCancelled ?? false;
+
+  DioException _cancelException() => DioException(
+    requestOptions: RequestOptions(),
+    type: DioExceptionType.cancel,
+    error: 'cancelled',
+  );
+
+  Future<void> _cancelServerJob(Misskey misskey, String jobId) async {
+    try {
+      await misskey.notes.llmJobsCancel(
+        NotesLlmJobsCancelRequest(jobId: jobId),
+      );
+    } catch (_) {}
+  }
+
+  Future<Map<String, dynamic>> _generateViaServerJob({
+    required String text,
+    required String prompt,
+    required String? purpose,
+    required String? expectedDestinationId,
+    required List<String>? fileUris,
+    CancelToken? cancelToken,
+  }) async {
+    final misskey = ref.read(misskeyProvider(account));
+    final created = await misskey.notes.llmJobsCreate(
+      NotesLlmJobsCreateRequest(
+        text: text,
+        prompt: prompt,
+        purpose: purpose,
+        expectedDestinationId: expectedDestinationId,
+        fileUris: fileUris,
+      ),
+      cancelToken: cancelToken,
+    );
+    var job = created.job;
+    final deadline = DateTime.now().add(const Duration(minutes: 5));
+    while (true) {
+      switch (job.status) {
+        case NotesLlmJobStatus.succeeded:
+          final result = job.result;
+          if (result == null) {
+            throw const TempuraLlmException('LLM job result is empty');
+          }
+          return result;
+        case NotesLlmJobStatus.failed:
+          throw TempuraLlmException(
+            job.errorMessage ?? job.errorCode ?? 'LLM job failed',
+          );
+        case NotesLlmJobStatus.canceled:
+          throw const TempuraLlmException('LLM job was canceled');
+        case NotesLlmJobStatus.expired:
+          throw const TempuraLlmException('LLM job expired');
+        case NotesLlmJobStatus.queued || NotesLlmJobStatus.running || null:
+          break;
+      }
+      if (DateTime.now().isAfter(deadline)) {
+        unawaited(_cancelServerJob(misskey, job.id));
+        throw const TempuraLlmException('LLM job timed out');
+      }
+      try {
+        job = (await misskey.notes.llmJobsShow(
+          NotesLlmJobsShowRequest(jobId: job.id),
+          cancelToken: cancelToken,
+        )).job;
+      } on DioException catch (error) {
+        if (error.type == DioExceptionType.cancel) {
+          unawaited(_cancelServerJob(misskey, job.id));
+        }
+        rethrow;
+      }
+      if (job.status == NotesLlmJobStatus.queued ||
+          job.status == NotesLlmJobStatus.running ||
+          job.status == null) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
+      if (_isCanceled(cancelToken)) {
+        unawaited(_cancelServerJob(misskey, job.id));
+        throw _cancelException();
+      }
+    }
+  }
+
+  void _recordLocalTask({
+    required TempuraLlmSettings settings,
+    required String? purpose,
+    required TempuraLlmTaskStatus status,
+    required String inputPreview,
+    String? result,
+    String? error,
+  }) {
+    unawaited(
+      Future(() async {
+        try {
+          await ref
+              .read(tempuraLlmTasksNotifierProvider(account).notifier)
+              .record(
+                purpose: purpose ?? 'unknown',
+                mode: settings.mode.name,
+                status: status,
+                inputPreview: inputPreview,
+                result: result,
+                error: error,
+              );
+        } catch (_) {}
+      }),
+    );
+  }
+
   Future<String> generate({
+    required String text,
+    required String prompt,
+    String? purpose,
+    List<String>? fileUris,
+    CancelToken? cancelToken,
+    void Function()? verifyBeforeSend,
+  }) async {
+    final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
+    try {
+      final result = await _generateWithSettings(
+        text: text,
+        prompt: prompt,
+        purpose: purpose,
+        fileUris: fileUris,
+        cancelToken: cancelToken,
+        verifyBeforeSend: verifyBeforeSend,
+      );
+      if (isUserConfiguredLlmMode(settings.mode)) {
+        _recordLocalTask(
+          settings: settings,
+          purpose: purpose,
+          status: TempuraLlmTaskStatus.succeeded,
+          inputPreview: text,
+          result: result,
+        );
+      }
+      return result;
+    } catch (error) {
+      if (isUserConfiguredLlmMode(settings.mode)) {
+        final canceled =
+            error is DioException && error.type == DioExceptionType.cancel;
+        _recordLocalTask(
+          settings: settings,
+          purpose: purpose,
+          status: canceled
+              ? TempuraLlmTaskStatus.canceled
+              : TempuraLlmTaskStatus.failed,
+          inputPreview: text,
+          error: error.toString(),
+        );
+      }
+      rethrow;
+    }
+  }
+
+  Future<String> _generateWithSettings({
     required String text,
     required String prompt,
     String? purpose,
@@ -269,6 +429,20 @@ class TempuraLlmService {
         final meta = await ref.read(metaNotifierProvider(account.host).future);
         final sendImages = _serverImageInputAllowed(settings, fileUris);
         verifyBeforeSend?.call();
+        final endpoints = await ref.read(
+          endpointsNotifierProvider(account.host).future,
+        );
+        if (endpoints.contains('notes/llm-jobs/create')) {
+          final response = await _generateViaServerJob(
+            text: wrappedText,
+            prompt: systemInstruction,
+            purpose: purpose,
+            expectedDestinationId: meta.serverOpenAIDestinationId,
+            fileUris: sendImages ? fileUris!.take(4).toList() : null,
+            cancelToken: cancelToken,
+          );
+          return _extractContent(response);
+        }
         final response = await ref
             .read(misskeyProvider(account))
             .notes
@@ -277,7 +451,7 @@ class TempuraLlmService {
                 text: wrappedText,
                 prompt: systemInstruction,
                 model: settings.model.isEmpty ? null : settings.model,
-                purpose: purpose,
+                purpose: purpose == 'note-translation' ? 'other' : purpose,
                 expectedDestinationId: meta.serverOpenAIDestinationId,
                 fileUris: sendImages ? fileUris!.take(4).toList() : null,
               ),

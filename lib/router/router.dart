@@ -83,6 +83,7 @@ import '../view/page/settings/follow_history_page.dart';
 import '../view/page/settings/import_export_page.dart';
 import '../view/page/settings/languages_page.dart';
 import '../view/page/settings/llm_settings_page.dart';
+import '../view/page/settings/llm_tasks_page.dart';
 import '../view/page/settings/lockdown_page.dart';
 import '../view/page/settings/make_private_many_page.dart';
 import '../view/page/settings/mute_block_page.dart';
@@ -249,6 +250,16 @@ GoRouter router(Ref ref) {
                         state.pathParameters['acct']!,
                       ),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'tasks',
+                        builder: (_, state) => LlmTasksPage(
+                          account: Account.fromString(
+                            state.pathParameters['acct']!,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'tl-digest',

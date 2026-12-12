@@ -170,6 +170,8 @@ bool isNoteFooterMenuActionAvailable({
           ((note.text?.isNotEmpty ?? false) ||
               note.cw != null ||
               note.files.isNotEmpty),
+    NoteFooterAction.llmTranslateNote =>
+      canUseLlm && ((note.text?.isNotEmpty ?? false) || note.cw != null),
     NoteFooterAction.favorite || NoteFooterAction.muteThread => signedIn,
     NoteFooterAction.pin => signedIn && isMyNote,
     NoteFooterAction.reportAbuse => signedIn && !isMyNote,
@@ -199,6 +201,7 @@ String noteFooterActionLabel(NoteFooterAction action) {
     NoteFooterAction.embed => t.misskey.embed,
     NoteFooterAction.translate => t.misskey.translate,
     NoteFooterAction.summarizeNote => t.aria.llmSummarize,
+    NoteFooterAction.llmTranslateNote => t.aria.llmTranslateNote,
     NoteFooterAction.favorite => t.misskey.favorite,
     NoteFooterAction.muteThread => t.misskey.muteThread,
     NoteFooterAction.pin => t.misskey.pin,
@@ -228,6 +231,7 @@ IconData noteFooterActionIcon(NoteFooterAction action) {
     NoteFooterAction.embed => Icons.code,
     NoteFooterAction.translate => Icons.translate,
     NoteFooterAction.summarizeNote => Icons.smart_toy,
+    NoteFooterAction.llmTranslateNote => Icons.translate,
     NoteFooterAction.favorite => Icons.star_rounded,
     NoteFooterAction.muteThread => Icons.comments_disabled,
     NoteFooterAction.pin => Icons.push_pin,
