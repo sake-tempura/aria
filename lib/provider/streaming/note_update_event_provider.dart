@@ -56,6 +56,9 @@ Stream<NoteUpdateEvent> noteUpdateEvent(
   Account account,
   String noteId,
 ) async* {
+  if (!ref.mounted) {
+    return;
+  }
   final id = await futureOrNullOnProviderDisposed(
     ref.watch(_noteSubscriptionProvider(account, noteId).future),
   );

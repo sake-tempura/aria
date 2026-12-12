@@ -133,7 +133,7 @@ final class NoteUpdateEventProvider
   }
 }
 
-String _$noteUpdateEventHash() => r'77f3020f430367a61e9446d287241b51b61c2a83';
+String _$noteUpdateEventHash() => r'0c850e11e47c56340d1f55016ffb768bab0aad6d';
 
 final class NoteUpdateEventFamily extends $Family
     with $FunctionalFamilyOverride<Stream<NoteUpdateEvent>, (Account, String)> {
