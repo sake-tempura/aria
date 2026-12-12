@@ -99,6 +99,21 @@ class const ImageGalleryDialog({
       );
     }
 
+    void turnPage(int delta) {
+      final page = (controller.page ?? initialIndex.toDouble()).round();
+      final targetPage = math.max(0, math.min(files.length - 1, page + delta));
+      if (targetPage == page) return;
+      if (reduceAnimation) {
+        controller.jumpToPage(targetPage);
+      } else {
+        controller.animateToPage(
+          targetPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeIn,
+        );
+      }
+    }
+
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
     final disableAnimations =
@@ -128,22 +143,8 @@ class const ImageGalleryDialog({
           child: FocusableActionDetector(
             autofocus: true,
             shortcuts: {
-              previousActivator: VoidCallbackIntent(
-                () => controller.previousPage(
-                  duration: reduceAnimation
-                      ? Duration.zero
-                      : const Duration(milliseconds: 300),
-                  curve: Curves.easeIn,
-                ),
-              ),
-              nextActivator: VoidCallbackIntent(
-                () => controller.nextPage(
-                  duration: reduceAnimation
-                      ? Duration.zero
-                      : const Duration(milliseconds: 300),
-                  curve: Curves.easeIn,
-                ),
-              ),
+              previousActivator: VoidCallbackIntent(() => turnPage(-1)),
+              nextActivator: VoidCallbackIntent(() => turnPage(1)),
             },
             child: MediaQuery(
               data: MediaQuery.of(context)
@@ -381,10 +382,7 @@ class const ImageGalleryDialog({
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IconButton(
-                          onPressed: () => controller.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeIn,
-                          ),
+                          onPressed: () => turnPage(-1),
                           icon: const Icon(Icons.navigate_before),
                         ),
                       ),
@@ -397,10 +395,7 @@ class const ImageGalleryDialog({
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IconButton(
-                          onPressed: () => controller.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeIn,
-                          ),
+                          onPressed: () => turnPage(1),
                           icon: const Icon(Icons.navigate_next),
                         ),
                       ),
