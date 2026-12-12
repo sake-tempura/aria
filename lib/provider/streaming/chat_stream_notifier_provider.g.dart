@@ -65,7 +65,7 @@ final class _ChatStreamConnectionProvider
 }
 
 String _$_chatStreamConnectionHash() =>
-    r'ff12e72b32dfb76e17a24ba9ae113ae01715e635';
+    r'ab83d45a38b54e2cd35c9c490eaef052ccb8c3ae';
 
 final class _ChatStreamConnectionFamily extends $Family
     with
@@ -137,7 +137,7 @@ final class ChatStreamNotifierProvider
 }
 
 String _$chatStreamNotifierHash() =>
-    r'309061442ea06a0bbbe0df4611bbe3dba475f4dc';
+    r'769f7b8445ebc4fa2e9dbdefe13e6cfe5f837dee';
 
 final class ChatStreamNotifierFamily extends $Family
     with

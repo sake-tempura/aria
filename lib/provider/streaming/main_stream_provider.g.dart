@@ -59,7 +59,7 @@ final class _MainStreamConnectionProvider
 }
 
 String _$_mainStreamConnectionHash() =>
-    r'67f8057e22d997ea947cb62fed483e874b3268ef';
+    r'45815f1e93934df37e823236deeeb7ca81a5372b';
 
 final class _MainStreamConnectionFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<String>, Account> {
@@ -129,7 +129,7 @@ final class MainStreamProvider
   }
 }
 
-String _$mainStreamHash() => r'321318dfdbdf74a3518020e769432b6950377eed';
+String _$mainStreamHash() => r'51e16da0b10314bb1e07dc1ed205796b2399b84f';
 
 final class MainStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<MainEvent>, Account> {

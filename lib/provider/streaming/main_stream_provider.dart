@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../model/account.dart';
 import '../../model/streaming/incoming_message.dart';
 import '../../model/streaming/main_event.dart';
+import '../../util/provider_disposed.dart';
 import '../notes_notifier_provider.dart';
 import 'incoming_message_provider.dart';
 import 'web_socket_channel_provider.dart';
@@ -15,10 +16,13 @@ part 'main_stream_provider.g.dart';
 
 @riverpod
 FutureOr<String> _mainStreamConnection(Ref ref, Account account) async {
-  final webSocketChannel = (await ref.watch(
-    webSocketChannelProvider(account).future,
-  )).$1;
+  final webSocketChannel = (await futureOrNullOnProviderDisposed(
+    ref.watch(webSocketChannelProvider(account).future),
+  ))?.$1;
   const id = 'main';
+  if (webSocketChannel == null || !ref.mounted) {
+    return id;
+  }
   webSocketChannel.sink.add(
     jsonEncode({
       'type': 'connect',
@@ -26,24 +30,34 @@ FutureOr<String> _mainStreamConnection(Ref ref, Account account) async {
     }),
   );
   ref.onDispose(() {
-    if (webSocketChannel.closeCode == null) {
-      webSocketChannel.sink.add(
-        jsonEncode({
-          'type': 'disconnect',
-          'body': {'id': id},
-        }),
-      );
-    }
+    try {
+      if (webSocketChannel.closeCode == null) {
+        webSocketChannel.sink.add(
+          jsonEncode({
+            'type': 'disconnect',
+            'body': {'id': id},
+          }),
+        );
+      }
+    } catch (_) {}
   });
   return id;
 }
 
 @riverpod
 Stream<MainEvent> mainStream(Ref ref, Account account) async* {
-  final id = await ref.watch(_mainStreamConnectionProvider(account).future);
+  final id = await futureOrNullOnProviderDisposed(
+    ref.watch(_mainStreamConnectionProvider(account).future),
+  );
+  if (id == null || !ref.mounted) {
+    return;
+  }
   final controller = StreamController<MainEvent>();
   ref.onDispose(controller.close);
   ref.listen(incomingMessageProvider(account), (prev, next) {
+    if (!ref.mounted || controller.isClosed) {
+      return;
+    }
     if (next case AsyncData(value: final message)) {
       if (prev?.value != message) {
         if (message.type == IncomingMessageType.channel &&

@@ -58,7 +58,7 @@ final class _NoteSubscriptionProvider
   }
 }
 
-String _$_noteSubscriptionHash() => r'9d9baccdbefc13a08c07f944ff75d71a7b8f7342';
+String _$_noteSubscriptionHash() => r'49de9144223abbdccf9aee965ce99c86f8368cbc';
 
 final class _NoteSubscriptionFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<String>, (Account, String)> {
@@ -133,7 +133,7 @@ final class NoteUpdateEventProvider
   }
 }
 
-String _$noteUpdateEventHash() => r'9277f0e2abeb1c7a90f73ccedbc7c532ee1287e5';
+String _$noteUpdateEventHash() => r'77f3020f430367a61e9446d287241b51b61c2a83';
 
 final class NoteUpdateEventFamily extends $Family
     with $FunctionalFamilyOverride<Stream<NoteUpdateEvent>, (Account, String)> {

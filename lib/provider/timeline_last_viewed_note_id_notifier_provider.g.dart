@@ -62,7 +62,7 @@ final class TimelineLastViewedNoteIdNotifierProvider
 }
 
 String _$timelineLastViewedNoteIdNotifierHash() =>
-    r'74d17ffe8a3f5f248d74c04815dc7d497a0b4630';
+    r'85c2728ffca3217d31ce6a97409247a6e562972c';
 
 final class TimelineLastViewedNoteIdNotifierFamily extends $Family
     with

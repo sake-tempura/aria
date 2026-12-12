@@ -66,7 +66,7 @@ final class WebSocketChannelProvider
   }
 }
 
-String _$webSocketChannelHash() => r'9a0a4f96be224f71a137ceeaa1737c8ce95ae138';
+String _$webSocketChannelHash() => r'026437e2e3528f8790bbb2d914c7f4f5c26e9801';
 
 final class WebSocketChannelFamily extends $Family
     with

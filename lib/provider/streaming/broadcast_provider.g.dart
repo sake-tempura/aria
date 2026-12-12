@@ -59,7 +59,7 @@ final class BroadcastProvider
   }
 }
 
-String _$broadcastHash() => r'7230fae404420f7385521bf9c5f4df36f101925e';
+String _$broadcastHash() => r'a22e15f956e53f88055befe2bc93cac7f43f52ca';
 
 final class BroadcastFamily extends $Family
     with $FunctionalFamilyOverride<Stream<Broadcast>, Account> {

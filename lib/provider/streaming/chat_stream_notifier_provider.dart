@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../model/account.dart';
 import '../../model/streaming/chat_event.dart';
 import '../../model/streaming/incoming_message.dart';
+import '../../util/provider_disposed.dart';
 import 'incoming_message_provider.dart';
 import 'web_socket_channel_provider.dart';
 
@@ -19,10 +20,13 @@ FutureOr<String> _chatStreamConnection(
   String? userId,
   String? roomId,
 }) async {
-  final webSocketChannel = (await ref.watch(
-    webSocketChannelProvider(account).future,
-  )).$1;
+  final webSocketChannel = (await futureOrNullOnProviderDisposed(
+    ref.watch(webSocketChannelProvider(account).future),
+  ))?.$1;
   final id = 'chat/${userId ?? roomId}';
+  if (webSocketChannel == null || !ref.mounted) {
+    return id;
+  }
   webSocketChannel.sink.add(
     jsonEncode({
       'type': 'connect',
@@ -34,14 +38,16 @@ FutureOr<String> _chatStreamConnection(
     }),
   );
   ref.onDispose(() {
-    if (webSocketChannel.closeCode == null) {
-      webSocketChannel.sink.add(
-        jsonEncode({
-          'type': 'disconnect',
-          'body': {'id': id},
-        }),
-      );
-    }
+    try {
+      if (webSocketChannel.closeCode == null) {
+        webSocketChannel.sink.add(
+          jsonEncode({
+            'type': 'disconnect',
+            'body': {'id': id},
+          }),
+        );
+      }
+    } catch (_) {}
   });
   return id;
 }
@@ -54,16 +60,24 @@ class ChatStreamNotifier extends _$ChatStreamNotifier {
     String? userId,
     String? roomId,
   }) async* {
-    _id = await ref.watch(
-      _chatStreamConnectionProvider(
-        account,
-        userId: userId,
-        roomId: roomId,
-      ).future,
+    _id = await futureOrNullOnProviderDisposed(
+      ref.watch(
+        _chatStreamConnectionProvider(
+          account,
+          userId: userId,
+          roomId: roomId,
+        ).future,
+      ),
     );
+    if (_id == null || !ref.mounted) {
+      return;
+    }
     final controller = StreamController<ChatEvent>();
     ref.onDispose(controller.close);
     ref.listen(incomingMessageProvider(account), (prev, next) {
+      if (!ref.mounted || controller.isClosed) {
+        return;
+      }
       if (next case AsyncData(value: final message)) {
         if (prev?.value != message) {
           if (message.type == IncomingMessageType.channel &&
@@ -89,9 +103,15 @@ class ChatStreamNotifier extends _$ChatStreamNotifier {
   String? _id;
 
   Future<void> read() async {
-    final webSocketChannel = (await ref.read(
-      webSocketChannelProvider(account).future,
-    )).$1;
+    if (!ref.mounted) {
+      return;
+    }
+    final webSocketChannel = (await futureOrNullOnProviderDisposed(
+      ref.read(webSocketChannelProvider(account).future),
+    ))?.$1;
+    if (webSocketChannel == null || !ref.mounted) {
+      return;
+    }
     if (_id case final id?) {
       webSocketChannel.sink.add(
         jsonEncode({
