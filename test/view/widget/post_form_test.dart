@@ -233,7 +233,7 @@ void main() {
     expect(controller.text, isEmpty);
     expect(draft.text, isNull);
     expect(draft.cw, isNull);
-    expect(draft.hashtag, 'tag');
+    expect(draft.hashtag, isNull);
     expect(draft.scheduledDelete, same(scheduledDelete));
     await tester.pump(const Duration(seconds: 3));
   });

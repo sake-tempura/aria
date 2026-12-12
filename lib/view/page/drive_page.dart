@@ -94,6 +94,13 @@ class const DrivePage({
       misskeyColorsProvider(Theme.of(context).brightness),
     );
 
+    void navigateFolders(List<DriveFolder> nextHierarchy) {
+      if (!selectFiles && !selectFolder) {
+        ref.read(selectedDriveFilesNotifierProvider.notifier).removeAll();
+      }
+      hierarchyFolders.value = nextHierarchy;
+    }
+
     bool matchesFileFilters(DriveFile file) {
       final matchesType = switch (type) {
         FileType.media => file.type.startsWith(RegExp('image|video')),
@@ -117,9 +124,11 @@ class const DrivePage({
           if (!selectFolder && selectedFiles.isNotEmpty) {
             ref.read(selectedDriveFilesNotifierProvider.notifier).removeAll();
           } else if (currentFolder != null) {
-            hierarchyFolders.value = hierarchyFolders.value.sublist(
-              0,
-              hierarchyFolders.value.length - 1,
+            navigateFolders(
+              hierarchyFolders.value.sublist(
+                0,
+                hierarchyFolders.value.length - 1,
+              ),
             );
           }
         }
@@ -309,7 +318,7 @@ class const DrivePage({
                       padding: const EdgeInsets.all(10),
                       child: IconButton(
                         onPressed: hierarchyFolders.value.isNotEmpty
-                            ? () => hierarchyFolders.value = []
+                            ? () => navigateFolders([])
                             : null,
                         style: IconButton.styleFrom(
                           foregroundColor: colors.fg.withValues(alpha: 0.8),
@@ -327,11 +336,12 @@ class const DrivePage({
                             ),
                             TextButton(
                               onPressed: folder.id != folderId
-                                  ? () => hierarchyFolders.value =
-                                        hierarchyFolders.value.sublist(
-                                          0,
-                                          index + 1,
-                                        )
+                                  ? () => navigateFolders(
+                                      hierarchyFolders.value.sublist(
+                                        0,
+                                        index + 1,
+                                      ),
+                                    )
                                   : null,
                               style: TextButton.styleFrom(
                                 foregroundColor: colors.fg.withValues(
@@ -378,10 +388,10 @@ class const DrivePage({
                   itemBuilder: (context, index) => DriveFolderWidget(
                     account: account,
                     folder: folders[index],
-                    onTap: () => hierarchyFolders.value = [
+                    onTap: () => navigateFolders([
                       ...hierarchyFolders.value,
                       folders[index],
-                    ],
+                    ]),
                     onLongPress: () => showModalBottomSheet<void>(
                       context: context,
                       builder: (context) => DriveFolderSheet(

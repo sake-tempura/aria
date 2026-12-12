@@ -205,6 +205,21 @@ class const ImageFramePage({
           onChanged: (value) =>
               params.value = params.value.copyWith(borderThickness: value),
         ),
+        Row(
+          children: [
+            const SizedBox(width: 16.0),
+            Expanded(child: Text(t.misskey.imageFrameEditor_.borderRadius)),
+            Text('${(params.value.borderRadius * 100).round()}%'),
+            const SizedBox(width: 16.0),
+          ],
+        ),
+        Slider(
+          value: params.value.borderRadius.clamp(0.0, 0.2),
+          max: 0.2,
+          divisions: 20,
+          onChanged: (value) =>
+              params.value = params.value.copyWith(borderRadius: value),
+        ),
         colorTile(
           title: t.misskey.imageFrameEditor_.backgroundColor,
           color: params.value.backgroundColor,

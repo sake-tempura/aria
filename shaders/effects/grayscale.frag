@@ -6,6 +6,8 @@ uniform sampler2D u_texture;
 
 out vec4 frag_color;
 
+uniform float u_strength;
+
 vec2 mirrorUv(vec2 uv) {
   vec2 a = abs(uv);
   vec2 f = floor(a);
@@ -22,5 +24,8 @@ void main() {
   vec2 uv = FlutterFragCoord().xy / u_resolution;
   vec4 color = sampleInput(uv);
   float brightness = (color.r + color.g + color.b) / 3.0;
-  frag_color = vec4(brightness, brightness, brightness, color.a);
+  frag_color = vec4(
+    mix(color.rgb, vec3(brightness), u_strength),
+    color.a
+  );
 }

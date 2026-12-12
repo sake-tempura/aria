@@ -22,6 +22,73 @@ class const ImageFrameLayout({
   Size get size => Size(width.toDouble(), height.toDouble());
 }
 
+double _signedPow(double value, double exponent) {
+  return value.sign * pow(value.abs(), exponent).toDouble();
+}
+
+Path imageFrameSquirclePath(Rect rect, double radiusFactor) {
+  final radius =
+      0.5 * min(rect.width, rect.height) * radiusFactor.clamp(0.0, 1.0);
+  if (radius <= 0) {
+    return Path()..addRect(rect);
+  }
+
+  const segments = 12;
+  void addCorner(
+    Path path,
+    Offset center,
+    double startAngle,
+    double endAngle, {
+    required bool moveToStart,
+  }) {
+    for (var i = moveToStart ? 0 : 1; i <= segments; i++) {
+      final angle = startAngle + (endAngle - startAngle) * i / segments;
+      final x = center.dx + radius * _signedPow(cos(angle), 0.5);
+      final y = center.dy + radius * _signedPow(sin(angle), 0.5);
+      if (i == 0 && moveToStart) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+  }
+
+  final path = Path();
+  addCorner(
+    path,
+    rect.topLeft + Offset(radius, radius),
+    pi,
+    pi * 1.5,
+    moveToStart: true,
+  );
+  path.lineTo(rect.right - radius, rect.top);
+  addCorner(
+    path,
+    rect.topRight + Offset(-radius, radius),
+    -pi / 2,
+    0,
+    moveToStart: false,
+  );
+  path.lineTo(rect.right, rect.bottom - radius);
+  addCorner(
+    path,
+    rect.bottomRight + Offset(-radius, -radius),
+    0,
+    pi / 2,
+    moveToStart: false,
+  );
+  path.lineTo(rect.left + radius, rect.bottom);
+  addCorner(
+    path,
+    rect.bottomLeft + Offset(radius, -radius),
+    pi / 2,
+    pi,
+    moveToStart: false,
+  );
+  path.close();
+  return path;
+}
+
 ImageFrameLayout imageFrameLayout({
   required int imageWidth,
   required int imageHeight,
@@ -230,21 +297,25 @@ void paintImageFrame({
     params: params,
   );
   final outputSize = layout.size;
-  canvas.drawRect(
-    Offset.zero & outputSize,
-    Paint()..color = params.backgroundColor,
+  final outputRect = Offset.zero & outputSize;
+  canvas.save();
+  canvas.clipPath(imageFrameSquirclePath(outputRect, params.borderRadius));
+  canvas.drawRect(outputRect, Paint()..color = params.backgroundColor);
+  final imageRect = Rect.fromLTWH(
+    layout.paddingLeft.toDouble(),
+    layout.paddingTop.toDouble(),
+    layout.imageWidth.toDouble(),
+    layout.imageHeight.toDouble(),
   );
+  canvas.save();
+  canvas.clipPath(imageFrameSquirclePath(imageRect, params.borderRadius));
   canvas.drawImageRect(
     image,
     Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-    Rect.fromLTWH(
-      layout.paddingLeft.toDouble(),
-      layout.paddingTop.toDouble(),
-      layout.imageWidth.toDouble(),
-      layout.imageHeight.toDouble(),
-    ),
+    imageRect,
     Paint(),
   );
+  canvas.restore();
 
   if (params.labelTop.enabled && layout.paddingTop > 0) {
     _paintImageFrameLabel(
@@ -284,6 +355,7 @@ void paintImageFrame({
       qrImage: qrImage,
     );
   }
+  canvas.restore();
 }
 
 void _paintImageFrameLabel({

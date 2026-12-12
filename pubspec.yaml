@@ -236,6 +236,7 @@ flutter:
   uses-material-design: true
   shaders:
     - shaders/effects/block_noise.frag
+    - shaders/effects/bloom.frag
     - shaders/effects/blur.frag
     - shaders/effects/checker.frag
     - shaders/effects/chromatic_aberration.frag
@@ -251,6 +252,7 @@ flutter:
     - shaders/effects/stripe.frag
     - shaders/effects/tearing.frag
     - shaders/effects/threshold.frag
+    - shaders/effects/vignette.frag
     - shaders/effects/zoom_lines.frag
   assets:
     - assets/

@@ -16,7 +16,9 @@ enum ImageEffectType {
   blockNoise,
   fill,
   blur,
-  pixelate;
+  pixelate,
+  vignette,
+  bloom;
 
   String get shaderAsset => switch (this) {
     .checker => 'shaders/effects/checker.frag',
@@ -36,6 +38,8 @@ enum ImageEffectType {
     .fill => 'shaders/effects/fill.frag',
     .blur => 'shaders/effects/blur.frag',
     .pixelate => 'shaders/effects/pixelate.frag',
+    .vignette => 'shaders/effects/vignette.frag',
+    .bloom => 'shaders/effects/bloom.frag',
   };
 }
 
@@ -346,7 +350,12 @@ const imageEffectSpecs = <ImageEffectType, ImageEffectSpec>{
       ),
     ],
   ),
-  .grayscale: ImageEffectSpec(type: .grayscale, params: []),
+  .grayscale: ImageEffectSpec(
+    type: .grayscale,
+    params: [
+      ImageEffectParamDef(key: 'strength', type: .number, defaultValue: 1.0),
+    ],
+  ),
   .invert: ImageEffectSpec(
     type: .invert,
     params: [
@@ -504,6 +513,33 @@ const imageEffectSpecs = <ImageEffectType, ImageEffectSpec>{
         type: .number,
         defaultValue: 0.2,
         max: 0.5,
+      ),
+    ],
+  ),
+  .vignette: ImageEffectSpec(
+    type: .vignette,
+    params: [
+      ImageEffectParamDef(key: 'strength', type: .number, defaultValue: 0.7),
+      ImageEffectParamDef(key: 'radius', type: .number, defaultValue: 0.5),
+    ],
+  ),
+  .bloom: ImageEffectSpec(
+    type: .bloom,
+    params: [
+      ImageEffectParamDef(key: 'threshold', type: .number, defaultValue: 0.5),
+      ImageEffectParamDef(key: 'strength', type: .number, defaultValue: 0.7),
+      ImageEffectParamDef(
+        key: 'radius',
+        type: .number,
+        defaultValue: 0.05,
+        min: 0.01,
+        max: 0.25,
+        step: 0.005,
+      ),
+      ImageEffectParamDef(
+        key: 'additiveBlend',
+        type: .boolean,
+        defaultValue: false,
       ),
     ],
   ),

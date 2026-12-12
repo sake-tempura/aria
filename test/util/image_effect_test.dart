@@ -58,6 +58,51 @@ void main() {
     );
   });
 
+  test('creates upstream grayscale strength default', () {
+    final grayscale = defaultImageEffectParams(.grayscale);
+    expect(grayscale['strength'], 1.0);
+  });
+
+  test('renders grayscale with configurable strength', () async {
+    Future<img.Image> render(double? strength) async {
+      final params = strength == null
+          ? <String, Object?>{}
+          : {'strength': strength};
+      final rendered = await renderEffectedImage(
+        imageData: testPng(),
+        layers: [
+          ImageEffectLayer(id: 'layer', type: .grayscale, params: params),
+        ],
+      );
+      return img.decodePng(rendered!)!;
+    }
+
+    final full = await render(null);
+    final fullPixel = full.getPixel(1, 1);
+    expect(fullPixel.r, fullPixel.g);
+    expect(fullPixel.g, fullPixel.b);
+
+    final none = await render(0);
+    final nonePixel = none.getPixel(1, 1);
+    expect(nonePixel.r, greaterThan(200));
+    expect(nonePixel.g, lessThan(10));
+    expect(nonePixel.b, lessThan(10));
+  });
+
+  test('renders vignette darker toward corners', () async {
+    final image = img.Image(width: 32, height: 32);
+    img.fill(image, color: img.ColorRgb8(255, 255, 255));
+    final rendered = await renderEffectedImage(
+      imageData: Uint8List.fromList(img.encodePng(image)),
+      layers: [createImageEffectLayer('layer', .vignette)],
+    );
+
+    final decoded = img.decodePng(rendered!)!;
+    final center = decoded.getPixel(16, 16);
+    final corner = decoded.getPixel(0, 0);
+    expect(corner.r, lessThan(center.r));
+  });
+
   test('renders invert effect to png', () async {
     final rendered = await renderEffectedImage(
       imageData: testPng(),

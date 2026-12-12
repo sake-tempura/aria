@@ -34,6 +34,7 @@ class const ImageFrameLabelParams({
 
 class const ImageFrameParams({
   final double borderThickness = 0.05,
+  final double borderRadius = 0.0,
   final ImageFrameLabelParams labelTop = const ImageFrameLabelParams(),
   final ImageFrameLabelParams labelBottom = const ImageFrameLabelParams(
     enabled: true,
@@ -47,6 +48,7 @@ class const ImageFrameParams({
 }) {
   ImageFrameParams copyWith({
     double? borderThickness,
+    double? borderRadius,
     ImageFrameLabelParams? labelTop,
     ImageFrameLabelParams? labelBottom,
     Color? backgroundColor,
@@ -55,6 +57,7 @@ class const ImageFrameParams({
   }) {
     return ImageFrameParams(
       borderThickness: borderThickness ?? this.borderThickness,
+      borderRadius: borderRadius ?? this.borderRadius,
       labelTop: labelTop ?? this.labelTop,
       labelBottom: labelBottom ?? this.labelBottom,
       backgroundColor: backgroundColor ?? this.backgroundColor,

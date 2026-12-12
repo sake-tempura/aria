@@ -2061,10 +2061,12 @@ class const _PostFormFooter({
     await ref
         .read(postNotifierProvider(account, noteId: noteId).notifier)
         .clearContent();
+    hashtagController.clear();
     ref
         .read(attachesNotifierProvider(account, noteId: noteId).notifier)
         .removeAll();
     useCw.value = false;
+    useHashtag.value = false;
   }
 
   @override

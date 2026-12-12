@@ -137,7 +137,7 @@ void _setUniforms(
 
   switch (layer.type) {
     case .grayscale:
-      break;
+      writer.float((params['strength'] as num? ?? 1).toDouble());
     case .invert:
       writer
         ..boolean(_bool(params, 'r'))
@@ -285,6 +285,16 @@ void _setUniforms(
         writer.float(value);
       }
       writer.float(_num(params, 'channelShift'));
+    case .vignette:
+      writer
+        ..float(_num(params, 'strength'))
+        ..float(_num(params, 'radius'));
+    case .bloom:
+      writer
+        ..float(_num(params, 'threshold'))
+        ..float(_num(params, 'strength'))
+        ..float(_num(params, 'radius'))
+        ..boolean(_bool(params, 'additiveBlend'));
   }
 }
 

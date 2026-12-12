@@ -1,5 +1,5 @@
 #include <flutter/runtime_effect.glsl>
-precision mediump float;
+precision highp float;
 
 uniform vec2 u_resolution;
 uniform sampler2D u_texture;
@@ -86,31 +86,38 @@ float snoise(vec3 v) {
   return 105.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }
 
-float remap(float value, float inputMin, float inputMax, float outputMin, float outputMax) {
-  return outputMin + (outputMax - outputMin) * ((value - inputMin) / (inputMax - inputMin));
-}
-
 void main() {
   vec2 inUv = FlutterFragCoord().xy / u_resolution;
   vec4 color = sampleInput(inUv);
-  vec2 uv = inUv - vec2(0.5);
-  float seed = 1.0;
-  float time = 0.0;
-  vec2 noiseUv = (uv - u_pos) / distance((uv - u_pos), vec2(0.0));
-  float noiseX = (noiseUv.x + seed) * u_frequency;
-  float noiseY = (noiseUv.y + seed) * u_frequency;
-  float noise = (1.0 + snoise(vec3(noiseX, noiseY, time))) / 2.0;
-  if (noise < u_threshold) {
-    frag_color = color;
-  } else {
-    float n = remap(noise, u_threshold, 1.0, 0.0, 1.0);
-    float d = distance(uv * vec2(2.0), u_pos * vec2(2.0));
-    float mask = d < u_maskSize ? 0.0 : ((d - u_maskSize) * (1.0 + (u_maskSize * 2.0)));
-    frag_color = vec4(
-      mix(color.r, n < u_outlineThickness ? 0.0 : 1.0, mask),
-      mix(color.g, n < u_outlineThickness ? 0.0 : 1.0, mask),
-      mix(color.b, n < u_outlineThickness ? 0.0 : 1.0, mask),
-      color.a
+  vec3 outputColor = color.rgb;
+  if (u_threshold < 1.0) {
+    vec2 offset = inUv - vec2(0.5) - u_pos;
+    float radius = length(offset);
+    vec2 noiseUv = offset / max(radius, 0.000001);
+    vec2 noiseCoord = (noiseUv + 1.0) * u_frequency;
+    float noise = (1.0 + snoise(vec3(noiseCoord, 0.0))) / 2.0;
+
+    float halfWidth = max(
+      0.5 * u_frequency / min(u_resolution.x, u_resolution.y),
+      0.000001
     );
+    float fillThreshold = mix(u_threshold, 1.0, u_outlineThickness);
+    float lineCoverage = smoothstep(
+      u_threshold - halfWidth,
+      u_threshold + halfWidth,
+      noise
+    );
+    float fillCoverage = u_outlineThickness < 1.0
+        ? smoothstep(fillThreshold - halfWidth, fillThreshold + halfWidth, noise)
+        : 0.0;
+
+    float mask = clamp(
+      (2.0 * radius - u_maskSize) * (1.0 + u_maskSize * 2.0),
+      0.0,
+      1.0
+    );
+    outputColor = color.rgb * (1.0 - mask * lineCoverage) +
+        vec3(mask * fillCoverage);
   }
+  frag_color = vec4(outputColor, color.a);
 }

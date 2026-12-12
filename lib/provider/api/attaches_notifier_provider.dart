@@ -47,12 +47,24 @@ class AttachesNotifier extends _$AttachesNotifier {
     return [];
   }
 
+  bool _isSensitiveForced() {
+    final i = ref.read(iNotifierProvider(account)).value;
+    return i?.alwaysMarkNsfw == true || i?.policies?.alwaysMarkNsfw == true;
+  }
+
+  PostFile _applyForcedSensitive(PostFile file) {
+    if (file is LocalPostFile && !file.isSensitive && _isSensitiveForced()) {
+      return file.copyWith(isSensitive: true);
+    }
+    return file;
+  }
+
   void add(PostFile file) {
     final fileIds = state
         .map((file) => file is DrivePostFile ? file.file.id : null)
         .nonNulls;
     if (file is! DrivePostFile || !fileIds.contains(file.file.id)) {
-      state = [...state, file];
+      state = [...state, _applyForcedSensitive(file)];
     }
   }
 
@@ -62,9 +74,11 @@ class AttachesNotifier extends _$AttachesNotifier {
         .nonNulls;
     state = [
       ...state,
-      ...files.where(
-        (file) => file is! DrivePostFile || !fileIds.contains(file.file.id),
-      ),
+      ...files
+          .where(
+            (file) => file is! DrivePostFile || !fileIds.contains(file.file.id),
+          )
+          .map(_applyForcedSensitive),
     ];
   }
 
@@ -238,10 +252,14 @@ class AttachesNotifier extends _$AttachesNotifier {
         final cancellation = MultipartUploadCancellation();
         var usesMultipartCancellation = false;
         try {
+          final currentUser = ref.read(iNotifierProvider(account)).value;
+          final forceSensitive =
+              currentUser?.alwaysMarkNsfw == true ||
+              currentUser?.policies?.alwaysMarkNsfw == true;
           final request = DriveFilesCreateRequest(
             folderId: settings.uploadFolder,
             name: filename,
-            isSensitive: file.isSensitive,
+            isSensitive: forceSensitive || file.isSensitive,
             comment: file.comment,
             force: true,
           );

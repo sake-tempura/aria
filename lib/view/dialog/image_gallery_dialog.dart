@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -165,6 +167,22 @@ class const ImageGalleryDialog({
                         0.0,
                         curve: Curves.easeInOut,
                       );
+                    }
+                  },
+                  onScaleEnd: (context, details, value) {
+                    if (files[index].properties
+                        case DriveFileProperties(:final width?, :final height?)
+                        when width > 0 && height > 0) {
+                      if (value.scale case final scale?) {
+                        final size = MediaQuery.sizeOf(context);
+                        final initialScale = math.min(
+                          size.width / width,
+                          size.height / height,
+                        );
+                        if (scale <= initialScale * 0.6) {
+                          context.pop();
+                        }
+                      }
                     }
                   },
                 ),
