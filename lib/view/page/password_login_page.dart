@@ -210,126 +210,151 @@ class const PasswordLoginPage({super.key, final String? query})
               ),
             ),
             Expanded(
-              child: Center(
-                child: SizedBox(
-                  width: maxContentWidth,
-                  child: Card(
-                    margin: const EdgeInsets.all(16.0),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Shortcuts(
-                        shortcuts: {
-                          ...disablingTextShortcuts,
-                          submitActivator: VoidCallbackIntent(login),
-                        },
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            DecoratedBox(
-                              decoration: const BoxDecoration(
-                                color: Color(0xffdddddd),
-                                shape: BoxShape.circle,
-                              ),
-                              child: iconUrl != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(50.0),
-                                      child: ImageWidget(
-                                        url: iconUrl,
-                                        width: 50.0,
-                                        height: 50.0,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Center(
+                      child: SizedBox(
+                        width: maxContentWidth,
+                        child: Card(
+                          margin: const EdgeInsets.all(16.0),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Shortcuts(
+                              shortcuts: {
+                                ...disablingTextShortcuts,
+                                submitActivator: VoidCallbackIntent(login),
+                              },
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xffdddddd),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: iconUrl != null
+                                        ? ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              50.0,
+                                            ),
+                                            child: ImageWidget(
+                                              url: iconUrl,
+                                              width: 50.0,
+                                              height: 50.0,
+                                            ),
+                                          )
+                                        : const SizedBox.square(
+                                            dimension: 50.0,
+                                          ),
+                                  ),
+                                  const SizedBox(height: 16.0),
+                                  Text(
+                                    t.aria.passwordLoginDescription,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                  const SizedBox(height: 12.0),
+                                  MisskeyServerAutocomplete(
+                                    controller: queryController,
+                                    focusNode: queryFocusNode,
+                                    autofocus: this.query?.isEmpty ?? true,
+                                    onSubmitted: (_) =>
+                                        usernameFocusNode.requestFocus(),
+                                  ),
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                    )
-                                  : const SizedBox.square(dimension: 50.0),
-                            ),
-                            const SizedBox(height: 16.0),
-                            Text(
-                              t.aria.passwordLoginDescription,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            const SizedBox(height: 12.0),
-                            MisskeyServerAutocomplete(
-                              controller: queryController,
-                              focusNode: queryFocusNode,
-                              autofocus: this.query?.isEmpty ?? true,
-                              onSubmitted: (_) =>
-                                  usernameFocusNode.requestFocus(),
-                            ),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: TextButton(
-                                style: TextButton.styleFrom(
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                onPressed: () async {
-                                  final host = await showDialog<String>(
-                                    context: context,
-                                    builder: (context) =>
-                                        const MisskeyServerListDialog(),
-                                  );
-                                  if (host != null) {
-                                    queryController.text = host;
-                                    if (!context.mounted) return;
-                                    usernameFocusNode.requestFocus();
-                                  }
-                                },
-                                child: Text(t.aria.findServer),
+                                      onPressed: () async {
+                                        final host = await showDialog<String>(
+                                          context: context,
+                                          builder: (context) =>
+                                              const MisskeyServerListDialog(),
+                                        );
+                                        if (host != null) {
+                                          queryController.text = host;
+                                          if (!context.mounted) return;
+                                          usernameFocusNode.requestFocus();
+                                        }
+                                      },
+                                      child: Text(t.aria.findServer),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8.0),
+                                  TextField(
+                                    controller: usernameController,
+                                    focusNode: usernameFocusNode,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    autofillHints: const [
+                                      AutofillHints.username,
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText: t.misskey.username,
+                                      prefixIcon: const Icon(Icons.person),
+                                    ),
+                                    textInputAction: TextInputAction.next,
+                                    onSubmitted: (_) =>
+                                        passwordFocusNode.requestFocus(),
+                                    onTapOutside: (_) =>
+                                        primaryFocus?.unfocus(),
+                                  ),
+                                  const SizedBox(height: 8.0),
+                                  TextField(
+                                    controller: passwordController,
+                                    focusNode: passwordFocusNode,
+                                    obscureText: true,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    autofillHints: const [
+                                      AutofillHints.password,
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText: t.misskey.password,
+                                      prefixIcon: const Icon(Icons.password),
+                                    ),
+                                    textInputAction: TextInputAction.next,
+                                    onSubmitted: (_) => login(),
+                                    onTapOutside: (_) =>
+                                        primaryFocus?.unfocus(),
+                                  ),
+                                  const SizedBox(height: 8.0),
+                                  TextField(
+                                    controller: tokenController,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    autofillHints: const [
+                                      AutofillHints.oneTimeCode,
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText:
+                                          t.aria.authenticationCodeOptional,
+                                      prefixIcon: const Icon(Icons.pin),
+                                    ),
+                                    textInputAction: TextInputAction.done,
+                                    onSubmitted: (_) => login(),
+                                    onTapOutside: (_) =>
+                                        primaryFocus?.unfocus(),
+                                  ),
+                                  const SizedBox(height: 16.0),
+                                  ElevatedButton.icon(
+                                    onPressed: canLogin ? login : null,
+                                    icon: const Icon(Icons.login),
+                                    label: Text(t.misskey.login),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 8.0),
-                            TextField(
-                              controller: usernameController,
-                              focusNode: usernameFocusNode,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              autofillHints: const [AutofillHints.username],
-                              decoration: InputDecoration(
-                                labelText: t.misskey.username,
-                                prefixIcon: const Icon(Icons.person),
-                              ),
-                              textInputAction: TextInputAction.next,
-                              onSubmitted: (_) =>
-                                  passwordFocusNode.requestFocus(),
-                              onTapOutside: (_) => primaryFocus?.unfocus(),
-                            ),
-                            const SizedBox(height: 8.0),
-                            TextField(
-                              controller: passwordController,
-                              focusNode: passwordFocusNode,
-                              obscureText: true,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              autofillHints: const [AutofillHints.password],
-                              decoration: InputDecoration(
-                                labelText: t.misskey.password,
-                                prefixIcon: const Icon(Icons.password),
-                              ),
-                              textInputAction: TextInputAction.next,
-                              onSubmitted: (_) => login(),
-                              onTapOutside: (_) => primaryFocus?.unfocus(),
-                            ),
-                            const SizedBox(height: 8.0),
-                            TextField(
-                              controller: tokenController,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              autofillHints: const [AutofillHints.oneTimeCode],
-                              decoration: InputDecoration(
-                                labelText: t.aria.authenticationCodeOptional,
-                                prefixIcon: const Icon(Icons.pin),
-                              ),
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => login(),
-                              onTapOutside: (_) => primaryFocus?.unfocus(),
-                            ),
-                            const SizedBox(height: 16.0),
-                            ElevatedButton.icon(
-                              onPressed: canLogin ? login : null,
-                              icon: const Icon(Icons.login),
-                              label: Text(t.misskey.login),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),

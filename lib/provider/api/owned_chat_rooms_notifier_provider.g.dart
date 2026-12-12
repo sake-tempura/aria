@@ -56,7 +56,7 @@ final class OwnedChatRoomsNotifierProvider
 }
 
 String _$ownedChatRoomsNotifierHash() =>
-    r'c05494b4ad64ae9551f250f339845663de57612b';
+    r'91b50ab46fa4698b2184a4ba2c4485340a01042f';
 
 final class OwnedChatRoomsNotifierFamily extends $Family
     with

@@ -57,7 +57,7 @@ final class FeaturedGalleryPostsNotifierProvider
 }
 
 String _$featuredGalleryPostsNotifierHash() =>
-    r'012cefbab7f28b39898a8577a3146f6caaacdce1';
+    r'58b967ce39ecff9411bdd102accd4a826b0f22e3';
 
 final class FeaturedGalleryPostsNotifierFamily extends $Family
     with

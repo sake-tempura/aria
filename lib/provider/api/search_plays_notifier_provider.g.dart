@@ -52,7 +52,7 @@ final class SearchPlaysNotifierProvider
 }
 
 String _$searchPlaysNotifierHash() =>
-    r'beb98dd2140c77bce316fea3bb1df4f441032fb1';
+    r'd4eaf5980c57c6cbcb1f0cb0fd7a453d9c97c3e6';
 
 final class SearchPlaysNotifierFamily extends $Family
     with

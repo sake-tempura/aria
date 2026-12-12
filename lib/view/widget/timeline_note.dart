@@ -110,6 +110,9 @@ class const TimelineNote({
     }
     if (!tabSettings.disableSubscribing) {
       ref.listen(noteUpdateEventProvider(account, appearNote.id), (_, next) {
+        if (!context.mounted) {
+          return;
+        }
         if (next case AsyncData(value: final event)) {
           switch (event) {
             case Reacted():

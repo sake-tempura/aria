@@ -20,6 +20,9 @@ FutureOr<String> _noteSubscription(
   final webSocketChannel = (await ref.watch(
     webSocketChannelProvider(account).future,
   )).$1;
+  if (!ref.mounted) {
+    return noteId;
+  }
   webSocketChannel.sink.add(
     jsonEncode({
       'type': 's',
@@ -32,14 +35,16 @@ FutureOr<String> _noteSubscription(
   ref.onResume(() => timer?.cancel());
   ref.onDispose(() {
     timer?.cancel();
-    if (webSocketChannel.closeCode == null) {
-      webSocketChannel.sink.add(
-        jsonEncode({
-          'type': 'un',
-          'body': {'id': noteId},
-        }),
-      );
-    }
+    try {
+      if (webSocketChannel.closeCode == null) {
+        webSocketChannel.sink.add(
+          jsonEncode({
+            'type': 'un',
+            'body': {'id': noteId},
+          }),
+        );
+      }
+    } catch (_) {}
   });
   return noteId;
 }
@@ -51,9 +56,15 @@ Stream<NoteUpdateEvent> noteUpdateEvent(
   String noteId,
 ) async* {
   final id = await ref.watch(_noteSubscriptionProvider(account, noteId).future);
+  if (!ref.mounted) {
+    return;
+  }
   final controller = StreamController<NoteUpdateEvent>();
   ref.onDispose(controller.close);
   ref.listen(incomingMessageProvider(account), (prev, next) {
+    if (!ref.mounted || controller.isClosed) {
+      return;
+    }
     if (next case AsyncData(value: final message)) {
       if (message.type == IncomingMessageType.noteUpdated &&
           message.body['id'] == id) {

@@ -55,7 +55,7 @@ final class UserReactionsNotifierProvider
 }
 
 String _$userReactionsNotifierHash() =>
-    r'9049dcdebae7ac617c915c6c59308a3f11f1a646';
+    r'a5f0cb8402b6301ed1d8691670b2339a880e9b05';
 
 final class UserReactionsNotifierFamily extends $Family
     with

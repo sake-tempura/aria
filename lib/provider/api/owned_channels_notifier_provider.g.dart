@@ -55,7 +55,7 @@ final class OwnedChannelsNotifierProvider
 }
 
 String _$ownedChannelsNotifierHash() =>
-    r'90408dbcc902117d3888464a42115ad92feaa4e5';
+    r'e759f1716580232d4199816e6b8ab4c75afc6ee0';
 
 final class OwnedChannelsNotifierFamily extends $Family
     with

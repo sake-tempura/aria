@@ -56,7 +56,7 @@ final class FollowingChannelsNotifierProvider
 }
 
 String _$followingChannelsNotifierHash() =>
-    r'a20b0536303ca920b2d80e5a62c877d5973a6aba';
+    r'e64c593241396ab8ea581b2dc1cdbebfe4bbe8bf';
 
 final class FollowingChannelsNotifierFamily extends $Family
     with

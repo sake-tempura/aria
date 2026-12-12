@@ -50,7 +50,7 @@ final class RenotesNotifierProvider
   }
 }
 
-String _$renotesNotifierHash() => r'e6a50187df02ecaef010200d1cfd4d5390eeee65';
+String _$renotesNotifierHash() => r'da9bba10c3350a180bb7b72717af8d6ad381abcb';
 
 final class RenotesNotifierFamily extends $Family
     with

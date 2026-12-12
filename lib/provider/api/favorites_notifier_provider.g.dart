@@ -54,7 +54,7 @@ final class FavoritesNotifierProvider
   }
 }
 
-String _$favoritesNotifierHash() => r'9c59ccb245d0d77036303f57fb2c086aa1482b79';
+String _$favoritesNotifierHash() => r'e19045d2d283fe6774ed28155795494814877e0b';
 
 final class FavoritesNotifierFamily extends $Family
     with

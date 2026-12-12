@@ -50,7 +50,7 @@ final class UserPagesNotifierProvider
   }
 }
 
-String _$userPagesNotifierHash() => r'07c5970b6e2b1618bbe8077fd40bcd86e8ba6ea2';
+String _$userPagesNotifierHash() => r'e08f948308587ae70b4faa834c7f1622cd998670';
 
 final class UserPagesNotifierFamily extends $Family
     with

@@ -55,7 +55,7 @@ final class LikedPlaysNotifierProvider
 }
 
 String _$likedPlaysNotifierHash() =>
-    r'f89f249bec3147017592896694b90b7194eb81a5';
+    r'c8404084b83f9979d7f3d379836d5b31890bff38';
 
 final class LikedPlaysNotifierFamily extends $Family
     with

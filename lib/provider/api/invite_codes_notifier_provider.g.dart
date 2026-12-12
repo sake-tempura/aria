@@ -124,7 +124,7 @@ final class InviteCodesNotifierProvider
 }
 
 String _$inviteCodesNotifierHash() =>
-    r'39eee16193ef183a00e5439857a6cc0ca3c52eba';
+    r'2b3d6c357400b221c85f48d9b33f5b2835d015d5';
 
 final class InviteCodesNotifierFamily extends $Family
     with

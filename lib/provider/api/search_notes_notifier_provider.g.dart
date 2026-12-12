@@ -72,7 +72,7 @@ final class SearchNotesNotifierProvider
 }
 
 String _$searchNotesNotifierHash() =>
-    r'a1cbeda5f0224bc5bc6d1ae302cb32e02e2a708c';
+    r'7ddbb66ee321c962b78c80b1d8c9a69a37bad0d4';
 
 final class SearchNotesNotifierFamily extends $Family
     with

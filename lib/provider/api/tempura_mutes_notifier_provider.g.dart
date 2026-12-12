@@ -55,7 +55,7 @@ final class QuoteMutesNotifierProvider
 }
 
 String _$quoteMutesNotifierHash() =>
-    r'95e0b925cac3068e33be43e983752953d0d2a560';
+    r'7b1a90871dfd738730ae05b363a14fefa1155f8c';
 
 final class QuoteMutesNotifierFamily extends $Family
     with

@@ -50,7 +50,7 @@ final class ClipNotesNotifierProvider
   }
 }
 
-String _$clipNotesNotifierHash() => r'e9b048e518b3149090f1a321916a798e982916cd';
+String _$clipNotesNotifierHash() => r'432322aea2af662212c682bf4d0b56328ab199c8';
 
 final class ClipNotesNotifierFamily extends $Family
     with

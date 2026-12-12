@@ -55,7 +55,7 @@ final class SearchUsersNotifierProvider
 }
 
 String _$searchUsersNotifierHash() =>
-    r'4fa843c6c3d7b27d6e114b9c0a320e0a251fa6dd';
+    r'8d9bfbfa3dd5c98daafe6fe73d2d5df0832c7bd6';
 
 final class SearchUsersNotifierFamily extends $Family
     with

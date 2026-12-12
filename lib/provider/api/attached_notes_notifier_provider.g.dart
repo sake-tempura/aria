@@ -52,7 +52,7 @@ final class AttachedNotesNotifierProvider
 }
 
 String _$attachedNotesNotifierHash() =>
-    r'b9f5670814d51b60fe50e1a26bae3dd194c96d65';
+    r'593f17778cceb43bd8923ca82e079727d8576b13';
 
 final class AttachedNotesNotifierFamily extends $Family
     with
