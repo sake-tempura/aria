@@ -56,7 +56,7 @@ final class NotesAfterRenotesNotifierProvider
 }
 
 String _$notesAfterRenotesNotifierHash() =>
-    r'3c1104fa5b47bf395e49e0e62f71135aac8783d8';
+    r'dbf6d3e64d216527bf8caabd3882281d03f910ba';
 
 final class NotesAfterRenotesNotifierFamily extends $Family
     with

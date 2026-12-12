@@ -52,7 +52,7 @@ final class FeaturedPlaysNotifierProvider
 }
 
 String _$featuredPlaysNotifierHash() =>
-    r'2849b17814a22fa0e732d790e3e160e6c10695ef';
+    r'eb07f16e16d040ab9f65b6ee960412d32601761f';
 
 final class FeaturedPlaysNotifierFamily extends $Family
     with

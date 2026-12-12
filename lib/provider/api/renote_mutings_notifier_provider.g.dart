@@ -55,7 +55,7 @@ final class RenoteMutingsNotifierProvider
 }
 
 String _$renoteMutingsNotifierHash() =>
-    r'306c3bc7be165d51f539e215c0cbee9e44973b03';
+    r'090349d467b1583777013e9f6ee9ee37f6247d11';
 
 final class RenoteMutingsNotifierFamily extends $Family
     with

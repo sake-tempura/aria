@@ -56,7 +56,7 @@ final class SearchChannelsNotifierProvider
 }
 
 String _$searchChannelsNotifierHash() =>
-    r'd5db1707e8af7dcfb8e7f7c65e28d167e71dc70e';
+    r'0f988d245ad974d4b077ef008cf4980dde5c59fb';
 
 final class SearchChannelsNotifierFamily extends $Family
     with

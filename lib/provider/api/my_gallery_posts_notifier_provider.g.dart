@@ -56,7 +56,7 @@ final class MyGalleryPostsNotifierProvider
 }
 
 String _$myGalleryPostsNotifierHash() =>
-    r'0a6251ce39518db2154a2a8d327bb157e686a060';
+    r'306eeeebfb2deb163ce93512fc31447fe41391aa';
 
 final class MyGalleryPostsNotifierFamily extends $Family
     with

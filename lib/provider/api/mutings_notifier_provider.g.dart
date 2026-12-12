@@ -50,7 +50,7 @@ final class MutingsNotifierProvider
   }
 }
 
-String _$mutingsNotifierHash() => r'336b187f3df7497bbe556d75d1cdc970d2629bf3';
+String _$mutingsNotifierHash() => r'3adc10e1fdf8406140477f30bf794f8f0ded9fa7';
 
 final class MutingsNotifierFamily extends $Family
     with

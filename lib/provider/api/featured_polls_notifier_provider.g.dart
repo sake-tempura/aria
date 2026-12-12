@@ -52,7 +52,7 @@ final class FeaturedPollsNotifierProvider
 }
 
 String _$featuredPollsNotifierHash() =>
-    r'126aa47ca5e66debb9e0518ce80defcc1eba0a2e';
+    r'4d4e067150b1686c594376d5d1c7a6880db73879';
 
 final class FeaturedPollsNotifierFamily extends $Family
     with

@@ -50,7 +50,7 @@ final class UserClipsNotifierProvider
   }
 }
 
-String _$userClipsNotifierHash() => r'60d25eb4ab0f6d8c7a07929721e6b710db315326';
+String _$userClipsNotifierHash() => r'4226c0c5cd3112f0926077ec4f7779a01eecc7af';
 
 final class UserClipsNotifierFamily extends $Family
     with

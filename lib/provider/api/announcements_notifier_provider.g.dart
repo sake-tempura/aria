@@ -55,7 +55,7 @@ final class AnnouncementsNotifierProvider
 }
 
 String _$announcementsNotifierHash() =>
-    r'9248860322e2b1ee7b8539a746088e007dcb583a';
+    r'87448a04968e436cc0731fbef12297e15300a846';
 
 final class AnnouncementsNotifierFamily extends $Family
     with

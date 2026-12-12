@@ -51,7 +51,7 @@ final class NoteQuotesNotifierProvider
 }
 
 String _$noteQuotesNotifierHash() =>
-    r'a67174e41ed2560f64634cb2331aa0e89bbdb57d';
+    r'd40e0a2e0227cca90e286d8fc648d8af60003f81';
 
 final class NoteQuotesNotifierFamily extends $Family
     with

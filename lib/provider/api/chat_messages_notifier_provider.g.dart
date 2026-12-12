@@ -55,7 +55,7 @@ final class ChatMessagesNotifierProvider
 }
 
 String _$chatMessagesNotifierHash() =>
-    r'ed48b77d9a7a671c81229efacb7001200e131d03';
+    r'59622954bc199b8240ede52577ce48b0c3efea0b';
 
 final class ChatMessagesNotifierFamily extends $Family
     with

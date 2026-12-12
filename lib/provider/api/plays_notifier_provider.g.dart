@@ -50,7 +50,7 @@ final class PlaysNotifierProvider
   }
 }
 
-String _$playsNotifierHash() => r'979d9ecfee88a67e44d407ca41f999237f2edc62';
+String _$playsNotifierHash() => r'4c607e23788bf650c697b2aa86ae9f2eb7e82993';
 
 final class PlaysNotifierFamily extends $Family
     with

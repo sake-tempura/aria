@@ -54,7 +54,7 @@ final class ReactionsNotifierProvider
   }
 }
 
-String _$reactionsNotifierHash() => r'd67c3ba9305b7967d90dbc375909935ba854108c';
+String _$reactionsNotifierHash() => r'61b2395c1571aca80770d84cc58ff1163ba12ef7';
 
 final class ReactionsNotifierFamily extends $Family
     with

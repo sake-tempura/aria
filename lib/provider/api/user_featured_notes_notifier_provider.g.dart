@@ -56,7 +56,7 @@ final class UserFeaturedNotesNotifierProvider
 }
 
 String _$userFeaturedNotesNotifierHash() =>
-    r'da069603f0cc37f447b52c7aa2d0c801f8e1d708';
+    r'dffc712d2b2f008502b87b83ed2d039be56e7eb8';
 
 final class UserFeaturedNotesNotifierFamily extends $Family
     with

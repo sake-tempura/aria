@@ -54,7 +54,7 @@ final class RoleUsersNotifierProvider
   }
 }
 
-String _$roleUsersNotifierHash() => r'7ead95e97e6bc355dcadfab07fd2a744b8122d6d';
+String _$roleUsersNotifierHash() => r'5d6ba85b534a094d50e4b90614f3fae7485073cd';
 
 final class RoleUsersNotifierFamily extends $Family
     with

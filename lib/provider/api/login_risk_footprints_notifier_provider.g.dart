@@ -129,7 +129,7 @@ final class LoginRiskFootprintsNotifierProvider
 }
 
 String _$loginRiskFootprintsNotifierHash() =>
-    r'4316a68f093a7ea36dec9a603e7c1b2dfb367c64';
+    r'd5d045422e481ed23fc2e45c92dc77b2bbacf8e0';
 
 final class LoginRiskFootprintsNotifierFamily extends $Family
     with

@@ -52,7 +52,7 @@ final class ChildrenNotesNotifierProvider
 }
 
 String _$childrenNotesNotifierHash() =>
-    r'0edc382791636b8066d877c1a9c66096d3ca4fdd';
+    r'e3e6763c2fab98164eeb0b0b8b50c0815a943dc7';
 
 final class ChildrenNotesNotifierFamily extends $Family
     with

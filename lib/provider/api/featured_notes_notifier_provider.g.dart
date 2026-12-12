@@ -52,7 +52,7 @@ final class FeaturedNotesNotifierProvider
 }
 
 String _$featuredNotesNotifierHash() =>
-    r'7dcbd2fc298cfc6a0eaa2de2494bcb0c4ecd6b7b';
+    r'765afc7154cb622976a71fd4c3c0032cb76d6030';
 
 final class FeaturedNotesNotifierFamily extends $Family
     with
