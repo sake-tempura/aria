@@ -2498,6 +2498,69 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Maximum posts to analyze'
 	String get tlDigestMaxNotes => 'Maximum posts to analyze';
+
+	/// en-US: 'Copy invite URL'
+	String get copyInviteUrl => 'Copy invite URL';
+
+	/// en-US: 'Copy invite code'
+	String get copyInviteCode => 'Copy invite code';
+
+	/// en-US: 'Skip email verification'
+	String get skipInviteEmailAuth => 'Skip email verification';
+
+	/// en-US: 'Skip approval'
+	String get skipInviteApproval => 'Skip approval';
+
+	/// en-US: 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.'
+	String get secureEndpointUnavailable => 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.';
+
+	/// en-US: 'Community roles'
+	String get communityRoles => 'Community roles';
+
+	/// en-US: 'Join'
+	String get joinCommunityRole => 'Join';
+
+	/// en-US: 'Leave'
+	String get leaveCommunityRole => 'Leave';
+
+	/// en-US: 'Create community role'
+	String get createCommunityRole => 'Create community role';
+
+	/// en-US: 'Edit community role'
+	String get editCommunityRole => 'Edit community role';
+
+	/// en-US: 'Public role'
+	String get publicRole => 'Public role';
+
+	/// en-US: 'Federated servers'
+	String get federationInstances => 'Federated servers';
+
+	/// en-US: 'Software name'
+	String get softwareNameFilter => 'Software name';
+
+	/// en-US: 'Host'
+	String get hostFilter => 'Host';
+
+	/// en-US: 'Quarantined'
+	String get quarantined => 'Quarantined';
+
+	/// en-US: 'This account is suspended. Some information and actions may be unavailable.'
+	String get suspendedUserMessage => 'This account is suspended. Some information and actions may be unavailable.';
+
+	/// en-US: 'Joined roles'
+	String get assignedRoles => 'Joined roles';
+
+	/// en-US: 'Available roles'
+	String get assignableRoles => 'Available roles';
+
+	/// en-US: 'This feature is not supported by the server.'
+	String get featureNotSupported => 'This feature is not supported by the server.';
+
+	/// en-US: 'Server machine'
+	String get serverMachine => 'Server machine';
+
+	/// en-US: 'Memory'
+	String get memory => 'Memory';
 }
 
 // Path: misskey

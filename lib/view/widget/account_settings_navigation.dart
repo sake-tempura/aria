@@ -15,6 +15,8 @@ enum AccountSettingsDestination {
   profile,
   privacy,
   security,
+  invite,
+  communityRoles,
   emojiPicker,
   drive,
   notifications,
@@ -38,6 +40,10 @@ class const AccountSettingsNavigation({
       AccountSettingsDestination.profile => const Icon(Icons.person),
       AccountSettingsDestination.privacy => const Icon(Icons.lock),
       AccountSettingsDestination.security => const Icon(Icons.shield),
+      AccountSettingsDestination.invite => const Icon(
+        Icons.confirmation_number,
+      ),
+      AccountSettingsDestination.communityRoles => const Icon(Icons.badge),
       AccountSettingsDestination.emojiPicker => const Icon(Icons.emoji_symbols),
       AccountSettingsDestination.drive => const Icon(Icons.cloud),
       AccountSettingsDestination.notifications => const Icon(
@@ -58,6 +64,8 @@ class const AccountSettingsNavigation({
       AccountSettingsDestination.profile => t.misskey.profile,
       AccountSettingsDestination.privacy => t.misskey.privacy,
       AccountSettingsDestination.security => t.misskey.security,
+      AccountSettingsDestination.invite => t.misskey.invite,
+      AccountSettingsDestination.communityRoles => t.aria.communityRoles,
       AccountSettingsDestination.emojiPicker => t.misskey.emojiPicker,
       AccountSettingsDestination.drive => t.misskey.drive,
       AccountSettingsDestination.notifications => t.misskey.notifications,
@@ -117,6 +125,10 @@ class const AccountSettingsNavigation({
           '/settings/accounts/$account/privacy',
         AccountSettingsDestination.security =>
           '/settings/accounts/$account/security',
+        AccountSettingsDestination.invite =>
+          '/settings/accounts/$account/invite',
+        AccountSettingsDestination.communityRoles =>
+          '/settings/accounts/$account/community-roles',
         AccountSettingsDestination.emojiPicker =>
           '/settings/accounts/$account/emoji-picker',
         AccountSettingsDestination.drive => '/settings/accounts/$account/drive',

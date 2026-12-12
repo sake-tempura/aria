@@ -89,7 +89,32 @@ class const UserHome({
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 8.0),
                 width: maxContentWidth,
-                child: ErrorMessage(error: error, stackTrace: stackTrace),
+                child:
+                    error is MisskeyException &&
+                        error.id == 'c1e1b0d6-2b7c-4c1d-9f1d-2d3d6e8d7e7f'
+                    ? Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.block,
+                              size: 64.0,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                            const SizedBox(height: 16.0),
+                            Text(
+                              t.misskey.userSuspended,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8.0),
+                            Text(
+                              t.aria.suspendedUserMessage,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      )
+                    : ErrorMessage(error: error, stackTrace: stackTrace),
               ),
             ),
           ),
@@ -498,6 +523,37 @@ class const _UserHome({
                       ),
                     ),
                   ),
+                  if (user.communityRoles?.isNotEmpty ?? false)
+                    Material(
+                      color: colors.panel,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            Text(
+                              t.aria.communityRoles,
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 4.0,
+                              runSpacing: 4.0,
+                              children: [
+                                ...?user.communityRoles?.map(
+                                  (role) => RoleChip(
+                                    account: account,
+                                    role: role,
+                                    onTap: () => context.push(
+                                      '/$account/roles/${role.id}',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (user.memo case final memo?)
                     Container(
                       width: double.infinity,

@@ -10,7 +10,9 @@ import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
+import '../../provider/token_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/native_user_token.dart';
 import '../../util/role_permissions.dart';
 import '../../util/show_toast.dart';
 import '../../util/truncate_account.dart';
@@ -49,7 +51,9 @@ class const TempuraPrivacySettings({super.key, required final Account account})
             .value
             ?.contains('i/profile-counts-control') ??
         false;
-    final canUpdateCounters = i.policies?.canUpdateCounters ?? false;
+    final canUpdateCounters =
+        (i.policies?.canUpdateCounters ?? false) &&
+        isNativeUserToken(ref.watch(tokenProvider(account)));
     final hasTruncateAccount =
         ref
             .watch(endpointsNotifierProvider(account.host))
@@ -383,6 +387,8 @@ class const TempuraPrivacySettings({super.key, required final Account account})
             subtitle: Text(
               canUpdateCounters
                   ? t.aria.profileCountsControlDescription
+                  : (i.policies?.canUpdateCounters ?? false)
+                  ? t.aria.secureEndpointUnavailable
                   : t.aria.profileCountsControlUnavailable,
             ),
             trailing: const Icon(Icons.navigate_next),

@@ -70,17 +70,20 @@ import '../view/page/role_page.dart';
 import '../view/page/scheduled_notes_page.dart';
 import '../view/page/scratchpad_page.dart';
 import '../view/page/search/search_page.dart';
+import '../view/page/server/federation_instances_page.dart';
 import '../view/page/server/server_page.dart';
 import '../view/page/settings/account_settings_page.dart';
 import '../view/page/settings/accounts_page.dart';
 import '../view/page/settings/appearance_page.dart';
 import '../view/page/settings/behavior_page.dart';
 import '../view/page/settings/blocked_users_page.dart';
+import '../view/page/settings/community_roles_page.dart';
 import '../view/page/settings/drive_settings_page.dart';
 import '../view/page/settings/emoji_picker_page.dart';
 import '../view/page/settings/follow_approval_page.dart';
 import '../view/page/settings/follow_history_page.dart';
 import '../view/page/settings/import_export_page.dart';
+import '../view/page/settings/invite_page.dart';
 import '../view/page/settings/languages_page.dart';
 import '../view/page/settings/llm_settings_page.dart';
 import '../view/page/settings/llm_tasks_page.dart';
@@ -376,6 +379,22 @@ GoRouter router(Ref ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'community-roles',
+                    builder: (_, state) => CommunityRolesPage(
+                      account: Account.fromString(
+                        state.pathParameters['acct']!,
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'invite',
+                    builder: (_, state) => InvitePage(
+                      account: Account.fromString(
+                        state.pathParameters['acct']!,
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: 'security',
@@ -872,6 +891,12 @@ GoRouter router(Ref ref) {
               ),
               userId: state.uri.queryParameters['userId'],
               channelId: state.uri.queryParameters['channelId'],
+            ),
+          ),
+          GoRoute(
+            path: 'federation',
+            builder: (_, state) => FederationInstancesPage(
+              account: Account.fromString(state.pathParameters['acct']!),
             ),
           ),
           GoRoute(
