@@ -31,16 +31,19 @@ class LikedPagesNotifier extends _$LikedPagesNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final response = await _fetchPages(untilId: value?.items.lastOrNull?.id);
       shouldLoadMore = response.isNotEmpty && response.length < 5;
       return PaginationState(
@@ -48,6 +51,10 @@ class LikedPagesNotifier extends _$LikedPagesNotifier {
         isLastLoaded: response.isEmpty,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
     if (shouldLoadMore) {
       await loadMore();
     }

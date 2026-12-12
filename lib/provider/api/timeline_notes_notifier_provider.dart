@@ -338,18 +338,21 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = state.hasError
         ? state.value ?? const PaginationState()
         : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value.isLastLoaded) {
       return;
     }
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final response = tabSettings.tabType == TabType.user
           ? await _fetchNotesEagerly(untilDate: value.items.last.createdAt)
           : await _fetchNotes(untilId: value.items.lastOrNull?.id);
@@ -362,6 +365,10 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
         isLastLoaded: _paginationState(response).isLastLoaded,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
     if (shouldLoadMore && tabSettings.tabType != TabType.customTimeline) {
       await loadMore();
     }

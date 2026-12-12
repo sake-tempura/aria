@@ -26,15 +26,18 @@ class FeaturedPlaysNotifier extends _$FeaturedPlaysNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final response = await _fetchPlays(offset: value?.items.length);
       if (value != null &&
           response.any((play) => play.id == value.items.firstOrNull?.id)) {
@@ -48,5 +51,9 @@ class FeaturedPlaysNotifier extends _$FeaturedPlaysNotifier {
         );
       }
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
   }
 }

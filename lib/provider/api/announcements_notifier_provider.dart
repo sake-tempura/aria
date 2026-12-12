@@ -37,15 +37,18 @@ class AnnouncementsNotifier extends _$AnnouncementsNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final response = await _fetchAnnouncements(
         untilId: value?.items.lastOrNull?.id,
         offset: value?.items.length,
@@ -55,6 +58,10 @@ class AnnouncementsNotifier extends _$AnnouncementsNotifier {
         isLastLoaded: response.isEmpty,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
   }
 
   Future<void> readAnnouncement(String announcementId) async {

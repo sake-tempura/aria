@@ -37,17 +37,26 @@ class FollowHistoryNotifier extends _$FollowHistoryNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) return;
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
+      return;
+    }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) return;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final items = await _fetch();
       return PaginationState(
         items: [...?value?.items, ...items],
         isLastLoaded: items.isEmpty,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
   }
 }
 
