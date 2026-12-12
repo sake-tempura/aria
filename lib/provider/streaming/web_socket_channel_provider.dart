@@ -36,9 +36,15 @@ FutureOr<(IOWebSocketChannel, DateTime)> webSocketChannel(
     pingInterval: const Duration(minutes: 1),
     connectTimeout: const Duration(seconds: 20),
   );
-  ref.onDispose(() async {
-    await webSocketChannel.sink.close();
-    await webSocketChannel.sink.done;
+  ref.onDispose(() {
+    unawaited(
+      Future(() async {
+        try {
+          await webSocketChannel.sink.close();
+          await webSocketChannel.sink.done;
+        } catch (_) {}
+      }),
+    );
   });
   await webSocketChannel.ready;
 

@@ -10,6 +10,7 @@ import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
 import '../../util/antenna_notes.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../../util/provider_disposed.dart';
 import '../antenna_removed_note_ids_notifier_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'misskey_provider.dart';
@@ -30,6 +31,7 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
           tabSettings.antennaId!,
         ),
         (_, removedNoteIds) {
+          if (!ref.mounted) return;
           final value = state.value;
           if (value == null) return;
           state = AsyncValue.data(
@@ -55,6 +57,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
                 }
               : await _fetchNotesEagerly(untilDate: DateTime.now(), limit: 30)
         : await _fetchNotes(untilId: untilId, limit: 30);
+    if (!ref.mounted) {
+      return;
+    }
     yield _paginationState(response);
     if (tabSettings.tabType != TabType.customTimeline &&
         response.isNotEmpty &&
@@ -117,6 +122,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     final matches = <Note>[];
     var cursor = _customTimelineCursor ?? untilId;
     for (var page = 0; page < _customTimelineMaxPagesPerFetch; page++) {
+      if (!ref.mounted) {
+        return const [];
+      }
       final rawNotes = await _misskey.notes.customTimeline(
         _customTimelineRequest.copyWith(
           sinceId: null,
@@ -311,6 +319,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
         limit: limit,
       ),
     };
+    if (!ref.mounted) {
+      return const [];
+    }
     ref.read(notesNotifierProvider(tabSettings.account).notifier).addAll(notes);
     if (untilId != null) {
       return notes.where((note) => note.id.compareTo(untilId) < 0);
@@ -331,6 +342,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       untilDate: untilDate,
       limit: limit,
     );
+    if (!ref.mounted) {
+      return const [];
+    }
     if (response.isNotEmpty) {
       return response;
     }
@@ -343,8 +357,8 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
     }
     final value = state.hasError
         ? state.value ?? const PaginationState()
-        : await future;
-    if (!ref.mounted) {
+        : await futureOrNullOnProviderDisposed(future);
+    if (value == null || !ref.mounted) {
       return;
     }
     if (value.isLastLoaded) {
@@ -356,6 +370,9 @@ class TimelineNotesNotifier extends _$TimelineNotesNotifier {
       final response = tabSettings.tabType == TabType.user
           ? await _fetchNotesEagerly(untilDate: value.items.last.createdAt)
           : await _fetchNotes(untilId: value.items.lastOrNull?.id);
+      if (!ref.mounted) {
+        return value;
+      }
       shouldLoadMore = response.isNotEmpty && response.length < 5;
       return PaginationState(
         items: [

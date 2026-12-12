@@ -9,6 +9,7 @@ import '../../model/streaming/main_event.dart';
 import '../../model/tab_settings.dart';
 import '../../model/tab_type.dart';
 import '../../util/custom_timeline_filter.dart';
+import '../../util/provider_disposed.dart';
 import '../api/i_notifier_provider.dart';
 import '../notes_notifier_provider.dart';
 import 'incoming_message_provider.dart';
@@ -33,9 +34,12 @@ FutureOr<String> _timelineStreamConnection(
         TabType.antenna ||
         TabType.channel ||
         TabType.hashtag:
-      final webSocketChannel = (await ref.watch(
-        webSocketChannelProvider(tabSettings.account).future,
-      )).$1;
+      final webSocketChannel = (await futureOrNullOnProviderDisposed(
+        ref.watch(webSocketChannelProvider(tabSettings.account).future),
+      ))?.$1;
+      if (webSocketChannel == null || !ref.mounted) {
+        return id;
+      }
       webSocketChannel.sink.add(
         jsonEncode({
           'type': 'connect',
@@ -59,14 +63,16 @@ FutureOr<String> _timelineStreamConnection(
         }),
       );
       ref.onDispose(() {
-        if (webSocketChannel.closeCode == null) {
-          webSocketChannel.sink.add(
-            jsonEncode({
-              'type': 'disconnect',
-              'body': {'id': id},
-            }),
-          );
-        }
+        try {
+          if (webSocketChannel.closeCode == null) {
+            webSocketChannel.sink.add(
+              jsonEncode({
+                'type': 'disconnect',
+                'body': {'id': id},
+              }),
+            );
+          }
+        } catch (_) {}
       });
     case TabType.mention ||
         TabType.direct ||
@@ -74,9 +80,12 @@ FutureOr<String> _timelineStreamConnection(
         TabType.notifications:
       break;
     case TabType.customTimeline:
-      final webSocketChannel = (await ref.watch(
-        webSocketChannelProvider(tabSettings.account).future,
-      )).$1;
+      final webSocketChannel = (await futureOrNullOnProviderDisposed(
+        ref.watch(webSocketChannelProvider(tabSettings.account).future),
+      ))?.$1;
+      if (webSocketChannel == null || !ref.mounted) {
+        return id;
+      }
       final request =
           tabSettings.customTimeline ??
           const NotesCustomTimelineRequest(useHome: true);
@@ -141,22 +150,27 @@ FutureOr<String> _timelineStreamConnection(
         connect('relayTimeline', 'relay:$relayId', {'relayId': relayId});
       }
       ref.onDispose(() {
-        if (webSocketChannel.closeCode == null) {
-          for (final connectionId in connectionIds) {
-            webSocketChannel.sink.add(
-              jsonEncode({
-                'type': 'disconnect',
-                'body': {'id': connectionId},
-              }),
-            );
+        try {
+          if (webSocketChannel.closeCode == null) {
+            for (final connectionId in connectionIds) {
+              webSocketChannel.sink.add(
+                jsonEncode({
+                  'type': 'disconnect',
+                  'body': {'id': connectionId},
+                }),
+              );
+            }
           }
-        }
+        } catch (_) {}
       });
     case TabType.custom:
       if (tabSettings case TabSettings(:final streamingChannel?)) {
-        final webSocketChannel = (await ref.watch(
-          webSocketChannelProvider(tabSettings.account).future,
-        )).$1;
+        final webSocketChannel = (await futureOrNullOnProviderDisposed(
+          ref.watch(webSocketChannelProvider(tabSettings.account).future),
+        ))?.$1;
+        if (webSocketChannel == null || !ref.mounted) {
+          return id;
+        }
         webSocketChannel.sink.add(
           jsonEncode({
             'type': 'connect',
@@ -173,14 +187,16 @@ FutureOr<String> _timelineStreamConnection(
           }),
         );
         ref.onDispose(() {
-          if (webSocketChannel.closeCode == null) {
-            webSocketChannel.sink.add(
-              jsonEncode({
-                'type': 'disconnect',
-                'body': {'id': id},
-              }),
-            );
-          }
+          try {
+            if (webSocketChannel.closeCode == null) {
+              webSocketChannel.sink.add(
+                jsonEncode({
+                  'type': 'disconnect',
+                  'body': {'id': id},
+                }),
+              );
+            }
+          } catch (_) {}
         });
       }
   }
@@ -203,11 +219,17 @@ Stream<Note> timelineStream(Ref ref, TabSettings tabSettings) async* {
         TabType.channel ||
         TabType.customTimeline ||
         TabType.custom:
-      final id = await ref.watch(
-        _timelineStreamConnectionProvider(tabSettings).future,
+      final id = await futureOrNullOnProviderDisposed(
+        ref.watch(_timelineStreamConnectionProvider(tabSettings).future),
       );
+      if (id == null || !ref.mounted) {
+        return;
+      }
       final seenNoteIds = <String>{};
       ref.listen(incomingMessageProvider(tabSettings.account), (prev, next) {
+        if (!ref.mounted || controller.isClosed) {
+          return;
+        }
         if (next case AsyncData(value: final message)) {
           if (prev?.value != message) {
             final messageId = message.body['id'];
@@ -240,6 +262,9 @@ Stream<Note> timelineStream(Ref ref, TabSettings tabSettings) async* {
       });
     case TabType.mention || TabType.direct:
       ref.listen(mainStreamProvider(tabSettings.account), (prev, next) {
+        if (!ref.mounted || controller.isClosed) {
+          return;
+        }
         if (next case AsyncData(value: final event)) {
           if (event case Mention(:final note) when prev?.value != event) {
             if (tabSettings.tabType == TabType.mention ||

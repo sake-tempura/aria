@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../model/account.dart';
 import '../../model/streaming/incoming_message.dart';
 import '../../model/streaming/note_update_event.dart';
+import '../../util/provider_disposed.dart';
 import 'incoming_message_provider.dart';
 import 'web_socket_channel_provider.dart';
 
@@ -17,10 +18,10 @@ FutureOr<String> _noteSubscription(
   Account account,
   String noteId,
 ) async {
-  final webSocketChannel = (await ref.watch(
-    webSocketChannelProvider(account).future,
-  )).$1;
-  if (!ref.mounted) {
+  final webSocketChannel = (await futureOrNullOnProviderDisposed(
+    ref.watch(webSocketChannelProvider(account).future),
+  ))?.$1;
+  if (webSocketChannel == null || !ref.mounted) {
     return noteId;
   }
   webSocketChannel.sink.add(
@@ -55,8 +56,10 @@ Stream<NoteUpdateEvent> noteUpdateEvent(
   Account account,
   String noteId,
 ) async* {
-  final id = await ref.watch(_noteSubscriptionProvider(account, noteId).future);
-  if (!ref.mounted) {
+  final id = await futureOrNullOnProviderDisposed(
+    ref.watch(_noteSubscriptionProvider(account, noteId).future),
+  );
+  if (id == null || !ref.mounted) {
     return;
   }
   final controller = StreamController<NoteUpdateEvent>();
