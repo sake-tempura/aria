@@ -73,7 +73,7 @@ class const WatermarkLayer({
     return WatermarkLayer(
       id: id,
       type: WatermarkLayerType.text,
-      text: '(c) @$username',
+      text: '© @$username',
     );
   }
 

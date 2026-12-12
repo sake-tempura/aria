@@ -502,6 +502,7 @@ class PostNotifier extends _$PostNotifier {
       poll: null,
       renoteId: null,
       renote: null,
+      hashtag: null,
       scheduledAt: null,
       isActuallyScheduled: false,
     );

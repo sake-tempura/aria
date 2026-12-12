@@ -50,6 +50,8 @@ class const ImageEffectPage({
       .fill => fxs.fill,
       .blur => fxs.blur,
       .pixelate => fxs.pixelate,
+      .vignette => fxs.vignette,
+      .bloom => fxs.bloom,
     };
   }
 
@@ -82,7 +84,8 @@ class const ImageEffectPage({
             ? t.misskey.watermarkEditor_.stripeFrequency
             : props.frequency,
       'strength' => props.strength,
-      'radius' => props.strength,
+      'radius' => props.radius,
+      'additiveBlend' => props.additiveBlend,
       'channelShift' => props.glitchChannelShift,
       'seed' => props.seed,
       'r' || 'rMax' || 'rMin' =>
@@ -145,8 +148,14 @@ class const ImageEffectPage({
         key.endsWith('Max') ||
         key.endsWith('Min') ||
         (key == 'strength' &&
-            (type == .distort || type == .tearing || type == .blockNoise)) ||
-        (key == 'threshold' && type == .stripe);
+            (type == .distort ||
+                type == .tearing ||
+                type == .blockNoise ||
+                type == .grayscale ||
+                type == .vignette ||
+                type == .bloom)) ||
+        (key == 'threshold' && (type == .stripe || type == .bloom)) ||
+        (key == 'radius' && (type == .vignette || type == .bloom));
     if (isPercent) return '${(value * 100).round()}%';
     return switch (key) {
       'angle' => '${(value * 90).round()}°',
@@ -251,7 +260,9 @@ class const ImageEffectPage({
       int index,
       ImageEffectParamDef param,
     ) {
-      final value = (layer.params[param.key] as num? ?? 0).toDouble();
+      final value =
+          (layer.params[param.key] as num? ?? param.defaultValue as num? ?? 0)
+              .toDouble();
       final effectiveValue = value.clamp(param.min, param.max);
       final divisions = param.step > 0
           ? ((param.max - param.min) / param.step).round()

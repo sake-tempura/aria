@@ -95,6 +95,20 @@ void main() {
     expect(decoded.getPixel(4, 4).g, 0);
   });
 
+  test('border radius clips outer corners transparently', () async {
+    final rendered = await renderImageFrame(
+      imageData: testPng(),
+      params: const ImageFrameParams(
+        borderRadius: 0.2,
+        labelBottom: ImageFrameLabelParams(),
+      ),
+    );
+
+    final decoded = img.decodePng(rendered!)!;
+    expect(decoded.getPixel(0, 0).a, 0);
+    expect(decoded.getPixel(decoded.width ~/ 2, decoded.height ~/ 2).a, 255);
+  });
+
   test('draws QR code into enabled labels', () async {
     final qr = await generateProfileQrImage(
       data: 'https://example.com/users/test',

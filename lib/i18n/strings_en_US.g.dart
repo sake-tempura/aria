@@ -7025,6 +7025,9 @@ class Translations$misskey$imageFrameEditor_$en_US {
 	/// en-US: 'Frame width'
 	String get borderThickness => 'Frame width';
 
+	/// en-US: 'Border radius'
+	String get borderRadius => 'Border radius';
+
 	/// en-US: 'Label width'
 	String get labelThickness => 'Label width';
 
@@ -13277,6 +13280,12 @@ class Translations$misskey$imageEffector_$fxs_$en_US {
 	/// en-US: 'Pixelate'
 	String get pixelate => 'Pixelate';
 
+	/// en-US: 'Vignette'
+	String get vignette => 'Vignette';
+
+	/// en-US: 'Bloom'
+	String get bloom => 'Bloom';
+
 	/// en-US: 'Color Correction'
 	String get colorAdjust => 'Color Correction';
 
@@ -13345,6 +13354,9 @@ class Translations$misskey$imageEffector_$fxProps_$en_US {
 
 	/// en-US: 'Opacity'
 	String get opacity => 'Opacity';
+
+	/// en-US: 'Additive blend'
+	String get additiveBlend => 'Additive blend';
 
 	/// en-US: 'Normalize'
 	String get normalize => 'Normalize';

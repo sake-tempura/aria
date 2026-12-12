@@ -2510,6 +2510,7 @@ class Translations$misskey$imageFrameEditor_$ja_JP extends Translations$misskey$
 	@override String get header => 'ヘッダー';
 	@override String get footer => 'フッター';
 	@override String get borderThickness => 'フチの幅';
+	@override String get borderRadius => '角丸';
 	@override String get labelThickness => 'ラベルの幅';
 	@override String get labelScale => 'ラベルのスケール';
 	@override String get centered => '中央揃え';
@@ -5701,6 +5702,8 @@ class Translations$misskey$imageEffector_$fxs_$ja_JP extends Translations$misske
 	@override String get grayscale => '白黒';
 	@override String get blur => 'ぼかし';
 	@override String get pixelate => 'モザイク';
+	@override String get vignette => 'ビネット';
+	@override String get bloom => 'ブルーム';
 	@override String get colorAdjust => '色調補正';
 	@override String get colorClamp => '色の圧縮';
 	@override String get colorClampAdvanced => '色の圧縮(高度)';
@@ -5730,6 +5733,7 @@ class Translations$misskey$imageEffector_$fxProps_$ja_JP extends Translations$mi
 	@override String get offset => '位置';
 	@override String get color => '色';
 	@override String get opacity => '不透明度';
+	@override String get additiveBlend => '加算合成';
 	@override String get normalize => '正規化';
 	@override String get amount => '量';
 	@override String get lightness => '明るさ';
