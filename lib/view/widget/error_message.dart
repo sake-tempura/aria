@@ -2,12 +2,15 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:html/parser.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
 import '../../i18n/strings.g.dart';
+import '../../model/account.dart';
+import '../../provider/server_url_notifier_provider.dart';
 import '../../provider/tokens_notifier_provider.dart';
 import '../../util/copy_text.dart';
 
@@ -111,6 +114,11 @@ class const ErrorMessage({
           )
         : null;
 
+    final isPermissionDenied =
+        error is MisskeyException && error.code == 'PERMISSION_DENIED';
+    final acct = GoRouter.maybeOf(context)?.state.pathParameters['acct'];
+    final reauthAccount = acct != null ? Account.fromString(acct) : null;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -149,6 +157,22 @@ class const ErrorMessage({
                             ?.withValues(alpha: 0.5),
                       ),
                     ),
+            ),
+          ),
+        if (isPermissionDenied && reauthAccount != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: ElevatedButton.icon(
+              onPressed: () {
+                final serverUrl = ref.read(
+                  serverUrlNotifierProvider(reauthAccount.host),
+                );
+                context.push(
+                  '/login?query=${Uri.encodeQueryComponent(serverUrl.authority)}',
+                );
+              },
+              icon: const Icon(Icons.refresh),
+              label: Text(t.aria.reauthenticate),
             ),
           ),
         TextButton(

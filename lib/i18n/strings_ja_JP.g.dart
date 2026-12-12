@@ -523,6 +523,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	]);
 	@override String get pasteResponseBelow => '以下にレスポンスを貼り付けてください。';
 	@override String get permissionDeniedErrorDescription => 'この操作を行うための権限がアクセストークンに付与されていません。もう一度ログインしてください。';
+	@override String get reauthenticate => '再認証';
 	@override String get pin => 'ピン留め';
 	@override String get pinToEmojiPicker => '絵文字ピッカーにピン留め';
 	@override String get pinned => 'ピン留めしました';

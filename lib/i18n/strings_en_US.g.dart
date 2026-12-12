@@ -1393,6 +1393,9 @@ class Translations$aria$en_US {
 	/// en-US: 'The access token does not have the permission to perform this action. Please sign in again.'
 	String get permissionDeniedErrorDescription => 'The access token does not have the permission to perform this action. Please sign in again.';
 
+	/// en-US: 'Reauthorize'
+	String get reauthenticate => 'Reauthorize';
+
 	/// en-US: 'Pin'
 	String get pin => 'Pin';
 
