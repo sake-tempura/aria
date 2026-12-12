@@ -52,7 +52,7 @@ final class EmojisNotifierProvider
   }
 }
 
-String _$emojisNotifierHash() => r'16c25b3948db840d628ccd5f9d9f3c774330b60c';
+String _$emojisNotifierHash() => r'fd662ad85d765ab693b6b9112165fc0ca62346a5';
 
 @JsonPersist()
 final class EmojisNotifierFamily extends $Family

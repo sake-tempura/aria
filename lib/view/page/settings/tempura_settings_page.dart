@@ -9,6 +9,7 @@ import '../../../provider/api/endpoints_notifier_provider.dart';
 import '../../../provider/api/i_notifier_provider.dart';
 import '../../../provider/api/meta_notifier_provider.dart';
 import '../../../provider/tempura_capabilities_provider.dart';
+import '../../../util/role_permissions.dart';
 import '../../widget/account_settings_scaffold.dart';
 import '../../widget/haptic_feedback_refresh_indicator.dart';
 
@@ -83,8 +84,14 @@ class const TempuraSettingsPage({super.key, required final Account account})
 
     final accountPath = '/settings/accounts/$account';
     final capabilities = capabilitiesAsync.value;
-    final canUseLlm = i?.policies?.canUseGeminiLLMAPI ?? false;
-    final canReadFollowHistory = i?.policies?.canReadFollowHistory ?? true;
+    final canUseLlm = canUseAdministratorBypassedRolePolicy(
+      i,
+      i?.policies?.canUseGeminiLLMAPI,
+    );
+    final canReadFollowHistory = canUseAdministratorBypassedRolePolicy(
+      i,
+      i?.policies?.canReadFollowHistory,
+    );
 
     return AccountSettingsScaffold(
       account: account,
@@ -185,7 +192,10 @@ class const TempuraSettingsPage({super.key, required final Account account})
                 icon: Icons.cleaning_services,
                 title: t.aria.accountTruncate,
                 serverAvailable: hasEndpoint('i/truncate-account'),
-                roleAvailable: i?.policies?.canUseTruncate ?? false,
+                roleAvailable: canUseAdministratorBypassedRolePolicy(
+                  i,
+                  i?.policies?.canUseTruncate,
+                ),
                 location: '$accountPath/privacy',
               ),
               featureTile(

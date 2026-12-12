@@ -52,7 +52,7 @@ final class EndpointsNotifierProvider
   }
 }
 
-String _$endpointsNotifierHash() => r'19e80ea94d32ea3aad67e2ef40353f1cbf4a8c0f';
+String _$endpointsNotifierHash() => r'72acb6416c417bd8225a25ed824c45060b7b7d0c';
 
 @JsonPersist()
 final class EndpointsNotifierFamily extends $Family

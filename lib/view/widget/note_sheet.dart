@@ -30,6 +30,7 @@ import '../../util/copy_text.dart';
 import '../../util/future_with_dialog.dart';
 import '../../util/launch_url.dart';
 import '../../util/llm.dart';
+import '../../util/role_permissions.dart';
 import '../dialog/clip_dialog.dart';
 import '../dialog/confirmation_dialog.dart';
 import '../dialog/delete_and_edit_dialog.dart';
@@ -555,7 +556,10 @@ class const NoteSheet({
             if (appearNote.user.host == null &&
                 appearNote.user.username == account.username) ...[
               if ((capabilities?.makePrivate ?? false) &&
-                  (i?.policies?.canUseMakePrivate ?? false) &&
+                  canUseAdministratorBypassedRolePolicy(
+                    i,
+                    i?.policies?.canUseMakePrivate,
+                  ) &&
                   appearNote.visibility != NoteVisibility.specified)
                 ListTile(
                   leading: const Icon(Icons.visibility_off),

@@ -29,8 +29,10 @@ class EmojisNotifier extends _$EmojisNotifier {
       return {for (final emoji in response) emoji.name: emoji};
     } catch (_) {
       await persistResult.future;
-      if (state.value case final emojis?) {
-        return emojis;
+      if (ref.mounted) {
+        if (state.value case final emojis?) {
+          return emojis;
+        }
       }
       rethrow;
     }

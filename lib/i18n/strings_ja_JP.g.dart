@@ -419,7 +419,7 @@ class Translations$aria$ja_JP extends Translations$aria$en_US {
 	@override String get loginRiskChallengePassed => '確認コードを通過';
 	@override String get loginRiskFootprintsDescription => '通知のしきい値以上と判定されたログインと、確認コードを要求したログインを表示します。';
 	@override String get loginRiskFootprintsEmpty => '不審なログインの記録はありません。';
-	@override String get loginRiskFootprintsUnavailable => 'このサーバーでは不審なログインの詳細が本人に表示されません。';
+	@override String get loginRiskFootprintsUnavailable => 'サーバーで詳細が無効か、現在のログイン方法ではアクセスできません。パスワードログインで再ログインすると表示できる場合があります。';
 	@override String get loginRiskReasonAccountFailures => 'ログイン失敗の多発';
 	@override String get loginRiskReasonDatacenter => 'データセンター';
 	@override String get loginRiskReasonDormant => '長期間ログインなし';

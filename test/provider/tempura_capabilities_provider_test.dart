@@ -84,6 +84,38 @@ void main() {
     expect(capabilities.antennaTimelineSearch, isFalse);
     expect(capabilities.antennaRemoveNote, isFalse);
   });
+  test(
+    'enables LLM for administrators without an explicit role policy',
+    () async {
+      final container = ProviderContainer.test(
+        overrides: [
+          endpointsNotifierProvider(account.host)
+              .overrideWithBuild((_, _) => ['notes/llm-gen']),
+          metaNotifierProvider(account.host).overrideWithBuild(
+            (_, _) => const MetaResponse(
+              serverOpenAIEnabled: true,
+              serverOpenAIDestinationId: 'destination',
+            ),
+          ),
+          iNotifierProvider(account).overrideWithBuild(
+            (_, _) => dummyMeDetailed.copyWith(
+              isAdmin: true,
+              policies: const UserPolicies(canUseGeminiLLMAPI: false),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final capabilities = await container.read(
+        tempuraCapabilitiesProvider(account).future,
+      );
+
+      expect(capabilities.serverLlm, isTrue);
+      expect(capabilities.relayedUserLlm, isTrue);
+    },
+  );
+
   test('detects listenbrainz profile support from i/update schema', () async {
     final dio = Dio();
     final dioAdapter = DioAdapter(dio: dio);

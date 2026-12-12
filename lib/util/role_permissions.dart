@@ -12,6 +12,10 @@ bool canFollowWithPolicy(MeDetailed? i) {
   return (i?.isAdmin ?? false) || (i?.policies?.canFollow ?? true);
 }
 
+bool canUseAdministratorBypassedRolePolicy(MeDetailed? i, bool? policy) {
+  return (i?.isAdmin ?? false) || (policy ?? false);
+}
+
 bool canHomeNoteWithPolicy(MeDetailed? i) {
   return i?.policies?.canHomeNote ?? true;
 }

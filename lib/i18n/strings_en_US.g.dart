@@ -1109,8 +1109,8 @@ class Translations$aria$en_US {
 	/// en-US: 'No suspicious sign-in records.'
 	String get loginRiskFootprintsEmpty => 'No suspicious sign-in records.';
 
-	/// en-US: 'This server does not show login risk details.'
-	String get loginRiskFootprintsUnavailable => 'This server does not show login risk details.';
+	/// en-US: 'This server does not show login risk details, or the current sign-in method cannot access them. Signing in again with a password may make them available.'
+	String get loginRiskFootprintsUnavailable => 'This server does not show login risk details, or the current sign-in method cannot access them. Signing in again with a password may make them available.';
 
 	/// en-US: 'Many account login failures'
 	String get loginRiskReasonAccountFailures => 'Many account login failures';
