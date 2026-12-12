@@ -33,16 +33,19 @@ class BlockingsNotifier extends _$BlockingsNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final response = await _fetchBlockings(
         untilId: value?.items.lastOrNull?.id,
       );
@@ -52,6 +55,10 @@ class BlockingsNotifier extends _$BlockingsNotifier {
         isLastLoaded: response.isEmpty,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
     if (shouldLoadMore) {
       await loadMore();
     }

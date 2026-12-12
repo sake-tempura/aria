@@ -338,16 +338,19 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
   }
 
   Future<void> loadMore({bool skipError = false, String? sinceId}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard<PaginationState<Note>>(() async {
       if (value?.items.firstOrNull?.id ?? sinceId ?? _initialSinceId
           case final sinceId?) {
         final response = tabSettings.keepPosition
@@ -371,6 +374,10 @@ class TimelineNotesAfterNoteNotifier extends _$TimelineNotesAfterNoteNotifier {
             const PaginationState(isLastLoaded: true);
       }
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
     if (shouldLoadMore) {
       await loadMore();
     }

@@ -68,16 +68,19 @@ class NotesAfterRenotesNotifier extends _$NotesAfterRenotesNotifier {
   }
 
   Future<void> loadMore({bool skipError = false}) async {
-    if (state.isLoading || (state.hasError && !skipError)) {
+    if (!ref.mounted || state.isLoading || (state.hasError && !skipError)) {
       return;
     }
     final value = skipError ? state.value : await future;
+    if (!ref.mounted) {
+      return;
+    }
     if (value?.isLastLoaded ?? false) {
       return;
     }
     bool shouldLoadMore = false;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       final renotes = await _fetchRenotes();
       final notes = await Future.wait(renotes.map(_fetchNote));
       shouldLoadMore = renotes.isNotEmpty && renotes.length < 5;
@@ -86,6 +89,10 @@ class NotesAfterRenotesNotifier extends _$NotesAfterRenotesNotifier {
         isLastLoaded: renotes.isEmpty,
       );
     });
+    if (!ref.mounted) {
+      return;
+    }
+    state = next;
     if (shouldLoadMore) {
       await loadMore();
     }
