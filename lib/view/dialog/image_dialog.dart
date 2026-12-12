@@ -65,6 +65,8 @@ class const ImageDialog({super.key, final String? url, final File? file})
 
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
+    final disableAnimations =
+        reduceAnimation || MediaQuery.disableAnimationsOf(context);
 
     return Stack(
       children: [
@@ -89,7 +91,7 @@ class const ImageDialog({super.key, final String? url, final File? file})
           onDismissed: (_) => context.pop(),
           child: MediaQuery(
             data: MediaQuery.of(context)
-                .copyWith(disableAnimations: reduceAnimation),
+                .copyWith(disableAnimations: disableAnimations),
             child: PhotoView(
               imageProvider: switch ((file, this.url)) {
                 (final file?, _) => FileImage(file) as ImageProvider,

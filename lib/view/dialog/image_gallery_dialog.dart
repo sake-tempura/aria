@@ -101,6 +101,8 @@ class const ImageGalleryDialog({
 
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
+    final disableAnimations =
+        reduceAnimation || MediaQuery.disableAnimationsOf(context);
 
     return Stack(
       children: [
@@ -145,11 +147,13 @@ class const ImageGalleryDialog({
             },
             child: MediaQuery(
               data: MediaQuery.of(context)
-                  .copyWith(disableAnimations: reduceAnimation),
+                  .copyWith(disableAnimations: disableAnimations),
               child: PhotoViewGallery.builder(
                 pageController: controller,
                 builder: (context, index) => PhotoViewGalleryPageOptions(
-                  heroAttributes: PhotoViewHeroAttributes(tag: files[index].id),
+                  heroAttributes: reduceAnimation
+                      ? null
+                      : PhotoViewHeroAttributes(tag: files[index].id),
                   imageProvider: CachedNetworkImageProvider(
                     files[index].url,
                     cacheManager: ref.watch(cacheManagerProvider),

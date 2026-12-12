@@ -23,6 +23,7 @@ Future<void> pumpImageDialog(
   WidgetTester tester, {
   required bool reduceAnimation,
   required File file,
+  bool platformDisableAnimations = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -31,7 +32,15 @@ Future<void> pumpImageDialog(
           GeneralSettings(reduceAnimation: reduceAnimation),
         ),
       ],
-      child: MaterialApp(home: ImageDialog(file: file)),
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: platformDisableAnimations),
+            child: ImageDialog(file: file),
+          ),
+        ),
+      ),
     ),
   );
   await tester.pump();
@@ -53,6 +62,21 @@ void main() {
   ) async {
     final file = await createTestImage();
     await pumpImageDialog(tester, reduceAnimation: true, file: file);
+
+    final context = tester.element(find.byType(PhotoView));
+    expect(MediaQuery.of(context).disableAnimations, isTrue);
+  });
+
+  testWidgets('image dialog preserves platform disableAnimations', (
+    tester,
+  ) async {
+    final file = await createTestImage();
+    await pumpImageDialog(
+      tester,
+      reduceAnimation: false,
+      platformDisableAnimations: true,
+      file: file,
+    );
 
     final context = tester.element(find.byType(PhotoView));
     expect(MediaQuery.of(context).disableAnimations, isTrue);
