@@ -53,12 +53,16 @@ class const ImageGalleryDialog({
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (enableHapticFeedback, mediaSaveLocation) = ref.watch(
-      generalSettingsNotifierProvider.select(
-        (settings) =>
-            (settings.enableHapticFeedback, settings.mediaSaveLocation),
-      ),
-    );
+    final (enableHapticFeedback, mediaSaveLocation, reduceAnimation) = ref
+        .watch(
+          generalSettingsNotifierProvider.select(
+            (settings) => (
+              settings.enableHapticFeedback,
+              settings.mediaSaveLocation,
+              settings.reduceAnimation,
+            ),
+          ),
+        );
     final controller =
         this.controller ?? usePageController(initialPage: initialIndex);
     final index = useState(initialIndex);
@@ -87,6 +91,14 @@ class const ImageGalleryDialog({
       initialValue: 1.0,
     );
     final overlayOpacity = useAnimation(overlayOpacityController);
+    void animateOverlay(double target) {
+      overlayOpacityController.animateTo(
+        target,
+        duration: reduceAnimation ? Duration.zero : null,
+        curve: Curves.easeInOut,
+      );
+    }
+
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
 
@@ -116,19 +128,24 @@ class const ImageGalleryDialog({
             shortcuts: {
               previousActivator: VoidCallbackIntent(
                 () => controller.previousPage(
-                  duration: const Duration(milliseconds: 300),
+                  duration: reduceAnimation
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
                   curve: Curves.easeIn,
                 ),
               ),
               nextActivator: VoidCallbackIntent(
                 () => controller.nextPage(
-                  duration: const Duration(milliseconds: 300),
+                  duration: reduceAnimation
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
                   curve: Curves.easeIn,
                 ),
               ),
             },
             child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: false),
+              data: MediaQuery.of(context)
+                  .copyWith(disableAnimations: reduceAnimation),
               child: PhotoViewGallery.builder(
                 pageController: controller,
                 builder: (context, index) => PhotoViewGalleryPageOptions(
@@ -158,15 +175,9 @@ class const ImageGalleryDialog({
                       }
                     }
                     if (overlayOpacity < 0.5) {
-                      overlayOpacityController.animateTo(
-                        1.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(1.0);
                     } else {
-                      overlayOpacityController.animateTo(
-                        0.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(0.0);
                     }
                   },
                   onScaleEnd: (context, details, value) {
@@ -222,18 +233,12 @@ class const ImageGalleryDialog({
                     case PhotoViewScaleState.initial ||
                         PhotoViewScaleState.zoomedOut:
                       isZoomed.value = false;
-                      overlayOpacityController.animateTo(
-                        1.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(1.0);
                     case PhotoViewScaleState.covering ||
                         PhotoViewScaleState.originalSize ||
                         PhotoViewScaleState.zoomedIn:
                       isZoomed.value = true;
-                      overlayOpacityController.animateTo(
-                        0.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(0.0);
                   }
                 },
               ),
