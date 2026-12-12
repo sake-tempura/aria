@@ -168,7 +168,7 @@ class const ErrorMessage({
                   serverUrlNotifierProvider(reauthAccount.host),
                 );
                 context.push(
-                  '/login?query=${Uri.encodeQueryComponent(serverUrl.authority)}',
+                  '/login?query=${Uri.encodeQueryComponent(serverUrl.toString())}',
                 );
               },
               icon: const Icon(Icons.refresh),

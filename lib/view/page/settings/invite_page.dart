@@ -159,6 +159,16 @@ class const InvitePage({super.key, required final Account account})
     final limit = showInvite
         ? ref.watch(inviteLimitProvider(account))
         : const AsyncData<int?>(null);
+    final inviteLimitCycle = i?.policies?.inviteLimitCycle;
+    final inviteLimitResetCycle =
+        inviteLimitCycle != null && inviteLimitCycle > 0
+        ? switch (inviteLimitCycle) {
+            < 60 => '$inviteLimitCycle${t.misskey.time_.minute}',
+            _ when inviteLimitCycle < 60 * 24 =>
+              '${inviteLimitCycle ~/ 60}${t.misskey.time_.hour}',
+            _ => '${inviteLimitCycle ~/ (60 * 24)}${t.misskey.time_.day}',
+          }
+        : null;
 
     Future<void> create() async {
       final invite = await futureWithDialog(
@@ -206,6 +216,17 @@ class const InvitePage({super.key, required final Account account})
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if ((i?.policies?.inviteLimit ?? 0) > 0 &&
+                                inviteLimitResetCycle != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: Text(
+                                  t.misskey.inviteLimitResetCycle(
+                                    limit: i?.policies?.inviteLimit ?? 0,
+                                    time: inviteLimitResetCycle,
+                                  ),
+                                ),
+                              ),
                             if ((i?.policies?.canSkipInviteEmailAuth ??
                                     false) ||
                                 (i?.policies?.canSkipInviteApproval ??

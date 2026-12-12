@@ -45,7 +45,7 @@ void main() {
       ProviderScope(
         overrides: [
           serverUrlNotifierProvider('misskey.tld')
-              .overrideWithValue(Uri.parse('https://misskey.tld:443')),
+              .overrideWithValue(Uri.parse('https://misskey.tld:4443')),
         ],
         child: MaterialApp.router(
           routerConfig: GoRouter(
@@ -79,6 +79,6 @@ void main() {
     expect(find.text(t.aria.reauthenticate), findsOneWidget);
     await tester.tap(find.text(t.aria.reauthenticate));
     await tester.pumpAndSettle();
-    expect(find.text('login misskey.tld'), findsOneWidget);
+    expect(find.text('login https://misskey.tld:4443'), findsOneWidget);
   });
 }

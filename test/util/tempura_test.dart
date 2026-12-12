@@ -2,6 +2,7 @@ import 'package:aria/extension/note_visibility_extension.dart';
 import 'package:aria/util/custom_timeline_filter.dart';
 import 'package:aria/util/media_proxy.dart';
 import 'package:aria/util/tempura_background_image.dart';
+import 'package:aria/view/widget/misskey_server_background.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:misskey_dart/misskey_dart.dart';
 
@@ -97,6 +98,18 @@ void main() {
       }),
       'https://example.com/legacy.webp',
     );
+  });
+
+  test('misskey server input keeps scheme and port for direct meta lookup', () {
+    final parsed = parseMisskeyServerInput('http://misskey.local:61812/foo');
+
+    expect(parsed?.host, 'misskey.local:61812');
+    expect(parsed?.serverUrl.toString(), 'http://misskey.local:61812');
+    expect(
+      resolveServerImageUrl('/static/background.webp', parsed!.serverUrl),
+      'http://misskey.local:61812/static/background.webp',
+    );
+    expect(parseMisskeyServerInput('   '), isNull);
   });
 
   test('client media proxy validation', () {
