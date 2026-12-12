@@ -39,20 +39,34 @@ class const ImageDialog({super.key, final String? url, final File? file})
       },
       [this.url],
     );
-    final (enableHapticFeedback, mediaSaveLocation) = ref.watch(
-      generalSettingsNotifierProvider.select(
-        (settings) =>
-            (settings.enableHapticFeedback, settings.mediaSaveLocation),
-      ),
-    );
+    final (enableHapticFeedback, mediaSaveLocation, reduceAnimation) = ref
+        .watch(
+          generalSettingsNotifierProvider.select(
+            (settings) => (
+              settings.enableHapticFeedback,
+              settings.mediaSaveLocation,
+              settings.reduceAnimation,
+            ),
+          ),
+        );
     final isZoomed = useState(false);
     final overlayOpacityController = useAnimationController(
       duration: const Duration(milliseconds: 100),
       initialValue: 1.0,
     );
     final overlayOpacity = useAnimation(overlayOpacityController);
+    void animateOverlay(double target) {
+      overlayOpacityController.animateTo(
+        target,
+        duration: reduceAnimation ? Duration.zero : null,
+        curve: Curves.easeInOut,
+      );
+    }
+
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
+    final disableAnimations =
+        reduceAnimation || MediaQuery.disableAnimationsOf(context);
 
     return Stack(
       children: [
@@ -76,7 +90,8 @@ class const ImageDialog({super.key, final String? url, final File? file})
           },
           onDismissed: (_) => context.pop(),
           child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: false),
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: disableAnimations),
             child: PhotoView(
               imageProvider: switch ((file, this.url)) {
                 (final file?, _) => FileImage(file) as ImageProvider,
@@ -94,31 +109,19 @@ class const ImageDialog({super.key, final String? url, final File? file})
                   case PhotoViewScaleState.initial ||
                       PhotoViewScaleState.zoomedOut:
                     isZoomed.value = false;
-                    overlayOpacityController.animateTo(
-                      1.0,
-                      curve: Curves.easeInOut,
-                    );
+                    animateOverlay(1.0);
                   case PhotoViewScaleState.covering ||
                       PhotoViewScaleState.originalSize ||
                       PhotoViewScaleState.zoomedIn:
                     isZoomed.value = true;
-                    overlayOpacityController.animateTo(
-                      0.0,
-                      curve: Curves.easeInOut,
-                    );
+                    animateOverlay(0.0);
                 }
               },
               onTapUp: (_, _, _) {
                 if (overlayOpacity < 0.5) {
-                  overlayOpacityController.animateTo(
-                    1.0,
-                    curve: Curves.easeInOut,
-                  );
+                  animateOverlay(1.0);
                 } else {
-                  overlayOpacityController.animateTo(
-                    0.0,
-                    curve: Curves.easeInOut,
-                  );
+                  animateOverlay(0.0);
                 }
               },
             ),

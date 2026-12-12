@@ -53,12 +53,16 @@ class const ImageGalleryDialog({
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (enableHapticFeedback, mediaSaveLocation) = ref.watch(
-      generalSettingsNotifierProvider.select(
-        (settings) =>
-            (settings.enableHapticFeedback, settings.mediaSaveLocation),
-      ),
-    );
+    final (enableHapticFeedback, mediaSaveLocation, reduceAnimation) = ref
+        .watch(
+          generalSettingsNotifierProvider.select(
+            (settings) => (
+              settings.enableHapticFeedback,
+              settings.mediaSaveLocation,
+              settings.reduceAnimation,
+            ),
+          ),
+        );
     final controller =
         this.controller ?? usePageController(initialPage: initialIndex);
     final index = useState(initialIndex);
@@ -87,8 +91,33 @@ class const ImageGalleryDialog({
       initialValue: 1.0,
     );
     final overlayOpacity = useAnimation(overlayOpacityController);
+    void animateOverlay(double target) {
+      overlayOpacityController.animateTo(
+        target,
+        duration: reduceAnimation ? Duration.zero : null,
+        curve: Curves.easeInOut,
+      );
+    }
+
+    void turnPage(int delta) {
+      final page = (controller.page ?? initialIndex.toDouble()).round();
+      final targetPage = math.max(0, math.min(files.length - 1, page + delta));
+      if (targetPage == page) return;
+      if (reduceAnimation) {
+        controller.jumpToPage(targetPage);
+      } else {
+        controller.animateToPage(
+          targetPage,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeIn,
+        );
+      }
+    }
+
     final theme = Theme.of(context);
     final materialLocalizations = MaterialLocalizations.of(context);
+    final disableAnimations =
+        reduceAnimation || MediaQuery.disableAnimationsOf(context);
 
     return Stack(
       children: [
@@ -114,25 +143,18 @@ class const ImageGalleryDialog({
           child: FocusableActionDetector(
             autofocus: true,
             shortcuts: {
-              previousActivator: VoidCallbackIntent(
-                () => controller.previousPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeIn,
-                ),
-              ),
-              nextActivator: VoidCallbackIntent(
-                () => controller.nextPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeIn,
-                ),
-              ),
+              previousActivator: VoidCallbackIntent(() => turnPage(-1)),
+              nextActivator: VoidCallbackIntent(() => turnPage(1)),
             },
             child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: false),
+              data: MediaQuery.of(context)
+                  .copyWith(disableAnimations: disableAnimations),
               child: PhotoViewGallery.builder(
                 pageController: controller,
                 builder: (context, index) => PhotoViewGalleryPageOptions(
-                  heroAttributes: PhotoViewHeroAttributes(tag: files[index].id),
+                  heroAttributes: reduceAnimation
+                      ? null
+                      : PhotoViewHeroAttributes(tag: files[index].id),
                   imageProvider: CachedNetworkImageProvider(
                     files[index].url,
                     cacheManager: ref.watch(cacheManagerProvider),
@@ -158,15 +180,9 @@ class const ImageGalleryDialog({
                       }
                     }
                     if (overlayOpacity < 0.5) {
-                      overlayOpacityController.animateTo(
-                        1.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(1.0);
                     } else {
-                      overlayOpacityController.animateTo(
-                        0.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(0.0);
                     }
                   },
                   onScaleEnd: (context, details, value) {
@@ -222,18 +238,12 @@ class const ImageGalleryDialog({
                     case PhotoViewScaleState.initial ||
                         PhotoViewScaleState.zoomedOut:
                       isZoomed.value = false;
-                      overlayOpacityController.animateTo(
-                        1.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(1.0);
                     case PhotoViewScaleState.covering ||
                         PhotoViewScaleState.originalSize ||
                         PhotoViewScaleState.zoomedIn:
                       isZoomed.value = true;
-                      overlayOpacityController.animateTo(
-                        0.0,
-                        curve: Curves.easeInOut,
-                      );
+                      animateOverlay(0.0);
                   }
                 },
               ),
@@ -372,10 +382,7 @@ class const ImageGalleryDialog({
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IconButton(
-                          onPressed: () => controller.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeIn,
-                          ),
+                          onPressed: () => turnPage(-1),
                           icon: const Icon(Icons.navigate_before),
                         ),
                       ),
@@ -388,10 +395,7 @@ class const ImageGalleryDialog({
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: IconButton(
-                          onPressed: () => controller.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeIn,
-                          ),
+                          onPressed: () => turnPage(1),
                           icon: const Icon(Icons.navigate_next),
                         ),
                       ),
