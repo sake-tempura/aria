@@ -52,7 +52,7 @@ final class MetaNotifierProvider
   }
 }
 
-String _$metaNotifierHash() => r'4646792a521f70e2a32db170b3d59ec843e0699b';
+String _$metaNotifierHash() => r'cd087a20cb878d536fab49f6c197c049c13cb40d';
 
 @JsonPersist()
 final class MetaNotifierFamily extends $Family

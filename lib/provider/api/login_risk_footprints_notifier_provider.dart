@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../model/account.dart';
 import '../../model/pagination_state.dart';
+import '../token_provider.dart';
 import 'endpoints_notifier_provider.dart';
 import 'misskey_provider.dart';
 
@@ -10,6 +11,9 @@ part 'login_risk_footprints_notifier_provider.g.dart';
 
 const loginRiskFootprintsNotAvailableErrorId =
     'c614de8d-5423-450b-9cea-e88da2a7e962';
+const secureEndpointAccessDeniedErrorId =
+    '56f35758-7dd5-468b-8439-5d6fb8ec9b8e';
+const nativeUserTokenLength = 16;
 
 @riverpod
 FutureOr<bool> loginRiskFootprintsAvailable(Ref ref, Account account) async {
@@ -19,6 +23,10 @@ FutureOr<bool> loginRiskFootprintsAvailable(Ref ref, Account account) async {
   if (!endpoints.contains('i/login-risk-footprints')) {
     return false;
   }
+  final token = ref.watch(tokenProvider(account));
+  if (token == null || token.length != nativeUserTokenLength) {
+    return false;
+  }
   try {
     await ref
         .read(misskeyProvider(account))
@@ -26,7 +34,9 @@ FutureOr<bool> loginRiskFootprintsAvailable(Ref ref, Account account) async {
         .loginRiskFootprints(const ILoginRiskFootprintsRequest(limit: 1));
     return true;
   } on MisskeyException catch (error) {
-    if (error.id == loginRiskFootprintsNotAvailableErrorId) {
+    if (error.id == loginRiskFootprintsNotAvailableErrorId ||
+        error.id == secureEndpointAccessDeniedErrorId ||
+        error.code == 'ACCESS_DENIED') {
       return false;
     }
     rethrow;

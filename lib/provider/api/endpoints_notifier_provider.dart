@@ -24,8 +24,10 @@ class EndpointsNotifier extends _$EndpointsNotifier {
     } catch (_) {
       link.close();
       await persistResult.future;
-      if (state.value case final endpoints?) {
-        return endpoints;
+      if (ref.mounted) {
+        if (state.value case final endpoints?) {
+          return endpoints;
+        }
       }
       rethrow;
     }

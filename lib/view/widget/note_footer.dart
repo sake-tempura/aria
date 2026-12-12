@@ -128,7 +128,10 @@ class const NoteFooter({
         signedIn && canUseLlmMode(llmSettings?.mode, capabilities);
     final canUseMakePrivate =
         (capabilities?.makePrivate ?? false) &&
-        (i?.policies?.canUseMakePrivate ?? false);
+        canUseAdministratorBypassedRolePolicy(
+          i,
+          i?.policies?.canUseMakePrivate,
+        );
     final visibleFooterActions = <NoteFooterAction>[];
     for (final action in footerActions) {
       if (action == NoteFooterAction.quote && !canRenote) continue;
@@ -1186,7 +1189,10 @@ class const _NoteFooterMenuActionButton({
       canUseLlm: canUseLlm,
       canUseMakePrivate:
           (capabilities?.makePrivate ?? false) &&
-          (i?.policies?.canUseMakePrivate ?? false),
+          canUseAdministratorBypassedRolePolicy(
+            i,
+            i?.policies?.canUseMakePrivate,
+          ),
       remoteUrl: note.url ?? note.uri,
     );
     if (!available) return const SizedBox.shrink();

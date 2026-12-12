@@ -23,8 +23,10 @@ class MetaNotifier extends _$MetaNotifier {
     } catch (_) {
       link.close();
       await persistResult.future;
-      if (state.value case final meta?) {
-        return meta;
+      if (ref.mounted) {
+        if (state.value case final meta?) {
+          return meta;
+        }
       }
       rethrow;
     }

@@ -46,8 +46,10 @@ class INotifier extends _$INotifier {
     } catch (_) {
       link.close();
       await persistResult.future;
-      if (state.value case final i?) {
-        return i;
+      if (ref.mounted) {
+        if (state.value case final i?) {
+          return i;
+        }
       }
       rethrow;
     }

@@ -11,6 +11,7 @@ import '../../provider/api/i_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
 import '../../provider/server_url_notifier_provider.dart';
 import '../../util/future_with_dialog.dart';
+import '../../util/role_permissions.dart';
 import '../../util/show_toast.dart';
 import '../../util/truncate_account.dart';
 import '../dialog/authentication_dialog.dart';
@@ -55,7 +56,10 @@ class const TempuraPrivacySettings({super.key, required final Account account})
             .value
             ?.contains('i/truncate-account') ??
         false;
-    final canUseTruncate = i.policies?.canUseTruncate ?? false;
+    final canUseTruncate = canUseAdministratorBypassedRolePolicy(
+      i,
+      i.policies?.canUseTruncate,
+    );
     Future<void> update(Future<void> future) =>
         futureWithDialog(context, future);
 

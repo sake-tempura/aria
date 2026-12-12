@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../model/account.dart';
 import '../model/tempura_capabilities.dart';
+import '../util/role_permissions.dart';
 import 'api/endpoints_notifier_provider.dart';
 import 'api/i_notifier_provider.dart';
 import 'api/meta_notifier_provider.dart';
@@ -66,7 +67,10 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
   }
 
   final llmEndpoint = hasEndpoint('notes/llm-gen');
-  final canUseLlmPolicy = i?.policies?.canUseGeminiLLMAPI ?? false;
+  final canUseLlmPolicy = canUseAdministratorBypassedRolePolicy(
+    i,
+    i?.policies?.canUseGeminiLLMAPI,
+  );
   final serverOpenAIEnabled = meta.serverOpenAIEnabled ?? false;
   final destinationId = meta.serverOpenAIDestinationId;
 
