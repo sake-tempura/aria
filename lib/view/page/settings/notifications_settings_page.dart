@@ -56,6 +56,7 @@ class const NotificationsSettingsPage({
       'login' => types.login,
       'createToken' => types.createToken,
       'llmModerationQueue' => t.aria.notificationLlmModerationQueue,
+      'llmJobCompleted' => t.aria.notificationLlmJobCompleted,
       _ => type,
     };
   }

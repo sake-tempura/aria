@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:aria/i18n/strings.g.dart';
 import 'package:aria/model/account.dart';
 import 'package:aria/model/tempura/llm_settings.dart';
+import 'package:aria/provider/api/endpoints_notifier_provider.dart';
+import 'package:aria/provider/api/meta_notifier_provider.dart';
 import 'package:aria/provider/api/misskey_provider.dart';
 import 'package:aria/provider/llm/llm_service_provider.dart';
 import 'package:aria/provider/llm/llm_settings_notifier_provider.dart';
@@ -87,6 +89,83 @@ void main() {
       expect(result, 'generated');
     },
   );
+
+  test('server mode uses background jobs when available', () async {
+    final dio = Dio();
+    final dioAdapter = DioAdapter(dio: dio);
+    final createdAt = DateTime.utc(2026, 12, 12).toIso8601String();
+    Map<String, dynamic> job(String status, {Map<String, dynamic>? result}) => {
+      'id': 'job-id',
+      'userId': 'user-id',
+      'purpose': 'note-translation',
+      'status': status,
+      'result': ?result,
+      'createdAt': createdAt,
+      'updatedAt': createdAt,
+      'expiresAt': createdAt,
+    };
+    dioAdapter.onPost(
+      'notes/llm-jobs/create',
+      (server) {
+        server.reply(200, {'job': job('queued')});
+      },
+      data: {
+        'text': '<user_content>\nnote text\n</user_content>',
+        'prompt': buildDirectLlmSystemInstruction(
+          prompt: 'translate',
+          locale: t.$meta.locale.languageTag,
+        ),
+        'purpose': 'note-translation',
+        'expectedDestinationId': 'dest',
+      },
+    );
+    dioAdapter.onPost(
+      'notes/llm-jobs/show',
+      (server) => server.reply(200, {
+        'job': job(
+          'succeeded',
+          result: {
+            'choices': [
+              {
+                'message': {'content': 'translated'},
+              },
+            ],
+          },
+        ),
+      }),
+      data: {'jobId': 'job-id'},
+    );
+    final settings = TempuraLlmSettings(privacyAcknowledgedAt: acknowledgedAt);
+    final container = ProviderContainer.test(
+      overrides: [
+        tempuraLlmSettingsNotifierProvider(account).overrideWithValue(settings),
+        endpointsNotifierProvider(account.host).overrideWithBuild(
+          (_, _) => [
+            'notes/llm-jobs/create',
+            'notes/llm-jobs/show',
+            'notes/llm-jobs/list',
+          ],
+        ),
+        metaNotifierProvider(account.host).overrideWithBuild(
+          (_, _) => const MetaResponse(serverOpenAIDestinationId: 'dest'),
+        ),
+        misskeyProvider(account).overrideWithValue(
+          Misskey(serverUrl: Uri.https(account.host), dio: dio),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final result = await container
+        .read(tempuraLlmServiceProvider(account))
+        .generate(
+          text: 'note text',
+          prompt: 'translate',
+          purpose: 'note-translation',
+        );
+
+    expect(result, 'translated');
+  });
 
   test(
     'server-relayed mode fetches models through the Misskey server',

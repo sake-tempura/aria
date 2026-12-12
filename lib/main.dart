@@ -361,6 +361,7 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.unblocked ||
               NotificationType.loginFailed ||
               NotificationType.llmModerationQueue ||
+              NotificationType.llmJobCompleted ||
               null => AndroidNotificationChannel(
                 '$account/other',
                 t.misskey.other,
@@ -443,6 +444,8 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.scheduledNoteError =>
                 t.misskey.notification_.scheduledNotePostFailed,
               NotificationType.noteScheduled => t.aria.noteScheduled,
+              NotificationType.llmJobCompleted =>
+                t.aria.llmJobCompletedNotification,
               NotificationType.app => body.header ?? body.body,
               NotificationType.test => t.misskey.notification_.testNotification,
               NotificationType.edited ||
@@ -457,6 +460,7 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.unblocked ||
               NotificationType.loginFailed ||
               NotificationType.llmModerationQueue ||
+              NotificationType.llmJobCompleted ||
               null => null,
             },
             ReadAllNotificationsPushNotification() => null,
@@ -678,6 +682,7 @@ class const Aria({super.key}) extends HookConsumerWidget {
               NotificationType.unblocked ||
               NotificationType.loginFailed ||
               NotificationType.llmModerationQueue ||
+              NotificationType.llmJobCompleted ||
               null => null,
             },
             ReadAllNotificationsPushNotification() => null,

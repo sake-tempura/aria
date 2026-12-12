@@ -154,6 +154,72 @@ Future<void> showNoteLlmSummary({
   );
 }
 
+String getTranslatableLlmNoteText(Note note) {
+  final text = note.text ?? '';
+  if (note.cw != null) {
+    return '${note.cw}\n-----\n$text';
+  }
+  return text;
+}
+
+Future<void> showNoteLlmTranslation({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Account account,
+  required Note note,
+}) async {
+  final overlayState = Overlay.of(context, rootOverlay: true);
+  final uiContext = overlayState.context;
+  final sourceText = getTranslatableLlmNoteText(note);
+  if (sourceText.trim().isEmpty) return;
+  final confirmed = await confirmLlmUse(
+    context: uiContext,
+    visibility: note.effectiveVisibility,
+    localOnly: note.localOnly,
+  );
+  if (!uiContext.mounted || !confirmed) return;
+  final locale = t.$meta.locale.languageTag;
+  final translationInstruction = note.cw != null
+      ? [
+          'Translate the entire SNS post enclosed in <user_content> into $locale.',
+          'Input format:',
+          '<content warning in the source language>',
+          '-----',
+          '<post body in the source language>',
+          'Required output format:',
+          '<content warning translated into $locale>',
+          '-----',
+          '<post body translated into $locale>',
+          'Both translations are mandatory. Do not copy the source-language content warning into the output.',
+          'Preserve the original line breaks, URLs, mentions, hashtags, custom emoji shortcodes, MFM syntax, and the CW separator line (-----) as much as possible.',
+          'Do not summarize, omit any part, add explanations, or add a preface. Output only the translated text.',
+        ].join('\n')
+      : [
+          'Translate the entire SNS post enclosed in <user_content> into $locale.',
+          'Preserve the original line breaks, URLs, mentions, hashtags, custom emoji shortcodes, and MFM syntax as much as possible.',
+          'Do not copy the source-language text into the output, summarize, omit any part, add explanations, or add a preface. Output only the translated text.',
+        ].join('\n');
+  final settings = ref.read(tempuraLlmSettingsNotifierProvider(account));
+  final result = await futureWithCancelableDialog(
+    uiContext,
+    (cancelToken) => ref
+        .read(tempuraLlmServiceProvider(account))
+        .generate(
+          text: sourceText,
+          prompt: tempuraLlmPromptWithSystem(settings, translationInstruction),
+          purpose: 'note-translation',
+          cancelToken: cancelToken,
+        ),
+    overlayState: overlayState,
+  );
+  if (!uiContext.mounted || result == null || result.trim().isEmpty) return;
+  await showLlmTextResult(
+    context: uiContext,
+    title: t.aria.llmTranslateNote,
+    result: result.trim(),
+  );
+}
+
 String llmTransformationStyleLabel(String key) {
   return switch (key) {
     tempuraLlmNoteLongPromptKey => t.aria.llmTransformLong,

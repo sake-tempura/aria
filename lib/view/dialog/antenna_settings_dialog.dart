@@ -16,6 +16,7 @@ import '../../provider/api/endpoint_parameters_provider.dart';
 import '../../provider/api/endpoints_notifier_provider.dart';
 import '../../provider/api/lists_notifier_provider.dart';
 import '../../provider/api/misskey_provider.dart';
+import '../../util/antenna_regex_validation.dart';
 import '../../util/future_with_dialog.dart';
 import '../widget/antenna_source_widget.dart';
 import '../widget/mention_widget.dart';
@@ -107,6 +108,56 @@ class const AntennaSettingsDialog({
         .watch(endpointParametersProvider(account, 'antennas/create'))
         .value;
     final theme = Theme.of(context);
+
+    String? regexValidationMessage(AntennaSettings current) {
+      if (current.keywordMode != AntennaKeywordMode.regex) return null;
+      final fields = [
+        (
+          current: current.keywords ?? [],
+          original: this.settings?.keywords ?? [],
+        ),
+        (
+          current: current.excludeKeywords ?? [],
+          original: this.settings?.excludeKeywords ?? [],
+        ),
+        if (current.expression == 'SCORE')
+          (
+            current: current.mustExcludeKeywords ?? [],
+            original: this.settings?.mustExcludeKeywords ?? [],
+          ),
+      ];
+      AntennaRegexValidationError? error;
+      for (final field in fields) {
+        final fieldError = validateAntennaRegexGroups(field.current);
+        if (fieldError == null) continue;
+        final isLimitError =
+            fieldError == AntennaRegexValidationError.tooManyGroups ||
+            fieldError == AntennaRegexValidationError.tooManyKeywords ||
+            fieldError == AntennaRegexValidationError.patternTooLong;
+        final grandfathered =
+            isLimitError &&
+            this.settings != null &&
+            measureAntennaRegexLimitExcess(field.current) <=
+                measureAntennaRegexLimitExcess(field.original);
+        if (!grandfathered) {
+          error = fieldError;
+          break;
+        }
+      }
+      return switch (error) {
+        AntennaRegexValidationError.tooManyGroups =>
+          t.aria.antennaRegexTooManyGroups,
+        AntennaRegexValidationError.tooManyKeywords =>
+          t.aria.antennaRegexTooManyKeywords,
+        AntennaRegexValidationError.patternTooLong =>
+          t.aria.antennaRegexPatternTooLong,
+        AntennaRegexValidationError.repetitionTooLarge =>
+          t.aria.antennaRegexRepetitionTooLarge,
+        AntennaRegexValidationError.invalidPattern =>
+          t.aria.antennaInvalidRegex,
+        null => null,
+      };
+    }
 
     return AlertDialog(
       title: Text(
@@ -448,7 +499,27 @@ class const AntennaSettingsDialog({
             child: Text(t.aria.testAntenna),
           ),
         ElevatedButton(
-          onPressed: () => context.pop(currentSettings()),
+          onPressed: () async {
+            final current = currentSettings();
+            final validationMessage = regexValidationMessage(current);
+            if (validationMessage != null) {
+              await showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(t.misskey.error),
+                  content: Text(validationMessage),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(t.misskey.close),
+                    ),
+                  ],
+                ),
+              );
+              return;
+            }
+            if (context.mounted) context.pop(current);
+          },
           child: Text(t.misskey.save),
         ),
         ElevatedButton(

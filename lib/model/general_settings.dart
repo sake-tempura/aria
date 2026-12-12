@@ -265,6 +265,7 @@ enum NoteFooterAction {
   embed,
   translate,
   summarizeNote,
+  llmTranslateNote,
   favorite,
   muteThread,
   pin,

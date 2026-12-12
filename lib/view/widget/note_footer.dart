@@ -108,6 +108,7 @@ class const NoteFooter({
     final needsCapabilities = menuActions.any(
       (action) =>
           action == NoteFooterAction.summarizeNote ||
+          action == NoteFooterAction.llmTranslateNote ||
           action == NoteFooterAction.makePrivate,
     );
     final i = needsOwnership
@@ -116,7 +117,9 @@ class const NoteFooter({
     final capabilities = needsCapabilities
         ? ref.watch(tempuraCapabilitiesProvider(account)).value
         : null;
-    final llmSettings = menuActions.contains(NoteFooterAction.summarizeNote)
+    final llmSettings =
+        menuActions.contains(NoteFooterAction.summarizeNote) ||
+            menuActions.contains(NoteFooterAction.llmTranslateNote)
         ? ref.watch(tempuraLlmSettingsNotifierProvider(account))
         : null;
     final signedIn = !account.isGuest;
@@ -1045,6 +1048,13 @@ class const _NoteFooterMenuActionButton({
           account: account,
           note: note,
         );
+      case NoteFooterAction.llmTranslateNote:
+        await showNoteLlmTranslation(
+          context: context,
+          ref: ref,
+          account: account,
+          note: note,
+        );
       case NoteFooterAction.favorite:
         final notifier = ref.read(
           noteStateNotifierProvider(account, note.id).notifier,
@@ -1151,6 +1161,7 @@ class const _NoteFooterMenuActionButton({
     final needsOwnership = noteFooterMenuActionNeedsOwnership(action);
     final needsCapabilities =
         action == NoteFooterAction.summarizeNote ||
+        action == NoteFooterAction.llmTranslateNote ||
         action == NoteFooterAction.makePrivate;
     final i = needsOwnership
         ? ref.watch(iNotifierProvider(account)).value
@@ -1158,7 +1169,9 @@ class const _NoteFooterMenuActionButton({
     final capabilities = needsCapabilities
         ? ref.watch(tempuraCapabilitiesProvider(account)).value
         : null;
-    final llmSettings = action == NoteFooterAction.summarizeNote
+    final llmSettings =
+        action == NoteFooterAction.summarizeNote ||
+            action == NoteFooterAction.llmTranslateNote
         ? ref.watch(tempuraLlmSettingsNotifierProvider(account))
         : null;
     final signedIn = !account.isGuest;

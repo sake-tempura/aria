@@ -115,6 +115,13 @@ class const LlmSettingsPage({super.key, required final Account account})
                 width: maxContentWidth,
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.task_alt),
+                      title: Text(t.aria.llmTasks),
+                      trailing: const Icon(Icons.navigate_next),
+                      onTap: () =>
+                          context.push('/settings/accounts/$account/llm/tasks'),
+                    ),
                     RadioGroup<TempuraLlmMode>(
                       groupValue: settings.mode,
                       onChanged: (value) async {
