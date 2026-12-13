@@ -58,7 +58,7 @@ final class PostNotifierProvider
   }
 }
 
-String _$postNotifierHash() => r'cde0b4158c08fb868925763e5fe8e53f2820c99f';
+String _$postNotifierHash() => r'e5970a442f152b89c792e1348e846f0e664f75d5';
 
 final class PostNotifierFamily extends $Family
     with

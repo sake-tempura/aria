@@ -884,9 +884,8 @@ class const Aria({super.key}) extends HookConsumerWidget {
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       scrollBehavior: const _AppScrollBehavior(),
-      builder: (context, child) => EarthquakeWarningListener(
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) =>
+          EarthquakeWarningListener(child: child ?? const SizedBox.shrink()),
       shortcuts: {
         ...WidgetsApp.defaultShortcuts,
         darkModeActivator: VoidCallbackIntent(() {

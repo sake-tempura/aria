@@ -74,9 +74,9 @@ void main() {
     expect(result.type, SignupResultType.immediate);
     expect(result.token, 'signup-token');
     expect(requestedProvider, TempuraCaptchaProvider.testcaptcha);
-    final signup = requests.singleWhere(
-      (request) => request.$1 == '/api/signup',
-    ).$2;
+    final signup = requests
+        .singleWhere((request) => request.$1 == '/api/signup')
+        .$2;
     expect(signup['username'], 'new_user');
     expect(signup['invitationCode'], 'invite-code');
     expect(signup['emailAddress'], 'user@example.com');
@@ -101,10 +101,7 @@ void main() {
     );
 
     expect(result.type, SignupResultType.cancelled);
-    expect(
-      requests.where((request) => request.$1 == '/api/signup'),
-      isEmpty,
-    );
+    expect(requests.where((request) => request.$1 == '/api/signup'), isEmpty);
   });
 
   test('signup maps email verification pending response', () async {

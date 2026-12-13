@@ -433,17 +433,14 @@ class const UserSheet({
                               context,
                               ref
                                   .read(
-                                    quoteMutesNotifierProvider(
-                                      account,
-                                    ).notifier,
+                                    quoteMutesNotifierProvider(account)
+                                        .notifier,
                                   )
                                   .deleteByUserId(userId)
                                   .then((_) => true),
                             );
                             if (!context.mounted || !(result ?? false)) return;
-                            ref.invalidate(
-                              quoteMutesNotifierProvider(account),
-                            );
+                            ref.invalidate(quoteMutesNotifierProvider(account));
                             ref.invalidate(
                               userNotifierProvider(account, userId: userId),
                             );

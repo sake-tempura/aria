@@ -55,111 +55,6 @@ class Translations$aria$en_US {
 	/// en-US: 'About Misskey-Tempura'
 	String get aboutTempura => 'About Misskey-Tempura';
 
-	/// en-US: 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.'
-	String get tempuraDescription => 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.';
-
-	/// en-US: 'Misskey-Tempura features'
-	String get tempuraFeatureCatalog => 'Misskey-Tempura features';
-
-	/// en-US: 'Browse the original feature guide'
-	String get tempuraFeatureCatalogDescription => 'Browse the original feature guide';
-
-	/// en-US: 'Tempura settings'
-	String get tempuraSettings => 'Tempura settings';
-
-	/// en-US: 'Check Misskey-Tempura feature availability for this account and open the related settings.'
-	String get tempuraSettingsDescription => 'Check Misskey-Tempura feature availability for this account and open the related settings.';
-
-	/// en-US: 'This server does not appear to expose Misskey-Tempura features.'
-	String get tempuraServerNotDetected => 'This server does not appear to expose Misskey-Tempura features.';
-
-	/// en-US: 'Feature availability'
-	String get tempuraFeatureAvailability => 'Feature availability';
-
-	/// en-US: 'Available on this server'
-	String get tempuraFeatureAvailable => 'Available on this server';
-
-	/// en-US: 'Not available on this server'
-	String get tempuraFeatureUnavailableOnServer => 'Not available on this server';
-
-	/// en-US: 'Your role does not allow this feature'
-	String get tempuraFeatureUnavailableForRole => 'Your role does not allow this feature';
-
-	/// en-US: 'Settings shortcuts'
-	String get tempuraQuickSettings => 'Settings shortcuts';
-
-	/// en-US: 'Privacy controls'
-	String get tempuraPrivacyControls => 'Privacy controls';
-
-	/// en-US: 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline'
-	String get customTimelineSensitiveDescription => 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline';
-
-	/// en-US: 'Quote / decoration mutes'
-	String get tempuraMuteExtensions => 'Quote / decoration mutes';
-
-	/// en-US: 'Multipart upload'
-	String get multipartUpload => 'Multipart upload';
-
-	/// en-US: 'Avatar decoration search'
-	String get avatarDecorationSearch => 'Avatar decoration search';
-
-	/// en-US: 'ListenBrainz profile'
-	String get listenbrainzProfile => 'ListenBrainz profile';
-
-	/// en-US: 'Releases'
-	String get tempuraReleases => 'Releases';
-
-	/// en-US: 'Misskey-Tempura source code'
-	String get tempuraSourceCode => 'Misskey-Tempura source code';
-
-	/// en-US: 'Contributors'
-	String get tempuraContributors => 'Contributors';
-
-	/// en-US: 'Official servers'
-	String get tempuraOfficialServers => 'Official servers';
-
-	/// en-US: 'Official Misskey-Tempura servers operated by lqvp.'
-	String get tempuraOfficialServersDescription => 'Official Misskey-Tempura servers operated by lqvp.';
-
-	/// en-US: 'Partner servers'
-	String get tempuraPartnerServers => 'Partner servers';
-
-	/// en-US: 'Trusted servers that help with development, debugging, and testing.'
-	String get tempuraPartnerServersDescription => 'Trusted servers that help with development, debugging, and testing.';
-
-	/// en-US: 'OFFICIAL'
-	String get tempuraOfficialBadge => 'OFFICIAL';
-
-	/// en-US: 'PARTNER'
-	String get tempuraPartnerBadge => 'PARTNER';
-
-	/// en-US: 'Feature guide'
-	String get featureCatalogGuide => 'Feature guide';
-
-	/// en-US: 'Categories'
-	String get featureCatalogCategories => 'Categories';
-
-	/// en-US: '{count} items'
-	String featureCatalogItems({required Object count}) => '${count} items';
-
-	/// en-US: 'View source document'
-	String get featureCatalogSource => 'View source document';
-
-	/// en-US: 'Search all features'
-	String get featureCatalogSearch => 'Search all features';
-
-	/// en-US: 'Search by feature name or keyword'
-	String get featureCatalogSearchHint => 'Search by feature name or keyword';
-
-	/// en-US: 'All categories'
-	String get featureCatalogAllCategories => 'All categories';
-
-	/// en-US: 'Results for "{query}"'
-	String featureCatalogResults({required Object query}) => 'Results for "${query}"';
-
-	/// en-US: 'Before using'
-	String get featureCatalogNotes => 'Before using';
-
 	/// en-US: 'Are you sure that you want to accept the follow request from {name}?'
 	TextSpan acceptFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
 		const TextSpan(text: 'Are you sure that you want to accept the follow request from '),
@@ -203,6 +98,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Advanced search syntax'
 	String get advancedSearchSyntax => 'Advanced search syntax';
 
+	/// en-US: 'You have already added this reaction to this note'
+	String get alreadyReacted => 'You have already added this reaction to this note';
+
 	/// en-US: 'Always expand content warning'
 	String get alwaysExpandCw => 'Always expand content warning';
 
@@ -218,8 +116,35 @@ class Translations$aria$en_US {
 	/// en-US: 'Always show tab info'
 	String get alwaysShowTabHeader => 'Always show tab info';
 
+	/// en-US: 'Anonymize muted users'
+	String get anonymizeMutedUsers => 'Anonymize muted users';
+
+	/// en-US: 'Show muted users as "Muted users" instead of their display names.'
+	String get anonymizeMutedUsersDescription => 'Show muted users as "Muted users" instead of their display names.';
+
 	/// en-US: 'copy'
 	String get antennaCopySuffix => 'copy';
+
+	/// en-US: 'Imported {imported} antennas. Skipped {skipped}.'
+	String antennaImportResult({required Object imported, required Object skipped}) => 'Imported ${imported} antennas. Skipped ${skipped}.';
+
+	/// en-US: 'server rejected creation'
+	String get antennaImportSkipCreateFailed => 'server rejected creation';
+
+	/// en-US: 'keywords are empty'
+	String get antennaImportSkipEmptyKeywords => 'keywords are empty';
+
+	/// en-US: 'invalid regular expression'
+	String get antennaImportSkipInvalidRegex => 'invalid regular expression';
+
+	/// en-US: 'invalid format'
+	String get antennaImportSkipInvalidShape => 'invalid format';
+
+	/// en-US: 'keyword limit exceeded'
+	String get antennaImportSkipKeywordLimitExceeded => 'keyword limit exceeded';
+
+	/// en-US: 'Invalid regular expression'
+	String get antennaInvalidRegex => 'Invalid regular expression';
 
 	/// en-US: 'Keyword mode'
 	String get antennaKeywordMode => 'Keyword mode';
@@ -230,41 +155,8 @@ class Translations$aria$en_US {
 	/// en-US: 'Regular expression (RE2)'
 	String get antennaKeywordModeRegex => 'Regular expression (RE2)';
 
-	/// en-US: 'Invalid regular expression'
-	String get antennaInvalidRegex => 'Invalid regular expression';
-
-	/// en-US: 'Too many keyword groups (maximum 32)'
-	String get antennaRegexTooManyGroups => 'Too many keyword groups (maximum 32)';
-
-	/// en-US: 'Too many keywords in a group (maximum 32)'
-	String get antennaRegexTooManyKeywords => 'Too many keywords in a group (maximum 32)';
-
-	/// en-US: 'Regular expression is too long (maximum 512 characters)'
-	String get antennaRegexPatternTooLong => 'Regular expression is too long (maximum 512 characters)';
-
-	/// en-US: 'Regular expression repetition must be 32 or less'
-	String get antennaRegexRepetitionTooLarge => 'Regular expression repetition must be 32 or less';
-
 	/// en-US: 'Antenna match info'
 	String get antennaMatchInfo => 'Antenna match info';
-
-	/// en-US: 'Imported {imported} antennas. Skipped {skipped}.'
-	String antennaImportResult({required Object imported, required Object skipped}) => 'Imported ${imported} antennas. Skipped ${skipped}.';
-
-	/// en-US: 'invalid format'
-	String get antennaImportSkipInvalidShape => 'invalid format';
-
-	/// en-US: 'keywords are empty'
-	String get antennaImportSkipEmptyKeywords => 'keywords are empty';
-
-	/// en-US: 'keyword limit exceeded'
-	String get antennaImportSkipKeywordLimitExceeded => 'keyword limit exceeded';
-
-	/// en-US: 'invalid regular expression'
-	String get antennaImportSkipInvalidRegex => 'invalid regular expression';
-
-	/// en-US: 'server rejected creation'
-	String get antennaImportSkipCreateFailed => 'server rejected creation';
 
 	/// en-US: 'Mandatory exclude keywords'
 	String get antennaMustExcludeKeywords => 'Mandatory exclude keywords';
@@ -272,11 +164,29 @@ class Translations$aria$en_US {
 	/// en-US: 'Only followers'
 	String get antennaOnlyFollowers => 'Only followers';
 
+	/// en-US: 'Regular expression is too long (maximum 512 characters)'
+	String get antennaRegexPatternTooLong => 'Regular expression is too long (maximum 512 characters)';
+
+	/// en-US: 'Regular expression repetition must be 32 or less'
+	String get antennaRegexRepetitionTooLarge => 'Regular expression repetition must be 32 or less';
+
+	/// en-US: 'Too many keyword groups (maximum 32)'
+	String get antennaRegexTooManyGroups => 'Too many keyword groups (maximum 32)';
+
+	/// en-US: 'Too many keywords in a group (maximum 32)'
+	String get antennaRegexTooManyKeywords => 'Too many keywords in a group (maximum 32)';
+
 	/// en-US: 'Advanced scoring'
 	String get antennaScoreMode => 'Advanced scoring';
 
 	/// en-US: 'Use server-side scoring for matched antenna notes'
 	String get antennaScoreModeDescription => 'Use server-side scoring for matched antenna notes';
+
+	/// en-US: 'Available roles'
+	String get assignableRoles => 'Available roles';
+
+	/// en-US: 'Joined roles'
+	String get assignedRoles => 'Joined roles';
 
 	/// en-US: 'Assume the model accepts image input'
 	String get assumeImageInputCapable => 'Assume the model accepts image input';
@@ -286,6 +196,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Authenticated'
 	String get authenticated => 'Authenticated';
+
+	/// en-US: 'Authentication code (optional)'
+	String get authenticationCodeOptional => 'Authentication code (optional)';
 
 	/// en-US: 'Automatically follow back'
 	String get autoFollowBack => 'Automatically follow back';
@@ -305,6 +218,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Avatar decoration mutes'
 	String get avatarDecorationMutes => 'Avatar decoration mutes';
 
+	/// en-US: 'Avatar decoration search'
+	String get avatarDecorationSearch => 'Avatar decoration search';
+
 	/// en-US: 'Unmute avatar decorations'
 	String get avatarDecorationUnmute => 'Unmute avatar decorations';
 
@@ -320,11 +236,11 @@ class Translations$aria$en_US {
 	/// en-US: 'You cannot follow @{user} or view their posts.'
 	String blockedByUserDescription({required Object user}) => 'You cannot follow @${user} or view their posts.';
 
-	/// en-US: 'You blocked this server'
-	String get blockedInstanceUserTitle => 'You blocked this server';
-
 	/// en-US: 'This user's server is blocked, so their profile cannot be shown.'
 	String get blockedInstanceUserDescription => 'This user\'s server is blocked, so their profile cannot be shown.';
+
+	/// en-US: 'You blocked this server'
+	String get blockedInstanceUserTitle => 'You blocked this server';
 
 	/// en-US: 'Blocked you'
 	String get blockedYou => 'Blocked you';
@@ -345,6 +261,9 @@ class Translations$aria$en_US {
 		const TextSpan(text: '?'),
 	]);
 
+	/// en-US: 'CAPTCHA'
+	String get captcha => 'CAPTCHA';
+
 	/// en-US: 'Require approval for follows from bots'
 	String get carefulBot => 'Require approval for follows from bots';
 
@@ -360,21 +279,6 @@ class Translations$aria$en_US {
 	/// en-US: 'Check invite code'
 	String get checkInviteCode => 'Check invite code';
 
-	/// en-US: 'Clear follow history'
-	String get clearFollowHistory => 'Clear follow history';
-
-	/// en-US: 'Delete all visible follow and follow request history? This cannot be undone.'
-	String get clearFollowHistoryConfirm => 'Delete all visible follow and follow request history? This cannot be undone.';
-
-	/// en-US: 'Client info'
-	String get clientInfo => 'Client info';
-
-	/// en-US: 'Client-side media proxy'
-	String get clientMediaProxy => 'Client-side media proxy';
-
-	/// en-US: 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.'
-	String get clientMediaProxyDescription => 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.';
-
 	/// en-US: 'Upload button behavior'
 	String get chooseFileFrom => 'Upload button behavior';
 
@@ -387,14 +291,32 @@ class Translations$aria$en_US {
 	/// en-US: 'File source menu'
 	String get chooseFileFromOld => 'File source menu';
 
-	/// en-US: 'Community Note'
-	String get communityNote => 'Community Note';
+	/// en-US: 'Clear follow history'
+	String get clearFollowHistory => 'Clear follow history';
 
-	/// en-US: 'Confirm before follow'
-	String get confirmBeforeFollow => 'Confirm before follow';
+	/// en-US: 'Delete all visible follow and follow request history? This cannot be undone.'
+	String get clearFollowHistoryConfirm => 'Delete all visible follow and follow request history? This cannot be undone.';
 
 	/// en-US: 'Clear post'
 	String get clearPost => 'Clear post';
+
+	/// en-US: 'Client info'
+	String get clientInfo => 'Client info';
+
+	/// en-US: 'Client-side media proxy'
+	String get clientMediaProxy => 'Client-side media proxy';
+
+	/// en-US: 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.'
+	String get clientMediaProxyDescription => 'Rewrite proxied media URLs to a media-proxy-compatible URL. Remote media URLs are sent to this service.';
+
+	/// en-US: 'Community Note'
+	String get communityNote => 'Community Note';
+
+	/// en-US: 'Community roles'
+	String get communityRoles => 'Community roles';
+
+	/// en-US: 'Confirm before follow'
+	String get confirmBeforeFollow => 'Confirm before follow';
 
 	/// en-US: 'Confirm before like'
 	String get confirmBeforeLike => 'Confirm before like';
@@ -411,36 +333,6 @@ class Translations$aria$en_US {
 	/// en-US: 'Confirm before renote'
 	String get confirmBeforeRenote => 'Confirm before renote';
 
-	/// en-US: 'CAPTCHA'
-	String get captcha => 'CAPTCHA';
-
-	/// en-US: 'Test captcha passed!'
-	String get testcaptchaPassed => 'Test captcha passed!';
-
-	/// en-US: 'Enter ai-chan-kawaii'
-	String get testcaptchaPrompt => 'Enter ai-chan-kawaii';
-
-	/// en-US: 'ListenBrainz username'
-	String get listenbrainzUsername => 'ListenBrainz username';
-
-	/// en-US: 'Music'
-	String get listenBrainzProfileTitle => 'Music';
-
-	/// en-US: 'Now Playing'
-	String get listenBrainzNowPlaying => 'Now Playing';
-
-	/// en-US: 'ListenBrainz post format'
-	String get listenBrainzNoteFormat => 'ListenBrainz post format';
-
-	/// en-US: 'Available placeholders: \{artist_name}, \{track_name}, \{release_name}, \{media_player}, \{music_service_name}, \{music_service}, \{url}, \{client}, \{client_version}, \{duration}, \{duration_formatted}, \{duration_ms}, \{recording_mbid}, \{release_mbid}, \{tracknumber}, \{isrc}, \{spotify_id}, \{tags}'
-	String get listenBrainzNoteFormatDescription => 'Available placeholders: {artist_name}, {track_name}, {release_name}, {media_player}, {music_service_name}, {music_service}, {url}, {client}, {client_version}, {duration}, {duration_formatted}, {duration_ms}, {recording_mbid}, {release_mbid}, {tracknumber}, {isrc}, {spotify_id}, {tags}';
-
-	/// en-US: 'ListenBrainz post visibility'
-	String get listenBrainzNoteVisibility => 'ListenBrainz post visibility';
-
-	/// en-US: 'ListenBrainz refresh interval (seconds)'
-	String get listenBrainzRefreshInterval => 'ListenBrainz refresh interval (seconds)';
-
 	/// en-US: 'Contact form'
 	String get contactForm => 'Contact form';
 
@@ -453,11 +345,20 @@ class Translations$aria$en_US {
 	/// en-US: 'Copied to clipboard'
 	String get copied => 'Copied to clipboard';
 
-	/// en-US: 'Copy search URL'
-	String get copySearchUrl => 'Copy search URL';
+	/// en-US: 'Copy invite code'
+	String get copyInviteCode => 'Copy invite code';
+
+	/// en-US: 'Copy invite URL'
+	String get copyInviteUrl => 'Copy invite URL';
 
 	/// en-US: 'Copy name'
 	String get copyName => 'Copy name';
+
+	/// en-US: 'Copy search URL'
+	String get copySearchUrl => 'Copy search URL';
+
+	/// en-US: 'Create community role'
+	String get createCommunityRole => 'Create community role';
 
 	/// en-US: 'Crop'
 	String get crop => 'Crop';
@@ -470,6 +371,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Custom timeline'
 	String get customTimeline => 'Custom timeline';
+
+	/// en-US: 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline'
+	String get customTimelineSensitiveDescription => 'Hide sensitive media behind a tap-to-show placeholder instead of filtering notes out of the timeline';
 
 	/// en-US: 'CW filter'
 	String get cwFilter => 'CW filter';
@@ -488,6 +392,15 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Default reaction'
 	String get defaultReaction => 'Default reaction';
+
+	/// en-US: 'Enable automatic note expiration by default'
+	String get defaultScheduledNoteDelete => 'Enable automatic note expiration by default';
+
+	/// en-US: 'Default automatic expiration time'
+	String get defaultScheduledNoteDeleteTime => 'Default automatic expiration time';
+
+	/// en-US: 'Default video compression level'
+	String get defaultVideoCompressionLevel => 'Default video compression level';
 
 	/// en-US: '(one) {Do you want to delete {n} tab related to this account?} (other) {Do you want to delete {n} tabs related to this account?}'
 	String deleteAccountTabsConfirm({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -537,30 +450,6 @@ class Translations$aria$en_US {
 	/// en-US: 'Disable nyaize'
 	String get disableNoteNyaize => 'Disable nyaize';
 
-	/// en-US: 'Failed to load the tweet'
-	String get failedToLoadTweet => 'Failed to load the tweet';
-
-	/// en-US: 'To load this embed, the tweet author and ID are sent to api.{provider}. Media may also be loaded from external image and video servers. Continue?'
-	String fxTwitterExternalRequestDescription({required Object provider}) => 'To load this embed, the tweet author and ID are sent to api.${provider}. Media may also be loaded from external image and video servers. Continue?';
-
-	/// en-US: 'Load external tweet embed?'
-	String get fxTwitterExternalRequestTitle => 'Load external tweet embed?';
-
-	/// en-US: 'Enter a valid domain name, such as fxtwitter.com.'
-	String get invalidFxTwitterEmbedProvider => 'Enter a valid domain name, such as fxtwitter.com.';
-
-	/// en-US: 'Color notes by visibility'
-	String get noteVisibilityColoring => 'Color notes by visibility';
-
-	/// en-US: 'Show a colored stripe according to the note visibility.'
-	String get noteVisibilityColoringDescription => 'Show a colored stripe according to the note visibility.';
-
-	/// en-US: 'Show instance software name'
-	String get showInstanceTickerSoftwareName => 'Show instance software name';
-
-	/// en-US: 'Show instance software version'
-	String get showInstanceTickerVersion => 'Show instance software version';
-
 	/// en-US: 'Disable real-time timeline updates'
 	String get disableStreamingTimeline => 'Disable real-time timeline updates';
 
@@ -576,29 +465,263 @@ class Translations$aria$en_US {
 	/// en-US: 'Double tap to show'
 	String get doubleTapToShow => 'Double tap to show';
 
-	/// en-US: 'Text area auto resize'
-	String get textAreaAutoResize => 'Text area auto resize';
-
-	/// en-US: 'Automatically resize the post text area up to 70% of the screen height.'
-	String get textAreaAutoResizeDescription => 'Automatically resize the post text area up to 70% of the screen height.';
+	/// en-US: 'Draw'
+	String get draw => 'Draw';
 
 	/// en-US: 'Sensitive files filter'
 	String get driveSensitiveFilter => 'Sensitive files filter';
 
-	/// en-US: 'Draw'
-	String get draw => 'Draw';
+	/// en-US: 'Earthquake API URL'
+	String get earthquakeApiUrl => 'Earthquake API URL';
+
+	/// en-US: 'Depth'
+	String get earthquakeDepth => 'Depth';
+
+	/// en-US: 'Earthquake history'
+	String get earthquakeHistory => 'Earthquake history';
+
+	/// en-US: 'Earthquake early warning'
+	String get earthquakeWarning => 'Earthquake early warning';
+
+	/// en-US: 'Additional feeds'
+	String get earthquakeWarningAdditionalFeeds => 'Additional feeds';
+
+	/// en-US: 'Approx. 10km deep (assumed)'
+	String get earthquakeWarningAssumedDepth => 'Approx. 10km deep (assumed)';
+
+	/// en-US: 'M1.0 (assumed)'
+	String get earthquakeWarningAssumedMagnitude => 'M1.0 (assumed)';
+
+	/// en-US: '[Earthquake warning cancellation] The previous earthquake early warning has been cancelled. There may have been no actual shaking.'
+	String get earthquakeWarningCancelMessage => '[Earthquake warning cancellation]\nThe previous earthquake early warning has been cancelled. There may have been no actual shaking.';
+
+	/// en-US: '[Earthquake warning cancellation] The previous report has been cancelled.'
+	String get earthquakeWarningCancelSimpleMessage => '[Earthquake warning cancellation] The previous report has been cancelled.';
+
+	/// en-US: 'Clear logs'
+	String get earthquakeWarningClearLogs => 'Clear logs';
+
+	/// en-US: 'Connected to the earthquake warning service'
+	String get earthquakeWarningConnected => 'Connected to the earthquake warning service';
+
+	/// en-US: 'Earthquake warning connection error'
+	String get earthquakeWarningConnectionError => 'Earthquake warning connection error';
+
+	/// en-US: 'Connection logs'
+	String get earthquakeWarningConnectionLogs => 'Connection logs';
+
+	/// en-US: 'Notify connection state changes'
+	String get earthquakeWarningConnectionNotify => 'Notify connection state changes';
+
+	/// en-US: 'Connection status'
+	String get earthquakeWarningConnectionStatus => 'Connection status';
+
+	/// en-US: 'Payload logs'
+	String get earthquakeWarningDataLogs => 'Payload logs';
+
+	/// en-US: 'Approx. {depth}km deep'
+	String earthquakeWarningDepthValue({required Object depth}) => 'Approx. ${depth}km deep';
+
+	/// en-US: '{flags} Earthquake occurrence time: {time} Epicenter: {location}{details} Max. seismic intensity: {intensity}'
+	String earthquakeWarningDetailedMessage({required Object flags, required Object time, required Object location, required Object details, required Object intensity}) => '${flags}\nEarthquake occurrence time: ${time}\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
+
+	/// en-US: 'Disconnected from the earthquake warning service'
+	String get earthquakeWarningDisconnected => 'Disconnected from the earthquake warning service';
+
+	/// en-US: 'Notify confirmed earthquake information'
+	String get earthquakeWarningEarthquakeInfoNotification => 'Notify confirmed earthquake information';
+
+	/// en-US: 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting'
+	String get earthquakeWarningEarthquakeInfoNotificationCaption => 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting';
+
+	/// en-US: 'Enable earthquake early warning'
+	String get earthquakeWarningEnable => 'Enable earthquake early warning';
+
+	/// en-US: 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.'
+	String get earthquakeWarningEnableCaption => 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.';
+
+	/// en-US: 'Filter by warned regions'
+	String get earthquakeWarningEnableRegionFilter => 'Filter by warned regions';
+
+	/// en-US: 'Read notifications aloud'
+	String get earthquakeWarningEnableTts => 'Read notifications aloud';
+
+	/// en-US: '(Final report)'
+	String get earthquakeWarningFinalFlag => '(Final report)';
+
+	/// en-US: 'Suppress intermediate reports when final filtering is active'
+	String get earthquakeWarningFinalOnly => 'Suppress intermediate reports when final filtering is active';
+
+	/// en-US: '[Forecast]'
+	String get earthquakeWarningForecastFlag => '[Forecast]';
+
+	/// en-US: 'Ignore training reports'
+	String get earthquakeWarningIgnoreTraining => 'Ignore training reports';
+
+	/// en-US: 'Intensity threshold'
+	String get earthquakeWarningIntensityThreshold => 'Intensity threshold';
+
+	/// en-US: 'Log level'
+	String get earthquakeWarningLogLevel => 'Log level';
+
+	/// en-US: 'Errors only'
+	String get earthquakeWarningLogLevelBasic => 'Errors only';
+
+	/// en-US: 'Detailed'
+	String get earthquakeWarningLogLevelDetailed => 'Detailed';
+
+	/// en-US: 'None'
+	String get earthquakeWarningLogLevelNone => 'None';
+
+	/// en-US: 'No logs'
+	String get earthquakeWarningNoLogs => 'No logs';
+
+	/// en-US: 'Notification style'
+	String get earthquakeWarningNotificationStyle => 'Notification style';
+
+	/// en-US: 'Detailed'
+	String get earthquakeWarningNotificationStyleDetailed => 'Detailed';
+
+	/// en-US: 'Simple'
+	String get earthquakeWarningNotificationStyleSimple => 'Simple';
+
+	/// en-US: 'Standard'
+	String get earthquakeWarningNotificationStyleStandard => 'Standard';
+
+	/// en-US: 'Open logs'
+	String get earthquakeWarningOpenLogs => 'Open logs';
+
+	/// en-US: 'Reconnecting to the earthquake warning service'
+	String get earthquakeWarningReconnecting => 'Reconnecting to the earthquake warning service';
+
+	/// en-US: 'Chubu'
+	String get earthquakeWarningRegionChubu => 'Chubu';
+
+	/// en-US: 'Chugoku'
+	String get earthquakeWarningRegionChugoku => 'Chugoku';
+
+	/// en-US: 'Hokkaido'
+	String get earthquakeWarningRegionHokkaido => 'Hokkaido';
+
+	/// en-US: 'Kanto'
+	String get earthquakeWarningRegionKanto => 'Kanto';
+
+	/// en-US: 'Kinki'
+	String get earthquakeWarningRegionKinki => 'Kinki';
+
+	/// en-US: 'Kyushu'
+	String get earthquakeWarningRegionKyushu => 'Kyushu';
+
+	/// en-US: 'Shikoku'
+	String get earthquakeWarningRegionShikoku => 'Shikoku';
+
+	/// en-US: 'Tohoku'
+	String get earthquakeWarningRegionTohoku => 'Tohoku';
+
+	/// en-US: 'All reports'
+	String get earthquakeWarningReportFilterAny => 'All reports';
+
+	/// en-US: 'Selected report or final report'
+	String get earthquakeWarningReportFilterBoth => 'Selected report or final report';
+
+	/// en-US: 'Final report only'
+	String get earthquakeWarningReportFilterFinal => 'Final report only';
+
+	/// en-US: 'Report filter'
+	String get earthquakeWarningReportFilterMode => 'Report filter';
+
+	/// en-US: 'Only the selected report number'
+	String get earthquakeWarningReportFilterNth => 'Only the selected report number';
+
+	/// en-US: 'Report number'
+	String get earthquakeWarningReportNumber => 'Report number';
+
+	/// en-US: 'Warned regions'
+	String get earthquakeWarningSelectRegions => 'Warned regions';
+
+	/// en-US: 'Send test notification'
+	String get earthquakeWarningSendTest => 'Send test notification';
+
+	/// en-US: 'Earthquake early warning settings'
+	String get earthquakeWarningSettings => 'Earthquake early warning settings';
+
+	/// en-US: '[Earthquake warning] {location} Max. seismic intensity {intensity}'
+	String earthquakeWarningSimpleMessage({required Object location, required Object intensity}) => '[Earthquake warning] ${location} Max. seismic intensity ${intensity}';
+
+	/// en-US: 'Notify special earthquake information'
+	String get earthquakeWarningSpecialEqNotification => 'Notify special earthquake information';
+
+	/// en-US: 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku'
+	String get earthquakeWarningSpecialEqNotificationCaption => 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku';
+
+	/// en-US: '[Earthquake warning] Epicenter: {location}{details} Max. seismic intensity: {intensity}'
+	String earthquakeWarningStandardMessage({required Object location, required Object details, required Object intensity}) => '[Earthquake warning]\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
+
+	/// en-US: 'Connected'
+	String get earthquakeWarningStatusConnected => 'Connected';
+
+	/// en-US: 'Connecting'
+	String get earthquakeWarningStatusConnecting => 'Connecting';
+
+	/// en-US: 'Disabled'
+	String get earthquakeWarningStatusDisabled => 'Disabled';
+
+	/// en-US: 'Reconnecting'
+	String get earthquakeWarningStatusReconnecting => 'Reconnecting';
+
+	/// en-US: 'Suspended'
+	String get earthquakeWarningStatusSuspended => 'Suspended';
+
+	/// en-US: 'Earthquake warning connection suspended'
+	String get earthquakeWarningSuspended => 'Earthquake warning connection suspended';
+
+	/// en-US: 'Same-event notification interval (seconds)'
+	String get earthquakeWarningThrottleTime => 'Same-event notification interval (seconds)';
+
+	/// en-US: 'Notification duration (milliseconds)'
+	String get earthquakeWarningToastDuration => 'Notification duration (milliseconds)';
+
+	/// en-US: '[Training]'
+	String get earthquakeWarningTrainingFlag => '[Training]';
+
+	/// en-US: 'Also notify tsunami forecasts'
+	String get earthquakeWarningTsunamiForecastNotification => 'Also notify tsunami forecasts';
+
+	/// en-US: 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off'
+	String get earthquakeWarningTsunamiForecastNotificationCaption => 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off';
+
+	/// en-US: 'Notify tsunami warnings and advisories'
+	String get earthquakeWarningTsunamiWarning => 'Notify tsunami warnings and advisories';
+
+	/// en-US: 'Notifies you when JMA tsunami warnings or advisories are received'
+	String get earthquakeWarningTsunamiWarningCaption => 'Notifies you when JMA tsunami warnings or advisories are received';
+
+	/// en-US: 'Speech rate'
+	String get earthquakeWarningTtsRate => 'Speech rate';
+
+	/// en-US: 'Speech voice name'
+	String get earthquakeWarningTtsVoice => 'Speech voice name';
+
+	/// en-US: 'Leave empty to use the system default voice. Exact names depend on the platform.'
+	String get earthquakeWarningTtsVoiceDescription => 'Leave empty to use the system default voice. Exact names depend on the platform.';
+
+	/// en-US: 'Unknown location'
+	String get earthquakeWarningUnknownLocation => 'Unknown location';
+
+	/// en-US: '[Warning]'
+	String get earthquakeWarningWarningFlag => '[Warning]';
+
+	/// en-US: 'Edit community role'
+	String get editCommunityRole => 'Edit community role';
 
 	/// en-US: 'Edit image'
 	String get editImage => 'Edit image';
 
+	/// en-US: 'Edit nickname'
+	String get editNickname => 'Edit nickname';
+
 	/// en-US: 'Email'
 	String get email => 'Email';
-
-	/// en-US: 'Record viewed renotes'
-	String get enableViewedRenotes => 'Record viewed renotes';
-
-	/// en-US: 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.'
-	String get enableViewedRenotesDescription => 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.';
 
 	/// en-US: 'Email sign-in code'
 	String get emailLoginCode => 'Email sign-in code';
@@ -624,11 +747,23 @@ class Translations$aria$en_US {
 	/// en-US: 'Enable haptic feedback'
 	String get enableHapticFeedback => 'Enable haptic feedback';
 
+	/// en-US: 'Enable nicknames'
+	String get enableNicknames => 'Enable nicknames';
+
+	/// en-US: 'Show per-user nicknames set on this device instead of display names.'
+	String get enableNicknamesDescription => 'Show per-user nicknames set on this device instead of display names.';
+
 	/// en-US: 'Enable predictive back animations'
 	String get enablePredictiveBack => 'Enable predictive back animations';
 
 	/// en-US: 'Enable spell check'
 	String get enableSpellCheck => 'Enable spell check';
+
+	/// en-US: 'Record viewed renotes'
+	String get enableViewedRenotes => 'Record viewed renotes';
+
+	/// en-US: 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.'
+	String get enableViewedRenotesDescription => 'Automatically collapse pure renotes you have already seen. The latest 1,000 entries are stored only on this device.';
 
 	/// en-US: 'Endpoint'
 	String get endpoint => 'Endpoint';
@@ -651,8 +786,53 @@ class Translations$aria$en_US {
 	/// en-US: 'Expand user'
 	String get expandUser => 'Expand user';
 
+	/// en-US: 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.'
+	String get externalInfoPrivacyDescription => 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.';
+
+	/// en-US: 'External information settings'
+	String get externalInfoSettings => 'External information settings';
+
+	/// en-US: 'External information'
+	String get externalInformation => 'External information';
+
 	/// en-US: 'This note includes mentions that are not included in the target note of reply'
 	String get extraMentionsWarning => 'This note includes mentions that are not included in the target note of reply';
+
+	/// en-US: 'Failed to load the tweet'
+	String get failedToLoadTweet => 'Failed to load the tweet';
+
+	/// en-US: 'All categories'
+	String get featureCatalogAllCategories => 'All categories';
+
+	/// en-US: 'Categories'
+	String get featureCatalogCategories => 'Categories';
+
+	/// en-US: 'Feature guide'
+	String get featureCatalogGuide => 'Feature guide';
+
+	/// en-US: '{count} items'
+	String featureCatalogItems({required Object count}) => '${count} items';
+
+	/// en-US: 'Before using'
+	String get featureCatalogNotes => 'Before using';
+
+	/// en-US: 'Results for "{query}"'
+	String featureCatalogResults({required Object query}) => 'Results for "${query}"';
+
+	/// en-US: 'Search all features'
+	String get featureCatalogSearch => 'Search all features';
+
+	/// en-US: 'Search by feature name or keyword'
+	String get featureCatalogSearchHint => 'Search by feature name or keyword';
+
+	/// en-US: 'View source document'
+	String get featureCatalogSource => 'View source document';
+
+	/// en-US: 'This feature is not supported by the server.'
+	String get featureNotSupported => 'This feature is not supported by the server.';
+
+	/// en-US: 'Federated servers'
+	String get federationInstances => 'Federated servers';
 
 	/// en-US: 'Fetch available models'
 	String get fetchLlmModels => 'Fetch available models';
@@ -724,6 +904,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Was unfollowed'
 	String get followHistoryWasUnfollow => 'Was unfollowed';
 
+	/// en-US: 'Your role does not allow following users'
+	String get followNotAllowed => 'Your role does not allow following users';
+
 	/// en-US: 'Follow request history'
 	String get followRequestHistory => 'Follow request history';
 
@@ -748,11 +931,29 @@ class Translations$aria$en_US {
 	/// en-US: 'Font'
 	String get font => 'Font';
 
+	/// en-US: 'Footer format'
+	String get footerFormat => 'Footer format';
+
+	/// en-US: 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.'
+	String get footerFormatDescription => 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.';
+
+	/// en-US: 'Forecast days'
+	String get forecastDays => 'Forecast days';
+
 	/// en-US: 'From device'
 	String get fromDevice => 'From device';
 
+	/// en-US: 'To load this embed, the tweet author and ID are sent to api.{provider}. Media may also be loaded from external image and video servers. Continue?'
+	String fxTwitterExternalRequestDescription({required Object provider}) => 'To load this embed, the tweet author and ID are sent to api.${provider}. Media may also be loaded from external image and video servers. Continue?';
+
+	/// en-US: 'Load external tweet embed?'
+	String get fxTwitterExternalRequestTitle => 'Load external tweet embed?';
+
 	/// en-US: 'Generate alt text'
 	String get generateAltText => 'Generate alt text';
+
+	/// en-US: 'Geocoding language'
+	String get geocodingLanguage => 'Geocoding language';
 
 	/// en-US: 'Guest'
 	String get guest => 'Guest';
@@ -805,11 +1006,38 @@ class Translations$aria$en_US {
 	/// en-US: 'Hide public notes from profile overview'
 	String get hidePublicNotes => 'Hide public notes from profile overview';
 
+	/// en-US: 'Hide reaction counts'
+	String get hideReactionCount => 'Hide reaction counts';
+
+	/// en-US: 'All notes'
+	String get hideReactionCountAll => 'All notes';
+
+	/// en-US: 'Do not hide'
+	String get hideReactionCountNone => 'Do not hide';
+
+	/// en-US: 'Only other users' notes'
+	String get hideReactionCountOthers => 'Only other users\' notes';
+
+	/// en-US: 'Only my notes'
+	String get hideReactionCountSelf => 'Only my notes';
+
+	/// en-US: 'Hide reaction users'
+	String get hideReactionUsers => 'Hide reaction users';
+
+	/// en-US: 'Hide user lists in reaction tooltips and reaction user sheets.'
+	String get hideReactionUsersDescription => 'Hide user lists in reaction tooltips and reaction user sheets.';
+
 	/// en-US: 'Hide social timeline'
 	String get hideSocialTimeLine => 'Hide social timeline';
 
 	/// en-US: 'Hide the timeline that shows posts from followed users and remote users'
 	String get hideSocialTimeLineDescription => 'Hide the timeline that shows posts from followed users and remote users';
+
+	/// en-US: 'History count'
+	String get historyCount => 'History count';
+
+	/// en-US: 'Host'
+	String get hostFilter => 'Host';
 
 	/// en-US: 'Aria is being translated into various languages by volunteers. You can help at {link}.'
 	TextSpan i18nInfo({required InlineSpan link}) => TextSpan(children: [
@@ -842,6 +1070,12 @@ class Translations$aria$en_US {
 	/// en-US: 'The endpoint in the response is invalid. Please make sure that the code you are running matches the one provided in the app.'
 	String get invalidEndpointDescription => 'The endpoint in the response is invalid. Please make sure that the code you are running matches the one provided in the app.';
 
+	/// en-US: 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.'
+	String get invalidExternalInfoSettings => 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.';
+
+	/// en-US: 'Enter a valid domain name, such as fxtwitter.com.'
+	String get invalidFxTwitterEmbedProvider => 'Enter a valid domain name, such as fxtwitter.com.';
+
 	/// en-US: 'List format is invalid'
 	String get invalidListFormat => 'List format is invalid';
 
@@ -863,6 +1097,9 @@ class Translations$aria$en_US {
 	/// en-US: 'This invite code is valid.'
 	String get inviteValid => 'This invite code is valid.';
 
+	/// en-US: 'Join'
+	String get joinCommunityRole => 'Join';
+
 	/// en-US: 'Jump to {x}'
 	String jumpTo({required Object x}) => 'Jump to ${x}';
 
@@ -872,8 +1109,38 @@ class Translations$aria$en_US {
 	/// en-US: 'Keep timeline position'
 	String get keepTimelinePosition => 'Keep timeline position';
 
+	/// en-US: 'Latitude'
+	String get latitude => 'Latitude';
+
+	/// en-US: 'Leave'
+	String get leaveCommunityRole => 'Leave';
+
 	/// en-US: 'Line height'
 	String get lineHeight => 'Line height';
+
+	/// en-US: 'ListenBrainz post format'
+	String get listenBrainzNoteFormat => 'ListenBrainz post format';
+
+	/// en-US: 'Available placeholders: \{artist_name}, \{track_name}, \{release_name}, \{media_player}, \{music_service_name}, \{music_service}, \{url}, \{client}, \{client_version}, \{duration}, \{duration_formatted}, \{duration_ms}, \{recording_mbid}, \{release_mbid}, \{tracknumber}, \{isrc}, \{spotify_id}, \{tags}'
+	String get listenBrainzNoteFormatDescription => 'Available placeholders: {artist_name}, {track_name}, {release_name}, {media_player}, {music_service_name}, {music_service}, {url}, {client}, {client_version}, {duration}, {duration_formatted}, {duration_ms}, {recording_mbid}, {release_mbid}, {tracknumber}, {isrc}, {spotify_id}, {tags}';
+
+	/// en-US: 'ListenBrainz post visibility'
+	String get listenBrainzNoteVisibility => 'ListenBrainz post visibility';
+
+	/// en-US: 'Now Playing'
+	String get listenBrainzNowPlaying => 'Now Playing';
+
+	/// en-US: 'Music'
+	String get listenBrainzProfileTitle => 'Music';
+
+	/// en-US: 'ListenBrainz refresh interval (seconds)'
+	String get listenBrainzRefreshInterval => 'ListenBrainz refresh interval (seconds)';
+
+	/// en-US: 'ListenBrainz profile'
+	String get listenbrainzProfile => 'ListenBrainz profile';
+
+	/// en-US: 'ListenBrainz username'
+	String get listenbrainzUsername => 'ListenBrainz username';
 
 	/// en-US: 'Additional parameters (JSON)'
 	String get llmAdditionalParameters => 'Additional parameters (JSON)';
@@ -902,56 +1169,11 @@ class Translations$aria$en_US {
 	/// en-US: 'Improve draft with LLM'
 	String get llmImproveDraft => 'Improve draft with LLM';
 
-	/// en-US: 'Transformation style'
-	String get llmTransformStyle => 'Transformation style';
+	/// en-US: 'LLM job completed'
+	String get llmJobCompletedNotification => 'LLM job completed';
 
-	/// en-US: 'Long'
-	String get llmTransformLong => 'Long';
-
-	/// en-US: 'Short'
-	String get llmTransformShort => 'Short';
-
-	/// en-US: 'Simple'
-	String get llmTransformSimple => 'Simple';
-
-	/// en-US: 'Casual'
-	String get llmTransformCasual => 'Casual';
-
-	/// en-US: 'Professional'
-	String get llmTransformProfessional => 'Professional';
-
-	/// en-US: 'Cat-like'
-	String get llmTransformCat => 'Cat-like';
-
-	/// en-US: 'Custom'
-	String get llmTransformCustom => 'Custom';
-
-	/// en-US: 'Transformation result'
-	String get llmTransformResult => 'Transformation result';
-
-	/// en-US: 'LLM prompts'
-	String get llmPromptSettings => 'LLM prompts';
-
-	/// en-US: 'Common system prompt'
-	String get llmSystemPrompt => 'Common system prompt';
-
-	/// en-US: 'Note summary prompt'
-	String get llmNoteSummaryPrompt => 'Note summary prompt';
-
-	/// en-US: 'Profile summary prompt'
-	String get llmProfileSummaryPrompt => 'Profile summary prompt';
-
-	/// en-US: 'Number of recent notes'
-	String get llmProfileNotesLimit => 'Number of recent notes';
-
-	/// en-US: 'Enter a number from 1 to 1000'
-	String get llmProfileNotesLimitInvalid => 'Enter a number from 1 to 1000';
-
-	/// en-US: 'Include followers-only notes'
-	String get llmProfileIncludeFollowers => 'Include followers-only notes';
-
-	/// en-US: 'Followers-only note text is sent to the configured LLM only after confirmation.'
-	String get llmProfileIncludeFollowersDescription => 'Followers-only note text is sent to the configured LLM only after confirmation.';
+	/// en-US: 'Client-side history'
+	String get llmLocalTasks => 'Client-side history';
 
 	/// en-US: 'Maximum output tokens'
 	String get llmMaxOutputTokens => 'Maximum output tokens';
@@ -974,35 +1196,11 @@ class Translations$aria$en_US {
 	/// en-US: 'New item in the LLM moderation queue'
 	String get llmModerationQueueNotification => 'New item in the LLM moderation queue';
 
-	/// en-US: 'Translate with LLM'
-	String get llmTranslateNote => 'Translate with LLM';
-
-	/// en-US: 'LLM tasks'
-	String get llmTasks => 'LLM tasks';
-
-	/// en-US: 'Server jobs'
-	String get llmServerTasks => 'Server jobs';
-
-	/// en-US: 'Client-side history'
-	String get llmLocalTasks => 'Client-side history';
-
 	/// en-US: 'No LLM tasks yet'
 	String get llmNoTasks => 'No LLM tasks yet';
 
-	/// en-US: 'Server job history is unavailable'
-	String get llmServerTasksUnavailable => 'Server job history is unavailable';
-
-	/// en-US: 'Input'
-	String get llmTaskInput => 'Input';
-
-	/// en-US: 'Result'
-	String get llmTaskResult => 'Result';
-
-	/// en-US: 'LLM job completed'
-	String get llmJobCompletedNotification => 'LLM job completed';
-
-	/// en-US: 'LLM job completion'
-	String get notificationLlmJobCompleted => 'LLM job completion';
+	/// en-US: 'Note summary prompt'
+	String get llmNoteSummaryPrompt => 'Note summary prompt';
 
 	/// en-US: 'Digest notifications with LLM'
 	String get llmNotificationDigest => 'Digest notifications with LLM';
@@ -1037,8 +1235,26 @@ class Translations$aria$en_US {
 	/// en-US: 'This content is private or local-only. Send it to the configured LLM service?'
 	String get llmPrivateContentConfirm => 'This content is private or local-only. Send it to the configured LLM service?';
 
+	/// en-US: 'Include followers-only notes'
+	String get llmProfileIncludeFollowers => 'Include followers-only notes';
+
+	/// en-US: 'Followers-only note text is sent to the configured LLM only after confirmation.'
+	String get llmProfileIncludeFollowersDescription => 'Followers-only note text is sent to the configured LLM only after confirmation.';
+
+	/// en-US: 'Number of recent notes'
+	String get llmProfileNotesLimit => 'Number of recent notes';
+
+	/// en-US: 'Enter a number from 1 to 1000'
+	String get llmProfileNotesLimitInvalid => 'Enter a number from 1 to 1000';
+
 	/// en-US: 'Summarize profile with LLM'
 	String get llmProfileSummary => 'Summarize profile with LLM';
+
+	/// en-US: 'Profile summary prompt'
+	String get llmProfileSummaryPrompt => 'Profile summary prompt';
+
+	/// en-US: 'LLM prompts'
+	String get llmPromptSettings => 'LLM prompts';
 
 	/// en-US: 'Reasoning effort'
 	String get llmReasoningEffort => 'Reasoning effort';
@@ -1064,11 +1280,17 @@ class Translations$aria$en_US {
 	/// en-US: 'Send your API key and requests through this Misskey server to the configured API'
 	String get llmServerRelayedModeDescription => 'Send your API key and requests through this Misskey server to the configured API';
 
+	/// en-US: 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.'
+	String get llmServerRelayedPrivacyDescription => 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.';
+
 	/// en-US: 'Use server-relayed user LLM?'
 	String get llmServerRelayedPrivacyTitle => 'Use server-relayed user LLM?';
 
-	/// en-US: 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.'
-	String get llmServerRelayedPrivacyDescription => 'Your API key, prompt, note content, and image URLs will be transmitted through this Misskey server. Use this mode only if you trust the server operator.';
+	/// en-US: 'Server jobs'
+	String get llmServerTasks => 'Server jobs';
+
+	/// en-US: 'Server job history is unavailable'
+	String get llmServerTasksUnavailable => 'Server job history is unavailable';
 
 	/// en-US: 'LLM'
 	String get llmSettings => 'LLM';
@@ -1079,11 +1301,53 @@ class Translations$aria$en_US {
 	/// en-US: 'LLM summary'
 	String get llmSummary => 'LLM summary';
 
+	/// en-US: 'Common system prompt'
+	String get llmSystemPrompt => 'Common system prompt';
+
+	/// en-US: 'Input'
+	String get llmTaskInput => 'Input';
+
+	/// en-US: 'Result'
+	String get llmTaskResult => 'Result';
+
+	/// en-US: 'LLM tasks'
+	String get llmTasks => 'LLM tasks';
+
 	/// en-US: 'Temperature'
 	String get llmTemperature => 'Temperature';
 
 	/// en-US: 'Top-p'
 	String get llmTopP => 'Top-p';
+
+	/// en-US: 'Casual'
+	String get llmTransformCasual => 'Casual';
+
+	/// en-US: 'Cat-like'
+	String get llmTransformCat => 'Cat-like';
+
+	/// en-US: 'Custom'
+	String get llmTransformCustom => 'Custom';
+
+	/// en-US: 'Long'
+	String get llmTransformLong => 'Long';
+
+	/// en-US: 'Professional'
+	String get llmTransformProfessional => 'Professional';
+
+	/// en-US: 'Transformation result'
+	String get llmTransformResult => 'Transformation result';
+
+	/// en-US: 'Short'
+	String get llmTransformShort => 'Short';
+
+	/// en-US: 'Simple'
+	String get llmTransformSimple => 'Simple';
+
+	/// en-US: 'Transformation style'
+	String get llmTransformStyle => 'Transformation style';
+
+	/// en-US: 'Translate with LLM'
+	String get llmTranslateNote => 'Translate with LLM';
 
 	/// en-US: 'Use images with LLM'
 	String get llmUseMedia => 'Use images with LLM';
@@ -1093,6 +1357,18 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Local-only filter'
 	String get localOnlyFilter => 'Local-only filter';
+
+	/// en-US: 'Location name'
+	String get locationName => 'Location name';
+
+	/// en-US: 'Example: Tokyo, Osaka, San Francisco'
+	String get locationSearchHint => 'Example: Tokyo, Osaka, San Francisco';
+
+	/// en-US: 'No matching location was found. Try another keyword.'
+	String get locationSearchNoResults => 'No matching location was found. Try another keyword.';
+
+	/// en-US: '{count} locations found'
+	String locationSearchResults({required Object count}) => '${count} locations found';
 
 	/// en-US: 'Email code required'
 	String get loginRiskChallengeEmailCode => 'Email code required';
@@ -1160,17 +1436,14 @@ class Translations$aria$en_US {
 	/// en-US: 'Risk score'
 	String get loginRiskScore => 'Risk score';
 
+	/// en-US: 'Sign in with an access token'
+	String get loginWithAccessToken => 'Sign in with an access token';
+
 	/// en-US: 'Sign in with a password'
 	String get loginWithPassword => 'Sign in with a password';
 
-	/// en-US: 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.'
-	String get passwordLoginDescription => 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.';
-
-	/// en-US: 'Authentication code (optional)'
-	String get authenticationCodeOptional => 'Authentication code (optional)';
-
-	/// en-US: 'Sign in with an access token'
-	String get loginWithAccessToken => 'Sign in with an access token';
+	/// en-US: 'Longitude'
+	String get longitude => 'Longitude';
 
 	/// en-US: 'Make private'
 	String get makePrivate => 'Make private';
@@ -1205,6 +1478,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Media save location'
 	String get mediaSaveLocation => 'Media save location';
 
+	/// en-US: 'Memory'
+	String get memory => 'Memory';
+
 	/// en-US: 'This note includes mentions to remote users'
 	String get mentionToRemoteWarning => 'This note includes mentions to remote users';
 
@@ -1222,6 +1498,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Moved'
 	String get moved => 'Moved';
+
+	/// en-US: 'Multipart upload'
+	String get multipartUpload => 'Multipart upload';
 
 	/// en-US: 'Muted'
 	String get muted => 'Muted';
@@ -1265,8 +1544,23 @@ class Translations$aria$en_US {
 	/// en-US: 'Non-sensitive only'
 	String get nonSensitiveOnly => 'Non-sensitive only';
 
+	/// en-US: 'You have not added this reaction to this note'
+	String get notReacted => 'You have not added this reaction to this note';
+
+	/// en-US: 'Your role does not allow posting notes'
+	String get noteCreationNotAllowed => 'Your role does not allow posting notes';
+
 	/// en-US: 'Note double tap action'
 	String get noteDoubleTapAction => 'Note double tap action';
+
+	/// en-US: 'Note footer buttons'
+	String get noteFooterActions => 'Note footer buttons';
+
+	/// en-US: 'Choose, remove, and reorder buttons shown below notes.'
+	String get noteFooterActionsDescription => 'Choose, remove, and reorder buttons shown below notes.';
+
+	/// en-US: 'Removing the menu button hides additional note operations. Remove it?'
+	String get noteFooterMenuRemoveConfirm => 'Removing the menu button hides additional note operations. Remove it?';
 
 	/// en-US: 'Note action buttons size'
 	String get noteFooterSize => 'Note action buttons size';
@@ -1277,23 +1571,14 @@ class Translations$aria$en_US {
 	/// en-US: 'Note has been scheduled'
 	String get noteScheduled => 'Note has been scheduled';
 
-	/// en-US: 'Note footer buttons'
-	String get noteFooterActions => 'Note footer buttons';
-
-	/// en-US: 'Choose, remove, and reorder buttons shown below notes.'
-	String get noteFooterActionsDescription => 'Choose, remove, and reorder buttons shown below notes.';
-
-	/// en-US: 'Post form buttons'
-	String get postFormActions => 'Post form buttons';
-
-	/// en-US: 'Choose, remove, and reorder buttons shown in the post form.'
-	String get postFormActionsDescription => 'Choose, remove, and reorder buttons shown in the post form.';
-
-	/// en-US: 'Removing the menu button hides additional note operations. Remove it?'
-	String get noteFooterMenuRemoveConfirm => 'Removing the menu button hides additional note operations. Remove it?';
-
 	/// en-US: 'Note tap action'
 	String get noteTapAction => 'Note tap action';
+
+	/// en-US: 'Color notes by visibility'
+	String get noteVisibilityColoring => 'Color notes by visibility';
+
+	/// en-US: 'Show a colored stripe according to the note visibility.'
+	String get noteVisibilityColoringDescription => 'Show a colored stripe according to the note visibility.';
 
 	/// en-US: 'Notes after renotes'
 	String get notesAfterRenotes => 'Notes after renotes';
@@ -1303,6 +1588,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Follow request rejected'
 	String get notificationFollowRequestRejected => 'Follow request rejected';
+
+	/// en-US: 'LLM job completion'
+	String get notificationLlmJobCompleted => 'LLM job completion';
 
 	/// en-US: 'LLM moderation queue'
 	String get notificationLlmModerationQueue => 'LLM moderation queue';
@@ -1315,6 +1603,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Unfollowed'
 	String get notificationUnfollow => 'Unfollowed';
+
+	/// en-US: 'Observed date'
+	String get observedDate => 'Observed date';
 
 	/// en-US: 'Oldest target notes'
 	String get oldestTargetNotes => 'Oldest target notes';
@@ -1346,9 +1637,6 @@ class Translations$aria$en_US {
 	/// en-US: 'Open menu'
 	String get openMenu => 'Open menu';
 
-	/// en-US: 'Observed date'
-	String get observedDate => 'Observed date';
-
 	/// en-US: 'Expand note'
 	String get openNote => 'Expand note';
 
@@ -1377,6 +1665,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Parameters'
 	String get parameters => 'Parameters';
 
+	/// en-US: 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.'
+	String get passwordLoginDescription => 'Use password sign-in only when browser authentication is unavailable. Aria stores the resulting full-access native sign-in token. Passkey-only sign-in is not supported here.';
+
 	/// en-US: 'Paste'
 	String get paste => 'Paste';
 
@@ -1392,9 +1683,6 @@ class Translations$aria$en_US {
 
 	/// en-US: 'The access token does not have the permission to perform this action. Please sign in again.'
 	String get permissionDeniedErrorDescription => 'The access token does not have the permission to perform this action. Please sign in again.';
-
-	/// en-US: 'Reauthorize'
-	String get reauthenticate => 'Reauthorize';
 
 	/// en-US: 'Pin'
 	String get pin => 'Pin';
@@ -1426,20 +1714,26 @@ class Translations$aria$en_US {
 	/// en-US: 'Are you sure you want to post this note?'
 	String get postConfirm => 'Are you sure you want to post this note?';
 
+	/// en-US: 'Post form buttons'
+	String get postFormActions => 'Post form buttons';
+
+	/// en-US: 'Choose, remove, and reorder buttons shown in the post form.'
+	String get postFormActionsDescription => 'Choose, remove, and reorder buttons shown in the post form.';
+
 	/// en-US: 'Preview target notes'
 	String get previewTargetNotes => 'Preview target notes';
 
 	/// en-US: 'Profile count overrides'
 	String get profileCountsControl => 'Profile count overrides';
 
+	/// en-US: 'Update profile counts? The displayed counts will be manually overwritten.'
+	String get profileCountsControlConfirm => 'Update profile counts? The displayed counts will be manually overwritten.';
+
 	/// en-US: 'Manually overwrite follower, following, or note counts (up to once per hour)'
 	String get profileCountsControlDescription => 'Manually overwrite follower, following, or note counts (up to once per hour)';
 
 	/// en-US: 'Your role does not allow profile count overrides.'
 	String get profileCountsControlUnavailable => 'Your role does not allow profile count overrides.';
-
-	/// en-US: 'Update profile counts? The displayed counts will be manually overwritten.'
-	String get profileCountsControlConfirm => 'Update profile counts? The displayed counts will be manually overwritten.';
 
 	/// en-US: 'Enter all counts as non-negative integers.'
 	String get profileCountsInvalid => 'Enter all counts as non-negative integers.';
@@ -1452,6 +1746,12 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Visible to everyone, but not shown on the local timeline'
 	String get publicNonLtlDescription => 'Visible to everyone, but not shown on the local timeline';
+
+	/// en-US: 'Public role'
+	String get publicRole => 'Public role';
+
+	/// en-US: 'Quarantined'
+	String get quarantined => 'Quarantined';
 
 	/// en-US: 'Quote filter'
 	String get quoteFilter => 'Quote filter';
@@ -1474,17 +1774,11 @@ class Translations$aria$en_US {
 	/// en-US: 'Are you sure you want to add a reaction?'
 	String get reactionConfirm => 'Are you sure you want to add a reaction?';
 
+	/// en-US: 'You can add up to {limit} reactions per note'
+	String reactionLimitReached({required Object limit}) => 'You can add up to ${limit} reactions per note';
+
 	/// en-US: 'Reaction statistics'
 	String get reactionStats => 'Reaction statistics';
-
-	/// en-US: 'Total reactions'
-	String get reactionStatsTotal => 'Total reactions';
-
-	/// en-US: 'Unique reaction types'
-	String get reactionStatsUnique => 'Unique reaction types';
-
-	/// en-US: 'List'
-	String get reactionStatsListView => 'List';
 
 	/// en-US: 'Chart'
 	String get reactionStatsChartView => 'Chart';
@@ -1492,11 +1786,32 @@ class Translations$aria$en_US {
 	/// en-US: '{count} more reaction types'
 	String reactionStatsHiddenTypes({required Object count}) => '${count} more reaction types';
 
+	/// en-US: 'List'
+	String get reactionStatsListView => 'List';
+
+	/// en-US: 'Total reactions'
+	String get reactionStatsTotal => 'Total reactions';
+
+	/// en-US: 'Unique reaction types'
+	String get reactionStatsUnique => 'Unique reaction types';
+
+	/// en-US: 'Reauthorize'
+	String get reauthenticate => 'Reauthorize';
+
 	/// en-US: 'Accept direct notes from'
 	String get receiveSpecifiedNotesFrom => 'Accept direct notes from';
 
 	/// en-US: 'Recently used emojis'
 	String get recentlyUsedEmojis => 'Recently used emojis';
+
+	/// en-US: 'Refresh interval (seconds)'
+	String get refreshIntervalSeconds => 'Refresh interval (seconds)';
+
+	/// en-US: 'Reason for joining'
+	String get registerReason => 'Reason for joining';
+
+	/// en-US: 'Explain why you want to join this server.'
+	String get registerReasonDescription => 'Explain why you want to join this server.';
 
 	/// en-US: 'Are you sure that you want to reject the follow request from {name}?'
 	TextSpan rejectFollowRequestConfirm({required InlineSpan name}) => TextSpan(children: [
@@ -1510,6 +1825,9 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Relays'
 	String get relays => 'Relays';
+
+	/// en-US: 'Remote relationships may be incomplete. Only the range available through this server is shown.'
+	String get remoteFollowListPartialNotice => 'Remote relationships may be incomplete. Only the range available through this server is shown.';
 
 	/// en-US: 'Last fetched'
 	String get remoteUserLastFetchedAt => 'Last fetched';
@@ -1550,12 +1868,6 @@ class Translations$aria$en_US {
 	/// en-US: 'Automatic note expiration'
 	String get scheduledDelete => 'Automatic note expiration';
 
-	/// en-US: 'Enable automatic note expiration by default'
-	String get defaultScheduledNoteDelete => 'Enable automatic note expiration by default';
-
-	/// en-US: 'Default automatic expiration time'
-	String get defaultScheduledNoteDeleteTime => 'Default automatic expiration time';
-
 	/// en-US: 'Delete note'
 	String get scheduledDeleteDelete => 'Delete note';
 
@@ -1589,14 +1901,29 @@ class Translations$aria$en_US {
 	/// en-US: 'Replies'
 	String get searchHasReply => 'Replies';
 
+	/// en-US: 'Search location'
+	String get searchLocation => 'Search location';
+
+	/// en-US: 'Search is not available for your role'
+	String get searchNotAllowed => 'Search is not available for your role';
+
 	/// en-US: 'Search operator'
 	String get searchOperator => 'Search operator';
+
+	/// en-US: 'Search result limit'
+	String get searchResultLimit => 'Search result limit';
 
 	/// en-US: 'Search this antenna'
 	String get searchThisAntenna => 'Search this antenna';
 
 	/// en-US: 'Visibility'
 	String get searchVisibility => 'Visibility';
+
+	/// en-US: 'Incorrect password or authentication code.'
+	String get secureAuthenticationFailed => 'Incorrect password or authentication code.';
+
+	/// en-US: 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.'
+	String get secureEndpointUnavailable => 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.';
 
 	/// en-US: 'Select an icon'
 	String get selectIcon => 'Select an icon';
@@ -1607,32 +1934,35 @@ class Translations$aria$en_US {
 		user,
 	]);
 
-	/// en-US: 'Sensitive only'
-	String get sensitiveOnly => 'Sensitive only';
-
 	/// en-US: 'Are you sure you want to send this message?'
 	String get sendMessageConfirm => 'Are you sure you want to send this message?';
+
+	/// en-US: 'Sensitive only'
+	String get sensitiveOnly => 'Sensitive only';
 
 	/// en-US: 'Server'
 	String get server => 'Server';
 
-	/// en-US: 'Server URL'
-	String get serverUrl => 'Server URL';
-
-	/// en-US: 'Incorrect password or authentication code.'
-	String get secureAuthenticationFailed => 'Incorrect password or authentication code.';
+	/// en-US: 'Server machine'
+	String get serverMachine => 'Server machine';
 
 	/// en-US: 'Server recommended settings'
 	String get serverRecommendedPreferences => 'Server recommended settings';
 
+	/// en-US: 'Applied the selected settings'
+	String get serverRecommendedPreferencesApplied => 'Applied the selected settings';
+
+	/// en-US: 'Apply selected'
+	String get serverRecommendedPreferencesApplySelected => 'Apply selected';
+
+	/// en-US: 'Current'
+	String get serverRecommendedPreferencesCurrentValue => 'Current';
+
 	/// en-US: 'Review settings recommended by this server and apply only the ones you want.'
 	String get serverRecommendedPreferencesDescription => 'Review settings recommended by this server and apply only the ones you want.';
 
-	/// en-US: 'Server recommended settings are available'
-	String get serverRecommendedPreferencesUpdateAvailableTitle => 'Server recommended settings are available';
-
-	/// en-US: 'This server recommends client settings that differ from your current settings.'
-	String get serverRecommendedPreferencesUpdateAvailableDescription => 'This server recommends client settings that differ from your current settings.';
+	/// en-US: 'Don't show again for these settings'
+	String get serverRecommendedPreferencesNeverShow => 'Don\'t show again for these settings';
 
 	/// en-US: 'This server does not provide supported recommended settings.'
 	String get serverRecommendedPreferencesNoItems => 'This server does not provide supported recommended settings.';
@@ -1640,20 +1970,14 @@ class Translations$aria$en_US {
 	/// en-US: 'All supported recommended settings already match your current settings.'
 	String get serverRecommendedPreferencesUnchanged => 'All supported recommended settings already match your current settings.';
 
-	/// en-US: 'Apply selected'
-	String get serverRecommendedPreferencesApplySelected => 'Apply selected';
+	/// en-US: 'This server recommends client settings that differ from your current settings.'
+	String get serverRecommendedPreferencesUpdateAvailableDescription => 'This server recommends client settings that differ from your current settings.';
 
-	/// en-US: 'Applied the selected settings'
-	String get serverRecommendedPreferencesApplied => 'Applied the selected settings';
+	/// en-US: 'Server recommended settings are available'
+	String get serverRecommendedPreferencesUpdateAvailableTitle => 'Server recommended settings are available';
 
-	/// en-US: 'Don't show again for these settings'
-	String get serverRecommendedPreferencesNeverShow => 'Don\'t show again for these settings';
-
-	/// en-US: 'Current'
-	String get serverRecommendedPreferencesCurrentValue => 'Current';
-
-	/// en-US: 'Default video compression level'
-	String get defaultVideoCompressionLevel => 'Default video compression level';
+	/// en-US: 'Server URL'
+	String get serverUrl => 'Server URL';
 
 	/// en-US: 'Settings file for Aria'
 	String get settingsFileForAria => 'Settings file for Aria';
@@ -1670,6 +1994,9 @@ class Translations$aria$en_US {
 	/// en-US: 'Show avatars in sub notes'
 	String get showAvatarsInSubNote => 'Show avatars in sub notes';
 
+	/// en-US: 'Show behind avatar'
+	String get showBehindAvatar => 'Show behind avatar';
+
 	/// en-US: 'Show alt text'
 	String get showCaption => 'Show alt text';
 
@@ -1685,11 +2012,11 @@ class Translations$aria$en_US {
 	/// en-US: 'Show expanded image'
 	String get showExpandedImage => 'Show expanded image';
 
+	/// en-US: 'Show footer information'
+	String get showFooterInfo => 'Show footer information';
+
 	/// en-US: 'Show a gap between posts on the timeline'
 	String get showGapBetweenNotesInTimeline => 'Show a gap between posts on the timeline';
-
-	/// en-US: 'Show behind avatar'
-	String get showBehindAvatar => 'Show behind avatar';
 
 	/// en-US: 'Show image'
 	String get showImage => 'Show image';
@@ -1697,44 +2024,14 @@ class Translations$aria$en_US {
 	/// en-US: 'Show image in notifications'
 	String get showImageInNotification => 'Show image in notifications';
 
+	/// en-US: 'Show instance software name'
+	String get showInstanceTickerSoftwareName => 'Show instance software name';
+
+	/// en-US: 'Show instance software version'
+	String get showInstanceTickerVersion => 'Show instance software version';
+
 	/// en-US: 'Add "Like" to note action menu'
 	String get showLikeButtonInNoteFooter => 'Add "Like" to note action menu';
-
-	/// en-US: 'Hide reaction users'
-	String get hideReactionUsers => 'Hide reaction users';
-
-	/// en-US: 'Hide user lists in reaction tooltips and reaction user sheets.'
-	String get hideReactionUsersDescription => 'Hide user lists in reaction tooltips and reaction user sheets.';
-
-	/// en-US: 'Hide reaction counts'
-	String get hideReactionCount => 'Hide reaction counts';
-
-	/// en-US: 'Do not hide'
-	String get hideReactionCountNone => 'Do not hide';
-
-	/// en-US: 'Only my notes'
-	String get hideReactionCountSelf => 'Only my notes';
-
-	/// en-US: 'Only other users' notes'
-	String get hideReactionCountOthers => 'Only other users\' notes';
-
-	/// en-US: 'All notes'
-	String get hideReactionCountAll => 'All notes';
-
-	/// en-US: 'Edit nickname'
-	String get editNickname => 'Edit nickname';
-
-	/// en-US: 'Anonymize muted users'
-	String get anonymizeMutedUsers => 'Anonymize muted users';
-
-	/// en-US: 'Show muted users as "Muted users" instead of their display names.'
-	String get anonymizeMutedUsersDescription => 'Show muted users as "Muted users" instead of their display names.';
-
-	/// en-US: 'Enable nicknames'
-	String get enableNicknames => 'Enable nicknames';
-
-	/// en-US: 'Show per-user nicknames set on this device instead of display names.'
-	String get enableNicknamesDescription => 'Show per-user nicknames set on this device instead of display names.';
 
 	/// en-US: 'Show menu button in tab bar'
 	String get showMenuButtonInTabBar => 'Show menu button in tab bar';
@@ -1799,8 +2096,44 @@ class Translations$aria$en_US {
 	/// en-US: 'Add "Translate" to note action menu'
 	String get showTranslateButtonInNoteFooter => 'Add "Translate" to note action menu';
 
+	/// en-US: 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.'
+	String get signupDescription => 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.';
+
+	/// en-US: 'Enter an email address required by this server.'
+	String get signupEmailRequired => 'Enter an email address required by this server.';
+
+	/// en-US: 'This email address cannot be used.'
+	String get signupEmailUnavailable => 'This email address cannot be used.';
+
+	/// en-US: 'Sign-up failed. Check the entered information, invitation code, and server registration settings.'
+	String get signupFailed => 'Sign-up failed. Check the entered information, invitation code, and server registration settings.';
+
+	/// en-US: 'Your account has been created and is waiting for approval.'
+	String get signupPendingApproval => 'Your account has been created and is waiting for approval.';
+
+	/// en-US: 'A confirmation email has been sent to {email}. Open the link in the email to complete sign-up.'
+	String signupPendingEmail({required Object email}) => 'A confirmation email has been sent to ${email}. Open the link in the email to complete sign-up.';
+
+	/// en-US: 'A confirmation email has been sent to {email}. After opening the link, your account will wait for approval.'
+	String signupPendingEmailAndApproval({required Object email}) => 'A confirmation email has been sent to ${email}. After opening the link, your account will wait for approval.';
+
+	/// en-US: 'Enter the reason for joining required by this server.'
+	String get signupReasonRequired => 'Enter the reason for joining required by this server.';
+
+	/// en-US: 'This username cannot be used.'
+	String get signupUsernameUnavailable => 'This username cannot be used.';
+
 	/// en-US: 'Since'
 	String get sinceDate => 'Since';
+
+	/// en-US: 'Skip approval'
+	String get skipInviteApproval => 'Skip approval';
+
+	/// en-US: 'Skip email verification'
+	String get skipInviteEmailAuth => 'Skip email verification';
+
+	/// en-US: 'Software name'
+	String get softwareNameFilter => 'Software name';
 
 	/// en-US: 'Spring stiffness'
 	String get springStiffness => 'Spring stiffness';
@@ -1814,38 +2147,8 @@ class Translations$aria$en_US {
 	/// en-US: 'Subject'
 	String get subject => 'Subject';
 
-	/// en-US: 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.'
-	String get signupDescription => 'Create an account directly on this server. Registration requirements, server rules, email verification, approval, and captcha depend on the server.';
-
-	/// en-US: 'Enter an email address required by this server.'
-	String get signupEmailRequired => 'Enter an email address required by this server.';
-
-	/// en-US: 'This email address cannot be used.'
-	String get signupEmailUnavailable => 'This email address cannot be used.';
-
-	/// en-US: 'Sign-up failed. Check the entered information, invitation code, and server registration settings.'
-	String get signupFailed => 'Sign-up failed. Check the entered information, invitation code, and server registration settings.';
-
-	/// en-US: 'Enter the reason for joining required by this server.'
-	String get signupReasonRequired => 'Enter the reason for joining required by this server.';
-
-	/// en-US: 'This username cannot be used.'
-	String get signupUsernameUnavailable => 'This username cannot be used.';
-
-	/// en-US: 'A confirmation email has been sent to {email}. Open the link in the email to complete sign-up.'
-	String signupPendingEmail({required Object email}) => 'A confirmation email has been sent to ${email}. Open the link in the email to complete sign-up.';
-
-	/// en-US: 'Your account has been created and is waiting for approval.'
-	String get signupPendingApproval => 'Your account has been created and is waiting for approval.';
-
-	/// en-US: 'A confirmation email has been sent to {email}. After opening the link, your account will wait for approval.'
-	String signupPendingEmailAndApproval({required Object email}) => 'A confirmation email has been sent to ${email}. After opening the link, your account will wait for approval.';
-
-	/// en-US: 'Reason for joining'
-	String get registerReason => 'Reason for joining';
-
-	/// en-US: 'Explain why you want to join this server.'
-	String get registerReasonDescription => 'Explain why you want to join this server.';
+	/// en-US: 'This account is suspended. Some information and actions may be unavailable.'
+	String get suspendedUserMessage => 'This account is suspended. Some information and actions may be unavailable.';
 
 	/// en-US: 'Swap comments with the body'
 	String get swapCw => 'Swap comments with the body';
@@ -1868,11 +2171,89 @@ class Translations$aria$en_US {
 	/// en-US: 'Tap to show'
 	String get tapToShow => 'Tap to show';
 
+	/// en-US: 'Contributors'
+	String get tempuraContributors => 'Contributors';
+
+	/// en-US: 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.'
+	String get tempuraDescription => 'Misskey-Tempura is a privacy-focused Misskey fork with many additional controls and customization features.';
+
+	/// en-US: 'Feature availability'
+	String get tempuraFeatureAvailability => 'Feature availability';
+
+	/// en-US: 'Available on this server'
+	String get tempuraFeatureAvailable => 'Available on this server';
+
+	/// en-US: 'Misskey-Tempura features'
+	String get tempuraFeatureCatalog => 'Misskey-Tempura features';
+
+	/// en-US: 'Browse the original feature guide'
+	String get tempuraFeatureCatalogDescription => 'Browse the original feature guide';
+
+	/// en-US: 'Your role does not allow this feature'
+	String get tempuraFeatureUnavailableForRole => 'Your role does not allow this feature';
+
+	/// en-US: 'Not available on this server'
+	String get tempuraFeatureUnavailableOnServer => 'Not available on this server';
+
+	/// en-US: 'Quote / decoration mutes'
+	String get tempuraMuteExtensions => 'Quote / decoration mutes';
+
 	/// en-US: 'Quote / decoration mutes'
 	String get tempuraMutes => 'Quote / decoration mutes';
 
+	/// en-US: 'OFFICIAL'
+	String get tempuraOfficialBadge => 'OFFICIAL';
+
+	/// en-US: 'Official servers'
+	String get tempuraOfficialServers => 'Official servers';
+
+	/// en-US: 'Official Misskey-Tempura servers operated by lqvp.'
+	String get tempuraOfficialServersDescription => 'Official Misskey-Tempura servers operated by lqvp.';
+
+	/// en-US: 'PARTNER'
+	String get tempuraPartnerBadge => 'PARTNER';
+
+	/// en-US: 'Partner servers'
+	String get tempuraPartnerServers => 'Partner servers';
+
+	/// en-US: 'Trusted servers that help with development, debugging, and testing.'
+	String get tempuraPartnerServersDescription => 'Trusted servers that help with development, debugging, and testing.';
+
+	/// en-US: 'Privacy controls'
+	String get tempuraPrivacyControls => 'Privacy controls';
+
+	/// en-US: 'Settings shortcuts'
+	String get tempuraQuickSettings => 'Settings shortcuts';
+
+	/// en-US: 'Releases'
+	String get tempuraReleases => 'Releases';
+
+	/// en-US: 'This server does not appear to expose Misskey-Tempura features.'
+	String get tempuraServerNotDetected => 'This server does not appear to expose Misskey-Tempura features.';
+
+	/// en-US: 'Tempura settings'
+	String get tempuraSettings => 'Tempura settings';
+
+	/// en-US: 'Check Misskey-Tempura feature availability for this account and open the related settings.'
+	String get tempuraSettingsDescription => 'Check Misskey-Tempura feature availability for this account and open the related settings.';
+
+	/// en-US: 'Misskey-Tempura source code'
+	String get tempuraSourceCode => 'Misskey-Tempura source code';
+
 	/// en-US: 'Test antenna'
 	String get testAntenna => 'Test antenna';
+
+	/// en-US: 'Test captcha passed!'
+	String get testcaptchaPassed => 'Test captcha passed!';
+
+	/// en-US: 'Enter ai-chan-kawaii'
+	String get testcaptchaPrompt => 'Enter ai-chan-kawaii';
+
+	/// en-US: 'Text area auto resize'
+	String get textAreaAutoResize => 'Text area auto resize';
+
+	/// en-US: 'Automatically resize the post text area up to 70% of the screen height.'
+	String get textAreaAutoResizeDescription => 'Automatically resize the post text area up to 70% of the screen height.';
 
 	/// en-US: 'Time machine'
 	String get timeMachine => 'Time machine';
@@ -1882,6 +2263,132 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Timelines page buttons'
 	String get timelinesPageButtons => 'Timelines page buttons';
+
+	/// en-US: 'Timeline digest'
+	String get tlDigest => 'Timeline digest';
+
+	/// en-US: 'Absence threshold (minutes)'
+	String get tlDigestAbsenceThreshold => 'Absence threshold (minutes)';
+
+	/// en-US: 'Generate automatically after absence'
+	String get tlDigestAutoGenerate => 'Generate automatically after absence';
+
+	/// en-US: 'Configure LLM settings before generating a digest.'
+	String get tlDigestConfigError => 'Configure LLM settings before generating a digest.';
+
+	/// en-US: 'CW posts'
+	String get tlDigestCwMode => 'CW posts';
+
+	/// en-US: 'Send only the CW label'
+	String get tlDigestCwModeCwOnly => 'Send only the CW label';
+
+	/// en-US: 'Exclude CW posts'
+	String get tlDigestCwModeExclude => 'Exclude CW posts';
+
+	/// en-US: 'Send the CW label and body'
+	String get tlDigestCwModeInclude => 'Send the CW label and body';
+
+	/// en-US: 'Summarize notable timeline topics with the configured LLM.'
+	String get tlDigestDescription => 'Summarize notable timeline topics with the configured LLM.';
+
+	/// en-US: 'Allow followers-only posts for this LLM destination'
+	String get tlDigestFollowersConsent => 'Allow followers-only posts for this LLM destination';
+
+	/// en-US: 'Required every time the LLM destination changes. You can withdraw consent by turning this off.'
+	String get tlDigestFollowersConsentDescription => 'Required every time the LLM destination changes. You can withdraw consent by turning this off.';
+
+	/// en-US: 'Allowed for the current LLM destination'
+	String get tlDigestFollowersConsentGranted => 'Allowed for the current LLM destination';
+
+	/// en-US: 'Not allowed for the current LLM destination'
+	String get tlDigestFollowersConsentNotGranted => 'Not allowed for the current LLM destination';
+
+	/// en-US: 'Generating digest…'
+	String get tlDigestGenerating => 'Generating digest…';
+
+	/// en-US: 'Include renotes'
+	String get tlDigestIncludeRenotes => 'Include renotes';
+
+	/// en-US: 'The LLM response could not be parsed.'
+	String get tlDigestInvalidResponse => 'The LLM response could not be parsed.';
+
+	/// en-US: 'Maximum posts to analyze'
+	String get tlDigestMaxNotes => 'Maximum posts to analyze';
+
+	/// en-US: '{count} post(s) analyzed'
+	String tlDigestNoteCount({required Object count}) => '${count} post(s) analyzed';
+
+	/// en-US: 'Open timeline digest'
+	String get tlDigestOpen => 'Open timeline digest';
+
+	/// en-US: 'Open LLM settings'
+	String get tlDigestOpenLlmSettings => 'Open LLM settings';
+
+	/// en-US: '{count} post(s) since last use'
+	String tlDigestPendingCount({required Object count}) => '${count} post(s) since last use';
+
+	/// en-US: '{count}+ posts since last use'
+	String tlDigestPendingCountTruncated({required Object count}) => '${count}+ posts since last use';
+
+	/// en-US: 'Additional digest instructions'
+	String get tlDigestPrompt => 'Additional digest instructions';
+
+	/// en-US: 'No notable topics were found.'
+	String get tlDigestResultEmpty => 'No notable topics were found.';
+
+	/// en-US: 'Digest the last 24 hours'
+	String get tlDigestRunRecent => 'Digest the last 24 hours';
+
+	/// en-US: 'Digest since last use'
+	String get tlDigestRunSinceLastUse => 'Digest since last use';
+
+	/// en-US: 'The scan stopped before reaching the start of the window.'
+	String get tlDigestScanTruncated => 'The scan stopped before reaching the start of the window.';
+
+	/// en-US: 'Timeline digest settings'
+	String get tlDigestSettings => 'Timeline digest settings';
+
+	/// en-US: 'Timeline digest or LLM settings changed before sending. Generation was stopped.'
+	String get tlDigestSettingsChanged => 'Timeline digest or LLM settings changed before sending. Generation was stopped.';
+
+	/// en-US: 'No previous activity time is available. Use the last 24 hours instead.'
+	String get tlDigestSinceLastUseUnavailable => 'No previous activity time is available. Use the last 24 hours instead.';
+
+	/// en-US: 'Include only listed users'
+	String get tlDigestUserFilterAllow => 'Include only listed users';
+
+	/// en-US: 'Exclude listed users'
+	String get tlDigestUserFilterBlock => 'Exclude listed users';
+
+	/// en-US: 'User filter'
+	String get tlDigestUserFilterMode => 'User filter';
+
+	/// en-US: 'Off'
+	String get tlDigestUserFilterOff => 'Off';
+
+	/// en-US: 'User IDs'
+	String get tlDigestUserIds => 'User IDs';
+
+	/// en-US: 'Choose users to include or exclude.'
+	String get tlDigestUserIdsDescription => 'Choose users to include or exclude.';
+
+	/// en-US: 'Visibilities to include'
+	String get tlDigestVisibilities => 'Visibilities to include';
+
+	/// en-US: 'Followers'
+	String get tlDigestVisibilityFollowers => 'Followers';
+
+	/// en-US: 'Home'
+	String get tlDigestVisibilityHome => 'Home';
+
+	/// en-US: 'Public'
+	String get tlDigestVisibilityPublic => 'Public';
+
+	/// en-US: 'Public (not on local timeline)'
+	String get tlDigestVisibilityPublicNonLtl => 'Public (not on local timeline)';
+
+	/// en-US: 'You cannot add more reactions to this note'
+	String get tooManyReactions => 'You cannot add more reactions to this note';
 
 	/// en-US: 'Trigger'
 	String get trigger => 'Trigger';
@@ -1950,6 +2457,99 @@ class Translations$aria$en_US {
 	/// en-US: 'Visibility filter'
 	String get visibilityFilter => 'Visibility filter';
 
+	/// en-US: '{count} layer(s)'
+	String watermarkLayerCount({required Object count}) => '${count} layer(s)';
+
+	/// en-US: 'Clear sky'
+	String get weatherClearSky => 'Clear sky';
+
+	/// en-US: 'Dense drizzle'
+	String get weatherDenseDrizzle => 'Dense drizzle';
+
+	/// en-US: 'Rime fog'
+	String get weatherDepositingRimeFog => 'Rime fog';
+
+	/// en-US: 'Fog'
+	String get weatherFog => 'Fog';
+
+	/// en-US: 'Weather forecast'
+	String get weatherForecast => 'Weather forecast';
+
+	/// en-US: 'Freezing drizzle'
+	String get weatherFreezingDrizzle => 'Freezing drizzle';
+
+	/// en-US: 'Heavy freezing rain'
+	String get weatherHeavyFreezingRain => 'Heavy freezing rain';
+
+	/// en-US: 'Heavy rain'
+	String get weatherHeavyRain => 'Heavy rain';
+
+	/// en-US: 'Heavy snow'
+	String get weatherHeavySnowFall => 'Heavy snow';
+
+	/// en-US: 'Heavy snow showers'
+	String get weatherHeavySnowShowers => 'Heavy snow showers';
+
+	/// en-US: 'Light drizzle'
+	String get weatherLightDrizzle => 'Light drizzle';
+
+	/// en-US: 'Light freezing rain'
+	String get weatherLightFreezingRain => 'Light freezing rain';
+
+	/// en-US: 'Mainly clear'
+	String get weatherMainlyClear => 'Mainly clear';
+
+	/// en-US: 'Weather model'
+	String get weatherModel => 'Weather model';
+
+	/// en-US: 'Drizzle'
+	String get weatherModerateDrizzle => 'Drizzle';
+
+	/// en-US: 'Rain'
+	String get weatherModerateRain => 'Rain';
+
+	/// en-US: 'Rain showers'
+	String get weatherModerateRainShowers => 'Rain showers';
+
+	/// en-US: 'Snow'
+	String get weatherModerateSnowFall => 'Snow';
+
+	/// en-US: 'Overcast'
+	String get weatherOvercast => 'Overcast';
+
+	/// en-US: 'Partly cloudy'
+	String get weatherPartlyCloudy => 'Partly cloudy';
+
+	/// en-US: 'Severe thunderstorm with hail'
+	String get weatherSevereThunderstormWithHail => 'Severe thunderstorm with hail';
+
+	/// en-US: 'Light rain'
+	String get weatherSlightRain => 'Light rain';
+
+	/// en-US: 'Light rain showers'
+	String get weatherSlightRainShowers => 'Light rain showers';
+
+	/// en-US: 'Light snow'
+	String get weatherSlightSnowFall => 'Light snow';
+
+	/// en-US: 'Snow grains'
+	String get weatherSnowGrains => 'Snow grains';
+
+	/// en-US: 'Snow showers'
+	String get weatherSnowShowers => 'Snow showers';
+
+	/// en-US: 'Thunderstorm'
+	String get weatherThunderstorm => 'Thunderstorm';
+
+	/// en-US: 'Thunderstorm with hail'
+	String get weatherThunderstormWithHail => 'Thunderstorm with hail';
+
+	/// en-US: 'Unknown'
+	String get weatherUnknown => 'Unknown';
+
+	/// en-US: 'Violent rain showers'
+	String get weatherViolentRainShowers => 'Violent rain showers';
+
 	/// en-US: 'Web browser'
 	String get webBrowser => 'Web browser';
 
@@ -1964,606 +2564,6 @@ class Translations$aria$en_US {
 
 	/// en-US: 'Your follow request was rejected'
 	String get yourFollowRequestWasRejected => 'Your follow request was rejected';
-
-	/// en-US: 'Remote relationships may be incomplete. Only the range available through this server is shown.'
-	String get remoteFollowListPartialNotice => 'Remote relationships may be incomplete. Only the range available through this server is shown.';
-
-	/// en-US: 'External information'
-	String get externalInformation => 'External information';
-
-	/// en-US: 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.'
-	String get externalInfoPrivacyDescription => 'Weather and earthquake information is fetched directly from external services. Open-Meteo receives the configured coordinates and location search queries, weather icons are loaded from cdn.meteocons.com, the earthquake information service URL is requested periodically, and enabling early warnings opens a WebSocket connection to ws-api.wolfx.jp. No Misskey account token is sent.';
-
-	/// en-US: 'External information settings'
-	String get externalInfoSettings => 'External information settings';
-
-	/// en-US: 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.'
-	String get invalidExternalInfoSettings => 'Check the entered values. Coordinates, counts, intervals, and the earthquake API URL must be valid.';
-
-	/// en-US: 'Weather forecast'
-	String get weatherForecast => 'Weather forecast';
-
-	/// en-US: 'Earthquake history'
-	String get earthquakeHistory => 'Earthquake history';
-
-	/// en-US: 'Latitude'
-	String get latitude => 'Latitude';
-
-	/// en-US: 'Longitude'
-	String get longitude => 'Longitude';
-
-	/// en-US: 'Location name'
-	String get locationName => 'Location name';
-
-	/// en-US: 'Geocoding language'
-	String get geocodingLanguage => 'Geocoding language';
-
-	/// en-US: 'Search result limit'
-	String get searchResultLimit => 'Search result limit';
-
-	/// en-US: 'Weather model'
-	String get weatherModel => 'Weather model';
-
-	/// en-US: 'Forecast days'
-	String get forecastDays => 'Forecast days';
-
-	/// en-US: 'Refresh interval (seconds)'
-	String get refreshIntervalSeconds => 'Refresh interval (seconds)';
-
-	/// en-US: 'Show footer information'
-	String get showFooterInfo => 'Show footer information';
-
-	/// en-US: 'Footer format'
-	String get footerFormat => 'Footer format';
-
-	/// en-US: 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.'
-	String get footerFormatDescription => 'Available placeholders are locationName, latitude, longitude, timezone, timezoneAbbreviation, updateTime, and source wrapped in braces.';
-
-	/// en-US: 'Earthquake API URL'
-	String get earthquakeApiUrl => 'Earthquake API URL';
-
-	/// en-US: 'History count'
-	String get historyCount => 'History count';
-
-	/// en-US: 'Search location'
-	String get searchLocation => 'Search location';
-
-	/// en-US: 'Example: Tokyo, Osaka, San Francisco'
-	String get locationSearchHint => 'Example: Tokyo, Osaka, San Francisco';
-
-	/// en-US: 'No matching location was found. Try another keyword.'
-	String get locationSearchNoResults => 'No matching location was found. Try another keyword.';
-
-	/// en-US: '{count} locations found'
-	String locationSearchResults({required Object count}) => '${count} locations found';
-
-	/// en-US: 'Depth'
-	String get earthquakeDepth => 'Depth';
-
-	/// en-US: 'Clear sky'
-	String get weatherClearSky => 'Clear sky';
-
-	/// en-US: 'Mainly clear'
-	String get weatherMainlyClear => 'Mainly clear';
-
-	/// en-US: 'Partly cloudy'
-	String get weatherPartlyCloudy => 'Partly cloudy';
-
-	/// en-US: 'Overcast'
-	String get weatherOvercast => 'Overcast';
-
-	/// en-US: 'Fog'
-	String get weatherFog => 'Fog';
-
-	/// en-US: 'Rime fog'
-	String get weatherDepositingRimeFog => 'Rime fog';
-
-	/// en-US: 'Light drizzle'
-	String get weatherLightDrizzle => 'Light drizzle';
-
-	/// en-US: 'Drizzle'
-	String get weatherModerateDrizzle => 'Drizzle';
-
-	/// en-US: 'Dense drizzle'
-	String get weatherDenseDrizzle => 'Dense drizzle';
-
-	/// en-US: 'Freezing drizzle'
-	String get weatherFreezingDrizzle => 'Freezing drizzle';
-
-	/// en-US: 'Light rain'
-	String get weatherSlightRain => 'Light rain';
-
-	/// en-US: 'Rain'
-	String get weatherModerateRain => 'Rain';
-
-	/// en-US: 'Heavy rain'
-	String get weatherHeavyRain => 'Heavy rain';
-
-	/// en-US: 'Light freezing rain'
-	String get weatherLightFreezingRain => 'Light freezing rain';
-
-	/// en-US: 'Heavy freezing rain'
-	String get weatherHeavyFreezingRain => 'Heavy freezing rain';
-
-	/// en-US: 'Light snow'
-	String get weatherSlightSnowFall => 'Light snow';
-
-	/// en-US: 'Snow'
-	String get weatherModerateSnowFall => 'Snow';
-
-	/// en-US: 'Heavy snow'
-	String get weatherHeavySnowFall => 'Heavy snow';
-
-	/// en-US: 'Snow grains'
-	String get weatherSnowGrains => 'Snow grains';
-
-	/// en-US: 'Light rain showers'
-	String get weatherSlightRainShowers => 'Light rain showers';
-
-	/// en-US: 'Rain showers'
-	String get weatherModerateRainShowers => 'Rain showers';
-
-	/// en-US: 'Violent rain showers'
-	String get weatherViolentRainShowers => 'Violent rain showers';
-
-	/// en-US: 'Snow showers'
-	String get weatherSnowShowers => 'Snow showers';
-
-	/// en-US: 'Heavy snow showers'
-	String get weatherHeavySnowShowers => 'Heavy snow showers';
-
-	/// en-US: 'Thunderstorm'
-	String get weatherThunderstorm => 'Thunderstorm';
-
-	/// en-US: 'Thunderstorm with hail'
-	String get weatherThunderstormWithHail => 'Thunderstorm with hail';
-
-	/// en-US: 'Severe thunderstorm with hail'
-	String get weatherSevereThunderstormWithHail => 'Severe thunderstorm with hail';
-
-	/// en-US: 'Unknown'
-	String get weatherUnknown => 'Unknown';
-
-	/// en-US: 'Earthquake early warning'
-	String get earthquakeWarning => 'Earthquake early warning';
-
-	/// en-US: 'Enable earthquake early warning'
-	String get earthquakeWarningEnable => 'Enable earthquake early warning';
-
-	/// en-US: 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.'
-	String get earthquakeWarningEnableCaption => 'Connects to the Wolfx earthquake warning WebSocket service. Connection and payload logs are kept in memory for up to 100 entries depending on the log level.';
-
-	/// en-US: 'Additional feeds'
-	String get earthquakeWarningAdditionalFeeds => 'Additional feeds';
-
-	/// en-US: 'Notify tsunami warnings and advisories'
-	String get earthquakeWarningTsunamiWarning => 'Notify tsunami warnings and advisories';
-
-	/// en-US: 'Notifies you when JMA tsunami warnings or advisories are received'
-	String get earthquakeWarningTsunamiWarningCaption => 'Notifies you when JMA tsunami warnings or advisories are received';
-
-	/// en-US: 'Also notify tsunami forecasts'
-	String get earthquakeWarningTsunamiForecastNotification => 'Also notify tsunami forecasts';
-
-	/// en-US: 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off'
-	String get earthquakeWarningTsunamiForecastNotificationCaption => 'Also notifies forecasts for slight sea-level changes that are not expected to cause damage. Usually this can remain off';
-
-	/// en-US: 'Notify confirmed earthquake information'
-	String get earthquakeWarningEarthquakeInfoNotification => 'Notify confirmed earthquake information';
-
-	/// en-US: 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting'
-	String get earthquakeWarningEarthquakeInfoNotificationCaption => 'Notifies confirmed JMA hypocenter and intensity information separately from earthquake early warnings. Shares the intensity threshold setting';
-
-	/// en-US: 'Notify special earthquake information'
-	String get earthquakeWarningSpecialEqNotification => 'Notify special earthquake information';
-
-	/// en-US: 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku'
-	String get earthquakeWarningSpecialEqNotificationCaption => 'Notifies important earthquake-related information such as Nankai Trough earthquake extraordinary information and post-earthquake warnings off Hokkaido and Sanriku';
-
-	/// en-US: 'Connected to the earthquake warning service'
-	String get earthquakeWarningConnected => 'Connected to the earthquake warning service';
-
-	/// en-US: 'Disconnected from the earthquake warning service'
-	String get earthquakeWarningDisconnected => 'Disconnected from the earthquake warning service';
-
-	/// en-US: 'Reconnecting to the earthquake warning service'
-	String get earthquakeWarningReconnecting => 'Reconnecting to the earthquake warning service';
-
-	/// en-US: 'Earthquake warning connection suspended'
-	String get earthquakeWarningSuspended => 'Earthquake warning connection suspended';
-
-	/// en-US: 'Earthquake warning connection error'
-	String get earthquakeWarningConnectionError => 'Earthquake warning connection error';
-
-	/// en-US: 'Earthquake early warning settings'
-	String get earthquakeWarningSettings => 'Earthquake early warning settings';
-
-	/// en-US: 'Connection status'
-	String get earthquakeWarningConnectionStatus => 'Connection status';
-
-	/// en-US: 'Send test notification'
-	String get earthquakeWarningSendTest => 'Send test notification';
-
-	/// en-US: 'Intensity threshold'
-	String get earthquakeWarningIntensityThreshold => 'Intensity threshold';
-
-	/// en-US: 'Notification style'
-	String get earthquakeWarningNotificationStyle => 'Notification style';
-
-	/// en-US: 'Simple'
-	String get earthquakeWarningNotificationStyleSimple => 'Simple';
-
-	/// en-US: 'Standard'
-	String get earthquakeWarningNotificationStyleStandard => 'Standard';
-
-	/// en-US: 'Detailed'
-	String get earthquakeWarningNotificationStyleDetailed => 'Detailed';
-
-	/// en-US: 'Notification duration (milliseconds)'
-	String get earthquakeWarningToastDuration => 'Notification duration (milliseconds)';
-
-	/// en-US: 'Read notifications aloud'
-	String get earthquakeWarningEnableTts => 'Read notifications aloud';
-
-	/// en-US: 'Speech rate'
-	String get earthquakeWarningTtsRate => 'Speech rate';
-
-	/// en-US: 'Speech voice name'
-	String get earthquakeWarningTtsVoice => 'Speech voice name';
-
-	/// en-US: 'Leave empty to use the system default voice. Exact names depend on the platform.'
-	String get earthquakeWarningTtsVoiceDescription => 'Leave empty to use the system default voice. Exact names depend on the platform.';
-
-	/// en-US: 'Ignore training reports'
-	String get earthquakeWarningIgnoreTraining => 'Ignore training reports';
-
-	/// en-US: 'Notify connection state changes'
-	String get earthquakeWarningConnectionNotify => 'Notify connection state changes';
-
-	/// en-US: 'Log level'
-	String get earthquakeWarningLogLevel => 'Log level';
-
-	/// en-US: 'None'
-	String get earthquakeWarningLogLevelNone => 'None';
-
-	/// en-US: 'Errors only'
-	String get earthquakeWarningLogLevelBasic => 'Errors only';
-
-	/// en-US: 'Detailed'
-	String get earthquakeWarningLogLevelDetailed => 'Detailed';
-
-	/// en-US: 'Filter by warned regions'
-	String get earthquakeWarningEnableRegionFilter => 'Filter by warned regions';
-
-	/// en-US: 'Warned regions'
-	String get earthquakeWarningSelectRegions => 'Warned regions';
-
-	/// en-US: 'Report filter'
-	String get earthquakeWarningReportFilterMode => 'Report filter';
-
-	/// en-US: 'All reports'
-	String get earthquakeWarningReportFilterAny => 'All reports';
-
-	/// en-US: 'Only the selected report number'
-	String get earthquakeWarningReportFilterNth => 'Only the selected report number';
-
-	/// en-US: 'Final report only'
-	String get earthquakeWarningReportFilterFinal => 'Final report only';
-
-	/// en-US: 'Selected report or final report'
-	String get earthquakeWarningReportFilterBoth => 'Selected report or final report';
-
-	/// en-US: 'Report number'
-	String get earthquakeWarningReportNumber => 'Report number';
-
-	/// en-US: 'Suppress intermediate reports when final filtering is active'
-	String get earthquakeWarningFinalOnly => 'Suppress intermediate reports when final filtering is active';
-
-	/// en-US: 'Same-event notification interval (seconds)'
-	String get earthquakeWarningThrottleTime => 'Same-event notification interval (seconds)';
-
-	/// en-US: 'Open logs'
-	String get earthquakeWarningOpenLogs => 'Open logs';
-
-	/// en-US: 'Connection logs'
-	String get earthquakeWarningConnectionLogs => 'Connection logs';
-
-	/// en-US: 'Payload logs'
-	String get earthquakeWarningDataLogs => 'Payload logs';
-
-	/// en-US: 'Clear logs'
-	String get earthquakeWarningClearLogs => 'Clear logs';
-
-	/// en-US: 'No logs'
-	String get earthquakeWarningNoLogs => 'No logs';
-
-	/// en-US: 'Hokkaido'
-	String get earthquakeWarningRegionHokkaido => 'Hokkaido';
-
-	/// en-US: 'Tohoku'
-	String get earthquakeWarningRegionTohoku => 'Tohoku';
-
-	/// en-US: 'Kanto'
-	String get earthquakeWarningRegionKanto => 'Kanto';
-
-	/// en-US: 'Chubu'
-	String get earthquakeWarningRegionChubu => 'Chubu';
-
-	/// en-US: 'Kinki'
-	String get earthquakeWarningRegionKinki => 'Kinki';
-
-	/// en-US: 'Chugoku'
-	String get earthquakeWarningRegionChugoku => 'Chugoku';
-
-	/// en-US: 'Shikoku'
-	String get earthquakeWarningRegionShikoku => 'Shikoku';
-
-	/// en-US: 'Kyushu'
-	String get earthquakeWarningRegionKyushu => 'Kyushu';
-
-	/// en-US: 'Unknown location'
-	String get earthquakeWarningUnknownLocation => 'Unknown location';
-
-	/// en-US: 'M1.0 (assumed)'
-	String get earthquakeWarningAssumedMagnitude => 'M1.0 (assumed)';
-
-	/// en-US: 'Approx. 10km deep (assumed)'
-	String get earthquakeWarningAssumedDepth => 'Approx. 10km deep (assumed)';
-
-	/// en-US: 'Approx. {depth}km deep'
-	String earthquakeWarningDepthValue({required Object depth}) => 'Approx. ${depth}km deep';
-
-	/// en-US: '[Earthquake warning] {location} Max. seismic intensity {intensity}'
-	String earthquakeWarningSimpleMessage({required Object location, required Object intensity}) => '[Earthquake warning] ${location} Max. seismic intensity ${intensity}';
-
-	/// en-US: '[Earthquake warning] Epicenter: {location}{details} Max. seismic intensity: {intensity}'
-	String earthquakeWarningStandardMessage({required Object location, required Object details, required Object intensity}) => '[Earthquake warning]\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
-
-	/// en-US: '{flags} Earthquake occurrence time: {time} Epicenter: {location}{details} Max. seismic intensity: {intensity}'
-	String earthquakeWarningDetailedMessage({required Object flags, required Object time, required Object location, required Object details, required Object intensity}) => '${flags}\nEarthquake occurrence time: ${time}\nEpicenter: ${location}${details}\nMax. seismic intensity: ${intensity}';
-
-	/// en-US: '[Earthquake warning cancellation] The previous report has been cancelled.'
-	String get earthquakeWarningCancelSimpleMessage => '[Earthquake warning cancellation] The previous report has been cancelled.';
-
-	/// en-US: '[Earthquake warning cancellation] The previous earthquake early warning has been cancelled. There may have been no actual shaking.'
-	String get earthquakeWarningCancelMessage => '[Earthquake warning cancellation]\nThe previous earthquake early warning has been cancelled. There may have been no actual shaking.';
-
-	/// en-US: '[Training]'
-	String get earthquakeWarningTrainingFlag => '[Training]';
-
-	/// en-US: '[Warning]'
-	String get earthquakeWarningWarningFlag => '[Warning]';
-
-	/// en-US: '[Forecast]'
-	String get earthquakeWarningForecastFlag => '[Forecast]';
-
-	/// en-US: '(Final report)'
-	String get earthquakeWarningFinalFlag => '(Final report)';
-
-	/// en-US: 'Disabled'
-	String get earthquakeWarningStatusDisabled => 'Disabled';
-
-	/// en-US: 'Connecting'
-	String get earthquakeWarningStatusConnecting => 'Connecting';
-
-	/// en-US: 'Connected'
-	String get earthquakeWarningStatusConnected => 'Connected';
-
-	/// en-US: 'Reconnecting'
-	String get earthquakeWarningStatusReconnecting => 'Reconnecting';
-
-	/// en-US: 'Suspended'
-	String get earthquakeWarningStatusSuspended => 'Suspended';
-
-	/// en-US: '{count} layer(s)'
-	String watermarkLayerCount({required Object count}) => '${count} layer(s)';
-
-	/// en-US: 'Your role does not allow posting notes'
-	String get noteCreationNotAllowed => 'Your role does not allow posting notes';
-
-	/// en-US: 'Your role does not allow following users'
-	String get followNotAllowed => 'Your role does not allow following users';
-
-	/// en-US: 'Search is not available for your role'
-	String get searchNotAllowed => 'Search is not available for your role';
-
-	/// en-US: 'You can add up to {limit} reactions per note'
-	String reactionLimitReached({required Object limit}) => 'You can add up to ${limit} reactions per note';
-
-	/// en-US: 'You have already added this reaction to this note'
-	String get alreadyReacted => 'You have already added this reaction to this note';
-
-	/// en-US: 'You cannot add more reactions to this note'
-	String get tooManyReactions => 'You cannot add more reactions to this note';
-
-	/// en-US: 'You have not added this reaction to this note'
-	String get notReacted => 'You have not added this reaction to this note';
-
-	/// en-US: 'Timeline digest'
-	String get tlDigest => 'Timeline digest';
-
-	/// en-US: 'Summarize notable timeline topics with the configured LLM.'
-	String get tlDigestDescription => 'Summarize notable timeline topics with the configured LLM.';
-
-	/// en-US: 'Open timeline digest'
-	String get tlDigestOpen => 'Open timeline digest';
-
-	/// en-US: 'Timeline digest settings'
-	String get tlDigestSettings => 'Timeline digest settings';
-
-	/// en-US: 'Digest the last 24 hours'
-	String get tlDigestRunRecent => 'Digest the last 24 hours';
-
-	/// en-US: 'Digest since last use'
-	String get tlDigestRunSinceLastUse => 'Digest since last use';
-
-	/// en-US: 'Generating digest…'
-	String get tlDigestGenerating => 'Generating digest…';
-
-	/// en-US: '{count} post(s) since last use'
-	String tlDigestPendingCount({required Object count}) => '${count} post(s) since last use';
-
-	/// en-US: '{count}+ posts since last use'
-	String tlDigestPendingCountTruncated({required Object count}) => '${count}+ posts since last use';
-
-	/// en-US: 'No notable topics were found.'
-	String get tlDigestResultEmpty => 'No notable topics were found.';
-
-	/// en-US: '{count} post(s) analyzed'
-	String tlDigestNoteCount({required Object count}) => '${count} post(s) analyzed';
-
-	/// en-US: 'The scan stopped before reaching the start of the window.'
-	String get tlDigestScanTruncated => 'The scan stopped before reaching the start of the window.';
-
-	/// en-US: 'Configure LLM settings before generating a digest.'
-	String get tlDigestConfigError => 'Configure LLM settings before generating a digest.';
-
-	/// en-US: 'Open LLM settings'
-	String get tlDigestOpenLlmSettings => 'Open LLM settings';
-
-	/// en-US: 'Timeline digest or LLM settings changed before sending. Generation was stopped.'
-	String get tlDigestSettingsChanged => 'Timeline digest or LLM settings changed before sending. Generation was stopped.';
-
-	/// en-US: 'The LLM response could not be parsed.'
-	String get tlDigestInvalidResponse => 'The LLM response could not be parsed.';
-
-	/// en-US: 'No previous activity time is available. Use the last 24 hours instead.'
-	String get tlDigestSinceLastUseUnavailable => 'No previous activity time is available. Use the last 24 hours instead.';
-
-	/// en-US: 'Absence threshold (minutes)'
-	String get tlDigestAbsenceThreshold => 'Absence threshold (minutes)';
-
-	/// en-US: 'Generate automatically after absence'
-	String get tlDigestAutoGenerate => 'Generate automatically after absence';
-
-	/// en-US: 'Visibilities to include'
-	String get tlDigestVisibilities => 'Visibilities to include';
-
-	/// en-US: 'Public'
-	String get tlDigestVisibilityPublic => 'Public';
-
-	/// en-US: 'Public (not on local timeline)'
-	String get tlDigestVisibilityPublicNonLtl => 'Public (not on local timeline)';
-
-	/// en-US: 'Home'
-	String get tlDigestVisibilityHome => 'Home';
-
-	/// en-US: 'Followers'
-	String get tlDigestVisibilityFollowers => 'Followers';
-
-	/// en-US: 'Allow followers-only posts for this LLM destination'
-	String get tlDigestFollowersConsent => 'Allow followers-only posts for this LLM destination';
-
-	/// en-US: 'Required every time the LLM destination changes. You can withdraw consent by turning this off.'
-	String get tlDigestFollowersConsentDescription => 'Required every time the LLM destination changes. You can withdraw consent by turning this off.';
-
-	/// en-US: 'Allowed for the current LLM destination'
-	String get tlDigestFollowersConsentGranted => 'Allowed for the current LLM destination';
-
-	/// en-US: 'Not allowed for the current LLM destination'
-	String get tlDigestFollowersConsentNotGranted => 'Not allowed for the current LLM destination';
-
-	/// en-US: 'CW posts'
-	String get tlDigestCwMode => 'CW posts';
-
-	/// en-US: 'Send only the CW label'
-	String get tlDigestCwModeCwOnly => 'Send only the CW label';
-
-	/// en-US: 'Exclude CW posts'
-	String get tlDigestCwModeExclude => 'Exclude CW posts';
-
-	/// en-US: 'Send the CW label and body'
-	String get tlDigestCwModeInclude => 'Send the CW label and body';
-
-	/// en-US: 'Include renotes'
-	String get tlDigestIncludeRenotes => 'Include renotes';
-
-	/// en-US: 'User filter'
-	String get tlDigestUserFilterMode => 'User filter';
-
-	/// en-US: 'Off'
-	String get tlDigestUserFilterOff => 'Off';
-
-	/// en-US: 'Exclude listed users'
-	String get tlDigestUserFilterBlock => 'Exclude listed users';
-
-	/// en-US: 'Include only listed users'
-	String get tlDigestUserFilterAllow => 'Include only listed users';
-
-	/// en-US: 'User IDs'
-	String get tlDigestUserIds => 'User IDs';
-
-	/// en-US: 'Choose users to include or exclude.'
-	String get tlDigestUserIdsDescription => 'Choose users to include or exclude.';
-
-	/// en-US: 'Additional digest instructions'
-	String get tlDigestPrompt => 'Additional digest instructions';
-
-	/// en-US: 'Maximum posts to analyze'
-	String get tlDigestMaxNotes => 'Maximum posts to analyze';
-
-	/// en-US: 'Copy invite URL'
-	String get copyInviteUrl => 'Copy invite URL';
-
-	/// en-US: 'Copy invite code'
-	String get copyInviteCode => 'Copy invite code';
-
-	/// en-US: 'Skip email verification'
-	String get skipInviteEmailAuth => 'Skip email verification';
-
-	/// en-US: 'Skip approval'
-	String get skipInviteApproval => 'Skip approval';
-
-	/// en-US: 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.'
-	String get secureEndpointUnavailable => 'This feature requires signing in with a password. MiAuth/app tokens cannot use it on this server.';
-
-	/// en-US: 'Community roles'
-	String get communityRoles => 'Community roles';
-
-	/// en-US: 'Join'
-	String get joinCommunityRole => 'Join';
-
-	/// en-US: 'Leave'
-	String get leaveCommunityRole => 'Leave';
-
-	/// en-US: 'Create community role'
-	String get createCommunityRole => 'Create community role';
-
-	/// en-US: 'Edit community role'
-	String get editCommunityRole => 'Edit community role';
-
-	/// en-US: 'Public role'
-	String get publicRole => 'Public role';
-
-	/// en-US: 'Federated servers'
-	String get federationInstances => 'Federated servers';
-
-	/// en-US: 'Software name'
-	String get softwareNameFilter => 'Software name';
-
-	/// en-US: 'Host'
-	String get hostFilter => 'Host';
-
-	/// en-US: 'Quarantined'
-	String get quarantined => 'Quarantined';
-
-	/// en-US: 'This account is suspended. Some information and actions may be unavailable.'
-	String get suspendedUserMessage => 'This account is suspended. Some information and actions may be unavailable.';
-
-	/// en-US: 'Joined roles'
-	String get assignedRoles => 'Joined roles';
-
-	/// en-US: 'Available roles'
-	String get assignableRoles => 'Available roles';
-
-	/// en-US: 'This feature is not supported by the server.'
-	String get featureNotSupported => 'This feature is not supported by the server.';
-
-	/// en-US: 'Server machine'
-	String get serverMachine => 'Server machine';
-
-	/// en-US: 'Memory'
-	String get memory => 'Memory';
 }
 
 // Path: misskey
