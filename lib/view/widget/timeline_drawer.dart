@@ -170,6 +170,16 @@ class const _TimelineDrawerExpansionTile({
           title: Text(t.misskey.followRequests),
           onTap: () => context.push('/$account/follow-requests'),
         ),
+        if ((i?.policies?.canReadFollowHistory ?? false) &&
+            ((endpoints?.contains('following/history') ?? false) ||
+                (endpoints?.contains('following/requests/history') ?? false)))
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(t.aria.followHistory),
+            onTap: () => context.push(
+              '/settings/accounts/$account/privacy/follow-history',
+            ),
+          ),
         if (i?.policies?.chatAvailability != ChatAvailability.unavailable &&
             (endpoints?.contains('chat/history') ?? true))
           ListTile(
