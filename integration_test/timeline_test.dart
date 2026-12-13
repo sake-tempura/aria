@@ -3,10 +3,13 @@ import 'package:aria/main.dart';
 import 'package:aria/model/general_settings.dart';
 import 'package:aria/provider/accounts_notifier_provider.dart';
 import 'package:aria/provider/general_settings_notifier_provider.dart';
+import 'package:aria/provider/shared_preferences_provider.dart';
 import 'package:aria/provider/timeline_tabs_notifier_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:integration_test/integration_test.dart';
+
+import '../test/test_util/fake_shared_preferences.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +21,9 @@ void main() {
           accountsNotifierProvider.overrideWithValue([]),
           generalSettingsNotifierProvider.overrideWithValue(
             const GeneralSettings(locale: AppLocale.enUs),
+          ),
+          sharedPreferencesProvider.overrideWithValue(
+            FakeSharedPreferences({}),
           ),
           timelineTabsNotifierProvider.overrideWithValue([]),
         ],
