@@ -156,29 +156,32 @@ Future<SignupResult> signupWithPassword({
 
   final trimmedInvitationCode = invitationCode?.trim();
   final trimmedReason = reason?.trim();
-  final response = await dio.postUri<Object?>(
-    serverUrl.replace(pathSegments: ['api', 'signup']),
-    data: {
-      'username': trimmedUsername,
-      'password': password,
-      'invitationCode':
-          ?(trimmedInvitationCode?.isNotEmpty ?? false
+  final response = await dio
+      .postUri<Object?>(
+        serverUrl.replace(pathSegments: ['api', 'signup']),
+        data: {
+          'username': trimmedUsername,
+          'password': password,
+          'invitationCode': ?(trimmedInvitationCode?.isNotEmpty ?? false
               ? trimmedInvitationCode
               : null),
-      'emailAddress':
-          ?(trimmedEmail?.isNotEmpty ?? false ? trimmedEmail : null),
-      'reason':
-          ?(trimmedReason?.isNotEmpty ?? false ? trimmedReason : null),
-      ...captchaFields,
-    },
-  ).catchError((Object error) {
-    if (error is DioException) {
-      throw SignupFailedException(
-        _signupServerErrorMessage(error.response?.data),
-      );
-    }
-    throw error;
-  });
+          'emailAddress': ?(trimmedEmail?.isNotEmpty ?? false
+              ? trimmedEmail
+              : null),
+          'reason': ?(trimmedReason?.isNotEmpty ?? false
+              ? trimmedReason
+              : null),
+          ...captchaFields,
+        },
+      )
+      .catchError((Object error) {
+        if (error is DioException) {
+          throw SignupFailedException(
+            _signupServerErrorMessage(error.response?.data),
+          );
+        }
+        throw error;
+      });
 
   final data = response.data;
   if (data is Map && data['token'] is String) {
@@ -191,9 +194,7 @@ Future<SignupResult> signupWithPassword({
     final requiresEmail = meta.emailRequiredForSignup ?? false;
     final requiresApproval = meta.approvalRequiredForSignup ?? false;
     if (requiresEmail && requiresApproval) {
-      return const SignupResult(
-        type: SignupResultType.approvalAndEmailPending,
-      );
+      return const SignupResult(type: SignupResultType.approvalAndEmailPending);
     }
     if (requiresEmail) {
       return const SignupResult(

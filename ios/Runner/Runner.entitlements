@@ -6,8 +6,8 @@
 	<string>development</string>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.poppingmoon.aria.Share-Extension</string>
-		<string>group.com.poppingmoon.aria.Notification-Service-Extension</string>
+		<string>group.com.poppingmoon.aria-tempura.Share-Extension</string>
+		<string>group.com.poppingmoon.aria-tempura.Notification-Service-Extension</string>
 	</array>
 </dict>
 </plist>

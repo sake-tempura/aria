@@ -59,7 +59,7 @@ final class AttachesNotifierProvider
   }
 }
 
-String _$attachesNotifierHash() => r'9925ff61be317e796584381828a8371cfe9d7168';
+String _$attachesNotifierHash() => r'00c2f3be54b561429afa6341eea082faaeaf21db';
 
 final class AttachesNotifierFamily extends $Family
     with

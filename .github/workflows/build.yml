@@ -270,7 +270,7 @@ jobs:
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
         run: >
-          app-store-connect fetch-signing-files com.poppingmoon.aria
+          app-store-connect fetch-signing-files com.poppingmoon.aria-tempura
           --platform IOS
           --type IOS_APP_STORE
           --create

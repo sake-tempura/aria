@@ -78,15 +78,11 @@ plain section paragraph
       'unclosed `code ',
     );
     expect(
-      stripTempuraFeatureCatalogComments(
-        'start `code\n<!-- hidden -->\nend`',
-      ),
+      stripTempuraFeatureCatalogComments('start `code\n<!-- hidden -->\nend`'),
       'start `code\n\nend`',
     );
     expect(
-      stripTempuraFeatureCatalogComments(
-        r'escaped \`code\` <!-- hidden -->',
-      ),
+      stripTempuraFeatureCatalogComments(r'escaped \`code\` <!-- hidden -->'),
       r'escaped \`code\` ',
     );
   });

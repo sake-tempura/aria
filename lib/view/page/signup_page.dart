@@ -49,7 +49,9 @@ Future<MetaResponse?> _fetchSignupMeta(WidgetRef ref, Uri? serverUrl) async {
     return null;
   }
   try {
-    final response = await ref.read(dioProvider).postUri<Map<String, dynamic>>(
+    final response = await ref
+        .read(dioProvider)
+        .postUri<Map<String, dynamic>>(
           serverUrl.replace(pathSegments: ['api', 'meta']),
           data: {},
         );
@@ -298,8 +300,9 @@ class const SignupPage({super.key, final String? query})
                                   ),
                                   child: iconUrl != null
                                       ? ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(50.0),
+                                          borderRadius: BorderRadius.circular(
+                                            50.0,
+                                          ),
                                           child: ImageWidget(
                                             url: iconUrl,
                                             width: 50.0,
@@ -364,18 +367,20 @@ class const SignupPage({super.key, final String? query})
                                   child: Text(
                                     t.misskey.invitationRequiredToRegister,
                                     style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
                                     ),
                                   ),
                                 ),
-                              if (meta?.federation case MetaFederation.specified)
+                              if (meta?.federation
+                                  case MetaFederation.specified)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8.0),
                                   child: Text(t.misskey.federationSpecified),
                                 )
-                              else if (meta?.federation case MetaFederation.none)
+                              else if (meta?.federation
+                                  case MetaFederation.none)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8.0),
                                   child: Text(t.misskey.federationDisabled),
@@ -572,13 +577,10 @@ class const SignupPage({super.key, final String? query})
                                         alignment:
                                             AlignmentDirectional.centerStart,
                                         child: TextButton.icon(
-                                          onPressed: () => unawaited(
-                                            launchUrl(ref, tosUrl),
-                                          ),
+                                          onPressed: () =>
+                                              unawaited(launchUrl(ref, tosUrl)),
                                           icon: const Icon(Icons.open_in_new),
-                                          label: Text(
-                                            t.misskey.termsOfService,
-                                          ),
+                                          label: Text(t.misskey.termsOfService),
                                         ),
                                       ),
                                     if (meta?.privacyPolicyUrl
@@ -592,9 +594,7 @@ class const SignupPage({super.key, final String? query})
                                             launchUrl(ref, privacyPolicyUrl),
                                           ),
                                           icon: const Icon(Icons.open_in_new),
-                                          label: Text(
-                                            t.misskey.privacyPolicy,
-                                          ),
+                                          label: Text(t.misskey.privacyPolicy),
                                         ),
                                       ),
                                     CheckboxListTile(

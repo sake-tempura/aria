@@ -67,7 +67,7 @@ final class TempuraCapabilitiesProvider
 }
 
 String _$tempuraCapabilitiesHash() =>
-    r'b97d38c4d31db2d954de88f5695c00b45b20468a';
+    r'c68cb5bc2271dbf653f634b55587faad3fd2757d';
 
 final class TempuraCapabilitiesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TempuraCapabilities>, Account> {

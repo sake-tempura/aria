@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,7 +16,7 @@ part 'isar_provider.g.dart';
 FutureOr<Isar> isar(Ref ref) async {
   final directory = await getApplicationSupportDirectory();
 
-  return await Isar.open(
+  final instance = await Isar.open(
     [
       AiscriptStorageItemSchema,
       CacheObjectSchema,
@@ -28,4 +30,12 @@ FutureOr<Isar> isar(Ref ref) async {
       minRatio: 2.0,
     ),
   );
+  if (!ref.mounted) {
+    unawaited(instance.close());
+    return instance;
+  }
+  ref.onDispose(() {
+    unawaited(instance.close());
+  });
+  return instance;
 }
