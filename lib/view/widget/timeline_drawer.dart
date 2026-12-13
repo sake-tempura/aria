@@ -170,6 +170,16 @@ class const _TimelineDrawerExpansionTile({
           title: Text(t.misskey.followRequests),
           onTap: () => context.push('/$account/follow-requests'),
         ),
+        if ((i?.policies?.canReadFollowHistory ?? false) &&
+            ((endpoints?.contains('following/history') ?? false) ||
+                (endpoints?.contains('following/requests/history') ?? false)))
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(t.aria.followHistory),
+            onTap: () => context.push(
+              '/settings/accounts/$account/privacy/follow-history',
+            ),
+          ),
         if (i?.policies?.chatAvailability != ChatAvailability.unavailable &&
             (endpoints?.contains('chat/history') ?? true))
           ListTile(
@@ -289,6 +299,36 @@ class const _TimelineDrawerExpansionTile({
                 title: Text(t.misskey.channel),
               ),
             ),
+            if (endpoints?.contains('reaction-stats') ?? false)
+              PopupMenuItem(
+                onTap: () => context.push('/$account/reaction-stats'),
+                child: ListTile(
+                  leading: const Icon(Icons.bar_chart),
+                  title: Text(t.aria.reactionStats),
+                ),
+              ),
+            if ((endpoints?.contains('notes/llm-jobs/list') ?? false) &&
+                (i?.policies?.canUseGeminiLLMAPI ?? false))
+              PopupMenuItem(
+                onTap: () =>
+                    context.push('/settings/accounts/$account/llm/tasks'),
+                child: ListTile(
+                  leading: const Icon(Icons.psychology),
+                  title: Text(t.aria.llmTasks),
+                ),
+              ),
+            if ((endpoints?.contains('notes/make-private-many') ?? false) &&
+                ((i?.policies?.canUseMakePrivate ?? false) ||
+                    (i?.isAdmin ?? false)))
+              PopupMenuItem(
+                onTap: () => context.push(
+                  '/settings/accounts/$account/privacy/make-private-many',
+                ),
+                child: ListTile(
+                  leading: const Icon(Icons.visibility_off),
+                  title: Text(t.aria.makePrivateMany),
+                ),
+              ),
             PopupMenuItem(
               onTap: () => context.push('/$account/games'),
               child: const ListTile(
