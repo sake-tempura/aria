@@ -53,6 +53,8 @@ class CaptureInterceptor({final bool manyInitialResults = false})
               'url': 'https://example.com/deco.png',
               'roleIdsThatCanBeUsedThisDecoration': <String>[],
               'category': 'Cats',
+              'host': 'remote.example',
+              'isRemote': true,
             }
           else
             {
@@ -101,6 +103,10 @@ void main() {
     expect(interceptor.requests.single['offset'], 0);
     expect(find.text('Cats'), findsOneWidget);
     expect(find.text('initial decoration'), findsOneWidget);
+    expect(
+      find.text('Remote: remote.example\ninitial description'),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.byType(TextField), 'cat');
     await tester.pump();

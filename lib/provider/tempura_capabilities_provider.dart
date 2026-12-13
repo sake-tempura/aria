@@ -23,10 +23,16 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
     return TempuraCapabilities.unsupported;
   }
 
-  final meta = await ref.watch(metaNotifierProvider(account.host).future);
-  final i = account.isGuest
-      ? null
-      : await ref.watch(iNotifierProvider(account).future);
+  MetaResponse? meta;
+  try {
+    meta = await ref.watch(metaNotifierProvider(account.host).future);
+  } catch (_) {}
+  MeDetailed? i;
+  if (!account.isGuest) {
+    try {
+      i = await ref.watch(iNotifierProvider(account).future);
+    } catch (_) {}
+  }
   bool hasEndpoint(String endpoint) => endpoints.contains(endpoint);
 
   var supportsDeliveryTargets = false;
@@ -71,8 +77,8 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
     i,
     i?.policies?.canUseGeminiLLMAPI,
   );
-  final serverOpenAIEnabled = meta.serverOpenAIEnabled ?? false;
-  final destinationId = meta.serverOpenAIDestinationId;
+  final serverOpenAIEnabled = meta?.serverOpenAIEnabled ?? false;
+  final destinationId = meta?.serverOpenAIDestinationId;
 
   return TempuraCapabilities(
     customTimeline: hasEndpoint('notes/custom-timeline'),
@@ -97,7 +103,8 @@ FutureOr<TempuraCapabilities> tempuraCapabilities(
     scheduledDelete: supportsScheduledDelete,
     reactionStats: hasEndpoint('reaction-stats'),
     contactForm:
-        hasEndpoint('contact-form/submit') && (meta.enableContactForm ?? false),
+        hasEndpoint('contact-form/submit') &&
+        (meta?.enableContactForm ?? false),
     inviteCheck: hasEndpoint('invite/check'),
     avatarDecorationSearch: hasEndpoint('search-avatar-decorations'),
     antennaExtensions: hasEndpoint('antennas/match-info'),

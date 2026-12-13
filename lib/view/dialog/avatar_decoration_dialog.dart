@@ -105,6 +105,39 @@ class const AvatarDecorationDialog({
                     )
                   : ImageWidget(url: decoration.url, width: 60.0, height: 60.0),
             ),
+            if (data?.isRemote ?? false)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8.0,
+                  horizontal: 16.0,
+                ),
+                child: Card.filled(
+                  color: theme.colorScheme.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.public,
+                          size: 18.0,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 8.0),
+                        Expanded(
+                          child: Text(
+                            data?.host != null
+                                ? '${t.misskey.remote}: ${data?.host}'
+                                : t.misskey.remote,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (data case GetAvatarDecorationsResponse(:final name))
               Padding(
                 padding: const EdgeInsets.symmetric(

@@ -12,6 +12,26 @@ import 'package:misskey_dart/misskey_dart.dart';
 
 import '../test_util/dummy_me_detailed.dart';
 
+class _EndpointSchemaInterceptor extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final data = Map<String, dynamic>.from(options.data as Map);
+    final params = switch (data['endpoint']) {
+      'notes/create' => [
+        {'name': 'deliveryTargets', 'type': 'object'},
+        {'name': 'scheduledDelete', 'type': 'object'},
+      ],
+      'i/update' => [
+        {'name': 'listenbrainz', 'type': 'string'},
+      ],
+      _ => <Map<String, String>>[],
+    };
+    handler.resolve(
+      Response(requestOptions: options, data: {'params': params}),
+    );
+  }
+}
+
 void main() {
   const account = Account(host: 'misskey.tld', username: 'testuser');
 
@@ -147,5 +167,38 @@ void main() {
     );
 
     expect(capabilities.listenbrainzProfile, isTrue);
+  });
+
+  test('keeps endpoint schema capabilities when meta is unavailable', () async {
+    final dio = Dio()..interceptors.add(_EndpointSchemaInterceptor());
+    final container = ProviderContainer.test(
+      overrides: [
+        endpointsNotifierProvider(account.host).overrideWithBuild(
+          (_, _) => ['notes/create', 'i/update', 'i/followers-servers'],
+        ),
+        metaNotifierProvider(account.host).overrideWithBuild((_, _) {
+          throw StateError('meta decode failed');
+        }),
+        iNotifierProvider(account).overrideWithBuild((_, _) => dummyMeDetailed),
+        misskeyProvider(account).overrideWithValue(
+          Misskey(serverUrl: Uri.https(account.host), dio: dio),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final subscription = container.listen(
+      tempuraCapabilitiesProvider(account),
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    final capabilities = await container.read(
+      tempuraCapabilitiesProvider(account).future,
+    );
+
+    expect(capabilities.deliveryTargets, isTrue);
+    expect(capabilities.scheduledDelete, isTrue);
+    expect(capabilities.listenbrainzProfile, isTrue);
+    expect(capabilities.serverLlm, isFalse);
   });
 }

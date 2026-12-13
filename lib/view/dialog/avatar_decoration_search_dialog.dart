@@ -125,6 +125,20 @@ class const AvatarDecorationSearchDialog({
       }
     }
 
+    String? decorationSubtitle(GetAvatarDecorationsResponse decoration) {
+      final lines = [
+        if (decoration.isRemote)
+          if (decoration.host != null)
+            '${t.misskey.remote}: ${decoration.host}'
+          else
+            t.misskey.remote,
+        if (decoration.description case final description?
+            when description.isNotEmpty)
+          description,
+      ];
+      return lines.isEmpty ? null : lines.join('\n');
+    }
+
     List<Widget> buildDecorationTiles(
       List<GetAvatarDecorationsResponse> results,
     ) {
@@ -155,9 +169,12 @@ class const AvatarDecorationSearchDialog({
                     )
                   : const Icon(Icons.auto_awesome),
               title: Text(decoration.name),
-              subtitle: decoration.description != null
-                  ? Text(decoration.description!)
-                  : null,
+              subtitle: switch (decorationSubtitle(decoration)) {
+                final subtitle? => Text(subtitle),
+                _ => null,
+              },
+              isThreeLine:
+                  decoration.isRemote && decoration.description != null,
               onTap: () => selectDecoration(decoration),
             ),
         ],

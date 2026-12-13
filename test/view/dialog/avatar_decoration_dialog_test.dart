@@ -67,4 +67,40 @@ void main() {
     expect(result?.showBehind, isTrue);
     expect(result?.showBelow, isNull);
   });
+
+  testWidgets('shows remote host banner for remote decorations', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          avatarDecorationsProvider(account)
+              .overrideWith((ref) => <GetAvatarDecorationsResponse>[]),
+          endpointsNotifierProvider(account.host)
+              .overrideWithBuild((_, _) => ['search-avatar-decorations']),
+          iNotifierProvider(account).overrideWithBuild((_, _) => null),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: AvatarDecorationDialog(
+              account: account,
+              decoration: UserAvatarDecoration(
+                id: 'deco1',
+                url: 'https://example.com/deco.png',
+              ),
+              decorationData: GetAvatarDecorationsResponse(
+                id: 'deco1',
+                name: 'remote decoration',
+                host: 'remote.example',
+                isRemote: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remote: remote.example'), findsOneWidget);
+  });
 }
