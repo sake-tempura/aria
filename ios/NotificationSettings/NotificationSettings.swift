@@ -10,7 +10,7 @@ public enum NotificationSettingsStorageError: Error {
 public struct NotificationSettingsStorage {
   private static let service = "web_push_key_set"
   private static let group =
-    "group.com.poppingmoon.aria.Notification-Service-Extension"
+    "group.com.poppingmoon.aria-tempura.Notification-Service-Extension"
 
   public static func saveKeySet(account: String, keySet: String) throws {
     let data = Data(keySet.utf8)
