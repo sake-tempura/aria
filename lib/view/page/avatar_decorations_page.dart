@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:misskey_dart/misskey_dart.dart' hide Clip;
@@ -19,7 +20,7 @@ import '../widget/image_widget.dart';
 import '../widget/user_avatar.dart';
 
 class const AvatarDecorationsPage({super.key, required final Account account})
-    extends ConsumerWidget {
+    extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final avatarDecorations = ref.watch(avatarDecorationsProvider(account));
@@ -30,36 +31,54 @@ class const AvatarDecorationsPage({super.key, required final Account account})
     final colors = ref.watch(
       misskeyColorsProvider(Theme.of(context).brightness),
     );
+    final canUseRemote = i?.policies?.canUseRemoteIconDecorations ?? false;
+    final decorationOriginFilter = useState(Origin.combined);
+    final effectiveDecorationOrigin = canUseRemote
+        ? decorationOriginFilter.value
+        : Origin.local;
+    final supportsDecorationSearch =
+        ref
+            .watch(endpointsNotifierProvider(account.host))
+            .value
+            ?.contains('search-avatar-decorations') ??
+        false;
+
+    Future<void> openSearch() async {
+      final decoration = await showDialog<UserAvatarDecoration>(
+        context: context,
+        builder: (context) => AvatarDecorationSearchDialog(account: account),
+      );
+      if (!context.mounted || decoration == null) return;
+      final currentUser = ref.read(iNotifierProvider(account)).value;
+      await futureWithDialog(
+        context,
+        ref.read(iNotifierProvider(account).notifier).setAvatarDecorations([
+          ...?currentUser?.avatarDecorations,
+          decoration,
+        ]),
+      );
+    }
+
+    final visibleAvatarDecorations =
+        avatarDecorations.value
+            ?.where(
+              (decoration) => switch (effectiveDecorationOrigin) {
+                Origin.local => !decoration.isRemote,
+                Origin.remote => decoration.isRemote,
+                Origin.combined => true,
+              },
+            )
+            .toList() ??
+        const <GetAvatarDecorationsResponse>[];
 
     return Scaffold(
       appBar: AppBar(
         title: Text(t.misskey.avatarDecorations),
         actions: [
-          if (ref
-                  .watch(endpointsNotifierProvider(account.host))
-                  .value
-                  ?.contains('search-avatar-decorations') ??
-              false)
+          if (supportsDecorationSearch)
             IconButton(
               tooltip: t.misskey.search,
-              onPressed: () async {
-                final decoration = await showDialog<UserAvatarDecoration>(
-                  context: context,
-                  builder: (context) =>
-                      AvatarDecorationSearchDialog(account: account),
-                );
-                if (!context.mounted || decoration == null) return;
-                final currentUser = ref.read(iNotifierProvider(account)).value;
-                await futureWithDialog(
-                  context,
-                  ref
-                      .read(iNotifierProvider(account).notifier)
-                      .setAvatarDecorations([
-                        ...?currentUser?.avatarDecorations,
-                        decoration,
-                      ]),
-                );
-              },
+              onPressed: openSearch,
               icon: const Icon(Icons.search),
             ),
         ],
@@ -200,8 +219,56 @@ class const AvatarDecorationsPage({super.key, required final Account account})
               ),
               const SliverToBoxAdapter(child: Divider()),
             ],
-            if (avatarDecorations.isNotEmpty) ...[
-              if (avatarDecorations.groupListsBy(
+            if (supportsDecorationSearch)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 4.0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: TextField(
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: t.misskey.search,
+                      suffixIcon: const Icon(Icons.open_in_new),
+                    ),
+                    onTap: openSearch,
+                  ),
+                ),
+              ),
+            if (canUseRemote)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 4.0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: SegmentedButton<Origin>(
+                      segments: [
+                        ButtonSegment(
+                          value: Origin.local,
+                          label: Text(t.misskey.local),
+                        ),
+                        ButtonSegment(
+                          value: Origin.remote,
+                          label: Text(t.misskey.remote),
+                        ),
+                        ButtonSegment(
+                          value: Origin.combined,
+                          label: Text(t.misskey.all),
+                        ),
+                      ],
+                      selected: {effectiveDecorationOrigin},
+                      onSelectionChanged: (selection) =>
+                          decorationOriginFilter.value = selection.first,
+                    ),
+                  ),
+                ),
+              ),
+            if (visibleAvatarDecorations.isNotEmpty) ...[
+              if (visibleAvatarDecorations.groupListsBy(
                     (decoration) => decoration.category ?? '',
                   )
                   case final groupedAvatarDecorations)
@@ -289,6 +356,7 @@ class const _AvatarDecorationPreview({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(iNotifierProvider(account)).value;
+    final theme = Theme.of(context);
 
     return Card(
       clipBehavior: Clip.hardEdge,
@@ -302,6 +370,7 @@ class const _AvatarDecorationPreview({
                 id: avatarDecoration.id,
                 url: avatarDecoration.url.toString(),
               ),
+              decorationData: avatarDecoration,
             ),
           );
           if (!context.mounted) return;
@@ -351,6 +420,30 @@ class const _AvatarDecorationPreview({
                 ),
               ],
             ),
+            if (avatarDecoration.isRemote)
+              PositionedDirectional(
+                top: 8.0,
+                start: 8.0,
+                child: Tooltip(
+                  message: avatarDecoration.host ?? t.misskey.remote,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6.0,
+                      vertical: 2.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(4.0),
+                    ),
+                    child: Text(
+                      t.misskey.remote,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (avatarDecoration
                     .roleIdsThatCanBeUsedThisDecoration
                     .isNotEmpty &&
